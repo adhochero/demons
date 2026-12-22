@@ -269,7 +269,7 @@ function update(dt){
 /* ---------- combat ---------- */
 /* spells: 0 up, 1 right, 2 down, 3 left */
 const SP=[{n:'Bolt',c:'#c9b8ff'},{n:'Blast',c:'#ffb04a'},{n:'Ward',c:'#7fd4ff'},{n:'Hex',c:'#8ee07a'}];
-const RANGE=11,LEASH=16;
+const RANGE=11,LEASH=16,RAY=10;
 const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,auto:0,down:0,hit:0};
 let target=null;
 const teles=[],hits=[],shots=[],floats=[],demons=[];
@@ -283,39 +283,41 @@ function float(x,z,y,txt,c){floats.push({x,y,z,txt,c,t:0})}
 let sayT=0;function say(t){tipEl.textContent=t;tipEl.classList.remove('gone');sayT=2.2}
 
 /* telegraphs: the shape shows at once, the bright fill reaches the edge when the hit lands */
-function tele(d,kind,x,z,a,w,l,dur){
+function tele(d,kind,x,z,a,w,l,dur,hold){
   const g=kind==='c'?circG:rectG,A=new THREE.Mesh(g,flat(RED,.24)),B=new THREE.Mesh(g,flat(RED,.5));
   A.position.set(x,.03,z);B.position.set(x,.04,z);A.rotation.y=B.rotation.y=a;
   if(kind==='c')A.scale.set(w,1,w);else A.scale.set(w,1,l);
-  B.scale.set(.001,1,.001);scene.add(A,B);teles.push({d,kind,A,B,w,l,t:0,dur});
+  B.scale.set(.001,1,.001);scene.add(A,B);teles.push({d,kind,A,B,w,l,t:0,dur,hold});
 }
 function dropTele(t){for(const o of[t.A,t.B]){scene.remove(o);o.material.dispose()}}
 function clearOf(d){for(let i=teles.length;i--;)if(teles[i].d===d){dropTele(teles[i]);teles.splice(i,1)}}
-/* the hit: lands everywhere in the red at once, with a flash that whips out and is gone */
+/* the hit: starts at the demon and whips outward in go seconds; it hurts as its front passes over you */
 const beamG=new THREE.BoxGeometry(1,1,1);beamG.translate(0,.5,.5);
 const discG=new THREE.CylinderGeometry(1,1,1,28);discG.translate(0,.5,0);
-function strike(kind,x,z,a,w,l){const o=new THREE.Mesh(kind==='c'?discG:beamG,flat(0xffd9e2,.95));o.material.fog=false;
-  o.position.set(x,.05,z);o.rotation.y=a;o.scale.set(.001,.001,.001);scene.add(o);hits.push({o,kind,w,l,t:0})}
-function inLine(x,z,a,w,l){const dx=P.position.x-x,dz=P.position.z-z,f=dx*Math.sin(a)+dz*Math.cos(a),q=dx*Math.cos(a)-dz*Math.sin(a);return f>-.2&&f<l+.15&&Math.abs(q)<w/2+.13}
+function strike(kind,x,z,a,w,l,go,dmg,show){const o=new THREE.Mesh(kind==='c'?discG:beamG,flat(0xffd9e2,.95));o.material.fog=false;
+  o.position.set(x,.05,z);o.rotation.y=a;o.scale.set(.001,.001,.001);scene.add(o);hits.push({o,kind,x,z,a,w,l,go,dmg,show:show||1,t:0,front:0})}
+function sweep(h,front){const dx=P.position.x-h.x,dz=P.position.z-h.z;let f,q=0;
+  if(h.kind==='c')f=Math.hypot(dx,dz);else{f=dx*Math.sin(h.a)+dz*Math.cos(h.a);q=Math.abs(dx*Math.cos(h.a)-dz*Math.sin(h.a));if(f<-.2||q>h.w/2+.13)return}
+  if(f<=front+.15&&f>=h.front-.25)hurt(h.dmg)}
 
 /* attack pieces, combined into patterns below. A yield waits that many seconds */
 const toMe=d=>Math.atan2(P.position.x-d.g.position.x,P.position.z-d.g.position.z);
 function* lunge(d,len,wind,dmg){
-  const w=wind*T.tele,a=d.yaw=toMe(d);x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w);d.wind=1;yield w;
-  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike('r',x,z,a,W*.5,len+d.r);if(inLine(x,z,a,W,len+d.r))hurt(dmg);yield .2}
+  const w=wind*T.tele,a=d.yaw=toMe(d);x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w,.09);d.wind=1;yield w;
+  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike('r',x,z,a,W,len+d.r,.09,dmg,.5);yield .2}
 function* slam(d,r,wind,dmg){
-  const w=wind*T.tele;tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w);d.wind=1;yield w;d.wind=0;
-  strike('c',d.g.position.x,d.g.position.z,0,r);if(dist2(P.position,d.g.position)<r+.15)hurt(dmg);
+  const w=wind*T.tele;tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w,.1);d.wind=1;yield w;d.wind=0;
+  strike('c',d.g.position.x,d.g.position.z,0,r,r,.1,dmg);
   for(let i=0;i<9;i++){const a=i/9*6.283;puff(d.g.position.x+Math.sin(a)*r*.6,d.g.position.z+Math.cos(a)*r*.6,Math.sin(a)*2,Math.cos(a)*2)}
   yield .15}
 function* rays(d,as,wind,dmg){
-  const w=wind*T.tele,x=d.g.position.x,z=d.g.position.z;for(const a of as)tele(d,'r',d.g.position.x,d.g.position.z,a,.5,7.5,w);d.wind=1;yield w;d.wind=0;
-  for(const a of as)strike('r',x,z,a,.5,7.5);if(as.some(a=>inLine(x,z,a,.5,7.5)))hurt(dmg);yield .2}
+  const w=wind*T.tele,x=d.g.position.x,z=d.g.position.z;for(const a of as)tele(d,'r',x,z,a,.5,RAY,w,.2);d.wind=1;yield w;d.wind=0;
+  for(const a of as)strike('r',x,z,a,.5,RAY,.2,dmg);yield .3}
 function* fan(d,n,gap,wind,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,dmg)}
 function* burst(d,n,off,wind,dmg){yield* rays(d,[...Array(n)].map((_,i)=>d.yaw+(i+off)/n*6.283),wind,dmg)}
 function* rain(d,n,r,wind,gap,dmg){
-  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w);
-    d.later.push({t:w,f:()=>{strike('c',x,z,0,r);if(Math.hypot(P.position.x-x,P.position.z-z)<r+.15)hurt(dmg);for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
+  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.1);
+    d.later.push({t:w,f:()=>{strike('c',x,z,0,r,r,.1,dmg);for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
     d.wind=1;yield gap*T.tele}
   yield Math.max(0,wind-gap)*T.tele;d.wind=0}
 
@@ -450,11 +452,13 @@ function combat(dt){
   }
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);const u=Math.min(t.t/t.dur,1);
     if(t.kind==='c')t.B.scale.set(t.w*u+.001,1,t.w*u+.001);else t.B.scale.set(t.w,1,t.l*u+.001);
-    if(u>=1){dropTele(t);teles.splice(i,1)}}
-  for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/.05,1),u=Math.max(0,(h.t-.05)/.17),k=Math.max(0,1-u);
-    if(u>=1){scene.remove(h.o);h.o.material.dispose();hits.splice(i,1);continue}
-    h.o.material.opacity=.95*k;
-    if(h.kind==='c')h.o.scale.set(h.w*out,.45*k+.01,h.w*out);else h.o.scale.set(h.w*k+.01,.4*k+.01,h.l*out)}
+    if(t.t>=t.dur+t.hold){dropTele(t);teles.splice(i,1)}}
+  for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/h.go,1),tail=Math.min(Math.max(0,(h.t-h.go*.6)/.18),1);
+    if(h.front<h.l){sweep(h,h.l*out);h.front=h.l*out}
+    if(tail>=1&&out>=1){scene.remove(h.o);h.o.material.dispose();hits.splice(i,1);continue}
+    h.o.material.opacity=.95*(1-tail*.6);
+    if(h.kind==='c')h.o.scale.set(h.w*out,.45*(1-tail)+.01,h.w*out);
+    else{const b=h.l*tail*.98;h.o.position.x=h.x+Math.sin(h.a)*b;h.o.position.z=h.z+Math.cos(h.a)*b;h.o.scale.set(h.w*h.show*(1-tail*.5),.4*(1-tail*.6),Math.max(.01,h.l*out-b))}}
   for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);scene.remove(s.o);s.o.material.dispose();shots.splice(i,1)}
     else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*.1}}
