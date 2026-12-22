@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Witch movement prototype</title>
+<meta name="claude:search" content="A mobile movement prototype for a spooky-cute witch game. Drag a fixed thumbstick to walk a little witch around a moonlit graveyard; push past the stick's rim until it pops through to sprint, and flick and let go to dodge-roll. Includes tuning sliders for stick feel. Similar to an isometric action game control test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15111f;--ink:#efe6ff;--ac:#ffb04a;--sup:#8f7bd6;--card:#221b35ee;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 "Fredoka",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+#game{position:fixed;inset:0;touch-action:none}
+#game canvas{display:block}
+#pad{position:fixed;inset:0;pointer-events:none}
+#safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);pointer-events:none}
+#tag{display:flex;align-items:center;gap:10px;background:#0f0b1acc;border-radius:999px;padding:6px 8px 6px 14px;pointer-events:auto}
+#tag b{font-weight:600}
+#st{background:#2e2548;border-radius:999px;padding:3px 12px;font-weight:600;min-width:74px;text-align:center;transition:background .15s,color .15s}
+#st.sprint{background:var(--ac);color:#2a1606}
+#st.dodge{background:var(--sup);color:#140e24}
+#gear{pointer-events:auto;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#0f0b1acc;font-weight:600}
+#tip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);margin:0;width:min(92vw,420px);text-align:center;background:#0f0b1acc;border-radius:14px;padding:10px 14px;transition:opacity .6s;pointer-events:none}
+#tip.gone{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font-size:18px;pointer-events:none}
+</style>
+<div id="game"></div>
+<canvas id="pad"></canvas>
+<div id="safe"></div>
+<div id="hud">
+  <div id="tag"><b>Movement test</b><span id="st">Idle</span></div>
+  <button id="gear" aria-expanded="false" aria-controls="panel">Tune</button>
+</div>
+<p id="tip">Push the stick to its rim and keep pushing until it pops through to sprint. Flick and let go to dodge.</p>
+<p id="load">Loading…</p>
+
+<style>
+#panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 10px 40px #0008}
+#panel h2{margin:0 0 6px;font-size:18px;font-weight:600}
+#panel p{margin:0 0 10px;font-size:13px;opacity:.8}
+#sl label{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
+#sl output{color:var(--ac);font-weight:600}
+#sl input{width:100%;height:32px;accent-color:var(--ac)}
+#pbtn{display:flex;gap:10px;margin-top:14px}
+#pbtn button{flex:1;min-height:44px;border:0;border-radius:12px;background:#3a2f5a;font-weight:600}
+#pbtn #done{background:var(--ac);color:#2a1606}
+</style>
+<div id="panel" hidden>
+  <h2>Stick feel</h2>
+  <p>Changes apply live and are remembered on this device.</p>
+  <div id="sl"></div>
+  <div id="pbtn"><button id="reset">Reset</button><button id="done">Done</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const D={R:64,pop:140,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2};
+const T=Object.assign({},D);
+try{Object.assign(T,JSON.parse(localStorage.getItem('wm-tune2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
+
+function start(data){
+if(data&&data.v===2&&data.T)Object.assign(T,data.T);
+if(!window.THREE){$('load').textContent='Couldn’t load the 3D library. Check your connection and reload.';return}
+$('load').remove();
+window.claude?.hot?.snapshot?.(()=>({v:2,T}));
+
+/* ---------- scene ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+$('game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const SKY=0x1a1530;
+scene.background=new THREE.Color(SKY);
+scene.fog=new THREE.Fog(SKY,20,46);
+const cam=new THREE.PerspectiveCamera(32,1,0.1,200);
+const YAW=Math.PI/4,PITCH=0.64;
+const camDir=new THREE.Vector3(Math.sin(YAW)*Math.cos(PITCH),Math.sin(PITCH),Math.cos(YAW)*Math.cos(PITCH));
+let DIST=22;
+const F=new THREE.Vector3(-camDir.x,0,-camDir.z).normalize();
+const RT=new THREE.Vector3(-F.z,0,F.x);
+
+scene.add(new THREE.HemisphereLight(0x9d8cff,0x2a1f3a,0.85));
+const moon=new THREE.DirectionalLight(0xcfc6ff,0.55);moon.position.set(-6,12,4);scene.add(moon);
+
+const m=(c,e)=>new THREE.MeshLambertMaterial({color:c,flatShading:true,emissive:e||0});
+
+const tc=document.createElement('canvas');tc.width=tc.height=64;
+const tx=tc.getContext('2d');tx.fillStyle='#2b2441';tx.fillRect(0,0,64,64);tx.fillStyle='#30284a';tx.fillRect(0,0,32,32);tx.fillRect(32,32,32,32);
+const tex=new THREE.CanvasTexture(tc);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(45,45);tex.magFilter=THREE.NearestFilter;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({map:tex}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+
+/* props */
+let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const cols=[];let lights=0;
+function grave(x,z){const g=new THREE.Group();const s=new THREE.Mesh(new THREE.BoxGeometry(.7,.95,.22),m(0x6e6890));s.position.y=.47;g.add(s);
+  if(rnd()<.4){const c1=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.1),m(0x6e6890));c1.position.y=1.15;const c2=new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.1),m(0x6e6890));c2.position.y=1.22;g.add(c1,c2)}
+  const mound=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,1.3),m(0x3a2f2c));mound.position.set(0,.06,.75);g.add(mound);
+  g.position.set(x,0,z);g.rotation.y=(rnd()-.5)*.6;g.rotation.z=(rnd()-.5)*.25;scene.add(g);cols.push({x,z,r:.45})}
+function tree(x,z){const g=new THREE.Group();const c=0x3a2b33;
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,1.8,6),m(c));t.position.y=.9;g.add(t);
+  const b1=new THREE.Mesh(new THREE.CylinderGeometry(.04,.08,.9,5),m(c));b1.position.set(.28,1.55,0);b1.rotation.z=-.75;g.add(b1);
+  const b2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.07,.8,5),m(c));b2.position.set(-.24,1.3,0);b2.rotation.z=.85;g.add(b2);
+  const s=.9+rnd()*.7;g.scale.set(s,s,s);g.rotation.y=rnd()*6.3;g.position.set(x,0,z);scene.add(g);cols.push({x,z,r:.3*s})}
+function pumpkin(x,z){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),m(0xf07c27,0x3a1400));p.scale.y=.75;p.position.y=.25;g.add(p);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.16,5),m(0x4a6b2a));st.position.y=.52;g.add(st);
+  g.position.set(x,0,z);g.rotation.y=rnd()*6.3;scene.add(g);cols.push({x,z,r:.32})}
+function lantern(x,z){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.6,6),m(0x2a2233));p.position.y=.8;g.add(p);
+  const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.28,.22),new THREE.MeshBasicMaterial({color:0xffc36b}));l.position.y=1.72;g.add(l);
+  if(lights<4){const pl=new THREE.PointLight(0xffa640,1.3,8,1.6);pl.position.y=1.7;g.add(pl);lights++}
+  g.position.set(x,0,z);scene.add(g);cols.push({x,z,r:.2})}
+lantern(3,-2.5);lantern(-5,4);lantern(9,8);lantern(-10,-9);
+for(let i=0;i<80;i++){const x=(rnd()-.5)*78,z=(rnd()-.5)*78;if(Math.hypot(x,z)<4)continue;const k=rnd();
+  if(k<.45)grave(x,z);else if(k<.72)tree(x,z);else if(k<.94)pumpkin(x,z);else lantern(x,z)}
+
+/* witch stand-in */
+const P=new THREE.Group(),rig=new THREE.Group(),bob=new THREE.Group(),roll=new THREE.Group();
+rig.rotation.order='YXZ';P.add(rig);rig.add(bob);bob.add(roll);roll.position.y=.6;scene.add(P);
+const part=(g,mat,y,x,z)=>{const o=new THREE.Mesh(g,mat);o.position.set(x||0,y-.6,z||0);roll.add(o);return o};
+part(new THREE.ConeGeometry(.42,.95,8),m(0x4b2f7d),.475);
+part(new THREE.CylinderGeometry(.2,.24,.08,8),m(0xffb04a),.86);
+part(new THREE.SphereGeometry(.27,10,8),m(0xf2dcc9),1.08);
+const eye=new THREE.MeshBasicMaterial({color:0x140e1f});
+part(new THREE.SphereGeometry(.04,6,4),eye,1.1,.09,.24);part(new THREE.SphereGeometry(.04,6,4),eye,1.1,-.09,.24);
+const hat=new THREE.Group();hat.position.y=1.27-.6;roll.add(hat);
+const hm=m(0x221833);
+const brim=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.04,14),hm);hat.add(brim);
+const band=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.07,12),m(0xffb04a));band.position.y=.06;hat.add(band);
+const tip=new THREE.Group();tip.position.y=.04;hat.add(tip);
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.27,.62,8),hm);cone.position.y=.31;tip.add(cone);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;P.add(shadow);
+
+/* dust puffs */
+const puffs=[];const pg=new THREE.IcosahedronGeometry(.13,0);
+for(let i=0;i<30;i++){const o=new THREE.Mesh(pg,new THREE.MeshLambertMaterial({color:0x8a7fa8,transparent:true,opacity:0,depthWrite:false}));o.visible=false;scene.add(o);puffs.push({o,life:0,vx:0,vz:0})}
+let pi=0;
+function puff(x,z,vx,vz){const p=puffs[pi++%puffs.length];p.o.position.set(x,.12,z);p.o.visible=true;p.life=1;p.vx=vx;p.vz=vz}
+
+/* ---------- pad ---------- */
+const pc=$('pad'),ctx=pc.getContext('2d');let cw=0,ch=0,dpr=1;
+const pad={id:null,x:0,y:0,mode:'walk',ten:0,ang:0,samples:[],rip:0};
+let cx=0,cy=0;
+const spr=()=>({p:0,v:0});
+const kX=spr(),kY=spr(),rimS=spr(),sqS=spr();sqS.p=1;
+function layout(){
+  const s=getComputedStyle($('safe'));const sl=parseFloat(s.paddingLeft)||0,sb=parseFloat(s.paddingBottom)||0;
+  cx=sl+30+T.R*1.35;cy=innerHeight-sb-30-T.R*1.35;
+}
+function resize(){
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;
+  DIST=w<h?27:22;cam.updateProjectionMatrix();
+  dpr=Math.min(devicePixelRatio,2);pc.width=w*dpr;pc.height=h*dpr;pc.style.width=w+'px';pc.style.height=h+'px';cw=w;ch=h;layout();
+}
+addEventListener('resize',resize);resize();
+
+const tipEl=$('tip');let tipHide=0;
+function evalPad(){
+  const R=T.R,d=Math.hypot(pad.x,pad.y);
+  if(d>1)pad.ang=Math.atan2(pad.y,pad.x);
+  if(pad.mode==='walk'){
+    if(d>R){const over=d-R;pad.ten=Math.min(over/T.pop,1);if(over>=T.pop){pad.mode='sprint';pad.ten=0;popFx()}}
+    else pad.ten=0;
+  }else if(d<R-6){pad.mode='walk';pad.ten=0}
+}
+function popFx(){
+  pad.rip=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;puff(P.position.x,P.position.z,Math.cos(a)*1.6,Math.sin(a)*1.6)}
+  if(!tipHide){tipHide=1;tipEl.classList.add('gone')}
+}
+function feed(x,y){
+  const t=performance.now();pad.samples.push([t,x,y]);
+  while(pad.samples.length&&t-pad.samples[0][0]>160)pad.samples.shift();
+  pad.x=x-cx;pad.y=y-cy;evalPad();
+}
+const gEl=$('game');
+gEl.addEventListener('pointerdown',e=>{
+  if(pad.id!==null)return;
+  if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3)return;
+  pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];
+  try{gEl.setPointerCapture(e.pointerId)}catch(err){}
+  feed(e.clientX,e.clientY);e.preventDefault();
+});
+gEl.addEventListener('pointermove',e=>{if(e.pointerId===pad.id)feed(e.clientX,e.clientY)});
+function release(e){
+  if(e.pointerId!==pad.id)return;
+  feed(e.clientX,e.clientY);
+  const s=pad.samples,last=s[s.length-1],rec=s.filter(q=>q[0]>=last[0]-100);
+  if(rec.length>=2){const a=rec[0],dt=Math.max(last[0]-a[0],8),dx=last[1]-a[1],dy=last[2]-a[2],dist=Math.hypot(dx,dy);
+    if(dist/dt>=T.flick&&dist>T.R*.35)startDodge(dx/dist,dy/dist)}
+  pad.id=null;pad.mode='walk';pad.ten=0;pad.x=pad.y=0;pad.samples=[];
+}
+gEl.addEventListener('pointerup',release);gEl.addEventListener('pointercancel',release);
+
+/* keyboard for desktop testing */
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();const k=kbVec();if(k)startDodge(k[0],k[1]);else startDodge(Math.sin(yaw)*0,0,true)}});
+addEventListener('keyup',e=>{keys[e.code]=0});
+function kbVec(){let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const d=Math.hypot(x,y);return d?[x/d,y/d]:null}
+
+/* ---------- movement ---------- */
+const vel=new THREE.Vector3();let yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
+const camT=new THREE.Vector3();let state='';
+function startDodge(sx,sy,facing){
+  if(dg||cool>0)return;
+  let x,z;if(facing){x=Math.sin(yaw);z=Math.cos(yaw)}else{x=RT.x*sx+F.x*(-sy);z=RT.z*sx+F.z*(-sy);const d=Math.hypot(x,z);x/=d;z/=d}
+  dg={t:0,dur:.34,x,z};cool=.55;yaw=Math.atan2(x,z);
+  if(!tipHide){tipHide=1;tipEl.classList.add('gone')}
+}
+function setState(s){if(s===state)return;state=s;const el=$('st');el.textContent=s[0].toUpperCase()+s.slice(1);el.className=s}
+function update(dt){
+  let ix=0,iy=0,spd=0,mode='idle';
+  if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
+    if(d>2){ix=pad.x/d;iy=pad.y/d;
+      if(pad.mode==='sprint'){spd=T.sprint;mode='sprint'}
+      else{const k=Math.max(0,(Math.min(d/T.R,1)-.12)/.88);spd=T.walk*k;if(k>0)mode='walk'}}}
+  else{const k=kbVec();if(k){ix=k[0];iy=k[1];const sh=keys.ShiftLeft||keys.ShiftRight;spd=sh?T.sprint:T.walk;mode=sh?'sprint':'walk'}}
+  const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
+  cool=Math.max(0,cool-dt);
+  if(dg){dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),sp=2*T.dodge/dg.dur*(1-u)+spd*u*.5;
+    vel.set(dg.x*sp,0,dg.z*sp);roll.rotation.x=u*Math.PI*2;mode='dodge';
+    if(u>=1){dg=null;roll.rotation.x=0}}
+  else{const rate=spd>vel.length()?9:15,a=1-Math.exp(-rate*dt);vel.x+=(wx*spd-vel.x)*a;vel.z+=(wz*spd-vel.z)*a}
+  P.position.x+=vel.x*dt;P.position.z+=vel.z*dt;
+  for(const c of cols){const dx=P.position.x-c.x,dz=P.position.z-c.z,dd=Math.hypot(dx,dz),r=c.r+.34;if(dd<r&&dd>1e-4){P.position.x=c.x+dx/dd*r;P.position.z=c.z+dz/dd*r}}
+  P.position.x=Math.max(-40,Math.min(40,P.position.x));P.position.z=Math.max(-40,Math.min(40,P.position.z));
+  const v=Math.hypot(vel.x,vel.z);
+  if(!dg&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
+  rig.rotation.y=yaw;
+  const sprinting=mode==='sprint'&&v>T.walk*.9;
+  lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));rig.rotation.x=lean;
+  phase+=v*dt*(sprinting?2.6:3.4);
+  bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:Math.abs(Math.sin(phase))*.07*Math.min(v/T.walk,1.5);
+  tip.rotation.x=-lean*1.6-Math.abs(Math.sin(phase))*.08*Math.min(v/T.walk,1.5);tip.rotation.z=Math.sin(phase)*.1*Math.min(v/T.walk,1);
+  if(sprinting){dustT-=dt;if(dustT<=0){dustT=.07;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08)}}
+  for(const p of puffs){if(p.life<=0)continue;p.life-=dt*2;if(p.life<=0){p.o.visible=false;continue}
+    p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.5;const s=1+(1-p.life)*1.6;p.o.scale.set(s,s,s);p.o.material.opacity=p.life*.55}
+  setState(mode);
+  camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22,0,P.position.z+vel.z*.22),1-Math.exp(-6*dt));
+  cam.position.copy(camT).addScaledVector(camDir,DIST);cam.lookAt(camT.x,camT.y+.6,camT.z);
+}
+
+/* ---------- pad drawing ---------- */
+function step(s,t,k,c,dt){s.v+=(k*(t-s.p)-c*s.v)*dt;s.p+=s.v*dt}
+function drawPad(dt){
+  const R=T.R,kr=R*.42,d=Math.hypot(pad.x,pad.y),ang=pad.ang;
+  let tl=0,tsq=1,trim=0;
+  if(pad.id!==null){
+    if(pad.mode==='sprint')tl=Math.min(Math.max(d,R+kr*.75),R+kr+10);
+    else if(d>R){const e=1-(1-pad.ten)**2;tl=R+T.give*e;tsq=1-.38*pad.ten;trim=T.give*1.2*e}
+    else tl=d;
+  }
+  const tkx=Math.cos(ang)*tl,tky=Math.sin(ang)*tl;
+  for(let n=Math.ceil(dt/(1/240)),h=dt/n,i=0;i<n;i++){step(kX,tkx,1100,40,h);step(kY,tky,1100,40,h);step(rimS,trim,650,12,h);step(sqS,tsq,900,18,h)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  const on=pad.id!==null;ctx.globalAlpha=on?1:.7;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle='rgba(15,10,28,.45)';ctx.fill();
+  ctx.beginPath();
+  for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;let da=a-ang;da=Math.atan2(Math.sin(da),Math.cos(da));
+    const r=R+rimS.p*Math.exp(-(da*da)/(2*.5*.5));const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  const t=pad.mode==='sprint'&&on?1:pad.ten;
+  ctx.strokeStyle=`rgb(${190+65*t|0},${170+6*t|0},${255-181*t|0})`;ctx.lineWidth=3+pad.ten*2;ctx.globalAlpha=(on?1:.7)*(pad.mode==='sprint'&&on?.55:1);ctx.stroke();ctx.globalAlpha=on?1:.7;
+  if(pad.rip>0){pad.rip-=dt/.35;if(pad.rip>0){ctx.beginPath();ctx.arc(cx,cy,R+(1-pad.rip)*R*.75,0,Math.PI*2);ctx.strokeStyle=`rgba(255,176,74,${pad.rip})`;ctx.lineWidth=4*pad.rip;ctx.stroke()}}
+  const ka=Math.atan2(kY.p,kX.p),sq=sqS.p;
+  ctx.save();ctx.translate(cx+kX.p,cy+kY.p);ctx.rotate(ka);ctx.scale(sq,1+(1-sq)*.6);
+  ctx.beginPath();ctx.arc(0,0,kr,0,Math.PI*2);ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=10;
+  ctx.fillStyle=pad.mode==='sprint'&&on?'#ffb04a':'#efe6ff';ctx.fill();ctx.restore();
+  ctx.globalAlpha=1;
+}
+
+/* ---------- tuning panel ---------- */
+const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m']];
+$('sl').innerHTML=S.map(([k,l,a,b,s])=>`<label for="t-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}">`).join('');
+function syncUI(){for(const [k,,,,s,u] of S){$('t-'+k).value=T[k];$('o-'+k).textContent=(s<1?(+T[k]).toFixed(1):T[k])+' '+u}}
+syncUI();
+for(const [k] of S)$('t-'+k).addEventListener('input',e=>{T[k]=+e.target.value;syncUI();save();if(k==='R')layout()});
+const panel=$('panel'),gear=$('gear');
+const showPanel=v=>{panel.hidden=!v;gear.setAttribute('aria-expanded',v)};
+gear.addEventListener('click',()=>showPanel(panel.hidden));
+$('done').addEventListener('click',()=>showPanel(false));
+$('reset').addEventListener('click',()=>{Object.assign(T,D);syncUI();save();layout()});
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;update(dt);drawPad(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
+camT.set(0,0,0);requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
