@@ -367,9 +367,10 @@ function spawn(kind,pack,x,z){
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp,later:[]}));reset(demons[demons.length-1])}
 function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=null;d.slow=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 const at=(f,r)=>[F.x*f+RT.x*r,F.z*f+RT.z*r];
-spawn('imp',1,...at(8,-1.8));spawn('brute',1,...at(9,1.8));spawn('hexer',1,...at(12.5,0));spawn('boss',2,...at(27,0));
-/* clear graves and trees out of the two fighting areas */
-for(const[f,r]of[[10,7],[27,9]]){const[x,z]=at(f,0);for(let i=cols.length;i--;){const c=cols[i];if(c.g&&Math.hypot(c.x-x,c.z-z)<r){scene.remove(c.g);cols.splice(i,1)}}}
+/* demons sharing a number join each other's fights; for testing, each one is on its own */
+spawn('imp',1,...at(8,0));spawn('brute',2,...at(14,6.5));spawn('hexer',3,...at(14,-6.5));spawn('boss',4,...at(27,0));
+/* clear graves and trees out of the fighting areas */
+for(const[f,s,r]of[[10,0,7],[14,6.5,6],[14,-6.5,6],[27,0,9]]){const[x,z]=at(f,s);for(let i=cols.length;i--;){const c=cols[i];if(c.g&&Math.hypot(c.x-x,c.z-z)<r){scene.remove(c.g);cols.splice(i,1)}}}
 
 function wake(d){for(const o of demons)if(o.pack===d.pack&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}}
 function harm(d,n){if(d.dead)return;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),'#fff');wake(d);
@@ -398,7 +399,7 @@ function land(s){const d=s.d,p=d.g.position;
   if(s.kind==='auto')harm(d,T.ad);
   else if(s.kind==='bolt')harm(d,T.d0);
   else if(s.kind==='hex'){d.slow=4;harm(d,4)}
-  else{for(const o of demons)if(!o.dead&&o!==d&&o.pack===d.pack&&dist2(o.g.position,p)<1.8)harm(o,T.d1*.5);
+  else{for(const o of demons)if(!o.dead&&o!==d&&o.mad&&dist2(o.g.position,p)<1.8)harm(o,T.d1*.5);
     for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2.5,Math.cos(i*.785)*2.5);harm(d,T.d1)}}
 
 const bubble=new THREE.Mesh(new THREE.IcosahedronGeometry(.95,1),flat(0x7fd4ff,.22));bubble.position.y=.75;bubble.visible=false;P.add(bubble);
