@@ -272,7 +272,7 @@ const SP=[{n:'Bolt',c:'#c9b8ff'},{n:'Blast',c:'#ffb04a'},{n:'Ward',c:'#7fd4ff'},
 const RANGE=11,LEASH=16;
 const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,auto:0,down:0,hit:0};
 let target=null;
-const teles=[],orbs=[],shots=[],floats=[],demons=[];
+const teles=[],hits=[],shots=[],floats=[],demons=[];
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const rectG=new THREE.PlaneGeometry(1,1);rectG.rotateX(-Math.PI/2);rectG.translate(0,0,.5);
 const circG=new THREE.CircleGeometry(1,36);circG.rotateX(-Math.PI/2);
@@ -291,27 +291,31 @@ function tele(d,kind,x,z,a,w,l,dur){
 }
 function dropTele(t){for(const o of[t.A,t.B]){scene.remove(o);o.material.dispose()}}
 function clearOf(d){for(let i=teles.length;i--;)if(teles[i].d===d){dropTele(teles[i]);teles.splice(i,1)}}
-function orb(d,a,spd,dmg,life){const o=new THREE.Mesh(orbG,new THREE.MeshBasicMaterial({color:0xff7d9a}));
-  o.position.set(d.g.position.x+Math.sin(a)*d.r,.6,d.g.position.z+Math.cos(a)*d.r);scene.add(o);orbs.push({o,a,spd,dmg,life})}
+/* the hit: lands everywhere in the red at once, with a flash that whips out and is gone */
+const beamG=new THREE.BoxGeometry(1,1,1);beamG.translate(0,.5,.5);
+const discG=new THREE.CylinderGeometry(1,1,1,28);discG.translate(0,.5,0);
+function strike(kind,x,z,a,w,l){const o=new THREE.Mesh(kind==='c'?discG:beamG,flat(0xffd9e2,.95));o.material.fog=false;
+  o.position.set(x,.05,z);o.rotation.y=a;o.scale.set(.001,.001,.001);scene.add(o);hits.push({o,kind,w,l,t:0})}
+function inLine(x,z,a,w,l){const dx=P.position.x-x,dz=P.position.z-z,f=dx*Math.sin(a)+dz*Math.cos(a),q=dx*Math.cos(a)-dz*Math.sin(a);return f>-.2&&f<l+.15&&Math.abs(q)<w/2+.13}
 
 /* attack pieces, combined into patterns below. A yield waits that many seconds */
 const toMe=d=>Math.atan2(P.position.x-d.g.position.x,P.position.z-d.g.position.z);
 function* lunge(d,len,wind,dmg){
-  const w=wind*T.tele,a=d.yaw=toMe(d);tele(d,'r',d.g.position.x,d.g.position.z,a,d.r*2+.3,len+d.r,w);d.wind=1;yield w;
-  d.wind=0;d.dash={a,spd:len/.2,t:.2,dmg};yield .24}
+  const w=wind*T.tele,a=d.yaw=toMe(d);x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w);d.wind=1;yield w;
+  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike('r',x,z,a,W*.5,len+d.r);if(inLine(x,z,a,W,len+d.r))hurt(dmg);yield .2}
 function* slam(d,r,wind,dmg){
   const w=wind*T.tele;tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w);d.wind=1;yield w;d.wind=0;
-  if(dist2(P.position,d.g.position)<r+.15)hurt(dmg);
+  strike('c',d.g.position.x,d.g.position.z,0,r);if(dist2(P.position,d.g.position)<r+.15)hurt(dmg);
   for(let i=0;i<9;i++){const a=i/9*6.283;puff(d.g.position.x+Math.sin(a)*r*.6,d.g.position.z+Math.cos(a)*r*.6,Math.sin(a)*2,Math.cos(a)*2)}
   yield .15}
-function* rays(d,as,wind,spd,dmg){
-  const w=wind*T.tele;for(const a of as)tele(d,'r',d.g.position.x,d.g.position.z,a,.5,7.5,w);d.wind=1;yield w;d.wind=0;
-  for(const a of as)orb(d,a,spd,dmg,7.5/spd);yield .15}
-function* fan(d,n,gap,wind,spd,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,spd,dmg)}
-function* burst(d,n,off,wind,dmg){yield* rays(d,[...Array(n)].map((_,i)=>d.yaw+(i+off)/n*6.283),wind,6.5,dmg)}
+function* rays(d,as,wind,dmg){
+  const w=wind*T.tele,x=d.g.position.x,z=d.g.position.z;for(const a of as)tele(d,'r',d.g.position.x,d.g.position.z,a,.5,7.5,w);d.wind=1;yield w;d.wind=0;
+  for(const a of as)strike('r',x,z,a,.5,7.5);if(as.some(a=>inLine(x,z,a,.5,7.5)))hurt(dmg);yield .2}
+function* fan(d,n,gap,wind,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,dmg)}
+function* burst(d,n,off,wind,dmg){yield* rays(d,[...Array(n)].map((_,i)=>d.yaw+(i+off)/n*6.283),wind,dmg)}
 function* rain(d,n,r,wind,gap,dmg){
   for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w);
-    d.later.push({t:w,f:()=>{if(Math.hypot(P.position.x-x,P.position.z-z)<r+.15)hurt(dmg);for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
+    d.later.push({t:w,f:()=>{strike('c',x,z,0,r);if(Math.hypot(P.position.x-x,P.position.z-z)<r+.15)hurt(dmg);for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
     d.wind=1;yield gap*T.tele}
   yield Math.max(0,wind-gap)*T.tele;d.wind=0}
 
@@ -324,14 +328,14 @@ const KINDS={
     function*(d){yield* slam(d,2.7,1.1,22)},
     function*(d){yield* lunge(d,3.4,.95,16);yield* slam(d,2.4,.8,20)}]},
   hexer:{n:'Hexer',hp:50,r:.4,h:1.75,spd:1.9,near:6,keep:1,rest:1.3,moves:[
-    function*(d){yield* fan(d,1,0,.7,8.5,10)},
-    function*(d){yield* fan(d,3,.38,.9,7.5,10)},
+    function*(d){yield* fan(d,1,0,.7,10)},
+    function*(d){yield* fan(d,3,.38,.9,10)},
     function*(d){yield* rain(d,2,1.5,1.1,.6,14)}]},
   boss:{n:'Grave Lord',hp:340,r:.95,h:2.9,spd:1.7,near:4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.5,.9,20);yield* burst(d,8,0,.7,12);if(d.hp<d.max/2)yield* burst(d,8,.5,.55,12)},
     function*(d){yield* rain(d,d.hp<d.max/2?5:3,1.6,1.1,.5,16)},
     function*(d){yield* slam(d,3.6,1.2,24);yield* burst(d,12,0,.8,12)},
-    function*(d){yield* fan(d,5,.3,.8,7.5,12);yield* lunge(d,5,.7,20)}]}};
+    function*(d){yield* fan(d,5,.3,.8,12);yield* lunge(d,5,.7,20)}]}};
 
 function body(kind){
   const g=new THREE.Group(),b=new THREE.Group(),ms=[];g.add(b);
@@ -407,7 +411,7 @@ function combat(dt){
   for(let i=0;i<4;i++){me.cd[i]=Math.max(0,me.cd[i]-dt);me.bad[i]=Math.max(0,me.bad[i]-dt)}
   me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
   me.mp=Math.min(100,me.mp+T.regen*dt);
-  if(me.down>0){me.down-=dt;if(me.down<=0){me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;P.position.set(0,0,0);vel.set(0,0,0);camT.set(0,0,0);demons.forEach(reset);for(const o of orbs)scene.remove(o.o);orbs.length=0}}
+  if(me.down>0){me.down-=dt;if(me.down<=0){me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;P.position.set(0,0,0);vel.set(0,0,0);camT.set(0,0,0);demons.forEach(reset);}}
   const fighting=demons.some(d=>d.mad&&!d.dead);
   if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+12*dt);
   if(target&&(target.dead||dist2(target.g.position,P.position)>LEASH))target=null;
@@ -428,8 +432,7 @@ function combat(dt){
     if(d.mad&&!me.down){
       if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=null;d.later.length=0;clearOf(d)}
       for(let i=d.later.length;i--;){const l=d.later[i];l.t-=q;if(l.t<=0){d.later.splice(i,1);l.f()}}
-      if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;
-        if(dist2(p,P.position)<d.r+.4)hurt(s.dmg);if(s.t<=1e-4)d.dash=null}
+      if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;if(s.t<=1e-4)d.dash=null}
       d.wait-=q;
       if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)}else d.wait+=r.value}}
       else{
@@ -448,9 +451,10 @@ function combat(dt){
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);const u=Math.min(t.t/t.dur,1);
     if(t.kind==='c')t.B.scale.set(t.w*u+.001,1,t.w*u+.001);else t.B.scale.set(t.w,1,t.l*u+.001);
     if(u>=1){dropTele(t);teles.splice(i,1)}}
-  for(let i=orbs.length;i--;){const s=orbs[i],p=s.o.position;p.x+=Math.sin(s.a)*s.spd*dt;p.z+=Math.cos(s.a)*s.spd*dt;s.life-=dt;s.o.rotation.y+=dt*8;
-    let end=s.life<=0;if(!end&&!dg&&dist2(p,P.position)<.5){hurt(s.dmg);end=true}
-    if(end){scene.remove(s.o);s.o.material.dispose();orbs.splice(i,1)}}
+  for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/.05,1),u=Math.max(0,(h.t-.05)/.17),k=Math.max(0,1-u);
+    if(u>=1){scene.remove(h.o);h.o.material.dispose();hits.splice(i,1);continue}
+    h.o.material.opacity=.95*k;
+    if(h.kind==='c')h.o.scale.set(h.w*out,.45*k+.01,h.w*out);else h.o.scale.set(h.w*k+.01,.4*k+.01,h.l*out)}
   for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);scene.remove(s.o);s.o.material.dispose();shots.splice(i,1)}
     else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*.1}}
