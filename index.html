@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 <script>
 {
 const $=i=>document.getElementById(i);
-const D={R:64,pop:140,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2};
+const D={R:64,pop:80,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2};
 const T=Object.assign({},D);
 try{Object.assign(T,JSON.parse(localStorage.getItem('wm-tune2')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
