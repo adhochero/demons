@@ -4,4 +4,4 @@ Spooky-cute witch and demon game prototype for mobile browsers.
 
 **Play:** https://adhochero.github.io/demons/
 
-Current build: movement test (thumbstick walk, push-through-the-rim sprint, flick-to-dodge, tuning sliders).
+Current build: movement and combat test (thumbstick walk, sprint and dodge; tap to lock on; four swipe spells with mana and cooldowns; three demons and a boss with telegraphed attacks; tuning sliders).
