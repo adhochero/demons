@@ -275,13 +275,16 @@ function update(dt){
   for(const c of cols){const dx=P.position.x-c.x,dz=P.position.z-c.z,dd=Math.hypot(dx,dz),r=c.r+.34;if(dd<r&&dd>1e-4){P.position.x=c.x+dx/dd*r;P.position.z=c.z+dz/dd*r}}
   P.position.x=Math.max(-40,Math.min(40,P.position.x));P.position.z=Math.max(-40,Math.min(40,P.position.z));
   const v=Math.hypot(vel.x,vel.z);
-  if(!dg&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
+  if(!dg&&!target&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
   rig.rotation.y=yaw;
   const sprinting=mode==='sprint'&&v>T.walk*.9;
-  lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));rig.rotation.x=lean;
+  lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));
+  /* lean toward where she is moving, which can be sideways or backward while locked on */
+  const rel=target&&!dg&&v>.15?Math.atan2(vel.x,vel.z)-yaw:0,lf=Math.cos(rel),ls=Math.sin(rel);
+  rig.rotation.x=lean*lf;
   /* winded run: slumped forward, swaying side to side, heavy uneven steps */
   st.slop+=((mode==='winded'&&v>.5?1:0)-st.slop)*(1-Math.exp(-8*dt));
-  rig.rotation.x+=st.slop*(.2+Math.sin(phase*2)*.04);rig.rotation.z=st.slop*Math.sin(phase)*.12;
+  const sl=st.slop*(.2+Math.sin(phase*2)*.04);rig.rotation.x+=sl*lf;rig.rotation.z=st.slop*Math.sin(phase)*.12-(lean+sl)*ls;
   phase+=v*dt*(sprinting?2.6:3.4-.9*st.slop);
   bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:Math.abs(Math.sin(phase))*.07*Math.min(v/T.walk,1.5);
   tip.rotation.x=-lean*1.6-Math.abs(Math.sin(phase))*.08*Math.min(v/T.walk,1.5);tip.rotation.z=Math.sin(phase)*(.1+.2*st.slop)*Math.min(v/T.walk,1);
@@ -452,7 +455,8 @@ function combat(dt){
   if(me.cast>0){me.cast-=dt;me.face=.2;
     if(!target)me.cast=0;
     else if(me.cast<=0){me.cast=0;me.mp-=T.c1;me.cd[1]=T.k1;shoot('blast',target)}}
-  if(me.face>0&&target&&!dg){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-22*dt));rig.rotation.y=yaw}
+  /* locked on: always face the target, except mid-roll */
+  if(target&&!dg&&!me.down){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-(me.face>0?22:14)*dt));rig.rotation.y=yaw}
   roll.rotation.z=me.down?Math.min(1,(1.8-me.down)*4)*1.45:0;
   bubble.visible=me.ward>0;bubble.rotation.y+=dt;bubble.material.opacity=me.ward<1?.1+.12*Math.abs(Math.sin(me.ward*12)):.22;
   charge.visible=me.cast>0;charge.scale.setScalar(.4+(1-me.cast/.7)*1.2);
