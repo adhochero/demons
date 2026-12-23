@@ -503,24 +503,32 @@ function combat(dt){
 }
 
 /* rites on a stunned demon: slash to exorcise, circle to bind.
-   In a fight only strokes that start by the demon count, so spells still work; otherwise draw anywhere */
+   In a fight only strokes that start by the demon count, so spells still work */
 const trails=[],cuts=[];
 function span(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[c-a,d-b,(a+c)/2,(b+d)/2]}
-function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));return{x,y,gx,gy,R:Math.hypot(ex-gx,ey-gy)}}
+function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));const R=Math.hypot(ex-gx,ey-gy);return{x,y,gx,gy,R,B:Math.max(26,R*d.r/(d.r+.75)*1.25)}}
 function riteAt(x,y){const d=stunned();if(!d)return null;if(!target&&!demons.some(o=>o.mad&&!o.dead&&!o.stun))return d;
   const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+46?d:null}
-function readRite(p){
-  const[w,h,mx,my]=span(p),a=p[0],b=p[p.length-1],chord=Math.hypot(b[0]-a[0],b[1]-a[1]);let len=0,turn=0;
-  for(let i=1;i<p.length;i++){len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let t=Math.atan2(p[i][1]-my,p[i][0]-mx)-Math.atan2(p[i-1][1]-my,p[i-1][0]-mx);turn+=Math.atan2(Math.sin(t),Math.cos(t))}
-  if(chord>=55&&chord/len>.9)return'slash';
-  if(Math.abs(turn)>4.9&&Math.min(w,h)>=36&&Math.max(w,h)/Math.min(w,h)<2.8)return'circle';
+/* strict on purpose: the slash has to cut through the demon, the circle has to be one clean loop around it */
+function readRite(p,d){
+  const q=riteSpot(d),[w,h,mx,my]=span(p),a=p[0],b=p[p.length-1],cx=b[0]-a[0],cy=b[1]-a[1],chord=Math.hypot(cx,cy);
+  if(p.length<2||!w&&!h)return null;
+  let len=0,turn=0,back=0,wind=0;const ang=(x,y,X,Y)=>Math.atan2(y-Y,x-X),rad=[],W=Math.max(w,1)/2,H=Math.max(h,1)/2,wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
+  for(let i=0;i<p.length;i++){const[x,y]=p[i];rad.push(Math.hypot((x-mx)/W,(y-my)/H));if(!i)continue;const[u,v]=p[i-1];
+    len+=Math.hypot(x-u,y-v);const t=wrap(ang((x-mx)/W,(y-my)/H,0,0)-ang((u-mx)/W,(v-my)/H,0,0));turn+=t;back+=Math.abs(t);wind+=wrap(ang(x,y,q.x,q.y)-ang(u,v,q.x,q.y))}
+  /* slash: straight, passes through the body, and comes out the other side */
+  if(chord>=Math.max(60,q.R*1.1)&&chord/len>.94){const ux=cx/chord,uy=cy/chord,px=q.x-a[0],py=q.y-a[1],along=px*ux+py*uy,off=Math.abs(px*uy-py*ux);
+    return off<=q.B&&along>14&&along<chord-14?'slash':null}
+  /* circle: around the demon once, always turning the same way, evenly round, ends meeting */
+  const mean=rad.reduce((m,v)=>m+v,0)/rad.length,dev=Math.sqrt(rad.reduce((m,v)=>m+(v-mean)**2,0)/rad.length)/mean,T1=Math.abs(turn);
+  if(p.length>8&&T1>5.4&&T1<7.9&&back/T1<1.12&&Math.abs(wind)>5.2&&dev<.17&&chord<(w+h)*.24&&Math.min(w,h)>q.R*.9&&Math.max(w,h)/Math.min(w,h)<2.2&&Math.max(w,h)<q.R*5)return'circle';
   return null}
 function finishRite(g){
-  const d=g.rite,k=readRite(g.pts),own=sv.bound.includes(d.kind);let ok=false;
+  const d=g.rite,k=readRite(g.pts,d),own=sv.bound.includes(d.kind);let ok=false;
   if(d.stun&&!d.bye){
     if(k==='slash'){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
     else if(k==='circle'){if(own)say('That one is already in your grimoire. Slash it for soot.');else{ok=true;choose(true,d)}}
-    else say(own?'Slash straight through it.':'Slash straight through it, or draw a full circle.')}
+    else say(own?'Slash straight through the demon.':'Slash straight through the demon, or draw one clean circle around it.')}
   trails.push({pts:g.pts,k:ok?k:'no',t:0})}
 const RITE={slash:'255,190,110',circle:'190,160,255',no:'150,140,170'};
 function drawTrail(p,c,al){if(p.length<2)return;ctx.lineCap=ctx.lineJoin='round';for(const[w,o]of[[16,.18],[8,.4],[3,1]]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=w===3?`rgba(255,250,255,${al})`:`rgba(${c},${o*al})`;ctx.stroke()}}
@@ -537,7 +545,7 @@ function riteHud(dt){
     const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-(own?30:49),line=(t,c,yy)=>{ctx.strokeText(t,q.gx,yy);ctx.fillStyle=c;ctx.fillText(t,q.gx,yy)};
     line('Slash for '+PERK[d.kind].soot+' soot','#ffd9a0',y);if(!own)line('Circle to bind','#d3c0ff',y+19);
     ctx.restore()}
-  for(const g of gest.values())if(g.rite&&g.pts.length>1)drawTrail(g.pts,RITE[readRite(g.pts)||'no'],1);
+  for(const g of gest.values())if(g.rite&&g.pts.length>1)drawTrail(g.pts,RITE[readRite(g.pts,g.rite)||'no'],1);
   for(let i=trails.length;i--;){const t=trails[i];t.t+=dt;if(t.t>.35){trails.splice(i,1);continue}drawTrail(t.pts,RITE[t.k],1-t.t/.35)}
   for(let i=cuts.length;i--;){const c=cuts[i];c.t+=dt;if(c.t>.28){cuts.splice(i,1);continue}const k=1-c.t/.28;ctx.save();ctx.shadowColor='#ffb04a';ctx.shadowBlur=18;ctx.fillStyle='#fff6e6';blade(c.x,c.y,c.a,c.R*(1.1-.1*k),13*k,1);ctx.restore()}
 }
@@ -553,7 +561,8 @@ gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.rite){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);return}
   g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
-gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
+gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&Math.hypot(e.clientX-g.pts[g.pts.length-1][0],e.clientY-g.pts[g.pts.length-1][1])>=3)g.pts.push([e.clientX,e.clientY]);
+  if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
   if(!g||g.done||performance.now()-g.t>450||inWheel(g.x,g.y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun)continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.5,p.z),[,top]=onScreen(p.x,d.k.h,p.z);
     const q=Math.hypot(e.clientX-x,e.clientY-y);if(q<Math.max(44,(y-top)*1.5)&&q<bd){bd=q;b=d}}
