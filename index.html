@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#3b2e54;--ink:#fff1d9;--ac:#ffb655;--sup:#b39cf5;--felt:linear-gradient(#54446f,#3e3158);--edge:#251b38;--stitch:#eeb062;--paper:#f8ebd0;--bark:#4c3147;--title:"Almendra","Fredoka",serif;color-scheme:dark}
+:root{--bg:#3b2e54;--ink:#fff1d9;--ac:#ffb655;--sup:#b39cf5;--plate:linear-gradient(#4f4069,#3b2e55);--edge:#251b38;--gold:#eeb062;--paper:#f8ebd0;--bark:#4c3147;--title:"Almendra","Fredoka",serif;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 "Fredoka",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -22,9 +22,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #game canvas{display:block}
 /* a little darker toward the corners, so the middle glows and the controls stay readable */
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 92% at 50% 45%,#3b1f4a00 60%,#3b1f4a47)}
-/* cut from her coat: plum felt, dark edge, amber running stitch */
-.felt{background:var(--felt);border:2px solid var(--edge);box-shadow:0 3px 9px #3a1d3a59}
-.felt::after{content:"";position:absolute;inset:3px;border:1.5px dashed #eeb062a8;border-radius:inherit;pointer-events:none}
+/* every panel: plain plum, dark edge, a little light along the top */
+.plate{background:var(--plate);border:2px solid var(--edge);box-shadow:inset 0 1.5px 0 #ffffff26,0 3px 9px #3a1d3a59}
 #pad{position:fixed;inset:0;pointer-events:none}
 #safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);pointer-events:none}
@@ -42,18 +41,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);margin:0;width:min(92vw,420px);text-align:center;border-radius:16px;padding:12px 18px;transition:opacity .6s;pointer-events:none;text-wrap:balance}
 #tip.gone{opacity:0}
 @media(orientation:landscape) and (max-height:600px){#tip{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);width:min(44vw,380px)}}
-#load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font:700 26px var(--title);color:var(--stitch);pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font:700 26px var(--title);color:var(--gold);pointer-events:none}
 </style>
 <div id="game"></div>
 <div id="vig"></div>
 <canvas id="pad"></canvas>
 <div id="safe"></div>
 <div id="hud">
-  <div id="tag" class="felt"><b>Combat test</b><span id="st">Idle</span></div>
-  <button id="gear" class="felt" aria-expanded="false" aria-controls="panel">Tune</button>
+  <div id="tag" class="plate"><b>Combat test</b><span id="st">Idle</span></div>
+  <button id="gear" class="plate" aria-expanded="false" aria-controls="panel">Tune</button>
 </div>
 <div id="bars"><div role="img" aria-label="Health"><i id="hp"></i><svg viewBox="0 0 24 24"><path fill="#f0697c" d="M12 21C5 16 2.5 12 2.5 8.3A5 5 0 0 1 12 6.2a5 5 0 0 1 9.5 2.1C21.5 12 19 16 12 21Z"/></svg></div><div role="img" aria-label="Mana"><i id="mp"></i><svg viewBox="0 0 24 24"><path fill="#a9a8ff" d="M12 1.5l2.9 7.6 7.6 2.9-7.6 2.9L12 22.5l-2.9-7.6L1.5 12l7.6-2.9Z"/></svg></div><div role="img" aria-label="Stamina"><i id="sp"></i><svg viewBox="0 0 24 24"><path fill="#f8dd92" d="M8 2.5h6.5V12l5.7 2.6c1.3.7 1.8 2 1.3 5.4H6c-.8-2.2.1-3.8.9-5.8C7.8 11.7 8 7.5 8 2.5Z"/></svg></div></div>
-<p id="tip" class="felt">Tap a demon to lock on, then swipe to cast.<br>Dodge out of the red.</p>
+<p id="tip" class="plate">Tap a demon to lock on, then swipe to cast.<br>Dodge out of the red.</p>
 <p id="load">Loading…</p>
 
 <style>
@@ -61,20 +60,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #pet svg,.dm svg{display:block;width:100%;height:auto}#pett{grid-column:2/4;height:4px;border-radius:2px;background:#2c2142;overflow:hidden;align-self:start;margin-top:3px}#petb{display:block;height:100%;width:0;background:var(--sup)}
 #petf{grid-row:1/3}#petn,#petc{align-self:end}#petc{color:var(--ac)}#pet.none{grid-template-rows:1fr}#pet.none #pett{display:none}#pet.none #petn{align-self:center}
 #sootp{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;align-items:center;gap:6px;border-radius:999px;padding:5px 15px 5px 11px;pointer-events:none}#sootp svg{width:19px;height:19px}#sootp b{color:var(--ac)}
-#book{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 182px);width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 194px);overflow:auto;background:var(--paper);color:var(--bark);border:5px solid #4b3c66;border-radius:20px;padding:15px 18px 18px;box-shadow:0 0 0 2px var(--edge),0 12px 40px #2a143a8c;outline:1.5px dashed #c59a6a;outline-offset:-12px}
+#book{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 182px);width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 194px);overflow:auto;background:var(--paper);color:var(--bark);border:5px solid #4b3c66;border-radius:20px;padding:15px 18px 18px;box-shadow:0 0 0 2px var(--edge),0 12px 40px #2a143a8c;}
 @media(max-height:500px){#book{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 236px);max-height:calc(100vh - 24px)}}
 #book h2{margin:0 0 2px;font:700 27px/1.15 var(--title);color:#6a3557}#book p{margin:0 0 4px;font-size:14px}
-.dm{display:flex;align-items:center;gap:11px;margin-top:11px;padding-top:11px;border-top:1.5px dashed #d9bd8f}.dm>i{flex:none;width:46px;padding:7px;border-radius:50%;background:#4b3c66;box-shadow:0 0 0 2px var(--edge)}.dm>div{flex:1}.dm b{font:700 19px/1.1 var(--title)}.dm span{display:block;font-size:13px;line-height:1.3;color:#6d5160}
+.dm{display:flex;align-items:center;gap:11px;margin-top:11px;padding-top:11px;border-top:1.5px solid #e4cfa6}.dm>i{flex:none;width:46px;padding:7px;border-radius:50%;background:#4b3c66;box-shadow:0 0 0 2px var(--edge)}.dm>div{flex:1}.dm b{font:700 19px/1.1 var(--title)}.dm span{display:block;font-size:13px;line-height:1.3;color:#6d5160}
 .dm button{flex:none;width:92px;min-height:44px;border:0;border-radius:12px;background:#5d4a86;color:#fff1d9;font-weight:600;font-size:13px;line-height:1.2}.dm button:disabled{background:#e6d3ac;color:#7b6250}
-#freeall{width:100%;min-height:44px;margin-top:16px;border:1.5px dashed #b8465c;border-radius:12px;background:none;color:#a23750;font-weight:600}#freeall[hidden]{display:none}
+#freeall{width:100%;min-height:44px;margin-top:16px;border:1.5px solid #c9707f;border-radius:12px;background:none;color:#a23750;font-weight:600}#freeall[hidden]{display:none}
 #bdone{width:100%;min-height:44px;margin-top:12px;border:0;border-radius:12px;background:#5d4a86;color:#fff1d9;font-weight:600}
 </style>
-<button id="pet" class="felt none" aria-expanded="false" aria-controls="book"><span id="petf"></span><span id="petn">No demon</span><span id="petc"></span><span id="pett"><i id="petb"></i></span></button>
-<div id="sootp" class="felt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1c1428" stroke="#8d7ab8" stroke-width="1.6" d="M12 2.5l1.9 2.7 3-1.4.2 3.3 3.3.2-1.4 3L21.700 12 19 13.900l1.4 3-3.3.2-.2 3.3-3-1.4L12 21.700l-1.9-2.7-3 1.4-.2-3.3-3.3-.2 1.4-3L2.300 12 5 10.100l-1.4-3 3.3-.2.2-3.3 3 1.4Z"/></svg>Soot <b id="soot">0</b></div>
+<button id="pet" class="plate none" aria-expanded="false" aria-controls="book"><span id="petf"></span><span id="petn">No demon</span><span id="petc"></span><span id="pett"><i id="petb"></i></span></button>
+<div id="sootp" class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1c1428" stroke="#8d7ab8" stroke-width="1.6" d="M12 2.5l1.9 2.7 3-1.4.2 3.3 3.3.2-1.4 3L21.700 12 19 13.900l1.4 3-3.3.2-.2 3.3-3-1.4L12 21.700l-1.9-2.7-3 1.4-.2-3.3-3.3-.2 1.4-3L2.300 12 5 10.100l-1.4-3 3.3-.2.2-3.3 3 1.4Z"/></svg>Soot <b id="soot">0</b></div>
 <div id="book" hidden><h2>Your demons</h2><div id="list"></div><button id="freeall">Release all (testing)</button><button id="bdone">Done</button></div>
 <style>
-#panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:linear-gradient(#54446f,#3e3158);border:2px solid var(--edge);border-radius:20px;padding:17px 20px 20px;box-shadow:0 12px 40px #2a143a8c;outline:1.5px dashed #eeb062a8;outline-offset:-8px}
-#panel h2{margin:0 0 4px;font:700 27px/1.15 var(--title);color:var(--stitch)}
+#panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:var(--plate);border:2px solid var(--edge);border-radius:20px;padding:17px 20px 20px;box-shadow:inset 0 1.5px 0 #ffffff26,0 12px 40px #2a143a8c}
+#panel h2{margin:0 0 4px;font:700 27px/1.15 var(--title);color:var(--gold)}
 #panel p{margin:0 0 10px;font-size:13px;opacity:.8}
 #sl label{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
 #sl h3{margin:20px 0 0;font-size:15px;font-weight:600;color:var(--sup)}
@@ -572,22 +571,21 @@ const spotGeo=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);
 const spot=(rx,rz=rx)=>{const q=new THREE.Mesh(spotGeo,spotMat);q.scale.set(rx,1,rz);q.position.y=.024;q.renderOrder=1;return q};
 
 /* ---- the witch ---- */
-const COAT=0x5b4a78,COAT_D=0x43365d,HAT=0x4d3f69,HAT_D=0x372b4e,TRIM=0xf2aa4e,ROPE=0xe2ad6a,ROPE_D=0xa86c3f,SCARF=0xf4e4c1,SCARF_D=0xc9a877,CAPE=0x7d4560,CAPE_D=0x5a2f49,SKIN=0xf9dcb8,HAIR=0xd2662f,HAIR_D=0x9c4227,PANTS=0x9a5f47,PANTS_D=0x6f4138,BOOT=0x523a48,BAG=0xb9713f,BAG_D=0x84492f;
-/* cloth details are painted: coat, a strip of twisted rope, the stitched edge used by hat and cape, two faces (open, blink) */
+const COAT=0x5b4a78,COAT_D=0x43365d,HAT=0x4d3f69,HAT_D=0x372b4e,TRIM=0xf2aa4e,BAND=0xf0b45e,BAND_D=0xcf8a3e,SCARF=0xf4e4c1,SCARF_D=0xc9a877,CAPE=0x7d4560,CAPE_D=0x5a2f49,SKIN=0xf9dcb8,HAIR=0xd2662f,HAIR_D=0x9c4227,PANTS=0x9a5f47,PANTS_D=0x6f4138,BAG=0xb9713f,BAG_D=0x84492f;
+/* clothes are flat color with clean trims: coat, scarf folds, the trimmed edge used by hat and cape, two faces (open, blink) */
 const witchMap=(()=>{const n=512,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),css=q=>'#'+q.toString(16).padStart(6,'0');
-  const stitch=(pts,w=3.4,d=[9,7],col=TRIM)=>{x.save();x.lineCap='round';x.lineWidth=w;x.strokeStyle=css(col);x.setLineDash(d);x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();x.restore()};
   /* coat, unrolled: front in the middle, shoulders at the top, hem at the bottom */
   x.fillStyle=css(0xa8623f);x.beginPath();x.moveTo(248,0);x.lineTo(262,0);x.quadraticCurveTo(270,110,292,200);x.lineTo(220,200);x.quadraticCurveTo(240,110,248,0);x.fill();
   x.fillStyle=css(COAT_D);x.beginPath();x.moveTo(262,0);x.quadraticCurveTo(271,110,294,200);x.lineTo(306,200);x.quadraticCurveTo(278,100,267,0);x.fill();
-  stitch([[274,2],[286,96],[309,184]]);stitch([[238,2],[227,96],[203,184]]);stitch([[0,179],[205,179]]);stitch([[307,179],[512,179]]);
-  for(const y of[34,82]){x.fillStyle=css(0xf6c877);x.beginPath();x.arc(280+y*.09,y,6.5,0,TAU);x.fill()}
-  /* pocket on the side, a patch on the back */
-  x.strokeStyle=css(COAT_D);x.lineWidth=5;x.strokeRect(352,86,52,46);stitch([[352,86],[404,86]],3.4,[8,6]);x.fillStyle=css(0x7a5a86);x.fillRect(60,78,46,42);stitch([[60,78],[106,78],[106,120],[60,120],[60,78]],3,[7,6]);
-  /* rope: only shade and light are painted, so it works on any color */
-  x.save();x.beginPath();x.rect(0,200,n,32);x.clip();x.lineCap='butt';const strand=(a,o,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.moveTo(a+o,238);x.bezierCurveTo(a+o+6,220,a+o+40,214,a+o+48,194);x.stroke()};
-  for(let i=-2;i<11;i++){const a=i*n/10;for(const w of[26,20,14,9])strand(a,-w*.42,w,'rgba(172,112,72,.13)');strand(a,0,3.6,'rgba(112,68,52,.62)');for(const w of[15,8])strand(a,19,w,'rgba(255,253,240,.26)')}x.restore();
-  /* stitched edge: for the brim and the cape */
-  x.fillStyle=css(HAT_D);x.fillRect(0,280,n,8);stitch([[0,269],[n,269]],4.2,[13,10]);
+  const trim=(q,w,c=TRIM)=>{x.lineWidth=w;x.strokeStyle=css(c);x.lineJoin='round';x.lineCap='butt';x.beginPath();x.moveTo(...q[0]);for(let i=1;i<q.length;i+=2)x.quadraticCurveTo(...q[i],...q[i+1]);x.stroke()};
+  trim([[246,0],[238,110],[217,202]],5.5);trim([[269,0],[280,100],[309,202]],5.5);x.fillStyle=css(TRIM);x.fillRect(0,187,217,8);x.fillRect(308,187,204,8);
+  for(const y of[34,82]){x.fillStyle=css(0xf6c877);x.beginPath();x.arc(283+y*.11,y,6,0,TAU);x.fill()}
+  /* pocket on the side */
+  x.strokeStyle=css(COAT_D);x.lineWidth=5;x.strokeRect(352,86,52,44);x.fillStyle=css(COAT_D);x.fillRect(352,86,52,13);
+  /* scarf: a few soft folds */
+  x.save();x.beginPath();x.rect(0,200,n,32);x.clip();const fold=(k,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();for(let i=0;i<=64;i++){const t=i/64*TAU;x.lineTo(i*8,206+k*9+Math.sin(t*2+k*2.2)*3.6+Math.sin(t+k)*2)}x.stroke()};for(const k of[0,1,2]){fold(k+.35,8,'rgba(178,128,86,.16)');fold(k,2.6,'rgba(140,94,68,.42)')}x.restore();
+  /* trimmed edge: for the brim and the cape */
+  x.fillStyle=css(TRIM);x.fillRect(0,277,n,7);x.fillStyle=css(HAT_D);x.fillRect(0,284,n,4);
   /* faces */
   for(const b of[0,1]){x.save();x.beginPath();x.rect(b*256,288,256,224);x.clip();x.translate(b*256+128,288);const Y=h=>(1.45-h)/.5*224,X=m=>m/.31*128;
     x.fillStyle=css(SKIN);x.fillRect(-128,0,256,224);
@@ -611,7 +609,7 @@ function witch(){
   /* coat: wide hem, open in front */
   const hem=a=>1+Math.sin(a*3+.6)*.035;
   const coat=clay().loft(10,[{y:.205,r:.365,rz:.305,k:hem,v:.3885,c:COAT_D},{y:.31,r:.338,rz:.280,k:hem,v:.320,c:COAT},{y:.80,r:.200,rz:.178,v:.002}],{wrap:true,turn:Math.PI});
-  /* a short ragged cape over the shoulders, and a thick rope scarf on top of it */
+  /* a short ragged cape over the shoulders, and a thick scarf on top of it */
   const rag=(a,i)=>[i%2?.93:1.07,(i%2?.052:-.030)+Math.sin(a*2+.8)*.012];
   coat.add(clay().loft(10,[{y:.735,r:.345,rz:.300,k:rag,v:.5605,c:CAPE_D},{y:.80,r:.300,rz:.262,k:(a,i)=>i%2?.96:1.04,v:.512,c:CAPE},{y:1.0,r:.165,rz:.155,v:.456,c:0x8d5069}],{wrap:true,turn:Math.PI}),new THREE.Matrix4());
   coat.add(clay().loft(9,[{y:.885,r:.205,rz:.195,v:.3955,c:SCARF_D},{y:.950,r:.290,rz:.268,k:a=>1+Math.sin(a*2+1)*.04,v:.4205,c:SCARF},{y:1.030,r:.215,rz:.200,v:.4485,c:0xfff3d6}],{wrap:true,turn:Math.PI}),new THREE.Matrix4());
@@ -630,7 +628,7 @@ function witch(){
   /* hat: brim lifts in front and droops at the sides, the top flops over to one side */
   const brim=a=>{const c=Math.cos(a),s=Math.sin(a);return[lerp(1,.80,Math.max(0,c))*(1-.07*Math.max(0,-c)),.115*Math.pow(Math.max(0,c),1.3)-.10*s*s-.02*Math.max(0,-c)+.012*Math.sin(a*3+1)]},half=a=>{const q=brim(a);return[lerp(1,q[0],.45),q[1]*.42]};
   const B=clay().loft(14,[{y:-.055,r:.605,k:brim,v:.5605,c:0x57467a},{y:.01,r:.455,k:half,v:.505,c:0x66548e},{y:.075,r:.325,v:.456,c:0x57467a}],{wrap:true,turn:Math.PI});
-  const crown=plain(clay().loft(8,[{y:.13,r:.312,c:HAT_D},{y:.29,r:.245,z:-.015,x:.01,c:HAT},{y:.45,r:.165,z:-.04,x:.02,c:0x5a4a7a}])),band=clay().loft(8,[{y:.060,r:.356,v:.3955,c:ROPE},{y:.172,r:.312,v:.4485,c:0xf6d197}],{wrap:true});
+  const crown=plain(clay().loft(8,[{y:.13,r:.312,c:HAT_D},{y:.29,r:.245,z:-.015,x:.01,c:HAT},{y:.45,r:.165,z:-.04,x:.02,c:0x5a4a7a}])),band=plain(clay().loft(8,[{y:.060,r:.356,c:BAND_D},{y:.172,r:.312,c:BAND}]));
   const top=plain(clay().loft(8,[{y:-.004,r:.168,c:0x5a4a7a},{y:.12,r:.118,x:-.09,z:-.02,tz:.75,c:HAT},{y:.120,r:.088,x:-.32,z:-.045,tz:1.55,c:0x66548e},{y:-.12,r:.0,x:-.59,z:-.07,c:0x7a66a6}]));
   w.tip=group(.02,.445,-.04,M(top));
   const at=(o,m)=>clay().add(o,m),hatAt=new THREE.Matrix4().compose(new THREE.Vector3(0,1.325,-.02),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.20,0,.09)),new THREE.Vector3(1,1,1)),down=new THREE.Matrix4().makeTranslation(0,-.98,0);
@@ -639,48 +637,40 @@ function witch(){
   w.up=group(0,0,0,M(coat),...w.arms,w.head);w.root=group(0,0,0,w.up,...w.legs);
   let next=2,shut=0;w.blink=dt=>{next-=dt;if(next<0){shut=.13;next=1.6+Math.random()*3.4}shut-=dt;skin.uniforms.uShift.value=shut>0?.5:0};
   return w}
-/* ---- demons: dark handmade bodies with something glowing inside. Each has one light of its own, in its eyes, its seams and its sunny edge ----
+/* ---- demons: dark bodies with something glowing inside. Each has one light of its own, in its eyes, its markings and its sunny edge ----
    Sizes match what the game expects, so reach, tapping and labels are unchanged */
 const css=(q,a=1)=>`rgba(${hex(q).map(v=>Math.round(v*255)).join()},${a})`;
-/* a painted sheet: P is cloth and bark, L is what glows. Bare parts point at an empty corner */
+/* a painted sheet: P is the surface, L is what glows. Bare parts point at an empty corner */
 const sheet=draw=>{const n=512,h=256,mk=()=>{const c=document.createElement('canvas');c.width=n;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.lineCap=x.lineJoin='round';return x},P=mk(),L=mk();draw(P,L);
   const d=new Uint8Array(n*n*4);[P,L].forEach((x,k)=>{x.clearRect(490,240,22,16);const im=x.getImageData(0,0,n,h).data,o=k*n*h*4;for(let i=0;i<im.length;i+=4){const a=im[i+3]/255;d[o+i]=im[i]*a;d[o+i+1]=im[i+1]*a;d[o+i+2]=im[i+2]*a;d[o+i+3]=im[i+3]}});return dataTex(d,n,{wrap:false,sharp:4})};
 const blank=o=>{for(let i=0;i<o.g.length;i++){o.u[i*2]=.984;o.u[i*2+1]=.488}return o},ID=new THREE.Matrix4(),join=(...a)=>a.reduce((o,q)=>o.add(q,ID),clay());
-const line=(x,q,w,c,dash)=>{x.save();if(dash)x.setLineDash(dash);x.lineWidth=w;x.strokeStyle=c;x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();x.restore()};
+const line=(x,q,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
 const fill=(x,q,c)=>{x.fillStyle=c;x.beginPath();q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
 const disc=(x,a,b,r,c,q=1,t=0)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,r*q,t,0,TAU);x.fill()};
-/* light spilling onto the cloth around a glowing part */
+/* light spilling onto the surface around a glowing part */
 const spill=(x,a,b,r,c,k=.8)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,css(c,k));g.addColorStop(.45,css(c,k*.45));g.addColorStop(1,css(c,0));x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)};
-/* cross stitches along a line */
-const sew=(x,q,step,len,w,c)=>{for(let i=0;i<q.length-1;i++){const[a,b]=q[i],[d,e]=q[i+1],L=Math.hypot(d-a,e-b),n=Math.max(1,Math.round(L/step)),nx=-(e-b)/L,ny=(d-a)/L;for(let k=0;k<n;k++){const t=(k+.5)/n,X=lerp(a,d,t),Y=lerp(b,e,t),s=jit(.35);line(x,[[X-nx*len+ny*s*len,Y-ny*len-nx*s*len],[X+nx*len-ny*s*len,Y+ny*len+nx*s*len]],w,c)}}};
 /* a jagged grin: teeth from above and below */
 const grin=(x0,x1,y,amp,n,thick,bend=0)=>{const T=[],B=[];for(let i=0;i<=n;i++){const t=i/n,e=Math.sin(t*Math.PI),x=lerp(x0,x1,t),Y=y+bend*(1-e)*-1,s=i%2?1:-1;T.push([x,Y+s*amp*(.45+.55*e)-thick*e*.5]);B.push([x,Y+s*amp*(.45+.55*e)+thick*e*.5+.5])}return[...T,...B.reverse()]};
-/* cloth wrapped round and round, a little loose */
-const wraps=(x,x0,y0,x1,y1,step,c,edge)=>{for(let y=y0,i=0;y<y1;y+=step,i++){const a=jit(2.5),b=jit(2.5);fill(x,[[x0,y+a],[x1,y+b],[x1,y+step*.86+a],[x0,y+step*.86+b]],i%2?css(c):css(mixc(c,0x2a1c28,.14)));line(x,[[x0,y+step*.9+b],[x1,y+step*.9+a]],1.6,css(edge,.8))}};
 const zag=(k,up=.05,out=.06)=>(a,i)=>[i%2?1-out:1+out,(i%2?up:-up*.6)+Math.sin(a*k)*up*.3];
 
 const DEMON={
-/* a stitched-up toy that something moved into */
+/* a small prowling spirit */
 imp(M,S){
-  const C=0x743049,D=0x41203a,K=0x261322,H=0xff2766,HC=0xffe3ea,RED=0xd4384c,TH=0xd9c2a4;
+  const C=0x743049,D=0x41203a,K=0x261322,H=0xff2766,HC=0xffe3ea,TIP=0xe23a5c;
   S(H,[.36,.10,.20,.55],(p,l)=>{
-    /* head, 0-128: one eye still looks out, the other is a button */
-    spill(p,212,56,54,H,.8);spill(p,256,98,60,H,.6);disc(p,212,56,28,css(K));disc(l,212,56,22,css(H));disc(l,210,53,12.5,css(HC),.92);
-    disc(p,300,57,23,css(K));disc(p,300,57,18.5,css(0x5d4258));disc(p,300,57,14.5,css(K));line(p,[[292,49],[308,65]],3.8,css(TRIM));line(p,[[308,48],[293,66]],3.8,css(TRIM));
-    const g=grin(192,322,100,12,9,13,5);p.lineWidth=6;p.strokeStyle=css(K);fill(p,g,css(K));p.stroke();fill(l,g,css(H));fill(l,grin(222,292,100,10,5,4,1),css(HC,.85));
-    /* a split over the top of the head, sewn shut. It doesn't quite hold */
-    const s=[[262,42],[270,26],[266,12],[272,0]];line(p,s,9,css(K));line(l,s,5,css(H));sew(p,s,10,10,3.4,css(TH));line(p,[[100,4],[108,40],[96,84],[104,126]],2.4,css(K,.55));line(p,[[412,4],[404,40],[416,84],[408,126]],2.4,css(K,.55));
-    /* back, 128-216: spine seam in the middle, a patch on the haunch */
-    line(p,[[256,128],[256,216]],3,css(K,.7));sew(p,[[256,132],[256,214]],14,9,3.2,css(TH));fill(p,[[322,166],[366,160],[372,202],[328,208]],css(0x96455c));line(p,[[322,166],[366,160],[372,202],[328,208],[322,166]],2.8,css(TH),[6,5]);
-    /* one front paw and one back paw are bandaged, 220-240 */
-    wraps(p,0,224,256,238,5.4,0xb39a95,0x6b4a55)});
+    /* head, 0-128: sly glowing eyes under heavy lids, a jagged grin */
+    spill(p,256,98,60,H,.6);for(const o of[-1,1]){const X=256+o*45;spill(p,X,58,52,H,.75);for(const x of[p,l]){x.save();x.beginPath();x.moveTo(X-o*34,51);x.lineTo(X+o*34,33);x.lineTo(X+o*34,100);x.lineTo(X-o*34,100);x.closePath();x.clip()}
+      disc(p,X,58,27,css(K));disc(l,X,58,21,css(H));disc(l,X-o*2,60,11.5,css(HC));p.restore();l.restore();line(p,[[X-o*30,53],[X+o*28,37]],6,css(K))}
+    const g=grin(192,320,100,12,9,13,5);p.lineWidth=6;p.strokeStyle=css(K);fill(p,g,css(K));p.stroke();fill(l,g,css(H));fill(l,grin(222,290,100,10,5,4,1),css(HC,.85));
+    /* glowing spots run from its brow down its back, 128-216 */
+    for(const[y,q]of[[27,4.5],[13,6.5],[139,6.5],[156,8.5],[174,8],[191,6]]){spill(p,256,y,q*3.2,H,.7);disc(p,256,y,q+3,css(K));disc(l,256,y,q,css(H));disc(l,256,y,q*.45,css(HC))}});
   const ears=[-1,1].map(s=>clay().tube(4,[[s*.160,.14,-.03,.112],[s*.275,.31,-.07,.118],[s*.350,.47,-.06,.074],[s*.450,.560,-.01,.042],[s*.500,.50,.05,0]],[mixc(H,C,.25),mixc(C,H,.35),D,K,K],{gl:[.75,.30,0,0],up:[s*.45,-.30,1]}));
   const head=clay().loft(10,[{y:-.245,r:.12,z:.02,v:.249,c:D},{y:-.14,r:.275,rz:.240,z:.01,v:.19,c:C},{y:.03,r:.345,rz:.290,v:.115},{y:.19,r:.255,rz:.225,z:-.01,v:.045},{y:.28,r:0,z:-.02,v:0}],{wrap:true,turn:Math.PI});
   const body=clay().tube(8,[[0,.37,-.37,0],[0,.385,-.25,.170],[0,.36,-.02,.185],[0,.41,.18,.130]],[D,C,C,C],{uv:[0,.42,1,.255],up:[0,-1,0]});
-  const scarf=blank(clay().loft(8,[{y:.375,r:.290,rz:.27,z:.16,tx:.30,k:zag(2,.06,.12),c:mixc(RED,0x7a1830,.45)},{y:.51,r:.135,z:.19,tx:.30,c:RED}]));
-  const leg=(s,z,b)=>{const o=clay().tube(4,b?[[s*.110,.38,z,.105],[s*.155,.16,z+.03,.060],[s*.160,.0,z+.10,.095]]:[[s*.100,.38,z,.080],[s*.130,.16,z+.02,.054],[s*.135,.0,z+.07,.088]],[C,D,K],{uv:[0,.420,.5,.476]});return(s>0)===!!b?o:blank(o)};
+  const ruff=blank(clay().loft(8,[{y:.375,r:.290,rz:.27,z:.16,tx:.30,k:zag(2,.06,.12),c:TIP,g:.35},{y:.51,r:.135,z:.19,tx:.30,c:C,g:0}]));
+  const leg=(s,z,b)=>blank(clay().tube(4,b?[[s*.110,.38,z,.105],[s*.155,.16,z+.03,.060],[s*.160,.0,z+.10,.095]]:[[s*.100,.38,z,.080],[s*.130,.16,z+.02,.054],[s*.135,.0,z+.07,.088]],[C,D,K]));
   const tail=blank(clay().tube(3,[[0,0,0,.055],[0,.10,-.15,.048],[0,.29,-.20,.038],[0,.44,-.12,.026],[0,.50,-.05,.085,.45],[0,.65,.03,0]],[C,D,D,K,mixc(K,H,.55),H],{gl:[0,0,0,0,.5,1]}));
-  const w={};w.head=group(0,.625,.255,M(join(head,blank(join(...ears)))));w.head.rotation.x=-.18;w.tail=group(0,.42,-.29,M(tail));w.up=group(0,0,0,M(join(body,scarf)),w.head,w.tail);
+  const w={};w.head=group(0,.625,.255,M(join(head,blank(join(...ears)))));w.head.rotation.x=-.18;w.tail=group(0,.42,-.29,M(tail));w.up=group(0,0,0,M(join(body,ruff)),w.head,w.tail);
   w.fore=group(0,.38,.15,M(join(leg(-1,0),leg(1,0))));w.hind=group(0,.38,-.20,M(join(leg(-1,0,1),leg(1,0,1))));for(const q of[w.fore,w.hind])q.children[0].position.y=-.38;
   w.all=[w.up,w.fore,w.hind];w.spot=[.34,.46];return w},
 
@@ -712,13 +702,13 @@ brute(M,S){
   w.arms=[-1,1].map(s=>group(s*.50,1.17,.04,M(arm(s))));w.up.add(...w.arms);w.legs=[-1,1].map(s=>group(0,.40,0,M(leg(s))));w.legs.forEach(l=>l.children[0].position.y=-.40);
   w.all=[w.up,...w.legs];w.spot=[.80,.74];return w},
 
-/* a jester puppet. The real demon is the little flame inside */
+/* a jester in a closed hood. The real demon is the little flame inside */
 hexer(M,S){
   const C=0x237577,D=0x15323f,K=0x0c1f29,H=0x5df0cf,HC=0xf3fffb,GO=0xe0b05a;
   S(H,[.30,.85,.74,.85],(p,l)=>{
-    /* hood, 0-104: seam in the middle, eyes cut like stars */
-    fill(p,[[0,0],[256,0],[256,104],[0,104]],css(C));fill(p,[[256,0],[512,0],[512,104],[256,104]],css(D));for(const x of[256,0,512]){line(p,[[x,0],[x,104]],7,css(K));sew(p,[[x,4],[x,102]],11,8,3.2,css(GO))}
-    line(l,[[256,6],[256,96]],2.4,css(H));for(const s of[-1,1]){const x=256+s*46,y=56,star=(r,q)=>[...Array(8)].map((_,i)=>{const a=i*TAU/8+.12*s;return[x+Math.sin(a)*(i%2?r*q:r),y-Math.cos(a)*(i%2?r*q:r)]});spill(p,x,y,34,H,.35);fill(p,star(23,.42),css(K));fill(l,star(16,.38),css(H))}
+    /* hood, 0-104: light leaks where the halves meet, eyes shaped like stars */
+    fill(p,[[0,0],[256,0],[256,104],[0,104]],css(C));fill(p,[[256,0],[512,0],[512,104],[256,104]],css(D));for(const x of[256,0,512]){line(p,[[x,0],[x,104]],9,css(K));line(l,[[x,3],[x,99]],3.4,css(H))}
+    for(const s of[-1,1]){const x=256+s*46,y=56,star=(r,q)=>[...Array(8)].map((_,i)=>{const a=i*TAU/8+.12*s;return[x+Math.sin(a)*(i%2?r*q:r),y-Math.cos(a)*(i%2?r*q:r)]});spill(p,x,y,34,H,.35);fill(p,star(23,.42),css(K));fill(l,star(16,.38),css(H))}
     line(p,[[214,84],[232,91],[250,88]],3,css(K));line(p,[[262,88],[280,91],[298,84]],3,css(K));
     /* robe, 104-200: big diamonds, a gold hem */
     p.save();p.beginPath();p.rect(0,104,512,96);p.clip();p.fillStyle=css(D);p.fillRect(0,104,512,96);const dw=512/8,dh=30;for(let i=0;i<=8;i++)for(let j=0;j<4;j++){const x=i*dw,y=107+j*dh;fill(p,[[x,y-dh/2],[x+dw/2,y],[x,y+dh/2],[x-dw/2,y]],css(C))}
@@ -742,22 +732,17 @@ hexer(M,S){
 
 /* the lord of the old paving */
 boss(M,S){
-  const C=0x4b2745,D=0x2a162d,K=0x170c1c,B=0xefe2c8,BD=0xa58d78,H=0xff6d1f,HC=0xffd796,W=0x9c877f,TH=0xcdb69a;
+  const C=0x4b2745,D=0x2a162d,K=0x170c1c,B=0xefe2c8,BD=0xa58d78,H=0xff6d1f,HC=0xffd796;
   S(H,[.30,.10,.10,.5],(p,l)=>{
-    /* robe, 0-120: patched, burnt through near the hem */
+    /* robe, 0-120: burnt through near the hem */
     for(let i=0;i<26;i++)line(p,[[i*20+jit(6),0],[i*20+jit(8),60],[i*20+jit(12),120]],3+R()*4,css(i%2?D:0x5d3353,.5));
     /* rips that run up from the hem, burning inside */
     for(const[x,h,t]of[[40,58,4],[132,84,-6],[214,50,5],[290,92,3],[378,60,-5],[462,80,6]]){spill(p,x,118-h*.35,h*.72,H,.62);const q=[[-11,122],[-8,122-h*.35],[-12,122-h*.45],[t-2,122-h],[7,122-h*.55],[4,122-h*.4],[13,122]].map(([a,b])=>[x+a,b]);p.lineWidth=5;p.strokeStyle=css(K);fill(p,q,css(K));p.stroke();fill(l,q,css(H));fill(l,q.map(([a,b])=>[lerp(x,a,.45),lerp(122,b,.62)]),css(HC))}
-    for(const[x,y]of[[196,26],[326,20],[70,24]]){fill(p,[[x,y],[x+34,y-5],[x+38,y+28],[x+3,y+33]],css(0x643a55));line(p,[[x,y],[x+34,y-5],[x+38,y+28],[x+3,y+33],[x,y]],2.8,css(TH),[6,5])}
-    /* cape edge, 122-160 */
-    fill(p,[[0,150],[512,150],[512,160],[0,160]],css(K));sew(p,[[0,141],[512,141]],17,5,3.4,css(TH));
-    /* wrapped arms and neck, 164-200, light between the turns */
-    fill(l,[[0,164],[256,164],[256,200],[0,200]],css(H));wraps(p,0,163,256,201,7.2,W,K);l.save();l.globalCompositeOperation='destination-out';for(let y=163;y<201;y+=7.2)l.fillRect(0,y-1.2,256,6.6);l.restore();
-    /* mask, 0-... on its own strip 202-240, x 0-256 */
-    });
+    /* cape edge, 122-160: still smouldering */
+    fill(p,[[0,150],[512,150],[512,160],[0,160]],css(K));for(let i=0;i<43;i++)line(l,[[i*12,156+jit(1.6)],[i*12+6,155+jit(2.4)],[i*12+13,156+jit(1.6)]],1.6+R()*2.6,css(R()<.3?HC:H))});
   const robe=clay().loft(10,[{y:.05,r:.93,rz:.86,k:zag(3,.09,.06),v:.234,c:D},{y:.72,r:.62,rz:.58,k:(a,i)=>i%2?.93:1.05,v:.115,c:C},{y:1.62,r:.36,rz:.33,v:.002,c:C}],{wrap:true,turn:Math.PI});
   const cape=clay().loft(10,[{y:1.20,r:.83,rz:.72,k:zag(2,.15,.08),v:.3120,c:K},{y:1.62,r:.64,rz:.55,k:(a,i)=>i%2?.94:1.06,v:.262,c:0x3b2140},{y:1.93,r:.22,rz:.22,z:.03,v:.240,c:0x5a3355}],{wrap:true,turn:Math.PI});
-  const neck=clay().tube(6,[[0,1.86,.03,.155],[0,2.12,.13,.120]],[W,W],{uv:[0,.322,.5,.375]});
+  const neck=blank(clay().tube(6,[[0,1.86,.03,.155],[0,2.12,.13,.120]],[0x5a4552,BD]));
   const w={};
   /* mask: broad brow, narrow chin, horns that grow out of it like a crescent moon */
   const face=blank(clay().loft(8,[{y:-.34,r:.045,rz:.05,z:.24,c:BD},{y:-.20,r:.125,rz:.12,z:.19,c:B},{y:.02,r:.255,rz:.21,z:.08},{y:.20,r:.285,rz:.24,z:.0},{y:.34,r:.15,rz:.15,z:-.07,c:0xf6ead2},{y:.38,r:0,z:-.09}]));
@@ -769,7 +754,7 @@ boss(M,S){
   w.head=group(0,2.17,.12,M(join(face,horn(-1),horn(1))));w.head.rotation.x=-.05;w.head.scale.setScalar(1.08);
   /* a stolen lantern hangs from one horn */
   w.lamp=group(.715,.53,-.05,M(blank(join(clay().loft(3,[{y:0,r:.010,c:K},{y:-.24,r:.010}]),clay().loft(4,[{y:-.24,r:.03,c:K},{y:-.30,r:.115,c:0x6b4a44},{y:-.31,r:.075,cut:1,c:0xffcf6a,g:1},{y:-.49,r:.085,c:H},{y:-.49,r:.105,cut:1,c:0x6b4a44,g:0},{y:-.54,r:.09,c:K}])))));w.head.add(w.lamp);
-  const arm=s=>join(clay().tube(5,[[s*.10,-.06,0,.11],[s*.40,-.34,.06,.120],[s*.40,-.80,.30,.100]],[W,W,BD],{uv:[0,.322,.5,.386],up:[0,0,1]}),...[-1,0,1].map(k=>blank(clay().tube(3,[[s*.40+k*.085,-.76,.30,.066],[s*.38+k*.15,-1.14,.47+(k?0:.06),0]],[BD,B]))));
+  const arm=s=>join(blank(clay().tube(5,[[s*.10,-.06,0,.085],[s*.40,-.34,.06,.118],[s*.41,-.57,.17,.066],[s*.40,-.80,.30,.108]],[0x5a4552,B,BD,B],{up:[0,0,1]})),...[-1,0,1].map(k=>blank(clay().tube(3,[[s*.40+k*.085,-.76,.30,.066],[s*.38+k*.15,-1.14,.47+(k?0:.06),0]],[BD,B]))));
   w.arms=[-1,1].map(s=>group(s*.40,1.52,.05,M(arm(s))));
   w.tail=group(0,.34,-.60,M(blank(join(clay().tube(4,[[0,.06,.05,.17],[.22,-.10,-.26,.150],[.72,-.16,-.30,.120],[1.08,-.06,.10,.085],[1.10,.14,.52,.055],[.96,.36,.78,0]],[D,D,K,mixc(K,C,.5),BD,B]),...[[.50,-.04,-.33],[.92,.02,-.12],[1.12,.12,.28]].map(([x,y,q],i)=>clay().tube(3,[[x,y,q,.07],[x+.05,y+.22,q-.04,0]],[BD,B]))))));
   w.up=group(0,0,0,M(join(cape,neck)),w.head,...w.arms);w.all=[w.up,group(0,0,0,M(robe)),w.tail];w.spot=[1.12,1.04];return w}};
@@ -1311,20 +1296,17 @@ function drawPad(dt){
   for(let n=Math.ceil(dt/(1/240)),h=dt/n,i=0;i<n;i++){step(kX,tkx,1100,40,h);step(kY,tky,1100,40,h);step(rimS,trim,650,12,h);step(sqS,tsq,900,18,h)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
   const on=pad.id!==null,fast=pad.mode==='sprint'&&on,t=fast?1:pad.ten,A=on?1:.88;
-  /* a round of coat cloth. The whole edge, stitches too, bulges where you push */
+  /* the whole pad bulges where you push */
   const rim=q=>{ctx.beginPath();for(let i=0;i<72;i++){const a=i/72*Math.PI*2;let da=a-ang;da=Math.atan2(Math.sin(da),Math.cos(da));const r=R+q+rimS.p*Math.exp(-(da*da)/(2*.5*.5));ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.closePath()};
   ctx.globalAlpha=A;rim(0);ctx.fillStyle='rgba(68,52,97,.66)';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=8+pad.ten*2;ctx.stroke();
   ctx.globalAlpha=A*(fast?.6:1);ctx.strokeStyle=`rgb(${190+65*t|0},${170+12*t|0},${240-155*t|0})`;ctx.lineWidth=3.5+pad.ten*2;ctx.stroke();
-  ctx.globalAlpha=A*.9;rim(-9);ctx.setLineDash([7,6]);ctx.lineWidth=1.8;ctx.strokeStyle='#eeb062';ctx.stroke();ctx.setLineDash([]);
-  if(pad.rip>0){pad.rip-=dt/.35;if(pad.rip>0){ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,R+(1-pad.rip)*R*.75,0,Math.PI*2);ctx.strokeStyle=`rgba(255,182,85,${pad.rip})`;ctx.lineWidth=5*pad.rip;ctx.stroke()}}
-  /* the button */
-  const ka=Math.atan2(kY.p,kX.p),sq=sqS.p,h=kr*.2;
+    if(pad.rip>0){pad.rip-=dt/.35;if(pad.rip>0){ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,R+(1-pad.rip)*R*.75,0,Math.PI*2);ctx.strokeStyle=`rgba(255,182,85,${pad.rip})`;ctx.lineWidth=5*pad.rip;ctx.stroke()}}
+  /* the knob */
+  const ka=Math.atan2(kY.p,kX.p),sq=sqS.p;
   ctx.save();ctx.translate(cx+kX.p,cy+kY.p);ctx.globalAlpha=A*.4;ctx.fillStyle='#1d142c';ctx.beginPath();ctx.arc(0,4,kr+2,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=A;ctx.rotate(ka);ctx.scale(sq,1+(1-sq)*.6);ctx.rotate(-ka);
   ctx.beginPath();ctx.arc(0,0,kr,0,Math.PI*2);ctx.fillStyle=fast?'#ffb655':'#fbe8c8';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();
-  ctx.beginPath();ctx.arc(0,0,kr*.74,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle=fast?'#d98d30':'#dfc398';ctx.stroke();
-  ctx.lineCap='round';ctx.lineWidth=2.8;ctx.strokeStyle=fast?'#9a5a2a':'#9a6a86';ctx.beginPath();ctx.moveTo(-h,-h);ctx.lineTo(h,h);ctx.moveTo(h,-h);ctx.lineTo(-h,h);ctx.stroke();
-  ctx.fillStyle='#4c3147';for(const[x,y]of[[-h,-h],[h,-h],[h,h],[-h,h]]){ctx.beginPath();ctx.arc(x,y,2.7,0,Math.PI*2);ctx.fill()}
+  ctx.beginPath();ctx.arc(0,0,kr*.70,0,Math.PI*2);ctx.fillStyle=fast?'#ffc678':'#fff5e0';ctx.fill();
   ctx.restore();ctx.globalAlpha=1;ctx.lineCap='butt';
 }
 
@@ -1424,11 +1406,11 @@ function stunStep(d,dt){
 /* companion button, soot count and the list of bound demons */
 const book=$('book');
 /* each demon's face, for the companion button and the grimoire */
-const FACE={imp:'<path fill="#41203a" d="M7 12 2 3l9 5ZM25 12l5-9-9 5Z"/><circle cx="16" cy="18" r="11.5" fill="#743049"/><circle cx="11.3" cy="17" r="4" fill="#ff2766"/><circle cx="10.8" cy="16.4" r="1.9" fill="#ffe3ea"/><circle cx="21" cy="17" r="3.6" fill="#261322"/><path stroke="#f2aa4e" stroke-width="1.3" d="m19.5 15.5 3 3m0-3-3 3"/><path fill="none" stroke="#ff2766" stroke-width="2" d="m9 23 2.3 2 2.3-2 2.4 2 2.4-2 2.3 2 2.3-2"/>',
+const FACE={imp:'<path fill="#41203a" d="M7 12 2 3l9 5ZM25 12l5-9-9 5Z"/><circle cx="16" cy="18" r="11.5" fill="#743049"/><path fill="#ff2766" d="m7.5 13.5 7 3.5a3.6 3.6 0 1 1-7-3.5ZM24.5 13.5l-7 3.5a3.6 3.6 0 1 0 7-3.5Z"/><circle cx="10.9" cy="17.7" r="1.5" fill="#ffe3ea"/><circle cx="21.1" cy="17.7" r="1.5" fill="#ffe3ea"/><path fill="none" stroke="#ff2766" stroke-width="2" d="m9 23 2.3 2 2.3-2 2.4 2 2.4-2 2.3 2 2.3-2"/>',
 brute:'<path fill="#694a42" d="M6 9 26 9 27 28 5 28Z"/><path fill="#91a24e" d="M4 6 10 3l6 2 6-3 6 4-2 6-5-2-5 3-5-3-5 2Z"/><path fill="#ffa726" d="m8 14 6 3-1 2.5-4-.5ZM24 14l-6 3 1 2.5 4-.5Z"/><path fill="none" stroke="#ffa726" stroke-width="2.2" d="m8 23 2.7 2 2.6-2 2.7 2 2.7-2 2.6 2 2.7-2"/>',
-hexer:'<path fill="#237577" d="M16 6C10 1 4 4 2 13c3-3 5-3 5-3v9a9 9 0 0 0 9 9Z"/><path fill="#15323f" d="M16 6c6-5 12-2 14 7-3-3-5-3-5-3v9a9 9 0 0 1-9 9Z"/><circle cx="2.6" cy="13.5" r="1.8" fill="#e0b05a"/><circle cx="29.4" cy="13.5" r="1.8" fill="#e0b05a"/><path stroke="#e0b05a" stroke-width="1.4" stroke-dasharray="1.6 1.8" d="M16 6v22"/><path fill="#5df0cf" d="m11.5 13 1.1 3.4 3 1.1-3 1.1-1.1 3.4-1.1-3.4-3-1.1 3-1.1ZM20.5 13l1.1 3.4 3 1.1-3 1.1-1.1 3.4-1.1-3.4-3-1.1 3-1.1Z"/>',
+hexer:'<path fill="#237577" d="M16 6C10 1 4 4 2 13c3-3 5-3 5-3v9a9 9 0 0 0 9 9Z"/><path fill="#15323f" d="M16 6c6-5 12-2 14 7-3-3-5-3-5-3v9a9 9 0 0 1-9 9Z"/><circle cx="2.6" cy="13.5" r="1.8" fill="#e0b05a"/><circle cx="29.4" cy="13.5" r="1.8" fill="#e0b05a"/><path stroke="#5df0cf" stroke-width="1.2" d="M16 7v20"/><path fill="#5df0cf" d="m11.5 13 1.1 3.4 3 1.1-3 1.1-1.1 3.4-1.1-3.4-3-1.1 3-1.1ZM20.5 13l1.1 3.4 3 1.1-3 1.1-1.1 3.4-1.1-3.4-3-1.1 3-1.1Z"/>',
 boss:'<path fill="none" stroke="#a58d78" stroke-width="3.4" stroke-linecap="round" d="M10 12C4 12 2 8 4 3M22 12c6 0 8-4 6-9"/><path fill="#efe2c8" d="M8 12c0-7 16-7 16 0 0 5-3 7-5 13-1 4-5 4-6 0-2-6-5-8-5-13Z"/><path fill="#170c1c" d="m9.5 12 5.5 4.5-4 1.5ZM22.5 12 17 16.5l4 1.5Z"/><path fill="#ff6d1f" d="m10.6 13.6 3 2.5-2 .7ZM21.4 13.6l-3 2.5 2 .7Z"/>'};
-const badge=k=>k?`<svg viewBox="0 0 32 32" aria-hidden="true">${FACE[k]}</svg>`:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2c2142" stroke="#8d7ab8" stroke-width="2" stroke-dasharray="4 3.85"/></svg>';
+const badge=k=>k?`<svg viewBox="0 0 32 32" aria-hidden="true">${FACE[k]}</svg>`:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2c2142" stroke="#6f5f95" stroke-width="2"/></svg>';
 function paintBook(){
   $('petf').innerHTML=badge(pet&&pet.kind);$('pet').classList.toggle('none',!pet);
   $('soot').textContent=sv.soot;$('petn').textContent=pet?pet.k.n:'No demon';
