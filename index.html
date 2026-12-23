@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Witch movement prototype</title>
-<meta name="claude:search" content="A mobile movement and combat prototype for a spooky-cute witch game. Walk, sprint and dodge-roll a little witch around a moonlit graveyard with a thumbstick, tap a demon to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. Stun a demon to bind it as a companion or exorcise it for soot. Demons use clearly marked lunges, slams and energy bursts. Includes tuning sliders. Similar to an isometric action RPG or boss fight test.">
+<meta name="claude:search" content="A mobile movement and combat prototype for a spooky-cute witch game. Walk, sprint and dodge-roll a little witch around a moonlit graveyard with a thumbstick, tap a demon to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. Stun a demon, then draw a circle to bind it as a companion or slash to exorcise it for soot. Demons use clearly marked lunges, slams and energy bursts. Includes tuning sliders. Similar to an isometric action RPG or boss fight test.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -52,10 +52,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #pet{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 122px);width:min(46vw,210px);height:44px;border:0;border-radius:12px;background:#0f0b1acc;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:600;font-size:14px}
 #petb{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--sup)}#petc{color:var(--ac)}
 #sootp{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);background:#0f0b1acc;border-radius:999px;padding:5px 14px;pointer-events:none}#sootp b{color:var(--ac)}
-#choice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);display:flex;gap:10px}
-#choice[hidden]{display:none}#choice button{width:140px;min-height:60px;border:0;border-radius:16px;font-weight:600;font-size:17px;line-height:1.2;background:var(--sup);color:#140e24;box-shadow:0 6px 24px #0008}
-#choice button small{display:block;font-size:13px;font-weight:400}#choice #exo{background:var(--ac);color:#2a1606}#choice button:disabled{background:#3a3350;color:#b9aedb}
-@media(orientation:landscape){#choice{bottom:calc(env(safe-area-inset-bottom) + 24px)}}
 #book{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 176px);width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 190px);overflow:auto;background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 10px 40px #0008}
 @media(max-height:500px){#book{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 236px);max-height:calc(100vh - 24px)}}
 #book h2{margin:0 0 4px;font-size:18px;font-weight:600}#book p{margin:0;font-size:14px;opacity:.85}
@@ -65,7 +61,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 </style>
 <button id="pet" aria-expanded="false" aria-controls="book"><span id="petn">No demon</span><span id="petc"></span><i id="petb"></i></button>
 <div id="sootp">Soot <b id="soot">0</b></div>
-<div id="choice" hidden><button id="bind"><span id="bindt">Bind</span><small id="binds">Keep it</small></button><button id="exo">Exorcise<small id="exot"></small></button></div>
 <div id="book" hidden><h2>Your demons</h2><div id="list"></div><button id="bdone">Done</button></div>
 <style>
 #panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 10px 40px #0008}
@@ -505,6 +500,46 @@ function combat(dt){
   ring.visible=!!target;if(target){const r=target.r*1.35+Math.sin(now2*5)*.03;ring.position.x=target.g.position.x;ring.position.z=target.g.position.z;ring.scale.set(r,1,r)}
 }
 
+/* rites on a stunned demon: slash to exorcise, circle to bind.
+   In a fight only strokes that start by the demon count, so spells still work; otherwise draw anywhere */
+const trails=[],cuts=[];
+function span(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[c-a,d-b,(a+c)/2,(b+d)/2]}
+function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));return{x,y,gx,gy,R:Math.hypot(ex-gx,ey-gy)}}
+function riteAt(x,y){const d=stunned();if(!d)return null;if(!target&&!demons.some(o=>o.mad&&!o.dead&&!o.stun))return d;
+  const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+46?d:null}
+function readRite(p){
+  const[w,h,mx,my]=span(p),a=p[0],b=p[p.length-1],chord=Math.hypot(b[0]-a[0],b[1]-a[1]);let len=0,turn=0;
+  for(let i=1;i<p.length;i++){len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let t=Math.atan2(p[i][1]-my,p[i][0]-mx)-Math.atan2(p[i-1][1]-my,p[i-1][0]-mx);turn+=Math.atan2(Math.sin(t),Math.cos(t))}
+  if(chord>=55&&chord/len>.9)return'slash';
+  if(Math.abs(turn)>4.9&&Math.min(w,h)>=36&&Math.max(w,h)/Math.min(w,h)<2.8)return'circle';
+  return null}
+function finishRite(g){
+  const d=g.rite,k=readRite(g.pts),own=sv.bound.includes(d.kind);let ok=false;
+  if(d.stun&&!d.bye){
+    if(k==='slash'){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
+    else if(k==='circle'){if(own)say('That one is already in your grimoire. Slash it for soot.');else{ok=true;choose(true,d)}}
+    else say(own?'Slash straight through it.':'Slash straight through it, or draw a full circle.')}
+  trails.push({pts:g.pts,k:ok?k:'no',t:0})}
+const RITE={slash:'255,190,110',circle:'190,160,255',no:'150,140,170'};
+function drawTrail(p,c,al){if(p.length<2)return;ctx.lineCap=ctx.lineJoin='round';for(const[w,o]of[[16,.18],[8,.4],[3,1]]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=w===3?`rgba(255,250,255,${al})`:`rgba(${c},${o*al})`;ctx.stroke()}}
+function blade(x,y,a,L,w,al){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(-L,0);ctx.quadraticCurveTo(0,-w,L,0);ctx.quadraticCurveTo(0,w,-L,0);ctx.fill();ctx.restore()}
+function riteHud(dt){
+  const d=stunned();
+  if(d){const q=riteSpot(d),own=sv.bound.includes(d.kind),u=(now2*.7)%1.5,drawing=[...gest.values()].some(g=>g.rite&&g.pts.length>3);
+    ctx.save();
+    if(!drawing){ctx.fillStyle='#ffd9a0';const L=q.R*1.05,a=-.7;blade(q.x,q.y,a,L,6,.65);
+      if(u<1){const k=(u*2-1)*L;ctx.shadowColor='#ffb04a';ctx.shadowBlur=12;blade(q.x+Math.cos(a)*k,q.y+Math.sin(a)*k,a,14,4,Math.sin(u*Math.PI))}}
+    ctx.shadowBlur=0;
+    if(!own){ctx.beginPath();ctx.ellipse(q.gx,q.gy,q.R,q.R*.6,0,0,6.284);ctx.setLineDash([3,10]);ctx.lineDashOffset=-now2*22;ctx.lineCap='round';ctx.lineWidth=4;ctx.strokeStyle='#c4a8ff';ctx.shadowColor='#b79bff';ctx.shadowBlur=10;ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0}
+    ctx.font='600 14px Fredoka,sans-serif';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(12,8,22,.85)';
+    const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-(own?30:49),line=(t,c,yy)=>{ctx.strokeText(t,q.gx,yy);ctx.fillStyle=c;ctx.fillText(t,q.gx,yy)};
+    line('Slash for '+PERK[d.kind].soot+' soot','#ffd9a0',y);if(!own)line('Circle to bind','#d3c0ff',y+19);
+    ctx.restore()}
+  for(const g of gest.values())if(g.rite&&g.pts.length>1)drawTrail(g.pts,RITE[readRite(g.pts)||'no'],1);
+  for(let i=trails.length;i--;){const t=trails[i];t.t+=dt;if(t.t>.35){trails.splice(i,1);continue}drawTrail(t.pts,RITE[t.k],1-t.t/.35)}
+  for(let i=cuts.length;i--;){const c=cuts[i];c.t+=dt;if(c.t>.28){cuts.splice(i,1);continue}const k=1-c.t/.28;ctx.save();ctx.shadowColor='#ffb04a';ctx.shadowBlur=18;ctx.fillStyle='#fff6e6';blade(c.x,c.y,c.a,c.R*(1.1-.1*k),13*k,1);ctx.restore()}
+}
+
 /* right-hand gestures: tap a demon to lock on, swipe to cast */
 const V=new THREE.Vector3();
 function onScreen(x,y,z){V.set(x,y,z).project(cam);return[(V.x+1)/2*cw,(1-V.y)/2*ch]}
@@ -512,10 +547,12 @@ const wheel=()=>{const s=getComputedStyle($('safe'));return[cw-(parseFloat(s.pad
 let wh=[0,0];const placeWheel=()=>{wh=wheel()};placeWheel();addEventListener('resize',placeWheel);
 const inWheel=(x,y)=>Math.hypot(x-wh[0],y-wh[1])<74;
 const gest=new Map();
-gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;gest.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
+gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:performance.now(),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(g.rite){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);return}
   if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
-gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(!g||g.done||performance.now()-g.t>450||inWheel(g.x,g.y))return;
+gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
+  if(!g||g.done||performance.now()-g.t>450||inWheel(g.x,g.y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun)continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.5,p.z),[,top]=onScreen(p.x,d.k.h,p.z);
     const q=Math.hypot(e.clientX-x,e.clientY-y);if(q<Math.max(44,(y-top)*1.5)&&q<bd){bd=q;b=d}}
   if(b){if(dist2(b.g.position,P.position)>LEASH)say('Too far away to lock on.');else{target=b===target?null:b;tipEl.classList.add('gone')}}});
@@ -543,7 +580,7 @@ function drawCombat(dt){
     ctx.globalAlpha=ok?1:.35;ctx.fillStyle=SP[i].c;icon(i,x,y,11);ctx.globalAlpha=1;
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,24,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,cd/T['k'+i]));ctx.closePath();ctx.fillStyle='rgba(10,6,20,.6)';ctx.fill();
       if(cd>=1){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(cd),x,y+1)}}}
-  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud();
+  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);
 }
 
 /* ---------- pad drawing ---------- */
@@ -603,8 +640,8 @@ const SWAP=5,wisps=[],pets={};let pet=null;
 const wispM=new THREE.MeshBasicMaterial({color:0xdccbff});wispM.fog=false;
 const rune=new THREE.Mesh(ringG,flat(0xb79bff,.95));rune.position.y=.06;rune.visible=false;scene.add(rune);
 function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=null;d.later.length=0;d.slow=0;clearOf(d);
-  if(target===d)target=nearest(RANGE);say(sv.bound.includes(d.kind)?'Stunned! You already have this one, so exorcise it for soot.':'Stunned! Bind it, or exorcise it for soot.')}
-function choose(bind){const d=stunned();if(!d||(bind&&sv.bound.includes(d.kind)))return;
+  if(target===d)target=nearest(RANGE);}
+function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&sv.bound.includes(d.kind)))return;
   const p=d.g.position;
   if(bind){d.bye=.8;return}
   const n=8,each=PERK[d.kind].soot;for(let i=0;i<n;i++){const o=new THREE.Mesh(orbG,wispM);o.position.set(p.x,d.k.h*.5,p.z);scene.add(o);const a=i/n*6.283;
@@ -674,11 +711,9 @@ function paintBook(){
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k&&pet){if(sv.soot<SWAP)return;sv.soot-=SWAP}summon(k||null)});
 const showBook=v=>{book.hidden=!v;$('pet').setAttribute('aria-expanded',v);if(v){showPanel(false);paintBook()}};
 $('pet').addEventListener('click',()=>showBook(book.hidden));$('bdone').addEventListener('click',()=>showBook(false));
-$('bind').addEventListener('click',()=>choose(true));$('exo').addEventListener('click',()=>choose(false));
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB')choose(true);if(e.code==='KeyE')choose(false)});
-function petHud(){
-  const d=stunned(),c=$('choice');if(c.hidden!==!d)c.hidden=!d;
-  if(d){const h=sv.bound.includes(d.kind);$('bind').disabled=h;$('bindt').textContent=h?'Already bound':'Bind';$('binds').textContent=h?'In your grimoire':'Keep it';$('exot').textContent='+'+PERK[d.kind].soot+' soot'}
+function petHud(dt){
+  riteHud(dt);
   for(const q of demons)if(q.stun&&!q.bye){const[x,y]=onScreen(q.g.position.x,q.k.h*.85,q.g.position.z);ctx.fillStyle='#ffe28a';for(let i=0;i<3;i++){const a=now2*4+i*2.094;ctx.beginPath();ctx.arc(x+Math.cos(a)*20,y+Math.sin(a)*7,3.5,0,6.284);ctx.fill()}}
   const full=pet?PERK[pet.kind].cd*T.ccd:1;$('petb').style.width=(pet?100*(1-Math.min(1,pet.cd/full)):0)+'%';$('petc').textContent=pet?(pet.cd>0?Math.ceil(pet.cd)+'s':'Ready'):''}
 if(sv.active)summon(sv.active);paintBook();
