@@ -664,7 +664,7 @@ function stunStep(d,dt){
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;
   if(d.bye>0){d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
     rune.visible=true;rune.position.x=p.x;rune.position.z=p.z;rune.scale.set(2.6-2*u,1,2.6-2*u);
-    if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k))sv.bound.push(k);summon(k);say(d.k.n+' is bound! '+PERK[k].d+'.')}}
+    if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k))sv.bound.push(k);if(pet){keep();paintBook();say(d.k.n+' added to your grimoire.')}else{summon(k);say(d.k.n+' is bound! '+PERK[k].d+'.')}}}
   else if(dist2(p,P.position)>LEASH)reset(d)}
 /* companion button, soot count and the list of bound demons */
 const book=$('book');
