@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 const $=i=>document.getElementById(i);
 const D={R:64,pop:80,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:16,rest:20,rwait:2,dcost:20,tired:4.4,
-  swipe:28,auto:1,tele:1,edmg:1,regen:9,ad:3,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,auto:1,tele:1,edmg:1,cut:1,regen:9,ad:3,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 try{Object.assign(T,JSON.parse(localStorage.getItem('wm-tune2')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -333,17 +333,17 @@ function* rain(d,n,r,wind,gap,dmg){
 
 /* each demon: temperament (speed, how close it stands, rest between moves) and its own moves */
 const KINDS={
-  imp:{n:'Imp',hp:60,r:.4,h:1.25,spd:2.7,near:2.6,rest:.7,moves:[
+  imp:{n:'Imp',hp:60,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
     function*(d){yield* lunge(d,3.6,.65,10)},
     function*(d){yield* lunge(d,3.2,.65,10);yield* lunge(d,3.2,.45,10)}]},
-  brute:{n:'Brute',hp:120,r:.65,h:1.9,spd:1.4,near:2.2,rest:1.7,moves:[
+  brute:{n:'Brute',hp:120,r:.65,h:1.9,spd:1.4,cut:1.9,near:2.2,rest:1.7,moves:[
     function*(d){yield* slam(d,2.7,1.1,22)},
     function*(d){yield* lunge(d,3.4,.95,16);yield* slam(d,2.4,.8,20)}]},
-  hexer:{n:'Hexer',hp:50,r:.4,h:1.75,spd:1.9,near:6,keep:1,rest:1.3,moves:[
+  hexer:{n:'Hexer',hp:50,r:.4,h:1.75,spd:1.9,cut:2.6,near:6,keep:1,rest:1.3,moves:[
     function*(d){yield* fan(d,1,0,.7,10)},
     function*(d){yield* fan(d,3,.38,.9,10)},
     function*(d){yield* rain(d,2,1.5,1.1,.6,14)}]},
-  boss:{n:'Grave Lord',hp:340,r:.95,h:2.9,spd:1.7,near:4,rest:1.2,moves:[
+  boss:{n:'Grave Lord',hp:340,r:.95,h:2.9,spd:1.7,cut:3,near:4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.5,.9,20);yield* burst(d,8,0,.7,12);if(d.hp<d.max/2)yield* burst(d,8,.5,.55,12)},
     function*(d){yield* rain(d,d.hp<d.max/2?5:3,1.6,1.1,.5,16)},
     function*(d){yield* slam(d,3.6,1.2,24);yield* burst(d,12,0,.8,12)},
@@ -375,7 +375,7 @@ function body(kind){
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=null;d.slow=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=null;d.slow=0;d.sx=d.sz=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 const at=(f,r)=>[F.x*f+RT.x*r,F.z*f+RT.z*r];
 /* demons sharing a number join each other's fights; for testing, each one is on its own */
 spawn('imp',1,...at(8,0));spawn('brute',2,...at(14,6.5));spawn('hexer',3,...at(14,-6.5));spawn('boss',4,...at(27,0));
@@ -451,7 +451,12 @@ function combat(dt){
       else{
         const a=toMe(d);d.yaw=turn(d.yaw,a,1-Math.exp(-7*q));
         let v=gap>d.k.near+.3?1:(d.k.keep&&gap<d.k.near-1.5?-.8:0);
-        p.x+=Math.sin(a)*v*d.k.spd*q;p.z+=Math.cos(a)*v*d.k.spd*q;
+        /* cutting you off: read your sideways motion across the line between us and match it, up to its own top speed.
+           The read lags slightly and ignores dodge rolls, so a quick change of direction can still fool it */
+        if(!dg){const k=1-Math.exp(-7*q);d.sx+=(vel.x-d.sx)*k;d.sz+=(vel.z-d.sz)*k}
+        const top=d.k.cut*T.cut,side=top?Math.max(-top,Math.min(top,d.sx*Math.cos(a)-d.sz*Math.sin(a))):0;
+        if(top)v*=1-.4*Math.abs(side)/top;
+        p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
         if(d.wait<=0&&gap<d.k.near+2.2){let i=Math.floor(Math.random()*d.k.moves.length);if(i===d.last)i=(i+1)%d.k.moves.length;d.last=i;d.run=d.k.moves[i](d);d.wait=0}}
     }else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,.1);p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.006}
     for(const o of demons)if(o!==d&&!o.dead&&!d.dash){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){p.x+=(p.x-o.g.position.x)/s*(R-s)*.5;p.z+=(p.z-o.g.position.z)/s*(R-s)*.5}}
@@ -548,7 +553,7 @@ function drawPad(dt){
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait before refill',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],
-  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['ad','Auto-attack damage',1,10,1,''],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['ad','Auto-attack damage',1,10,1,''],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
   ['Hex (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
