@@ -33,8 +33,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #bars{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 64px);width:min(46vw,210px);display:grid;gap:5px;pointer-events:none}
 #bars div{height:12px;border-radius:6px;background:#0f0b1acc;overflow:hidden}#bars i{display:block;height:100%;width:100%;border-radius:6px}
 #hp{background:#e0506e}#mp{background:#7f8dff}#sp{background:#f4e3a1}#bars .out{background:#ff3b2a;animation:flash .4s ease-in-out infinite alternate}@keyframes flash{to{background:#4a0f12}}
-#tip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 176px);margin:0;width:min(92vw,420px);text-align:center;background:#0f0b1acc;border-radius:14px;padding:10px 14px;transition:opacity .6s;pointer-events:none}
+#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);margin:0;width:min(92vw,420px);text-align:center;background:#0f0b1acc;border-radius:14px;padding:10px 14px;transition:opacity .6s;pointer-events:none}
 #tip.gone{opacity:0}
+@media(orientation:landscape) and (max-height:600px){#tip{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);width:min(44vw,380px)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font-size:18px;pointer-events:none}
 </style>
 <div id="game"></div>
@@ -550,7 +551,7 @@ const gest=new Map();
 gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:performance.now(),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.rite){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);return}
-  if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
+  g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
 gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
   if(!g||g.done||performance.now()-g.t>450||inWheel(g.x,g.y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun)continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.5,p.z),[,top]=onScreen(p.x,d.k.h,p.z);
@@ -565,6 +566,7 @@ function icon(i,x,y,s){ctx.beginPath();
   else if(i===2){ctx.moveTo(x,y-s);ctx.lineTo(x+s*.8,y-s*.6);ctx.quadraticCurveTo(x+s*.8,y+s*.5,x,y+s);ctx.quadraticCurveTo(x-s*.8,y+s*.5,x-s*.8,y-s*.6);ctx.closePath()}
   else{ctx.arc(x,y,s*.9,.9,5.4);ctx.arc(x+s*.35,y,s*.62,5,1.3,true);ctx.closePath()}
   ctx.fill()}
+const pop={cd:[0,0,0,0],t:[0,0,0,0]};
 function drawCombat(dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
   if(me.hit>0){const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.65);g.addColorStop(0,'rgba(255,40,80,0)');g.addColorStop(1,`rgba(255,40,80,${me.hit*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch)}
@@ -574,12 +576,20 @@ function drawCombat(dt){
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=1-f.t/.9;ctx.font='600 17px Fredoka,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(12,8,22,.8)';ctx.strokeText(f.txt,x,y-f.t*34);ctx.fillStyle=f.c;ctx.fillText(f.txt,x,y-f.t*34)}
   ctx.globalAlpha=1;
   const[wx,wy]=wh;
-  for(let i=0;i<4;i++){const a=-Math.PI/2+i*Math.PI/2,x=wx+Math.cos(a)*44,y=wy+Math.sin(a)*44,cd=me.cd[i],ok=cd<=0&&me.mp>=T['c'+i];
-    ctx.beginPath();ctx.arc(x,y,25,0,6.284);ctx.fillStyle=me.bad[i]>0?'rgba(150,40,70,.85)':'rgba(15,10,28,.7)';ctx.fill();
-    ctx.lineWidth=2.5;ctx.strokeStyle=ok?SP[i].c:'rgba(190,175,225,.3)';ctx.stroke();
-    ctx.globalAlpha=ok?1:.35;ctx.fillStyle=SP[i].c;icon(i,x,y,11);ctx.globalAlpha=1;
-    if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,24,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,cd/T['k'+i]));ctx.closePath();ctx.fillStyle='rgba(10,6,20,.6)';ctx.fill();
-      if(cd>=1){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(cd),x,y+1)}}}
+  /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
+  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,78);glow.addColorStop(0,'rgba(10,6,22,.6)');glow.addColorStop(1,'rgba(10,6,22,0)');ctx.fillStyle=glow;ctx.fillRect(wx-78,wy-78,156,156);
+  let aim=-1;for(const g of gest.values())if(!g.rite&&!g.done&&g.now){const[dx,dy]=g.now;if(Math.hypot(dx,dy)>7)aim=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
+  for(let i=0;i<4;i++){const cd=me.cd[i],ok=cd<=0&&me.mp>=T['c'+i],full=1-Math.min(1,cd/T['k'+i]);
+    if(cd>pop.cd[i]+.05)pop.t[i]=1;pop.cd[i]=cd;pop.t[i]=Math.max(0,pop.t[i]-dt*3.5);
+    const p=pop.t[i],out=p*12+(aim===i?5:0),r0=11+out,r1=36+out,c=me.bad[i]>0?'#ff5a78':SP[i].c;
+    ctx.save();ctx.translate(wx,wy);ctx.rotate(i*Math.PI/2);
+    const arrow=()=>{ctx.beginPath();ctx.moveTo(0,-r0);ctx.lineTo(-2.2,-r1+9);ctx.lineTo(-7,-r1+10);ctx.lineTo(0,-r1);ctx.lineTo(7,-r1+10);ctx.lineTo(2.2,-r1+9);ctx.closePath()};
+    ctx.fillStyle=c;ctx.globalAlpha=.2;arrow();ctx.fill();
+    ctx.beginPath();ctx.rect(-10,-r0-(r1-r0)*full,20,(r1-r0)*full);ctx.clip();ctx.globalAlpha=p>0||aim===i||me.bad[i]>0?1:ok?.75:.35;arrow();ctx.fill();ctx.restore();
+    const a=-Math.PI/2+i*Math.PI/2,x=wx+Math.cos(a)*(52+out),y=wy+Math.sin(a)*(52+out);
+    ctx.fillStyle=c;if(cd>=1){ctx.globalAlpha=.7;ctx.font='600 15px Fredoka,sans-serif';ctx.fillText(Math.ceil(cd),x,y+1)}else{ctx.globalAlpha=ok||p>0?.9:.3;icon(i,x,y,8.5+p*2)}
+    ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(239,230,255,.55)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill();
   $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);
 }
 
