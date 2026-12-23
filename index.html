@@ -242,7 +242,7 @@ function kbVec(){let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLe
 
 /* ---------- movement ---------- */
 const vel=new THREE.Vector3();let yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
-const camT=new THREE.Vector3();let state='',zoom=0,now2=0;
+const camT=new THREE.Vector3();let state='',zoom=0,now2=0,running=false;
 /* stamina: it never blocks anything. Empty just means a slower run; any use restarts the wait before it refills */
 const st={v:100,wait:0,slop:0};
 function spend(n){st.v=Math.max(0,st.v-n);st.wait=T.rwait}
@@ -275,7 +275,8 @@ function update(dt){
   for(const c of cols){const dx=P.position.x-c.x,dz=P.position.z-c.z,dd=Math.hypot(dx,dz),r=c.r+.34;if(dd<r&&dd>1e-4){P.position.x=c.x+dx/dd*r;P.position.z=c.z+dz/dd*r}}
   P.position.x=Math.max(-40,Math.min(40,P.position.x));P.position.z=Math.max(-40,Math.min(40,P.position.z));
   const v=Math.hypot(vel.x,vel.z);
-  if(!dg&&!target&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
+  running=mode==='sprint'||mode==='winded';
+  if(!dg&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
   rig.rotation.y=yaw;
   const sprinting=mode==='sprint'&&v>T.walk*.9;
   lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));
@@ -455,8 +456,8 @@ function combat(dt){
   if(me.cast>0){me.cast-=dt;me.face=.2;
     if(!target)me.cast=0;
     else if(me.cast<=0){me.cast=0;me.mp-=T.c1;me.cd[1]=T.k1;shoot('blast',target)}}
-  /* locked on: always face the target, except mid-roll */
-  if(target&&!dg&&!me.down){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-(me.face>0?22:14)*dt));rig.rotation.y=yaw}
+  /* locked on: face the target, except mid-roll or sprinting. Casting turns her to it for a moment either way */
+  if(target&&!dg&&!me.down&&(!running||me.face>0)){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-(me.face>0?22:14)*dt));rig.rotation.y=yaw}
   roll.rotation.z=me.down?Math.min(1,(1.8-me.down)*4)*1.45:0;
   bubble.visible=me.ward>0;bubble.rotation.y+=dt;bubble.material.opacity=me.ward<1?.1+.12*Math.abs(Math.sin(me.ward*12)):.22;
   charge.visible=me.cast>0;charge.scale.setScalar(.4+(1-me.cast/.7)*1.2);
