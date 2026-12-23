@@ -692,8 +692,10 @@ function petStep(dt){
   if(pet.mode==='follow'){
     const gx=P.position.x-Math.sin(yaw)*.9+Math.cos(yaw)*.9,gz=P.position.z-Math.cos(yaw)*.9-Math.sin(yaw)*.9,dx=gx-p.x,dz=gz-p.z,q=Math.hypot(dx,dz);
     if(q>14)p.set(gx,0,gz);
-    else if(q>.12){const v=Math.min(q*4,9);p.x+=dx/q*v*dt;p.z+=dz/q*v*dt;if(v>.8){run=Math.min(v/4,1);pet.yaw=turn(pet.yaw,Math.atan2(dx,dz),1-Math.exp(-12*dt))}}
-    if(!run)pet.yaw=turn(pet.yaw,t?Math.atan2(t.g.position.x-p.x,t.g.position.z-p.z):yaw,1-Math.exp(-6*dt));
+    else if(q>.12){const v=Math.min(q*4,9);p.x+=dx/q*v*dt;p.z+=dz/q*v*dt;if(v>.8){run=Math.min(v/4,1);if(!target)pet.yaw=turn(pet.yaw,Math.atan2(dx,dz),1-Math.exp(-12*dt))}}
+    /* locked on: keep eyes on that demon, even while moving */
+    if(target)pet.yaw=turn(pet.yaw,Math.atan2(target.g.position.x-p.x,target.g.position.z-p.z),1-Math.exp(-12*dt));
+    else if(!run)pet.yaw=turn(pet.yaw,yaw,1-Math.exp(-6*dt));
     solid(p,.2);
     if(t&&pet.cd<=0&&pet.kind!=='brute'){pet.mode='wind';pet.t=.5;pet.foe=t}
   }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;if(pet.t<=0)pet.mode='follow'}
@@ -706,7 +708,7 @@ function petStep(dt){
           if(pet.kind==='imp'){harm(e,14);for(let i=0;i<5;i++)puff(p.x,p.z,Math.sin(i*1.26)*2,Math.cos(i*1.26)*2)}
           else{const c=e.g.position;strike('c',c.x,c.z,0,2.6,2.6,.12,0);const h=hits[hits.length-1];h.own=1;h.o.material.color.setHex(0xb79bff);for(const o of demons)if(o.mad&&!o.dead&&!o.stun&&dist2(o.g.position,c)<2.6)harm(o,24)}}}}}
   pet.sq+=(sq-pet.sq)*(1-Math.exp(-16*dt));pet.g.rotation.y=pet.yaw;
-  const w=Math.sin(now2*(run?16:3))*(run?.07:.02);pet.b.scale.set(1+.15*pet.sq-w*.5,1-.28*pet.sq+w,1+.15*pet.sq);pet.b.rotation.x=pet.mode==='dash'?.4:run*.15;
+  const w=Math.sin(now2*(run?16:3))*(run?.07:.02);pet.b.scale.set(1+.15*pet.sq-w*.5,1-.28*pet.sq+w,1+.15*pet.sq);pet.b.rotation.x=pet.mode==='dash'?.4:target?0:run*.15;
   if(pet.kind==='brute'&&pet.cd<=0){guardM.visible=true;guardM.position.set(p.x,.55,p.z);guardM.scale.setScalar(.8);guardM.rotation.y+=dt}
 }
 function wispStep(dt){
