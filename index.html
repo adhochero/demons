@@ -643,10 +643,10 @@ $('reset').addEventListener('click',()=>{Object.assign(T,D);syncUI();save();layo
 
 /* ---------- bind, exorcise, companion ---------- */
 /* each companion has one move it does by itself, then waits out a cooldown */
-const PERK={imp:{n:'Pounce',cd:5,size:.6,soot:5,d:'Leaps at the demon you’re fighting'},
-  brute:{n:'Guard',cd:12,size:.5,soot:8,d:'Jumps in front and takes a hit for you'},
-  hexer:{n:'Hex bolt',cd:8,size:.6,soot:8,d:'Hurts and slows the demon you’re fighting'},
-  boss:{n:'Grave slam',cd:12,size:.42,soot:25,d:'Slams everything around your target'}};
+const PERK={imp:{n:'Pounce',cd:5,size:.6,soot:2,d:'Leaps at the demon you’re fighting'},
+  brute:{n:'Guard',cd:12,size:.5,soot:3,d:'Jumps in front and takes a hit for you'},
+  hexer:{n:'Hex bolt',cd:8,size:.6,soot:3,d:'Hurts and slows the demon you’re fighting'},
+  boss:{n:'Grave slam',cd:12,size:.42,soot:10,d:'Slams everything around your target'}};
 const SWAP=5,wisps=[],pets={};let pet=null;
 const wispM=new THREE.MeshBasicMaterial({color:0xdccbff});wispM.fog=false;
 const rune=new THREE.Mesh(ringG,flat(0xb79bff,.95));rune.position.y=.06;rune.visible=false;scene.add(rune);
