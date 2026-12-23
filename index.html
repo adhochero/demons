@@ -58,11 +58,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #book h2{margin:0 0 4px;font-size:18px;font-weight:600}#book p{margin:0;font-size:14px;opacity:.85}
 .dm{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.dm span{display:block;font-size:13px;opacity:.8}
 .dm button{flex:none;width:92px;min-height:44px;border:0;border-radius:12px;background:var(--sup);color:#140e24;font-weight:600;font-size:13px;line-height:1.2}.dm button:disabled{background:#3a3350;color:#b9aedb}
+#freeall{width:100%;min-height:44px;margin-top:16px;border:1px dashed #ff8a9f;border-radius:12px;background:none;color:#ffb3c0;font-weight:600}#freeall[hidden]{display:none}
 #bdone{width:100%;min-height:44px;margin-top:14px;border:0;border-radius:12px;background:#3a2f5a;font-weight:600}
 </style>
 <button id="pet" aria-expanded="false" aria-controls="book"><span id="petn">No demon</span><span id="petc"></span><i id="petb"></i></button>
 <div id="sootp">Soot <b id="soot">0</b></div>
-<div id="book" hidden><h2>Your demons</h2><div id="list"></div><button id="bdone">Done</button></div>
+<div id="book" hidden><h2>Your demons</h2><div id="list"></div><button id="freeall">Release all (testing)</button><button id="bdone">Done</button></div>
 <style>
 #panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 10px 40px #0008}
 #panel h2{margin:0 0 6px;font-size:18px;font-weight:600}
@@ -717,8 +718,11 @@ function stunStep(d,dt){
 const book=$('book');
 function paintBook(){
   $('soot').textContent=sv.soot;$('petn').textContent=pet?pet.k.n:'No demon';
+  $('freeall').hidden=!sv.bound.length;
   $('list').innerHTML=sv.bound.length?sv.bound.map(k=>{const on=sv.active===k;return `<div class="dm"><div><b>${KINDS[k].n}</b><span>${PERK[k].n}: ${PERK[k].d}</span></div><button data-k="${on?'':k}" ${!on&&pet&&sv.soot<SWAP?'disabled':''}>${on?'Send away':pet?'Summon<br>'+SWAP+' soot':'Summon'}</button></div>`}).join(''):'<p>None yet. Weaken a demon, then bind it.</p>'}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k&&pet){if(sv.soot<SWAP)return;sv.soot-=SWAP}summon(k||null)});
+/* TEMPORARY, for testing: empties the grimoire so demons can be bound again. Soot is kept */
+$('freeall').addEventListener('click',()=>{sv.bound=[];summon(null)});
 const showBook=v=>{book.hidden=!v;$('pet').setAttribute('aria-expanded',v);if(v){showPanel(false);paintBook()}};
 $('pet').addEventListener('click',()=>showBook(book.hidden));$('bdone').addEventListener('click',()=>showBook(false));
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB')choose(true);if(e.code==='KeyE')choose(false)});
