@@ -223,7 +223,7 @@ function kbVec(){let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLe
 const vel=new THREE.Vector3();let yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
 const camT=new THREE.Vector3();let state='',zoom=0,now2=0;
 /* stamina: it never blocks anything. Empty just means a slower run; any use restarts the wait before it refills */
-const st={v:100,out:false,wait:0,slop:0};
+const st={v:100,wait:0,slop:0};
 function spend(n){st.v=Math.max(0,st.v-n);st.wait=T.rwait}
 function startDodge(sx,sy,facing){
   if(dg||cool>0||me.down)return;
@@ -242,8 +242,7 @@ function update(dt){
       else{const k=Math.max(0,(Math.min(d/T.R,1)-.12)/.88);spd=T.walk*k;if(k>0)mode='walk'}}}
   else{const k=kbVec();if(k){ix=k[0];iy=k[1];const sh=keys.ShiftLeft||keys.ShiftRight;spd=sh?T.sprint:T.walk;mode=sh?'sprint':'walk'}}
   if(me.cast>0||me.down){spd=0;mode='idle'}
-  st.out=false;
-  if(mode==='sprint'&&!dg){spend(T.drain*dt);if(st.v<=0){spd=T.tired;mode='winded';st.out=true}}
+  if(mode==='sprint'&&!dg){spend(T.drain*dt);if(st.v<=0){spd=T.tired;mode='winded'}}
   if(!dg&&(mode==='idle'||mode==='walk')){st.wait-=dt;if(st.wait<=0){st.v=Math.min(100,st.v+T.rest*dt)}}
   const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
   cool=Math.max(0,cool-dt);
@@ -515,7 +514,7 @@ function drawCombat(dt){
     ctx.globalAlpha=ok?1:.35;ctx.fillStyle=SP[i].c;icon(i,x,y,11);ctx.globalAlpha=1;
     if(cd>0){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,24,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,cd/T['k'+i]));ctx.closePath();ctx.fillStyle='rgba(10,6,20,.6)';ctx.fill();
       if(cd>=1){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(cd),x,y+1)}}}
-  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.out?'out':'';
+  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';
 }
 
 /* ---------- pad drawing ---------- */
