@@ -54,7 +54,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #panel p{margin:0 0 10px;font-size:13px;opacity:.8}
 #sl label{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
 #sl h3{margin:20px 0 0;font-size:15px;font-weight:600;color:var(--sup)}
-#sl .ck{align-items:center;min-height:44px}#sl .ck input{width:24px;height:24px}
 #sl output{color:var(--ac);font-weight:600}
 #sl input{width:100%;height:32px;accent-color:var(--ac)}
 #pbtn{display:flex;gap:10px;margin-top:14px}
@@ -74,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 const $=i=>document.getElementById(i);
 const D={R:64,pop:80,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:16,rest:20,rwait:2,dcost:20,tired:4.4,
-  swipe:28,auto:1,tele:1,edmg:1,cut:1,regen:9,ad:3,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,tele:1,edmg:1,cut:1,regen:9,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 try{Object.assign(T,JSON.parse(localStorage.getItem('wm-tune2')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -280,7 +279,7 @@ function update(dt){
 /* spells: 0 up, 1 right, 2 down, 3 left */
 const SP=[{n:'Bolt',c:'#c9b8ff'},{n:'Blast',c:'#ffb04a'},{n:'Ward',c:'#7fd4ff'},{n:'Hex',c:'#8ee07a'}];
 const RANGE=11,LEASH=16,RAY=10;
-const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,auto:0,down:0,hit:0};
+const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,down:0,hit:0};
 let target=null;
 const teles=[],hits=[],shots=[],floats=[],demons=[];
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -393,7 +392,7 @@ function hurt(n){
   n*=T.edmg;me.hp-=n;me.inv=.5;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff7d9a');
   if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the start…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#d6c9f5')}
-function shoot(kind,d){const s=kind==='blast'?.34:kind==='auto'?.1:.18,c={auto:0xe9e0ff,bolt:0xb79bff,blast:0xffa030,hex:0x7be065}[kind];
+function shoot(kind,d){const s=kind==='blast'?.34:.18,c={bolt:0xb79bff,blast:0xffa030,hex:0x7be065}[kind];
   const o=new THREE.Mesh(orbG,new THREE.MeshBasicMaterial({color:c}));o.scale.setScalar(s/.24);o.position.set(P.position.x,.9,P.position.z);scene.add(o);shots.push({o,kind,d});me.face=.3}
 function cast(i){
   if(me.down||me.cast>0||dg)return;
@@ -406,8 +405,7 @@ function cast(i){
   if(i===1){me.cast=.7;return}
   me.mp-=T['c'+i];me.cd[i]=T['k'+i];shoot(i===0?'bolt':'hex',target)}
 function land(s){const d=s.d,p=d.g.position;
-  if(s.kind==='auto')harm(d,T.ad);
-  else if(s.kind==='bolt')harm(d,T.d0);
+  if(s.kind==='bolt')harm(d,T.d0);
   else if(s.kind==='hex'){d.slow=4;harm(d,4)}
   else{for(const o of demons)if(!o.dead&&o!==d&&o.mad&&dist2(o.g.position,p)<1.8)harm(o,T.d1*.5);
     for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2.5,Math.cos(i*.785)*2.5);harm(d,T.d1)}}
@@ -431,8 +429,6 @@ function combat(dt){
   if(me.cast>0){me.cast-=dt;me.face=.2;
     if(!target)me.cast=0;
     else if(me.cast<=0){me.cast=0;me.mp-=T.c1;me.cd[1]=T.k1;shoot('blast',target)}}
-  /* auto-attack waits until a fight has started, so locking on never starts one */
-  me.auto-=dt;if(T.auto&&target&&target.mad&&!me.down&&!me.cast&&!dg&&me.auto<=0&&dist2(target.g.position,P.position)<RANGE){me.auto=1;shoot('auto',target)}
   if(me.face>0&&target&&!dg){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-22*dt));rig.rotation.y=yaw}
   roll.rotation.z=me.down?Math.min(1,(1.8-me.down)*4)*1.45:0;
   bubble.visible=me.ward>0;bubble.rotation.y+=dt;bubble.material.opacity=me.ward<1?.1+.12*Math.abs(Math.sin(me.ward*12)):.22;
@@ -553,16 +549,15 @@ function drawPad(dt){
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait before refill',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],
-  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['ad','Auto-attack damage',1,10,1,''],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
   ['Hex (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
   ['Ward (swipe down)'],['c2','Mana',0,60,1,''],['k2','Cooldown',1,20,.5,'s']];
-$('sl').innerHTML=S.map(([k,l,a,b,s])=>!l?`<h3>${k}</h3>`+(k==='Fight'?'<label for="t-auto" class="ck"><span>Auto-attack when locked on</span><input type="checkbox" id="t-auto"></label>':''):`<label for="t-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}">`).join('');
+$('sl').innerHTML=S.map(([k,l,a,b,s])=>!l?`<h3>${k}</h3>`:`<label for="t-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}">`).join('');
 const SL=S.filter(q=>q[1]);
-function syncUI(){$('t-auto').checked=!!T.auto;for(const [k,,,,s,u] of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=(s<1?(+T[k]).toFixed(1):T[k])+' '+u}}
+function syncUI(){for(const [k,,,,s,u] of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=(s<1?(+T[k]).toFixed(1):T[k])+' '+u}}
 syncUI();
-$('t-auto').addEventListener('change',e=>{T.auto=e.target.checked?1:0;save()});
 for(const [k] of SL)$('t-'+k).addEventListener('input',e=>{T[k]=+e.target.value;syncUI();save();if(k==='R')layout()});
 const panel=$('panel'),gear=$('gear');
 const showPanel=v=>{panel.hidden=!v;gear.setAttribute('aria-expanded',v)};
