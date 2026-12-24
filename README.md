@@ -4,6 +4,6 @@ Spooky-cute witch and devil game prototype for mobile browsers.
 
 **Play:** https://adhochero.github.io/demons/
 
-Look: a painted autumn graveyard in late-afternoon sun. Everything is drawn in code, so there are no image or model files to load.
+Look: a painted autumn countryside in late-afternoon sun. Everything is drawn in code, so there are no image or model files to load. The world's layout and the coven's lighting are worked out ahead of time and packed into `index.html`.
 
-Current build: movement and combat test (thumbstick walk, sprint and dodge; tap to lock on; four swipe spells with mana and cooldowns; nine devils and a boss with telegraphed attacks; circle a beaten devil to bind it or slash to exorcise it for wisps; companions with their own moves; tuning sliders).
+Current build: a big world to explore (a village, farms, a river with bridges and waterfalls, forest, marsh, meadow and ruins) and the coven, with stairs, two ladders and a front door that leads outside. Twenty-six devils of nine kinds live around the world, with telegraphed attacks. Thumbstick walk, sprint and dodge; tap to lock on; four swipe spells with mana and cooldowns; circle a beaten devil to bind it or slash to exorcise it for wisps; companions with their own moves, and bound devils that rest at the coven. The Tune panel has sliders and a "Go to" list for testing.
