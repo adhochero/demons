@@ -85,7 +85,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 .rod{position:relative;z-index:2;display:block;height:19px;margin:0 -9px;border:2px solid var(--edge);border-radius:9px;background:linear-gradient(#b98d54,#f4e2b2 34%,#e2c587 60%,#a87c47)}.rod:first-child{margin-bottom:-3px}.rod.end{margin-top:-3px}
 .rod::before,.rod::after{content:"";position:absolute;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#7a5233 0 1.4px,#ecd6a2 1.9px 3.3px,#8a5f3a 3.8px 4.6px,#ecd6a2 5.1px)}.rod::before{left:0}.rod::after{right:0}
 #hat{position:absolute;width:34px;height:42px;margin:-40px 0 0 -17px;overflow:visible;pointer-events:none}#hat g{animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3px)}}
-#chart .seal{right:-13px;bottom:-15px}
+#chart .seal{right:-14px;top:-17px}
+@media(orientation:landscape) and (max-height:600px){#chart .seal{top:-7px}}
 /* her things, top right: the grimoire, the map with the name of the place under it, and the jar of wisps */
 #kit{--w:clamp(44px,13.4vw,56px);position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 11px);display:flex;align-items:flex-start;gap:8px;pointer-events:none;filter:drop-shadow(0 3px 4px #2a143a66)}
 #kit button{display:block;width:var(--w);margin:0;padding:0;border:0;background:none;pointer-events:auto;transition:transform .12s}#kit button:active{transform:scale(.92)}
