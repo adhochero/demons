@@ -1018,13 +1018,15 @@ const wispAir=dt=>{for(let i=wispAll.length;i--;){const o=wispAll[i],d=o.userDat
 const WARN_V='varying vec2 q;varying vec2 w;void main(){q=position.xz;vec4 p=modelMatrix*vec4(position,1.);w=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}';
 /* e: metres to the edge, f: metres behind the front, m: metres across and along, or angle and radius */
 const AREA={c:'float d=length(q);e=(1.-d)*s.x;f=(k-d)*s.x;m=vec2(atan(q.x,q.y),d*s.x);',r:'e=min((.5-abs(q.x))*s.x,min(q.y,1.-q.y)*s.y);f=(k-q.y)*s.y;m=vec2(q.x*s.x,q.y*s.y);',o:'float d=length(q)*s.x;e=min(s.x-d,d-s.y);f=mix(s.y,s.x,k)-d;m=vec2(atan(q.x,q.y),d);'};
-const warnFs=shape=>`varying vec2 q,w;uniform vec2 s;uniform float k,o;uniform vec4 uGloom;uniform sampler2D tNoise;void main(){float e,f;vec2 m;${shape}
+const warnFs=(shape,seen='1.')=>`varying vec2 q,w;uniform vec2 s;uniform float k,o;uniform vec4 uGloom;uniform sampler2D tNoise;void main(){float e,f;vec2 m;${shape}
   float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;float br=texture2D(tNoise,w*.42).b-.5,on=smoothstep(-.20,.06,f+br*.18),dim=uGloom.w*(1.-smoothstep(uGloom.z*.68,uGloom.z,distance(w,uGloom.xy)));
   float rim=1.-smoothstep(.028,.028+a*1.7,e),soft=1.-smoothstep(0.,.45,e);
-  gl_FragColor=vec4(mix(vec3(.72,.10,.19),vec3(.90,.20,.24),on),((.06+.15*on+.14*on*(1.-smoothstep(0.,.45,f))+.12*soft+br*.05)*mix(1.,.72,dim)+.48*rim*mix(1.,.72,dim))*in_*o);}`;
-const warnGeo={c:new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),r:new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)};warnGeo.o=warnGeo.c;
-const warnFrag={c:warnFs(AREA.c),r:warnFs(AREA.r),o:warnFs(AREA.o)};
-function warn(kind,w,l){const m=take('warn'+kind,()=>new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2(w,l)},k:{value:0},o:{value:1},tNoise:U.tNoise,uGloom:U.uGloom},vertexShader:WARN_V,fragmentShader:warnFrag[kind]}))),q=m.material.uniforms;q.s.value.set(w,l);q.k.value=q.o.value=0;m.scale.set(w,1,kind==='r'?l:w);m.renderOrder=1;return m}
+  gl_FragColor=vec4(mix(vec3(.72,.10,.19),vec3(.90,.20,.24),on),((.06+.15*on+.14*on*(1.-smoothstep(0.,.45,f))+.12*soft+br*.05)*mix(1.,.72,dim)+.48*rim*mix(1.,.72,dim))*in_*o*(${seen}));}`;
+const warnGeo={c:new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),r:new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)};warnGeo.o=warnGeo.c;warnGeo.open=warnGeo.r;
+const warnFrag={c:warnFs(AREA.c),r:warnFs(AREA.r),o:warnFs(AREA.o),
+  /* a charge: open at the far end, where it fades out */
+  open:warnFs(AREA.r.replace('min(q.y,1.-q.y)','q.y'),'1.-smoothstep(.32,1.,q.y)')};
+function warn(kind,w,l){const m=take('warn'+kind,()=>new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2(w,l)},k:{value:0},o:{value:1},tNoise:U.tNoise,uGloom:U.uGloom},vertexShader:WARN_V,fragmentShader:warnFrag[kind]}))),q=m.material.uniforms;q.s.value.set(w,l);q.k.value=q.o.value=0;m.scale.set(w,1,kind==='r'||kind==='open'?l:w);m.renderOrder=1;return m}
 /* what the hit looks like. Every devil has one idea of its own, made of the same stuff as itself: Fangs' teeth, the Bear's claws, the Clown's diamonds,
    flames, eyes in the dark, and dark magic. A few small shapes come up as the front of the hit passes and are gone a moment later.
    Under them a quick wash of the devil's color shows exactly where it landed. The graphics chip does all the moving */
@@ -1126,7 +1128,7 @@ const blow=(by,kind,w,l,hole,go)=>{const H=HIT[by],round=kind!=='r',look=H.dark?
 const blowStep=(o,t)=>{const[s,m]=o.children,u=s.material.uniforms,v=m&&m.material.uniforms,{H,go,look}=o.userData;u.k.value=Math.min(1.001,t/go);u.z.value=clamp((t-go-H.stay*.5)/(H.sink+H.stay*.5));
   if(look==='bits')v.uPop.value.x=t;else if(look){v.k.value=look==='wave'?1-(1-Math.min(1,t/go/1.9))**2:Math.min(1,t/go);v.z.value=clamp((t-go-H.stay)/H.sink)}};
 /* in the first seconds every kind of attack is drawn once, out of sight and one at a time, so the first hit of a fight doesn't stutter */
-const warmUp=[()=>wisp(true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
+const warmUp=[()=>wisp(true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),()=>warn('open',1,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
 const warmStep=()=>{if(warmO){give(warmO);warmO=null}if(warmUp.length&&--warmT<0){warmT=3;warmO=warmUp.shift()();warmO.position.copy(U.uHero.value);warmO.position.y=.05}};
 /* a soap-bubble shield: clear in the middle, bright at the rim */
 const shield=(size,color)=>new THREE.Mesh(new THREE.IcosahedronGeometry(size,2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},a:{value:1}},
@@ -1338,11 +1340,11 @@ function* lunge(d,len,wind,dmg){
   const w=wind*T.tele,a=d.yaw=toMe(d),x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w,.09);d.wind=1;yield w;
   d.wind=0;d.dash={a,spd:len/.09,t:.09};strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);yield .2}
 /* the Bear's charge: a heavy run that bends after you but can only turn so fast. Roll through it, or break to the side late.
-   Its mark on the ground rides along in front of it, so you always see where it's heading */
+   Its mark on the ground rides along in front of it, so you always see where it's heading. The far end fades out, because it isn't going to stop there */
 const RUN=10.5,BEND=1.15;
 function* rush(d,wind,dmg){
   const w=wind*T.tele,p=d.g.position;d.yaw=toMe(d);d.rush={t:w,v:0,ran:0,dmg,past:0,done:0,foot:.6,x:p.x,z:p.z,stuck:0};
-  tele(d,'r',p.x,p.z,d.yaw,d.r*2+.3,3.6,w,9);teles[teles.length-1].ride=1;d.wind=1;
+  tele(d,'open',p.x,p.z,d.yaw,d.r*2+.3,6.8,w,9);teles[teles.length-1].ride=1;d.wind=1;
   while(d.rush)yield .02;
   yield .08}
 function rushStep(d,q){const r=d.rush,p=d.g.position,a=toMe(d),f=Math.atan2(Math.sin(a-d.yaw),Math.cos(a-d.yaw));
