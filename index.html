@@ -102,7 +102,7 @@ try{Object.assign(T,JSON.parse(localStorage.getItem('wm-tune2')||'{}'))}catch(e)
 /* what the player owns. Wisps are saved under their first name, soot */
 const sv={soot:0,bound:[],active:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null};
 try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -688,7 +688,7 @@ function act(o,dt,t,{wind=0,dash=false,stun=false,calm=false,dim=0,low=false,run
   const m=o.m||(o.m={ph:R()*6,go:0,seed:R()*6,hit:0,was:0,k:0}),p=o.g.position,v=m.x===undefined||dt<=0?0:Math.min(8,Math.hypot(p.x-m.x,p.z-m.z)/dt);m.x=p.x;m.z=p.z;m.go+=(v-m.go)*(1-Math.exp(-10*dt));
   const on=wind>.5?1:0;if(m.was&&!on&&!dash&&!run&&!stun)m.hit=.24;m.was=on;m.hit=Math.max(0,m.hit-dt);
   const k=dash||stun||run?0:clamp(m.go/2.4);m.ph+=dt*(k*4+m.go*(o.kind==='imp'?4.2:o.kind==='brute'?3.1:2.6));
-  ACT[o.kind](o.w,{t,k,ph:m.ph,wind:on,dash,hit:m.hit>0,stun,calm,low,run,seed:m.seed,e:1-Math.exp(-dt*(dash||m.hit>0?34:run?26:on?13:10))});if(FX[o.kind])FX[o.kind](o,on&&!stun);
+  ACT[o.kind](o.w,{t,dt,k,ph:m.ph,wind:on,dash,hit:m.hit>0,stun,calm,low,run,seed:m.seed,e:1-Math.exp(-dt*(dash||m.hit>0?34:run?26:on?13:10))});if(FX[o.kind])FX[o.kind](o,on&&!stun);
   /* the light inside: calm, flaring as it winds up, nearly out when beaten */
   const h=(stun?.60+.16*Math.sin(t*9):(calm?.86:1.05)*(1-dim*.45)+on*.95+(m.hit>0?.6:0)+Math.sin(t*7+m.seed)*.05)+(o.w.lit||0);o.heat.value+=(h-o.heat.value)*(1-Math.exp(-dt*14))}
 
@@ -955,6 +955,102 @@ ACT.hexer=(w,q)=>{mood(w,q);const{t,k,ph,wind,dash,hit,stun,seed,e}=q,a=t*1.5+se
   const tip=Math.tanh(5*Math.sin(a*.55))*.13;w.halves.forEach((h,i)=>lean(h,open*-.14,(i?-1:1)*open,Math.min(1,e*1.3)));const o=clamp(Math.abs(w.halves[1].rotation.z)/1.0);w.flame.visible=o>.04;w.flame.scale.set((.35+.65*o)*(1+Math.sin(t*13)*.05),(.25+.75*o)*(1+Math.sin(t*11)*.06),.35+.65*o);w.flame.rotation.z=Math.sin(t*6)*.05;
   lean(w.up,stun?.08:hit||dash?.24:wind?-.10:.03*k,stun?.06:Math.sin(a)*.035,e);w.up.position.y+=((stun?-.10:wind?-.02:-Math.abs(Math.sin(a))*.016)-w.up.position.y)*e;lean(w.head,stun?-.42:wind?-.10:hit?-.16:-.14,stun?.14:wind||hit?0:tip,Math.min(1,e*1.6));
   w.legs.forEach((l,i)=>lean(l,stun?-.62:(i?1:-1)*s0*.85,stun?(i?.42:-.42):0,e));w.arms.forEach((r,i)=>{const s=i?1:-1;lean(r,stun?.10:hit?-1.2:wind?-.45:Math.sin(a+i*2)*.10+k*.3,stun?-s*.10:wind?s*(1.15+Math.sin(t*11+i)*.06):hit?s*.30:s*(.10+Math.sin(a*.9+i)*.07),e)})};
+const oval=(a,b=a,n=10,x=0,y=0,t=0)=>[...Array(n)].map((_,i)=>{const q=(i+.5)/n*TAU+t;return[x+Math.cos(q)*a,y+Math.sin(q)*b]});
+/* a double sheet with a front and a back color. rows of [y, [x,z] at the spine, [x,z] at the edge], bowed out by `bow` */
+const wing=(rows,n,cf,cb,th=.022,bow=1.5)=>{const o=clay(),at=(r,t,f)=>{const[y,a,b]=r;return[lerp(a[0],b[0],t),y,lerp(a[1],b[1],Math.pow(t,bow))+f]};
+  for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,q=f=>[at(rows[j],t0,f),at(rows[j],t1,t1>.99?0:f),at(rows[j+1],t1,t1>.99?0:f),at(rows[j+1],t0,f)],C=(c,t)=>typeof c==='function'?c(t):hex(c),A=q(th),B=q(-th),ca=[C(cf,t0),C(cf,t1),C(cf,t1),C(cf,t0)],cbk=[C(cb,t0),C(cb,t1),C(cb,t1),C(cb,t0)];
+    const flip=rows[0][2][0]*(rows[0][0]>rows[1][0]?1:-1)>0;o.face(flip?[...A].reverse():A,flip?[...ca].reverse():ca);o.face(flip?B:[...B].reverse(),flip?cbk:[...cbk].reverse())}
+  /* smooth each side by itself */
+  const m=new Map(),key=i=>[0,1,2].map(j=>o.p[i*3+j].toFixed(3)).join()+(o.n[i*3+2]>0?'f':'b');for(let i=0;i<o.g.length;i++){const k=key(i),v=m.get(k)||m.set(k,[0,0,0]).get(k);for(let j=0;j<3;j++)v[j]+=o.n[i*3+j]}for(let i=0;i<o.g.length;i++){const v=m.get(key(i)),L=Math.hypot(...v)||1;for(let j=0;j<3;j++)o.n[i*3+j]=v[j]/L}return blank(o)};
+/* THE SNAKE. One long smooth line that ends in a sly face. The hood opens when it means it */
+DEMON.snake=(M,S)=>{const V=0x5a3d92,VL=0x8a69c4,VD=0x3a2466,G=0xa9d94a,GD=0x4f7d22,BE=0xf0dfd0,INK=0x1d1030,TO=0xd8304e;
+  const HR=[{y:0,r:.10,rz:.115,z:.085},{y:.060,r:.232,rz:.225,z:.070},{y:.165,r:.318,rz:.290,z:.035},{y:.300,r:.312,rz:.290,z:.005},{y:.420,r:.205,rz:.200,z:-.02},{y:.475,r:0,z:-.03}];
+  S(0xd8ffb0,[.16,.09,.28,.95],(p,l)=>{cells(p,l,.64,.475,0,m=>{p.fillStyle=css(VL);p.fillRect(-120,-170,240,190);p.fillStyle=fade(p,0,-150,0,-95,[0,V,1],[1,V,0]);p.fillRect(-120,-170,240,90);p.fillStyle=css(BE);p.beginPath();p.moveTo(-70,8);p.quadraticCurveTo(-58,-30,-22,-27);p.quadraticCurveTo(0,-36,22,-27);p.quadraticCurveTo(58,-30,70,8);p.fill();
+      const o={iris:0xd6f56a,deep:0x5fa52a,ink:INK,rx:.62,ry:.94,pup:[.10,.46],line:.13,wing:.34};
+      for(const s of SD){const x=s*47,y=-58,a=28,b=23.5;if(m===1)shutP(p,x,y,a,b,s,INK);else if(m===3){eyeP(p,l,x,y,a,b,s,{...o,pup:[.26,.46],inn:.10,out:.42,look:[0,.04]});dropP(p,x+s*20,y+29,3.4)}else eyeP(p,l,x,y,a,b,s,m===2?{...o,inn:.50,out:.06,pup:[.07,.50],arch:.02}:{...o,inn:.42,out:.34,arch:.05,low:.10});p.fillStyle=css(INK);p.beginPath();p.ellipse(s*7,-30,1.6,1.1,0,0,TAU);p.fill()}
+      if(m===2){p.fillStyle=css(INK);p.beginPath();p.moveTo(-26,-19);p.quadraticCurveTo(0,-14,26,-19);p.quadraticCurveTo(14,4,0,4);p.quadraticCurveTo(-14,4,-26,-19);p.fill();for(const s of SD)fangP(p,s*15,-17.5,3,11)}else if(m===3)lineP(p,[[-10,-13],[0,-17],[10,-13]],1.5,INK);else lineP(p,[[-22,-20],[-10,-14.5],[0,-16.5],[10,-14.5],[24,-22]],1.5,INK)});
+    /* belly plates down the front */
+    p.fillStyle=css(BE);p.beginPath();p.moveTo(222,105);p.lineTo(290,105);p.bezierCurveTo(302,140,304,180,298,214);p.lineTo(214,214);p.bezierCurveTo(208,180,210,140,222,105);p.fill();p.strokeStyle=css(0xc7a7b4);p.lineWidth=2.4;for(let y=119;y<214;y+=13){p.beginPath();p.moveTo(205,y);p.quadraticCurveTo(256,y+7,307,y);p.stroke()}});
+  const{faces,back}=headOf(M,HR,16,4,12,.475,0,.64,V);
+  const horn=clay();for(const s of SD)horn.tube(5,[[s*.165,.385,.080,.062],[s*.245,.480,.045,.054],[s*.300,.585,-.030,.036],[s*.290,.690,-.120,0]],[VD,VD,GD,G]);
+  const tw=clay().loft(10,[{y:.200,r:.215,v:240/512,c:V},{y:.345,r:.160,v:214/512},{y:.520,r:.152,z:.030,v:188/512},{y:.700,r:.128,z:.035,v:160/512},{y:.880,r:.112,z:.012,v:134/512,c:V},{y:1.075,r:.092,z:-.005,v:106/512}],{wrap:true,turn:Math.PI});for(let i=0;i<tw.g.length;i++){const L=Math.hypot(tw.n[i*3],tw.n[i*3+2])||1;tw.n[i*3]/=L;tw.n[i*3+1]=0;tw.n[i*3+2]/=L}
+  const th=[[.640,-55,.235,0],[.585,-28,.110,.055],[.500,0,.088,.084],[.430,32,.105,.106],[.385,66,.118,.120],[.350,102,.124,.130],[.335,140,.128,.136],[.325,180,.130,.140],[.320,222,.134,.145],[.310,264,.142,.150],[.300,306,.158,.152],[.275,348,.200,.152],[.225,390,.262,.150],[.155,432,.325,.148],[.060,470,.390,.146]];
+  const coil=limbOf(7,th.map(([R,d,y,r])=>[Math.sin(d*Math.PI/180)*R,y,Math.cos(d*Math.PI/180)*R*.94,r]),th.map((_,i)=>i<1?G:i<3?mixc(G,V,i/3):i%4===1?VL:V),{up:[0,1,0]});
+  const cape=s=>{const f=t=>mixc(VD,G,smooth(.30,.95,t)),q=wing([[1.320,[s*.10,-.16],[s*.235,-.10]],[1.180,[s*.05,-.14],[s*.440,.000]],[1.010,[s*.03,-.12],[s*.475,.055]],[.850,[s*.03,-.11],[s*.345,.050]],[.690,[s*.02,-.11],[s*.085,-.02]]],2,f,V);const e=surf(s*.300,1.040,-.008,s*-.34,0);flat(q,e,.026,INK,oval(.080,.094,9));flat(q,e,.032,BE,oval(.060,.074,9));flat(q,e,.038,INK,[[0,.062],[-.015,0],[0,-.062],[.015,0]]);for(let i=0;i<q.g.length;i++)q.p[i*3+1]-=1.0;return blank(q)};
+  const arm=s=>limbOf(5,[[0,0,0,.044],[s*.090,-.105,.030,.040],[s*.075,-.205,.120,.044],[s*.020,-.225,.205,.052],[-s*.005,-.215,.245,0]],[V,V,VL,VL,VL]);
+  const tong=clay();for(const f of[0,1]){const q=[[-.013,.060,.318],[.013,.060,.318],[.012,.030,.400],[-.012,.030,.400]],a=[[-.012,.030,.400],[0,.030,.400],[-.034,.006,.462]],b=[[0,.030,.400],[.012,.030,.400],[.034,.006,.462]];for(const z of[q,a,b])tong.face(f?[...z].reverse():z,TO)}
+  const w={};w.faces=faces;w.tong=group(0,0,0,M(blank(tong)));w.head=group(0,1.055,.0,...faces,M(blank(join(back,horn))),w.tong);w.cape=SD.map(s=>group(0,1.0,-.01,M(cape(s))));w.arms=SD.map(s=>group(s*.100,.905,.035,M(arm(s))));
+  const LN=12,mid=u=>Math.sin(u*TAU*1.75)*.17*Math.sin(Math.min(1,u*4)*Math.PI/2)*Math.sin(Math.min(1,(1-u)*5)*Math.PI/2),fat=u=>lerp(.150,.098,u)+.022*Math.sin(u*Math.PI),up_=u=>.34*(1-smooth(0,.09,u));
+  const long=limbOf(5,[...Array(LN+2)].map((_,i)=>{const u=i<2?i*.035:(i-1)/LN;return[mid(u),u-(i?0:.01),up_(u),fat(u)]}),[...Array(LN+2)].map((_,i)=>i%2?V:mixc(V,VL,.75)),{up:[0,0,1]});
+  for(let i=0;i<long.g.length;i++){const L=Math.hypot(long.n[i*3],long.n[i*3+2])||1;long.n[i*3]/=L;long.n[i*3+1]=0;long.n[i*3+2]/=L}
+  /* lime marks down its back */
+  for(let i=0;i<6;i++){const u=.13+i*.145,z=u=>-fat(u)*.99-.022,q=[[mid(u)-.055,u,z(u)],[mid(u+.036),u+.036,z(u+.036)],[mid(u)+.055,u,z(u)],[mid(u-.036),u-.036,z(u-.036)]];long.face(q,G,{g:.3})}
+  blank(long);
+  w.neck=group(0,0,0,M(tw));w.long=group(0,.42,0,M(long));w.long.visible=false;w.x=w.ext=0;w.rise=group(0,.42,0,group(0,-.42,0,w.neck,w.long,w.head,...w.cape,...w.arms));w.coil=group(0,0,0,M(coil));w.up=group(0,0,0,w.coil,w.rise);w.all=[w.up];w.spot=[.58,.56];return w};
+
+ACT.snake=(w,q)=>{mood(w,q);const{t,k,ph,wind,dash,hit,stun,seed,e,dt}=q,a=t*1.3+seed,go=dash||hit,B=Math.sin(ph)*k;
+  /* the strike: the coil stays where it is and the neck shoots out flat over the ground, w.ext metres, then pulls itself back in */
+  if(stun)w.ext=0;if(w.ext)w.top=w.ext;w.x=w.ext?Math.min(w.ext,w.x+w.ext*dt*10):Math.max(0,w.x-(w.top||0)*dt*(2.2+4*w.x/(w.top||1)));const far=smooth(.1,1.3,Math.max(w.x,w.ext)),flat_=Math.acos(Math.min(1,.36/(.635+w.x)));
+  lean(w.rise,lerp(go?.66:wind?-.40:stun?.30:.10*k+Math.sin(a)*.035,flat_,far),(stun?.22:Math.sin(a*.8)*.06+B*.10)*(1-far),w.ext?1-(1-e)**4:e);
+  if(far>.02)w.head.rotation.set(-w.rise.rotation.x*far-.12,0,0);else lean(w.head,go?-.62:wind?.10:stun?-.56:-.16-.08*k-Math.sin(a)*.03,stun?.16:-Math.sin(a*.8)*.08,e);
+  w.neck.visible=w.x<.25;w.long.visible=!w.neck.visible;w.long.scale.y=.66+w.x;w.head.position.y=1.055+w.x;
+  /* the hood opens when it means it */
+  w.cape.forEach((r,i)=>{const s=i?1:-1,o=stun?.95:wind||go?-.10:.62+Math.sin(a)*.05,z=wind||go?1.16:1;r.position.y=1+w.x;r.rotation.y+=(s*o-r.rotation.y)*e;r.scale.x+=(z-r.scale.x)*e;r.scale.y=r.scale.x});
+  w.arms.forEach((r,i)=>{const s=i?1:-1;r.position.y=.905+w.x;lean(r,wind?-.5:0,wind?s*.8:stun?-s*.05:Math.sin(a+i)*.05,e)});
+  w.coil.rotation.y+=((wind?-.22:go?.16:Math.sin(ph*.5)*k*.20)-w.coil.rotation.y)*e;w.coil.scale.z+=((go?1.10:wind?.93:1)-w.coil.scale.z)*e;w.tong.visible=!stun&&!!(wind||Math.sin(t*2.3+seed)>-.2);w.tong.scale.z=1+Math.sin(t*22)*.02};
+
+/* THE SPIDER. She wears her web like a parasol and stands on its ribs */
+DEMON.spider=(M,S)=>{const INK=0x231527,HR0=0x34203e,HL=0x55355f,WI=0x8c1f43,WL=0xc23a5c,BO=0xf3e2c8,SK=0xc79fb6,SD_=0x9a7090,R=0xff5d8f,RD=0xa3124c;
+  const HR=[{y:0,r:.085,rz:.095,z:.095},{y:.060,r:.215,rz:.205,z:.065},{y:.165,r:.308,rz:.283,z:.035},{y:.300,r:.326,rz:.300,z:.012},{y:.430,r:.235,rz:.225,z:-.01},{y:.490,r:0,z:-.01}];
+  S(0xffc2d2,[.20,.05,.14,.92],(p,l)=>{cells(p,l,.66,.49,0,m=>{p.fillStyle=css(SK);p.fillRect(-120,-170,240,190);p.fillStyle=fade(p,0,-110,0,-78,[0,SD_,.9],[1,SD_,0]);p.fillRect(-120,-170,240,100);
+      const o={iris:R,deep:RD,ink:INK,rx:.64,ry:.86,pup:[.20,.30],line:.13,wing:.30};
+      for(const s of SD){const x=s*46,y=-54,a=28,b=25;if(m===1)shutP(p,x,y,a,b,s,INK);else if(m===3){eyeP(p,l,x,y,a,b,s,{...o,inn:.12,out:.42,look:[0,.05]});dropP(p,x+s*20,y+31,3.4)}else eyeP(p,l,x,y,a,b,s,m===2?{...o,inn:.52,out:.10,ry:.62,rx:.44,pup:[.16,.40],arch:.02}:{...o,inn:.30,out:.20,arch:.06})}
+      if(m===2){lineP(p,[[-11,-16],[0,-12.5],[11,-16]],1.7,INK);for(const s of SD)fangP(p,s*6,-14.5,2.6,8.5,BO)}else if(m===3)lineP(p,[[-6,-12],[0,-15],[6,-12]],1.5,INK);else{lineP(p,[[-6,-14.5],[0,-13],[6,-15.5]],1.5,INK);fangP(p,4,-14.6,1.7,4.6,BO)}});
+    /* the web: spokes, and threads that sag between them */
+    p.fillStyle=css(WI);p.fillRect(0,105,512,64);p.strokeStyle=css(BO);p.lineWidth=2.2;for(let i=0;i<=6;i++){const x=i/6*512;p.beginPath();p.moveTo(x,105);p.lineTo(x,169);p.stroke();if(i<6)for(const[y,d]of[[122,5],[138,8],[153,10]]){p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+42.7,y-d*1.6,x+85.3,y);p.stroke()}}p.fillRect&&(p.fillStyle=css(BO));p.fillRect(0,165,512,4)});
+  const{faces,back}=headOf(M,HR,16,4,12,.49,0,.66,HR0);
+  const hair=hood([0,.560,-.03],[[0,[[.21,.525],[.343,.410],[.353,.312]]],[17,[[.21,.525],[.345,.410],[.362,.268]]],[34,[[.21,.525],[.349,.410],[.366,.318]]],[52,[[.21,.525],[.354,.400],[.386,.270],[.378,.200]]],[66,[[.21,.525],[.356,.400],[.396,.250],[.408,.080],[.338,-.060,-14]]],[84,[[.21,.525],[.358,.400],[.398,.250],[.402,.100],[.385,.030]]],[110,[[.21,.525],[.358,.400],[.396,.240],[.404,.070],[.385,-.045]]],[145,[[.21,.525],[.354,.400],[.388,.240],[.394,.060],[.372,-.060]]],[180,[[.21,.525],[.354,.400],[.386,.240],[.390,.070],[.368,-.005]]]],HR0,{cz:-.015,tint:(x,y,z)=>mixc(HR0,HL,smooth(.30,.54,y)*.9)});
+  const orn=clay();for(const s of SD){orn.add(clay().tube(5,[[s*.150,.455,.04,.078],[s*.235,.590,.05,.070],[s*.285,.715,.08,.046],[s*.262,.835,.135,0]],[INK,WI,WL,BO]),ID);for(const[a,y,r]of[[.17,.408,.030],[.50,.372,.024]])flat(orn,surf(Math.sin(s*a)*.362,y,Math.cos(a)*.338-.012,s*a,.42),.006,INK,oval(r*1.4,undefined,6)),flat(orn,surf(Math.sin(s*a)*.362,y,Math.cos(a)*.338-.012,s*a,.42),.012,R,oval(r,undefined,6),.9)}
+  const bod=blank(clay().loft(8,[{y:.690,r:.078,c:INK},{y:.850,r:.128,rz:.108,c:INK},{y:.960,r:.102,rz:.09,c:HR0},{y:1.050,r:.062,c:SD_}]).loft(12,[{y:1.055,r:.075,c:BO},{y:.985,r:.190,k:(a,i)=>i%2?[1.22,-.034]:[.84,.022],c:BO}],{flip:true}));
+  const web=clay().loft(12,[{y:.735,r:.080,v:105.5/512,c:WI},{y:.625,r:.315,k:(a,i)=>i%2?.95:1.02,v:140/512},{y:.500,r:.415,k:(a,i)=>i%2?[.90,.060]:[1.06,-.035],v:168.5/512}],{wrap:true,turn:Math.PI/6,flip:true});for(let i=0;i<web.g.length;i++)web.u[i*2]=web.u[i*2]*.999;
+  const belly=blank(clay().loft(8,[{y:.330,r:0,z:-.30,c:INK},{y:.420,r:.185,z:-.32,c:INK},{y:.610,r:.255,z:-.34,c:HR0},{y:.800,r:.170,z:-.345,c:HL},{y:.870,r:0,z:-.33}]));for(const f of[1,-1])flat(belly,surf(0,.640,-.590,Math.PI,.10),.012,WL,[[0,0],[-.075,f*.105],[.075,f*.105]],.35);blank(belly);
+  const leg=()=>limbOf(4,[[0,0,0,.048],[0,.115,.220,.104],[0,.060,.390,.084],[0,-.250,.520,.048],[0,-.640,.585,0]],[INK,WI,INK,INK,BO]);
+  const arm=s=>join(limbOf(4,[[0,0,0,.043],[s*.085,-.120,.015,.034],[s*.130,-.215,.055,.070],[s*.140,-.300,.090,.088]],[INK,INK,HR0,HR0]),limbOf(3,[[s*.137,-.270,.080,.038],[s*.135,-.360,.125,.046],[s*.115,-.420,.155,0]],[SK,SK,SK]));
+  const w={};w.faces=faces;w.head=group(0,1.030,.01,...faces,M(blank(join(hair,orn))));w.arms=SD.map(s=>group(s*.112,.945,.01,M(arm(s))));w.up=group(0,0,0,M(join(bod,web,belly)),w.head,...w.arms);
+  w.ribs=[30,90,150,210,270,330].map(d=>{const a=d*Math.PI/180,g=group(Math.sin(a)*.115,.640,Math.cos(a)*.115,M(leg()));g.rotation.order='YXZ';g.rotation.y=a;return g});w.all=[w.up,...w.ribs];w.spot=[.72,.70];return w};
+
+ACT.spider=(w,q)=>{mood(w,q);const{t,k,ph,wind,dash,hit,stun,seed,e}=q,a=t*1.5+seed,up=wind||hit;lean(w.up,hit?.20:dash?.34:wind?-.16:0,stun?.05:Math.sin(a*.7)*.025,e);w.up.position.y+=((stun?-.30:wind?.05:-Math.abs(Math.sin(a))*.014)-w.up.position.y)*e;lean(w.head,stun?-.34:wind?-.08:hit||dash?-.30:-.16+Math.sin(a*.8)*.03,stun?.10:Math.sin(a*.6)*.05,e);
+  /* six ribs to stand on. The front pair lifts before she strikes, and in the air they all fold back */
+  w.ribs.forEach((r,i)=>{const front=i===1||i===4,s=Math.sin(ph+i*2.1)*k,yaw=(30+i*60)*Math.PI/180+(front&&up?(i>2?.34:-.34):0);r.rotation.y+=(yaw-r.rotation.y)*e;r.rotation.x+=((stun?-.36:dash?.42:wind&&front?-.98+Math.sin(t*18+i)*.05:hit&&front?-.35:s*.20)-r.rotation.x)*e;r.position.y+=((stun?.40:.640)-r.position.y)*e});w.arms.forEach((r,i)=>{const s=i?1:-1;lean(r,wind?-.9:hit?-1.3:dash?.7:-.12,stun?s*.05:wind?s*.9:s*(.10+Math.sin(a+i)*.05),e)})};
+/* KNIVES. Everything about it is folded away. Mind the sleeves */
+DEMON.knife=(M,S)=>{const ST=0xa3accc,SL=0xdfe5f5,SD_=0x6b7398,INK=0x2a1d3a,IL=0x4b3763,CR=0xc4264a,CD=0x7a1532,SK=0x9c3450,SKD=0x64193a;
+  const HR=[{y:0,r:.080,rz:.095,z:.100},{y:.060,r:.205,rz:.200,z:.070},{y:.165,r:.300,rz:.278,z:.035},{y:.300,r:.318,rz:.292,z:.010},{y:.425,r:.228,rz:.218,z:-.01},{y:.480,r:0,z:-.01}];
+  S(0xffd0dc,[.55,.08,.18,.95],(p,l)=>cells(p,l,.65,.48,0,m=>{p.fillStyle=css(SK);p.fillRect(-120,-170,240,190);p.fillStyle=fade(p,0,-112,0,-80,[0,SKD,.95],[1,SKD,0]);p.fillRect(-120,-170,240,100);
+      const o={iris:0xc9d6f6,deep:0x5b6da6,ink:0x1c1228,rx:.56,ry:.92,pup:[.10,.42],line:.15,wing:.42};
+      for(const s of SD){const x=s*45,y=-51,a=28,b=21.5;if(m===1)shutP(p,x,y,a,b,s,0x1c1228);else if(m===3){eyeP(p,l,x,y,a,b,s,{...o,pup:[.20,.40],inn:.08,out:.44,look:[0,.06]});dropP(p,x+s*20,y+27,3.3)}else eyeP(p,l,x,y,a,b,s,m===2?{...o,inn:.60,out:.10,arch:.0,rx:.42}:{...o,inn:.50,out:.26,arch:.02,low:.06})}
+      /* a thin red cut under one eye */
+      lineP(p,[[50,-23],[62,-17]],2,0xf2c3c8);
+      if(m===2){lineP(p,[[-13,-15],[0,-12],[13,-17]],1.8,0x1c1228);fangP(p,8,-14.5,2.4,6.5)}else if(m===3)lineP(p,[[-6,-11],[0,-14.5],[6,-11]],1.6,0x1c1228);else lineP(p,[[-7,-13],[0,-12.6],[8,-15.4]],1.6,0x1c1228)}));
+  const{faces,back}=headOf(M,HR,16,4,12,.48,0,.65,ST);
+  /* steel hair with one long blade of a lock on each side, and a fringe cut in a single slanted slash */
+  const hair=hood([0,.550,-.03],[[0,[[.20,.515],[.335,.400],[.343,.282]]],[20,[[.20,.515],[.337,.400],[.348,.276]]],[40,[[.20,.515],[.341,.400],[.356,.270]]],[54,[[.20,.515],[.348,.390],[.380,.240],[.376,.180]]],[66,[[.20,.515],[.350,.390],[.394,.230],[.412,.040],[.396,-.160]]],[82,[[.20,.515],[.352,.390],[.394,.230],[.402,.060],[.392,.010]]],[108,[[.20,.515],[.352,.390],[.388,.220],[.394,.060],[.388,.002]]],[144,[[.20,.515],[.350,.390],[.380,.220],[.384,.060],[.380,.000]]],[180,[[.20,.515],[.350,.390],[.378,.220],[.382,.060],[.378,-.002]]]],ST,{cz:-.015,tint:(x,y)=>mixc(mixc(SD_,ST,smooth(-.12,.18,y)),SL,smooth(.34,.54,y))});
+  for(let i=0;i<hair.g.length;i++){const x=hair.p[i*3],y=hair.p[i*3+1],z=hair.p[i*3+2];if(z>.2&&y>.25&&y<.30&&Math.abs(x)<.25)hair.p[i*3+1]=.306+x*.235}
+  /* two blades for horns: flat, sharp, with a bright edge and a red band where they are set in */
+  const knife=(s,h,w,y0=0,o=clay())=>{const A=0x8590bb,B=0xeef2fd,t=.026,L=[[-w,y0],[-w*1.02,y0+(h-y0)*.60]],Q=[[w*.72,y0],[w*.80,y0+(h-y0)*.52]],C=[[-w*.10,y0],[-w*.06,y0+(h-y0)*.56]],T=[w*.30,h],side=(E,c,z)=>{const m=([x,y],d=0)=>[x*s,y,d],q=[m(E[0]),m(E[1]),m(C[1],z),m(C[0],z)],e=[m(E[1]),m(T),m(C[1],z)],f=(E===L?1:-1)*s*Math.sign(z)>0;o.face(f?[...q].reverse():q,c).face(f?[...e].reverse():e,c)};
+    side(L,B,t);side(Q,A,t);side(L,B,-t);side(Q,A,-t);return o},top=clay();
+  for(const s of SD){const m=new THREE.Matrix4().compose(new THREE.Vector3(s*.165,.430,.0),new THREE.Quaternion().setFromEuler(new THREE.Euler(.06,0,-s*.40)),new THREE.Vector3(1,1,1));top.add(knife(s,.480,.080),m).add(clay().loft(4,[{y:.055,r:.105,rz:.060,c:CD},{y:.125,r:.100,rz:.056,c:CR},{y:.125,r:0}],{turn:Math.PI/4}),m)}
+  const bod=blank(clay().loft(8,[{y:.530,r:.084,c:INK},{y:.870,r:.128,rz:.105,c:INK},{y:.980,r:.100,rz:.088,c:IL},{y:1.060,r:.060,c:SKD}]).loft(8,[{y:.640,r:.105,c:CD},{y:.660,r:.124,c:CR},{y:.755,r:.117,c:CR}]).loft(7,[{y:.980,r:.115,c:CR},{y:1.050,r:.137,c:CR},{y:1.085,r:.085,c:CD}]));
+  const tail=s=>limbOf(4,[[0,0,0,.040,.5],[s*.075,-.110,-.075,.062,.35],[s*.120,-.290,-.110,.066,.35],[s*.175,-.480,-.090,0]],[CD,CR,CR,CR],{up:[1,0,0]});
+  /* big folded trousers that come down to knife points */
+  const leg=s=>blank(clay().loft(4,[{y:-.500,r:0,z:.030,c:SL},{y:-.340,r:.052,z:.012,c:ST},{y:-.330,r:.050,z:.01,c:SD_}]).loft(8,[{y:-.345,r:.060,c:CR},{y:-.345,r:.102,c:CR},{y:-.300,r:.106,c:CR},{y:-.300,r:.116,cut:1,c:INK},{y:-.165,r:.190,x:s*.030,c:INK},{y:-.005,r:.165,x:s*.015,c:IL},{y:.090,r:0,c:INK}]));
+  const slv=s=>blank(clay().loft(8,[{y:-.400,r:.150,rz:.125,x:s*.03,c:CR},{y:-.360,r:.144,rz:.120,x:s*.03,c:CR},{y:-.360,r:.144,rz:.120,x:s*.03,cut:1,c:INK},{y:-.180,r:.092,rz:.080,x:s*.012,c:INK},{y:.020,r:.055,c:IL}]));
+  const edge=s=>blank(clay().add(knife(s,.560,.080,.130),new THREE.Matrix4().makeRotationX(Math.PI)));
+  const w={};w.faces=faces;w.head=group(0,1.035,.01,...faces,M(blank(join(hair,top))));w.blades=SD.map(s=>group(s*.026,-.02,0,M(edge(s))));w.arms=SD.map((s,i)=>group(s*.120,.955,.01,M(slv(s)),w.blades[i]));w.tails=SD.map(s=>group(s*.05,.700,-.095,M(tail(s))));
+  w.up=group(0,0,0,M(bod),w.head,...w.arms,...w.tails);w.legs=SD.map(s=>group(s*.120,.500,.0,M(leg(s))));w.all=[w.up,...w.legs];w.spot=[.42,.38];return w};
+
+ACT.knife=(w,q)=>{mood(w,q);const{t,k,ph,wind,dash,hit,stun,seed,e}=q,a=t*1.5+seed,s0=Math.sin(ph)*k,at=wind||hit||dash;lean(w.up,dash?.52:hit?.36:wind?-.10:stun?.10:.05*k,stun?.10:Math.sin(a*.7)*.025,e);w.up.position.y+=((stun?-.24:dash?-.10:wind?-.06:-Math.abs(Math.sin(a))*.010)-w.up.position.y)*e;w.legs.forEach((l,i)=>{const s=i?1:-1;lean(l,stun?-1.15:dash?(i?-.95:.95):wind?(i?-.34:.34):(i?1:-1)*s0*.7,stun?s*.12:s*.04,e);l.position.y+=((stun?.26:.500)-l.position.y)*e});
+  /* nothing in its hands, until there is */
+  lean(w.head,stun?-.44:dash?-.44:wind?-.14:hit?-.30:-.18+Math.sin(a*.8)*.03,stun?-.10:Math.sin(a*.6)*.05,e);w.blades.forEach(b=>{b.position.y+=((stun?.02:at?-.300:.020)-b.position.y)*e});w.arms.forEach((r,i)=>{const s=i?1:-1;lean(r,dash?(i?-1.55:.85):hit?-1.45:wind?(i?-.55:-1.05):stun?.12:-.06,wind?s*(i?1.45:.55):hit?-s*.35:dash?s*.30:stun?s*.06:s*(.30+Math.sin(a+i)*.04),e)});w.tails.forEach((r,i)=>lean(r,-.10-k*.5-(dash?.9:0)+Math.sin(a*1.3+i)*.10,Math.sin(a+i*2)*.08,e))};
 /* soft round lights: embers that rise off the flames, stars that slip out from under the blanket */
 const motes=[];let mi=0;const mote=(x,y,z,c,size,vy)=>{let o=motes[mi++%14];if(!o){o={m:orb(c,size,.20),t:0};motes.push(o)}else if(o.m.userData.c!==c){give(o.m);o.m=orb(c,size,.20)}o.m.visible=true;o.t=1;o.s=size;o.vy=vy;o.vx=(Math.random()-.5)*.5;o.vz=(Math.random()-.5)*.5;o.m.position.set(x,y,z);o.m.scale.setScalar(size)};
 const moteStep=dt=>{for(const o of motes)if(o.t>0){o.t-=dt*1.25;if(o.t<=0){o.m.visible=false;continue}const p=o.m.position;p.x+=o.vx*dt;p.z+=o.vz*dt;p.y+=o.vy*dt;o.m.scale.setScalar(o.s*Math.min(1,o.t*2.2))}};
@@ -1090,6 +1186,58 @@ const washFs=(shape,round)=>`varying vec2 q,w;uniform vec2 s;uniform float k,z,s
     ${round?`o=vec4(mix(mix(c,c2,max(vein*.55,hot)),vec3(.88,.76,1.),rune*.85),max(mix(.55,.85,hot)*torn,rune*.95)*(1.-z*z));`:`o=vec4(mix(c,c2,max(mid*(1.-z),hot)),max(mix(.46,.85,hot),mid*.85)*smoothstep(.0,.16,e+(nz.g-.5)*.30)*(1.-z));`}}
   gl_FragColor=vec4(o.rgb,o.a*in_*on);}`;
 const washFrag={c:washFs(AREA.c,1),r:washFs(AREA.r,0),o:washFs(AREA.o,1)},hitGeo={};
+/* The Snake: its neck does the striking. Drops of venom fly off along the way, and what it spits lies there for a while.
+   The Spider: threads snap up where she lands, and a web stays where she spun it. Knives: two clean cuts, side by side */
+{const PI=Math.PI,seq=(n,f)=>[...Array(n)].map((_,i)=>f(i,n>1?i/(n-1):0)),LR=[-1,1];
+  /* goo: a finger with a round tip, and loose drops */
+  const goo=[0,1].map(k=>clay().loft(6,[{y:-.04,r:.115,c:0x5f9f22,g:.35},{y:.12,r:.050,x:.02,c:0x86c92f,g:.45},{y:.25,r:.046,x:.045-.09*k,c:0x9be03a,g:.55},{y:.35,r:.078,x:.05-.10*k,c:0xb4ec4c,g:.65},{y:.44,r:.050,x:.05-.10*k,c:0xdcff8a,g:.85},{y:.47,r:0,x:.05-.10*k,c:0xf0ffb4,g:1}]));
+  const drop=[0,1].map(k=>clay().loft(6,[{y:.20+.24*k,r:0,c:0x7fc02c,g:.5},{y:.23+.24*k,r:.050,c:0x9be03a,g:.6},{y:.30+.24*k,r:.056,c:0xc9f35f,g:.8},{y:.36+.24*k,r:0,c:0xf0ffb4,g:1}]));
+  HIT.snake={stay:.10,sink:.18,st:0,own:1,
+    r:()=>LR.flatMap(s=>seq(8,(i,t)=>[drop[(i+(s>0?1:0))%2],s*(.34+.22*nth(i*3+s)),.14+t*.84,s*PI/2,.9+.9*nth(i+s*5),0,.35,0])),
+    c:()=>[...seq(9,i=>[goo[i%2],i/9*TAU,.72,0,.95+.55*nth(i),0,.50,0]),...seq(7,i=>[drop[i%2],i/7*TAU+.3,.45+.35*nth(i+4),0,1.3+.5*nth(i+9),0,.30,0])]};
+  HIT.venom={stay:2.6,sink:.45,pop:.10,out:.18,st:1,own:1,lie:1,c:HIT.snake.c};
+  /* one thread: up from the ground and over toward the middle */
+  const strand=clay().tube(3,[[0,-.03,0,.034],[0,.30,.13,.028],[0,.44,.40,.022],[0,.40,.72,.012]],[0xcdb5a4,0xfff0dc,0xfffaf0,0xfffaf0],{gl:.5});
+  HIT.spider={stay:.14,sink:.26,st:2,own:1,c:()=>seq(8,i=>[strand,(i+.5)/8*TAU,.97,PI,1.25+.2*nth(i),-.9,.0,0])};
+  HIT.web={stay:2.6,sink:.40,pop:.16,out:.24,st:2,own:1,lie:1,c:()=>seq(8,i=>[strand,(i+.5)/8*TAU,.97,PI,.95+.2*nth(i),-.9,.10,0])};
+  /* a swing of a blade through the air: a sickle of light, white at the edge and red behind it, tipped one way or the other */
+  const swing=(T,h=.62,d=.36,R=1)=>{const o=clay(),S=Math.sin(T),C=Math.cos(T),at=t=>{const a=(t-.5)*3.3,x=Math.sin(a)*R,z=Math.cos(a)*R,b=d*Math.max(0,Math.cos(a*.95))+.004,P=(x,z)=>[x*C,h+x*S,z];return[P(x,z),P(x*(1-b*.10),z-b*.42),P(x*(1-b*.22),z-b)]};
+    for(let k=0;k<10;k++){const A=at(k/10),B=at((k+1)/10);for(const[i,c,e]of[[0,0xffffff,0xffe3e8],[1,0xf0567a,0xa3163c]]){const p=hex(c),q=hex(e);o.face([A[i],B[i],B[i+1],A[i+1]],[p,p,q,q],{g:1})}}return o},sw=[swing(.42),swing(-.42)],turn=[swing(.10,.30,.26),swing(-.10,.36,.26)];
+  HIT.knife={stay:.06,sink:.15,st:3,own:1,
+    r:()=>seq(4,(i,t)=>[sw[i%2],0,.12+t*.72,(i%2?.35:-.35),.78+.20*Math.sin(t*PI),0,0,0]),
+    c:w=>[0,1].map(i=>[turn[i],0,0,i*PI+.5,w*.92,0,0,0])};
+  /* the extra cut it gives your spells: two strokes that cross in front of the devil */
+  const gash=s=>{const o=clay();for(const[w,z,A,B]of[[.150,.80,0xc4264a,0xe8456a],[.072,.83,0xffffff,0xffeef1]]){const at=t=>{const u=t*2-1,e=w*Math.pow(Math.max(0,1-u*u),.7),x=u*.92,y=.92+u*.62+.10*(1-u*u),n=.56;return[[s*(x-e*n),y+e,z],[s*(x+e*n),y-e,z]]};
+    for(let k=0;k<8;k++){const[a,b]=at(k/8),[c,d]=at((k+1)/8),C=hex(k%2?A:B),f=[a,b,d,c];o.face(s<0?f:[...f].reverse(),[C,C,C,C],{g:1})}}return o};
+  HIT.cut={stay:.09,sink:.15,st:3,own:1,c:()=>[[gash(1),0,0,0,1,0,0,3],[gash(-1),0,.55,0,1,0,0,3]]};
+}
+Object.assign(HUE,{cut:[0xc4264a,0xffffff]});
+Object.assign(HUE,{snake:[0x3a2466,0xb9ef4e],venom:[0x86c92f,0xe4ff86],spider:[0x7a1435,0xfff0dc],web:[0x3a1c36,0xfff3df],knife:[0xc4264a,0xffffff]});
+/* their own washes: scales, venom, a web, cuts */
+const washOwn=(shape,round)=>`varying vec2 q,w;uniform vec2 s;uniform float k,z,st;uniform vec3 c,c2;uniform sampler2D tNoise;uniform float uTime;void main(){float e,f;vec2 m;${shape}
+  float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;vec4 nz=texture2D(tNoise,w*.42);float on=smoothstep(-.06,.06,f+(nz.b-.5)*.12);if(on<.01)discard;
+  float hot=on*(1.-smoothstep(0.,1.1,f)),left=1.-z;vec4 o;
+  ${round?`if(st<1.5){ /* a puddle with a soft lip that shrinks away at the end, and bubbles that swell and pop */
+    float R=s.x*(1.-.45*z*z),edge=R-m.y-(nz.g-.5)*.34-.10-.05*sin(m.x*3.+uTime*1.7)*min(1.,st),b=smoothstep(-a,a,edge),rim=1.-smoothstep(.03,.11,edge),deep=smoothstep(.05,.75,edge);
+    vec2 g=w*2.6,i=floor(g),u=fract(g)-.5;float h=fract(sin(dot(i,vec2(12.99,78.23)))*43758.55),t=fract(uTime*(.5+h*.5)+h*7.),r=.34*sqrt(t)*step(.45,h),d=length(u-(h-.5)*.3),bub=(1.-smoothstep(.02,.05,abs(d-r)))*step(.05,r)*(1.-smoothstep(.75,1.,t))*deep;
+    vec3 lip=vec3(.17,.09,.33);float ln=1.-smoothstep(.045,.075,edge);o=vec4(mix(mix(mix(c*.62,c,deep*.65+nz.r*.35),c2,max(max(rim*.6,bub*.85),hot*.6)),lip,ln*.9),b*.92*(st<.5?left:1.-z*z*z));}
+  else if(st<2.5){ /* a web: eight spokes, and threads that sag between them */
+    float n=m.x/6.2832*8.,i=floor(n+.5),h=abs(n-i)*2.,r=m.y/s.x,rr=r/(1.-.17*h*(2.-h))+.016*sin(i*5.3+floor(r*5.)*2.1),sp=h*.3927*m.y,g=abs(fract(rr*5.+.5)-.5)/5.*s.x;
+    float th=max(1.-smoothstep(.020,.020+a*1.5,sp),(1.-smoothstep(.017,.017+a*1.5,g))*step(rr,1.07)*step(.12,rr)),sh=max(1.-smoothstep(.03,.10,sp),(1.-smoothstep(.03,.10,g))*step(rr,1.07)*step(.12,rr));
+    float grow=smoothstep(z*1.05-.02,z*1.05+.12,1.02-r*(.6+.4*nz.g));
+    o=vec4(mix(c,c2,max(th,hot*.35)),max(th*.98,.24+.30*sh+.25*hot)*grow*smoothstep(0.,.08,e+th*.08));}
+  else{ /* a turn on the spot: two long sickles, thin where they start */
+    float n=fract(m.x/6.2832+.5),R=s.x,x1=abs(m.y-R*(.86-.04*n))-R*.060*pow(n,.7)*left,n2=fract(n+.5),x2=abs(m.y-R*(.60+.03*n2))-R*.045*pow(n2,.7)*left,x=min(x1,x2);
+    float g=smoothstep(a,-a,x),core=smoothstep(a,-a,x+.028);o=vec4(mix(c,c2,max(core,hot*.4)),max(g*.95,(.10+.26*hot)*smoothstep(0.,.3,e))*left);}`
+  :`if(st<1.5){ /* scales, in the shape of something long that went by */
+    float t=m.y/s.y,cx=.13*s.x*sin(m.y*2.2),x=m.x-cx,b=s.x*(.33+.05*sin(m.y*1.1+1.))*smoothstep(0.,.10,t)*(1.-smoothstep(.93,1.,t)*.5)-abs(x);vec2 p=vec2(x/(s.x*.19),m.y*3.4);float row=floor(p.y);p.x+=mod(row,2.)*.5;vec2 u=vec2(fract(p.x)-.5,fract(p.y));
+    float in2=smoothstep(-a,a,b),d=length(vec2(u.x,u.y*.86)),ln=1.-smoothstep(.03,.11,abs(d-.50)),rim=1.-smoothstep(.02,.07,b),gone=smoothstep(-.05,.18,t*.55+.62-z*1.25+(nz.g-.5)*.25);
+    o=vec4(mix(mix(mix(c,vec3(.45,.33,.70),.55*(1.-u.y)),c*.5,ln*.8),c2,max(rim*.9,hot*.55)),in2*.86*gone);}
+  else{ /* two blades, two cuts */
+    float t=clamp(m.y/s.y,0.,1.),wd=pow(max(0.,4.*t*(1.-t)),.55),x=min(abs(m.x-s.x*.20),abs(m.x+s.x*.20))-s.x*.120*wd*(1.-z*.85);
+    float g=smoothstep(a,-a,x),core=smoothstep(a,-a,x+s.x*.052),air=smoothstep(s.x*.5,0.,abs(m.x));o=vec4(mix(c,c2,max(core,hot*.5)),max(g*.96,(.08+.34*hot)*air*wd)*left);}`}
+  if(o.a<.01)discard;gl_FragColor=vec4(o.rgb,o.a*in_*on);}`;
+const washOwnF={c:washOwn(AREA.c,1),r:washOwn(AREA.r,0)};
 /* dark magic. Her spells have a white heart; this has a black one, with a violet edge and light streaming through it.
    A bolt that tears along the ground and trails off behind, or a bubble that swells up out of it and burns away in patches */
 const darkGeo={r:(()=>{const M=6,N=12,p=[],ix=[];for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const a=i/M*Math.PI;p.push(Math.cos(a),Math.sin(a),j/N);if(j<N&&i<M){const q=j*(M+1)+i;ix.push(q,q+1,q+M+1,q+1,q+M+2,q+M+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setIndex(ix);return g})(),c:new THREE.SphereGeometry(1,22,7,0,TAU,0,Math.PI/2)};
@@ -1118,17 +1266,17 @@ const WAVE_F=`varying float t,e;varying vec2 g;uniform float k,z;uniform sampler
   float al=max(lip*mix(1.,.70,e*.5),body*.50)*(1.-.30*e)*pow(1.-z,1.3)*smoothstep(0.,.10,k);if(al<.012)discard;gl_FragColor=vec4(mix(vec3(.98,.86,.67),vec3(1.,.985,.94),max(lip,smoothstep(.6,.9,t)*.5)),al);}`;
 /* w: width or radius. l: length. hole: the safe middle of a ring. go: seconds the front travels */
 const blow=(by,kind,w,l,hole,go)=>{const H=HIT[by],round=kind!=='r',look=H.dark?'dark':H.wave&&round?'wave':H[kind]?'bits':'',id=by+kind+(kind==='o'?(w<5.5?'a':'b'):round?(w<2?'s':''):w>1?'L':'');
-  const o=take(id,()=>{const g=new THREE.Group(),h=HUE[by],s=new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2()},k:{value:0},z:{value:0},st:{value:H.st},c:{value:new THREE.Color(h[0])},c2:{value:new THREE.Color(h[1])},tNoise:U.tNoise},vertexShader:WARN_V,fragmentShader:washFrag[kind]}));s.renderOrder=3;g.add(s);if(!look)return g;
+  const o=take(id,()=>{const g=new THREE.Group(),h=HUE[by],s=new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2()},k:{value:0},z:{value:0},st:{value:H.st},c:{value:new THREE.Color(h[0])},c2:{value:new THREE.Color(h[1])},tNoise:U.tNoise},vertexShader:WARN_V,fragmentShader:H.own?washOwnF[kind]:washFrag[kind]}));if(H.own)s.material.uniforms.uTime=U.uTime;s.renderOrder=3;g.add(s);if(!look)return g;
     const m=look==='bits'?new THREE.Mesh(hitGeo[id]||(hitGeo[id]=flock(H[kind](w))),paint({pop:1,side:THREE.DoubleSide,px:0,grain:0,turned:[.80,.79,.88],shaded:[.70,.80,.88]}))
       :new THREE.Mesh(look==='wave'?waveGeo:darkGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:look==='wave'?THREE.DoubleSide:THREE.FrontSide,uniforms:{k:{value:0},z:{value:0},s:{value:new THREE.Vector3()},uTime:U.uTime,tNoise:U.tNoise},vertexShader:look==='wave'?WAVE_V:DARK_V,fragmentShader:look==='wave'?WAVE_F:DARK_F}));
     if(look==='bits')m.receiveShadow=true;else m.renderOrder=4;m.frustumCulled=false;g.add(m);return g});
   const[s,m]=o.children,u=s.material.uniforms,q=o.userData,v=m&&m.material.uniforms;s.scale.set(w,1,round?w:l);u.s.value.set(w,round?hole:l);u.k.value=-1;u.z.value=0;
-  if(look==='bits'){v.uBox.value.set(w,round?hole:l,round?1:0);v.uPop.value.set(0,kind==='c'?go*.5:go,H.stay,H.sink)}else if(look){v.s.value.set(w,look==='wave'?.22+w*.09:round?(w<2?w*1.12:w*.56):l,round?1:0);v.k.value=v.z.value=0}
+  if(look==='bits'){v.uBox.value.set(w,round?hole:l,round?1:0);v.uPop.value.set(0,kind==='c'?go*.5:go,H.pop||H.stay,H.out||H.sink)}else if(look){v.s.value.set(w,look==='wave'?.22+w*.09:round?(w<2?w*1.12:w*.56):l,round?1:0);v.k.value=v.z.value=0}
   q.H=H;q.go=go;q.look=look;q.life=go+H.stay+H.sink+(look==='bits'?.13:0);return o};
-const blowStep=(o,t)=>{const[s,m]=o.children,u=s.material.uniforms,v=m&&m.material.uniforms,{H,go,look}=o.userData;u.k.value=Math.min(1.001,t/go);u.z.value=clamp((t-go-H.stay*.5)/(H.sink+H.stay*.5));
+const blowStep=(o,t)=>{const[s,m]=o.children,u=s.material.uniforms,v=m&&m.material.uniforms,{H,go,look}=o.userData;u.k.value=Math.min(1.001,t/go);u.z.value=H.lie?clamp((t-go-H.stay)/H.sink):clamp((t-go-H.stay*.5)/(H.sink+H.stay*.5));
   if(look==='bits')v.uPop.value.x=t;else if(look){v.k.value=look==='wave'?1-(1-Math.min(1,t/go/1.9))**2:Math.min(1,t/go);v.z.value=clamp((t-go-H.stay)/H.sink)}};
 /* in the first seconds every kind of attack is drawn once, out of sight and one at a time, so the first hit of a fight doesn't stutter */
-const warmUp=[()=>wisp(true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),()=>warn('open',1,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
+const warmUp=[()=>wisp(true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),()=>warn('open',1,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6],['snake','r',1.1,8],['venom','c',1.4,1.4],['spider','c',1.9,1.9],['web','c',1.7,1.7],['knife','r',.95,6],['knife','c',2.3,2.3],['cut','c',1.1,1.1]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
 const warmStep=()=>{if(warmO){give(warmO);warmO=null}if(warmUp.length&&--warmT<0){warmT=3;warmO=warmUp.shift()();warmO.position.copy(U.uHero.value);warmO.position.y=.05}};
 /* a soap-bubble shield: clear in the middle, bright at the rim */
 const shield=(size,color)=>new THREE.Mesh(new THREE.IcosahedronGeometry(size,2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},a:{value:1}},
@@ -1144,7 +1292,7 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
 const bitStep=dt=>{moteStep(dt);warmStep();wispAir(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{U,EDGE,W,cols,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,count,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
+return{U,EDGE,W,cols,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,count,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -1271,6 +1419,8 @@ function update(dt){
       else{const k=Math.max(0,(Math.min(d/T.R,1)-.12)/.88);spd=T.walk*k;if(k>0)mode='walk'}}}
   else{const k=kbVec();if(k){ix=k[0];iy=k[1];const sh=keys.ShiftLeft||keys.ShiftRight;spd=sh?T.sprint:T.walk;mode=sh?'sprint':'walk'}}
   if(me.cast>0||me.down){spd=0;mode='idle'}
+  /* feet in a web. Rolling out still works */
+  if(me.web>0){me.web-=dt;spd*=.4}
   if(mode==='sprint'&&!dg){spend(T.drain*dt);if(st.v<=0){spd=T.tired;mode='winded'}}
   if(!dg&&(mode==='idle'||mode==='walk')){st.wait-=dt;if(st.wait<=0){st.v=Math.min(100,st.v+T.rest*dt)}}
   const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
@@ -1315,7 +1465,7 @@ function update(dt){
 /* spells: 0 up, 1 right, 2 down, 3 left */
 const SP=[{n:'Bolt',c:'#cdbcff'},{n:'Blast',c:'#ffb655'},{n:'Ward',c:'#8adcff'},{n:'Hex',c:'#9bea86'}];
 const RANGE=11,LEASH=16,RAY=10;
-const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,down:0,hit:0};
+const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,down:0,hit:0,web:0,sting:0};
 let target=null;
 const teles=[],hits=[],shots=[],floats=[],demons=[];
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -1375,6 +1525,37 @@ function* rain(d,n,r,wind,gap,dmg){
     d.wind=1;yield gap*T.tele}
   yield Math.max(0,wind-gap)*T.tele;d.wind=0}
 
+/* the Snake: it stays on its coil, and its neck does the rest. Out along a line and straight back */
+function* bite(d,len,wind,dmg){
+  const w=wind*T.tele,a=d.yaw=toMe(d),x=d.g.position.x,z=d.g.position.z;tele(d,'r',x,z,a,1.1,len,w,.1);d.wind=1;yield w;
+  d.wind=0;d.w.ext=len-1.3;strike(d.kind,'r',x,z,a,1.1,len,.1,dmg);yield .22;d.w.ext=0;yield .26}
+/* things that land where you stood and stay there for a while: venom that burns, webs that hold your feet */
+function* sow(d,what,n,r,wind,gap,dmg){
+  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.1);
+    d.later.push({t:w,f:()=>{strike(what,'c',x,z,0,r,r,.1,dmg);hits[hits.length-1].from=d}});
+    d.wind=1;yield gap*T.tele}
+  yield Math.max(0,wind-gap)*T.tele;d.wind=0}
+/* standing in it: venom stings twice a second, a web makes her slow. A roll gets out of both */
+function lies(h,dt){const H=h.o.userData.H;if(h.from.stun||h.from.dead||!h.from.mad){h.t=Math.max(h.t,h.go+H.stay);return}
+  if(h.t<h.go+.1||h.t>h.go+H.stay)return;
+  if(H===art.HIT.venom&&Math.random()<dt*9){const a=Math.random()*6.283,q=Math.random()*h.l*.8;art.spark(h.x+Math.sin(a)*q,.1,h.z+Math.cos(a)*q,0xcdf56a,1,1.1,.05)}
+  if(dg||me.down||dist2(P.position,h)>h.l-.1)return;
+  if(H===art.HIT.web){if(me.web<=0)float(P.position.x,P.position.z,1.9,'Stuck','#fff1d9');me.web=.18}
+  else if((me.sting-=dt)<=0){me.sting=.5;if(me.ward<=0&&panel.hidden&&book.hidden){me.hp-=4*T.edmg;me.hit=Math.max(me.hit,.6);float(P.position.x,P.position.z,1.9,'-4','#d9f77a');fall()}}}
+/* the Spider: up on her back legs, then through the air onto the marked spot. Nothing on the way is hurt */
+function* pounce(d,r,wind,dmg){
+  const w=wind*T.tele,p=d.g.position,a=d.yaw=toMe(d),q=Math.min(7.5,dist2(p,P.position)),x=p.x+Math.sin(a)*q,z=p.z+Math.cos(a)*q;tele(d,'c',x,z,0,r,0,w+.3,.1);d.wind=1;yield w;
+  d.wind=0;d.hop={x0:p.x,z0:p.z,x,z,t:0,h:.7+q*.17};yield .3;
+  strike(d.kind,'c',x,z,0,r,r,.1,dmg);for(let i=0;i<7;i++){const b=i/7*6.283;puff(x+Math.sin(b)*r*.6,z+Math.cos(b)*r*.6,Math.sin(b)*2,Math.cos(b)*2)}yield .22}
+function hopStep(d,q){const h=d.hop,p=d.g.position,u=Math.min(1,(h.t+=q)/.3);p.x=h.x0+(h.x-h.x0)*u;p.z=h.z0+(h.z-h.z0)*u;d.b.position.y=Math.sin(u*Math.PI)*h.h;if(u>=1){d.hop=null;d.b.position.y=0}}
+/* Knives: the whole path is on the ground before it moves, a star with you in the middle. Then five straight cuts, one after another */
+function* star(d,wind,gap,dmg){
+  const p=d.g.position,a=d.yaw=toMe(d),R=Math.max(3,Math.min(4.3,dist2(p,P.position))),X=p.x+Math.sin(a)*R,Z=p.z+Math.cos(a)*R,w=wind*T.tele,g=gap*T.tele,W=.95,
+    L=[0,1,2,3,4].map(i=>{const[A,B]=[i,i+1].map(k=>{const q=a+Math.PI+k*Math.PI*.8;return[X+Math.sin(q)*R,Z+Math.cos(q)*R]});return{x:A[0],z:A[1],ex:B[0],ez:B[1],a:Math.atan2(B[0]-A[0],B[1]-A[1]),l:Math.hypot(B[0]-A[0],B[1]-A[1])}});
+  L.forEach((s,i)=>tele(d,'r',s.x,s.z,s.a,W,s.l,w+g*i,.06));d.wind=1;yield w;d.wind=0;
+  for(const s of L){const x=s.ex-p.x,z=s.ez-p.z;d.yaw=Math.atan2(x,z);d.dash={a:d.yaw,spd:Math.hypot(x,z)/.1,t:.1};strike(d.kind,'r',s.x,s.z,s.a,W,s.l,.1,dmg);yield g}
+  yield .15}
+
 /* each devil: temperament (speed, how close it stands, rest between moves) and its own moves */
 const KINDS={
   imp:{n:'Fangs',hp:60,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
@@ -1404,7 +1585,23 @@ const KINDS={
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.3,1.7,1.2,12);later(d,'o',x,z,7.2,4.3,2.1,12);d.wind=1;yield 2.1*T.tele;d.wind=0;yield .3},
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'c',x,z,2.1,0,1.05,10);later(d,'o',x,z,4.4,2.1,1.7,10);later(d,'o',x,z,6.8,4.4,2.35,10);d.wind=1;yield 2.35*T.tele;d.wind=0;yield .3},
     /* out go the lights, and it comes for you. Then again */
-    function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}]}};
+    function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}]},
+  /* patient: coils up and snaps out along a long line, sometimes twice. What it spits lies there and burns */
+  snake:{n:'The Snake',hp:110,r:.55,h:1.75,spd:1.6,cut:2.2,near:4.4,rest:1.4,moves:[
+    function*(d){yield* bite(d,8.4,.95,16)},
+    function*(d){yield* bite(d,7.4,.85,12);yield* bite(d,7.4,.42,12)},
+    function*(d){yield* sow(d,'venom',3,1.4,1,.45,8);yield* bite(d,7.4,.6,12)}],
+    reach:8.4,far:[function*(d){yield* bite(d,8.4,.95,16)}]},
+  /* never where you left her: leaps onto the spot you stand on. Her webs hold your feet, so roll out */
+  spider:{n:'The Spider',hp:120,r:.6,h:1.9,spd:2.4,cut:2.8,near:3.6,rest:1.3,moves:[
+    function*(d){yield* pounce(d,1.9,.8,16)},
+    function*(d){yield* pounce(d,1.8,.8,12);yield* pounce(d,1.8,.45,12)},
+    function*(d){yield* sow(d,'web',2,1.8,1,.5,6);yield* pounce(d,1.9,.6,14)}]},
+  /* fast and tidy: straight cuts, a turn on the spot if you hug it, and a star drawn around you. The middle of the star is safe */
+  knife:{n:'Knives',hp:90,r:.42,h:1.9,spd:2.5,cut:3.4,near:4.4,rest:1.2,moves:[
+    function*(d){yield* lunge(d,5.6,.65,12);yield* lunge(d,5.2,.38,12);yield* lunge(d,5.2,.38,12)},
+    function*(d){yield* star(d,1.15,.17,12)},
+    function*(d){yield* slam(d,2.4,.6,12);yield* lunge(d,5.6,.45,12)}]}};
 /* a hit that lands a little later while the devil goes on with something else. A ring has a hole: w is its outer edge, l its inner edge */
 function later(d,kind,x,z,w,l,wind,dmg){const t=wind*T.tele;tele(d,kind,x,z,0,w,l,t,.1);
   d.later.push({t,f:()=>{strike(d.kind,kind,x,z,0,w,w,l?.16:.1,dmg,l);if(d.kind==='fire')art.spark(x,.15,z,0xff8a2a,6,3.2,.085);for(let i=0;i<7;i++){const a=i/7*6.283,q=l?(w+l)/2:w*.4;art.spark(x+Math.sin(a)*q,.6,z+Math.cos(a)*q,d.kind==='dark'?0xffeec2:0xffc04a,1,1.6,.055)}}})}
@@ -1413,14 +1610,16 @@ function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 const at=(f,r)=>[F.x*f+RT.x*r,F.z*f+RT.z*r];
 /* devils sharing a number join each other's fights; for testing, each one is on its own */
 spawn('imp',1,...at(8,0));spawn('brute',2,...at(14,6.5));spawn('hexer',3,...at(14,-6.5));spawn('boss',4,...at(27,0));
 spawn('fire',5,...at(-2,11.5));spawn('dark',6,...at(3.5,-17));
+/* further out: past Fire on the right path, at the end of the left path, and down the path behind you */
+spawn('snake',7,...at(5,27));spawn('spider',8,...at(-2.5,-31.5));spawn('knife',9,...at(-19,-4.5));
 
 function wake(d){for(const o of demons)if(o.pack===d.pack&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}}
-function harm(d,n){if(d.dead||d.stun)return;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),'#fff');wake(d);
+function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');wake(d);
   if(d.hp<=0)stun(d)}
 function nearest(r){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad)continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 function hurt(n){
@@ -1428,9 +1627,10 @@ function hurt(n){
   if(me.ward>0){me.ward=0;me.inv=.4;float(P.position.x,P.position.z,1.9,'Blocked','#7fd4ff');return}
   if(guard())return;
   n*=T.edmg;me.hp-=n;me.inv=.5;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
-  if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the start…')}}
+  fall()}
+function fall(){if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the start…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#fff1d9')}
-const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x2fd0b4,cburn:0xff9524};
+const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x2fd0b4,cburn:0xff9524,cweb:0xf3e2c8};
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
 function cast(i){
@@ -1447,9 +1647,12 @@ function land(s){const d=s.d,p=d.g.position;art.spark(p.x,d.k.h*.55,p.z,SPELL[s.
   if(s.kind==='bolt')harm(d,T.d0);
   else if(s.kind==='chex'){d.slow=Math.max(d.slow,3);harm(d,8)}
   else if(s.kind==='cburn'){d.burn=4;d.burnT=.4}
+  else if(s.kind==='cweb'){d.held=2.6;show('web','c',p.x,p.z,0,d.r+.8,d.r+.8,.1);float(p.x,p.z,d.k.h,'Stuck','#fff1d9')}
   else if(s.kind==='hex'){d.slow=4;harm(d,4)}
   else{for(const o of demons)if(!o.dead&&o!==d&&o.mad&&dist2(o.g.position,p)<1.8)harm(o,T.d1*.5);
-    for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2.5,Math.cos(i*.785)*2.5);harm(d,T.d1)}}
+    for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2.5,Math.cos(i*.785)*2.5);harm(d,T.d1)}
+  /* your spell landed: Knives adds a cut */
+  if(pet&&pet.kind==='knife'&&pet.cd<=0&&pet.mode==='follow'&&!d.dead&&!d.stun&&(s.kind==='bolt'||s.kind==='blast'||s.kind==='hex')){pet.mode='wind';pet.t=.14;pet.foe=d}}
 
 const bubble=art.shield(1.12,0x62c8f5);bubble.position.y=.88;bubble.visible=false;P.add(bubble);
 const ring=art.lockRing();ring.position.y=.045;ring.visible=false;scene.add(ring);
@@ -1460,7 +1663,7 @@ function turn(a,b,k){let f=b-a;f=Math.atan2(Math.sin(f),Math.cos(f));return a+f*
 function combat(dt){
   if(sayT>0){sayT-=dt;if(sayT<=0)tipEl.classList.add('gone')}
   for(let i=0;i<4;i++){me.cd[i]=Math.max(0,me.cd[i]-dt);me.bad[i]=Math.max(0,me.bad[i]-dt)}
-  me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
+  me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);if(me.web<=0)me.web=0;me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
   me.mp=Math.min(100,me.mp+T.regen*dt);
   if(me.down>0){me.down-=dt;if(me.down<=0){me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;st.v=100;P.position.set(0,0,0);vel.set(0,0,0);camT.set(0,0,0);demons.forEach(reset);}}
   const fighting=demons.some(d=>d.mad&&!d.dead&&!d.stun);
@@ -1480,13 +1683,17 @@ function combat(dt){
     if(d.stun){stunStep(d,dt);continue}
     const p=d.g.position,gap=dist2(p,P.position);d.slow=Math.max(0,d.slow-dt);d.flash=Math.max(0,d.flash-dt);
     const q=dt*(d.slow>0?.5:1);
+    if(d.hop)hopStep(d,q);else if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-9*dt);
     if(d.mad&&!me.down){
-      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d)}
+      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d)}
       for(let i=d.later.length;i--;){const l=d.later[i];l.t-=q;if(l.t<=0){d.later.splice(i,1);l.f()}}
       if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;if(s.t<=1e-4)d.dash=null}
       if(d.rush)rushStep(d,q);
+      if(d.held>0)d.held-=dt;
       d.wait-=q;
       if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)}else d.wait+=r.value}}
+      /* webbed to the spot: it can only glare at you */
+      else if(d.held>0){d.yaw=turn(d.yaw,toMe(d),1-Math.exp(-7*q));d.wait=Math.max(d.wait,.2)}
       else{
         const a=toMe(d);d.yaw=turn(d.yaw,a,1-Math.exp(-7*q));
         let v=gap>d.k.near+.3?1:(d.k.keep&&gap<d.k.near-1.5?-.8:0);
@@ -1498,11 +1705,11 @@ function combat(dt){
         p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
         const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L){let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
     }else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,.1);p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.006}
-    for(const o of demons)if(o!==d&&!o.dead&&!d.dash){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){p.x+=(p.x-o.g.position.x)/s*(R-s)*.5;p.z+=(p.z-o.g.position.z)/s*(R-s)*.5}}
+    for(const o of demons)if(o!==d&&!o.dead&&!d.dash&&!d.hop){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){p.x+=(p.x-o.g.position.x)/s*(R-s)*.5;p.z+=(p.z-o.g.position.z)/s*(R-s)*.5}}
     solid(p,d.r);
-    if(!d.dash&&!dg&&!me.down){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){P.position.x=p.x+(P.position.x-p.x)/s*R;P.position.z=p.z+(P.position.z-p.z)/s*R}}
+    if(!d.dash&&!d.hop&&!dg&&!me.down){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){P.position.x=p.x+(P.position.x-p.x)/s*R;P.position.z=p.z+(P.position.z-p.z)/s*R}}
     d.g.rotation.y=d.yaw;d.sq+=((d.wind?1:0)-d.sq)*(1-Math.exp(-12*q));
-    const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.wind,dash:!!d.dash,calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
+    const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?0x1c4a14:x.userData.e);
   }
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
@@ -1511,6 +1718,7 @@ function combat(dt){
   for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/h.go,1);
     if(h.front<h.l){if(!h.own)sweep(h,h.l*out);h.front=h.l*out}
     if(h.t>=h.o.userData.life){art.give(h.o);hits.splice(i,1);continue}
+    if(h.from)lies(h,dt);
     art.blowStep(h.o,h.t)}
   for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);art.give(s.o);shots.splice(i,1)}
@@ -1677,10 +1885,15 @@ const PERK={imp:{n:'Pounce',cd:5,size:.6,soot:2,d:'Leaps at the devil you’re f
   hexer:{n:'Hex bolt',cd:8,size:.6,soot:3,d:'Hurts and slows the devil you’re fighting',l:'That isn’t its face. Don’t ask to see its face.'},
   boss:{n:'Grave slam',cd:12,size:.42,soot:10,d:'Slams everything around your target',l:'In no hurry. It always gets there in the end.'},
   fire:{n:'Kindle',cd:10,size:.56,soot:3,d:'Sets the devil you’re fighting on fire',l:'It only ever wants a hug.'},
-  dark:{n:'Tuck in',cd:25,size:.52,soot:4,d:'Heals you a little when you’re hurt',l:'It took your blanket, so there’s nowhere left to hide.'}};
+  dark:{n:'Tuck in',cd:25,size:.52,soot:4,d:'Heals you a little when you’re hurt',l:'It took your blanket, so there’s nowhere left to hide.'},
+  snake:{n:'Venom',cd:10,size:.54,soot:3,d:'Its bite makes everything hurt that devil more',l:'Says it won’t bite. It’s smiling, though.'},
+  spider:{n:'Web',cd:14,size:.5,soot:4,d:'Sticks the devil you’re fighting to the spot',l:'She made you a hammock. Don’t lie down in it.'},
+  knife:{n:'Extra cut',cd:4,size:.56,soot:3,d:'Adds a cut when your spell hits',l:'Nothing up its sleeves. Stop asking.'}};
 const SWAP=5,wisps=[],pets={};let pet=null;
 const rune=art.bindRing();rune.position.y=.05;rune.visible=false;scene.add(rune);
-function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;d.slow=0;clearOf(d);
+/* knocked out of the air, or called back */
+function unhop(d){d.hop=null;if(d.w.ext)d.w.ext=0}
+function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=0;d.later.length=0;d.slow=0;clearOf(d);
   if(target===d)target=nearest(RANGE);}
 function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&sv.bound.includes(d.kind)))return;
   const p=d.g.position;
@@ -1718,15 +1931,17 @@ function petStep(dt){
     if(target)pet.yaw=turn(pet.yaw,Math.atan2(target.g.position.x-p.x,target.g.position.z-p.z),1-Math.exp(-12*dt));
     else if(!run)pet.yaw=turn(pet.yaw,yaw,1-Math.exp(-6*dt));
     solid(p,.2);
-    if(t&&pet.cd<=0&&pet.kind!=='brute'&&(pet.kind!=='dark'||me.hp<70)){pet.mode='wind';pet.t=.5;pet.foe=t}
+    if(t&&pet.cd<=0&&pet.kind!=='brute'&&pet.kind!=='knife'&&(pet.kind!=='dark'||me.hp<70)){pet.mode='wind';pet.t=.5;pet.foe=t}
   }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;if(pet.t<=0)pet.mode='follow'}
   else{const e=pet.foe,x=e.g.position.x-p.x,z=e.g.position.z-p.z,q=Math.hypot(x,z);
     if(e.dead||e.stun||!e.mad)pet.mode='follow';
     else{pet.yaw=Math.atan2(x,z);
-      if(pet.mode==='wind'){sq=1;if(pet.t<=0){if(pet.kind==='hexer'||pet.kind==='fire'){shoot(pet.kind==='fire'?'cburn':'chex',e,p);rest();pet.mode='hold';pet.t=.25}else if(pet.kind==='dark'){me.mend=4;float(P.position.x,P.position.z,1.9,'+15','#cfc6ff');rest();pet.mode='hold';pet.t=.4}else pet.mode='dash'}}
+      if(pet.mode==='wind'){sq=1;if(pet.t<=0){if(pet.kind==='knife'){show('cut','c',e.g.position.x,e.g.position.z,0,e.r+.5,e.r+.5,.08);hits[hits.length-1].o.children[1].scale.setScalar(e.k.h/1.75);harm(e,10);rest();pet.mode='hold';pet.t=.25}
+        else if(pet.kind==='hexer'||pet.kind==='fire'||pet.kind==='spider'){shoot({fire:'cburn',spider:'cweb'}[pet.kind]||'chex',e,p);rest();pet.mode='hold';pet.t=.25}else if(pet.kind==='dark'){me.mend=4;float(P.position.x,P.position.z,1.9,'+15','#cfc6ff');rest();pet.mode='hold';pet.t=.4}else pet.mode='dash'}}
       else{run=1;const v=20*dt;if(q>e.r+.45+v){p.x+=x/q*v;p.z+=z/q*v}
         else{rest();pet.mode='hold';pet.t=.3;
           if(pet.kind==='imp'){strike('imp','c',e.g.position.x,e.g.position.z,0,e.r+.5,e.r+.5,.06,0);hits[hits.length-1].own=1;harm(e,14);for(let i=0;i<5;i++)puff(p.x,p.z,Math.sin(i*1.26)*2,Math.cos(i*1.26)*2)}
+          else if(pet.kind==='snake'){show('snake','c',e.g.position.x,e.g.position.z,0,e.r+.6,e.r+.6,.06);harm(e,6);if(!e.stun){e.venom=6;float(e.g.position.x,e.g.position.z,e.k.h+.35,'Weakened','#d9f77a')}}
           else{const c=e.g.position;strike(pet.kind,'c',c.x,c.z,0,2.6,2.6,.12,0);hits[hits.length-1].own=1;for(const o of demons)if(o.mad&&!o.dead&&!o.stun&&dist2(o.g.position,c)<2.6)harm(o,24)}}}}}
   pet.sq+=(sq-pet.sq)*(1-Math.exp(-16*dt));pet.g.rotation.y=pet.yaw;
   const w=Math.sin(now2*(run?16:3))*(run?.07:.02);pet.b.scale.set(1+.15*pet.sq-w*.5,1-.28*pet.sq+w,1+.15*pet.sq);pet.b.rotation.x=pet.mode==='dash'?.4:target?0:run*.15;art.act(pet,dt,now2,{wind:pet.mode==='wind'?1:0,dash:pet.mode==='dash',calm:!target,dim:pet.cd>0?1:0});
@@ -1737,6 +1952,7 @@ function tend(dt){
   for(const d of demons)if(d.burn>0){if(d.dead||d.stun||!d.mad){d.burn=0;continue}
     const p=d.g.position;d.burn-=dt;d.burnT-=dt;if(Math.random()<.7)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.2+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xffd45a:0xff7a1c,1,1.3,.075);
     if(d.burnT<=0){d.burnT=.8;harm(d,4)}}
+  for(const d of demons)if(d.venom>0){if(!d.mad){d.venom=0;continue}const p=d.g.position;d.venom-=dt;if(Math.random()<.35)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.3+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xf2ffb8:0x9be03a,1,.8,.065)}
   if(me.mend>0){me.mend=me.down?0:me.mend-dt;me.hp=Math.min(100,me.hp+3.75*dt);if(Math.random()<.5)art.spark(P.position.x+(Math.random()-.5)*.7,1.2+Math.random()*.6,P.position.z+(Math.random()-.5)*.7,Math.random()<.5?0xffeec2:0x8f89ff,1,.7,.05)}
 }
 /* out goes the light while The Dark attacks: it rolls out from under its blanket, and seeps away after */
@@ -1752,7 +1968,7 @@ function wispStep(dt){
 /* a stunned devil slumps and waits for your choice; walk far away and it recovers */
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
-  d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;art.act(d,dt,now2,{stun:true});
+  d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
   if(d.bye>0){if(Math.random()<.5)art.spark(p.x,.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
     rune.visible=true;rune.position.x=p.x;rune.position.z=p.z;rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;
     if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k))sv.bound.push(k);if(pet){keep();paintBook();say(d.k.n+' added to your grimoire.')}else{summon(k);say(d.k.n+' is bound! '+PERK[k].d+'.')}}}
@@ -1766,6 +1982,10 @@ hexer:'<path fill="#1f4258" d="M13.500 9.600 10.300 5.200 4.700 5 1.400 9.300 1.
 boss:'<path fill="#dcc4ad" d="M8.700 12.600C3.900 13 .4 10.500.5 3.600 2.500 6.600 5.200 7 10.300 5.900ZM23.300 12.600c4.800.4 8.300-2.100 8.200-9-2 3-4.700 3.400-9.800 2.300Z"/><path fill="#6a4a60" d="M.5 3.600C.4 6.300.9 8.300 1.900 9.800 2.700 8.900 3.200 7.900 3.500 6.600 2.300 6 1.300 5 .5 3.600ZM31.500 3.600c.1 2.700-.4 4.700-1.400 6.200-.8-.9-1.300-1.900-1.600-3.200 1.200-.6 2.200-1.600 3-3Z"/><path fill="#cdb09b" d="M9.200 25h13.600l-1.500 5.300c-3.200 1-7.400 1-10.600 0Z"/><path fill="#120a1b" d="M8.700 23.200h14.600l-.7 3.800H9.400Z"/><path fill="#f5e8cf" d="M16 1.700C8.700 1.700 4.200 6 4.200 11.700c0 3.700 1.300 6.200 3.700 7.700l.6 5.100h15l.6-5.100c2.400-1.500 3.700-4 3.700-7.700C27.800 6 23.300 1.700 16 1.700Z"/><path fill="#fffaf0" d="m9.900 24 1.500 4.500L13 24ZM13.700 24l1 2.500 1-2.500ZM16.300 24l1 2.500 1-2.500ZM19 24l1.600 4.500 1.500-4.500Z"/><path fill="#120a1b" d="M5.900 11.800h8.900c.6 3.900-1.200 7-4.400 7s-4.900-3-4.500-7ZM26.100 11.800h-8.900c-.6 3.900 1.200 7 4.400 7s4.900-3 4.500-7Z"/><g fill="#6a35c9"><circle cx="10.700" cy="14.900" r="3.050"/><circle cx="21.300" cy="14.900" r="3.050"/></g><g fill="#c79dff"><circle cx="10.700" cy="14.900" r="2.350"/><circle cx="21.300" cy="14.900" r="2.350"/></g><g fill="#120a1b"><ellipse cx="10.700" cy="14.900" rx=".8" ry="1.200"/><ellipse cx="21.300" cy="14.900" rx=".8" ry="1.200"/></g><g fill="#fff"><circle cx="9.800" cy="14" r=".6"/><circle cx="20.400" cy="14" r=".6"/></g><path fill="#120a1b" d="M15.600 18.700c-1.200 1-1.700 2-1.500 3 .7.200 1.300-.1 1.500-.9ZM16.400 18.700c1.200 1 1.700 2 1.500 3-.7.200-1.300-.1-1.500-.9Z"/><path fill="none" stroke="#7f6270" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" d="m22.200 9.300-.6-1.100 1-.9-.7-1.300M22.600 7.300l.9-.4"/>'};
 Object.assign(FACE,{fire:'<path fill="#ff8f27" d="M9.400 14.500C7.600 9.400 10.400 6 14.200 3.700 16.500 2.300 18.300 1.500 20.600.4c-.7 2.300-.4 4 .6 5.800 1.500 2.700 2.600 4.700 1.600 8.300ZM6.900 16C4.700 12.600 5.700 9.200 9.700 7.200c-.3 2.100.2 3.400 1 4.800l.300 4ZM25.300 16c2.200-3 1.300-6.200-1.700-8.500 0 2-.6 3-1.300 4.300l-.3 4.200Z"/><path fill="#ffd45a" d="M12.300 13.800c-.7-3.700 1.200-6 3.700-7.800 1.400-1 2.300-1.700 3.100-2.800-.1 2.500.5 4 1.300 5.600.9 1.900 1.100 3.200.4 5ZM7.800 13.600c-.6-1.800-.1-3.300 1.300-4.500 0 1.300.4 2.200 1 3.200ZM24.500 13.600c.6-1.500.3-2.900-.5-4-.1 1.200-.5 1.900-1 2.800Z"/><path fill="#e8431d" d="M16 11.700c-6.600 0-10.700 3-11.500 8.200C3.900 23.700 3 26.600 1.200 30c2.600-.5 4.400-1.500 5.700-3.100.4 1.300.9 2.200 1.700 3.100h14.800c.8-.9 1.300-1.800 1.700-3.100 1.300 1.600 3.100 2.600 5.700 3.100-1.800-3.400-2.700-6.300-3.300-10.100C26.700 14.700 22.600 11.700 16 11.700Z"/><path fill="#3d2833" d="M8.700 18.600C4.800 18 2.700 15 3.500 11c1.300 2.300 3.400 3.400 6.700 3.600ZM23.300 18.600c3.900-.6 6-3.600 5.200-7.600-1.300 2.300-3.400 3.400-6.700 3.600Z"/><path fill="#ffd257" d="M3.500 11c-.2 1.100-.2 2 0 2.900.8.100 1.500-.1 2-.5-.8-.6-1.500-1.400-2-2.400ZM28.500 11c.2 1.100.2 2 0 2.900-.8.100-1.500-.1-2-.5.8-.6 1.500-1.400 2-2.400Z"/><path fill="#33222b" d="M5.900 23.300 10.600 18l2.900 2.500L16 18.600l2.500 1.900L21.400 18l4.700 5.300c-.9 5-5.200 8-10.100 8s-9.200-3-10.100-8Z"/><g fill="#fff0cf"><ellipse cx="11.300" cy="24.100" rx="3.500" ry="3"/><ellipse cx="20.700" cy="24.100" rx="3.500" ry="3"/></g><g fill="#f2761e"><ellipse cx="11.600" cy="24.200" rx="2.050" ry="2.550"/><ellipse cx="20.400" cy="24.200" rx="2.050" ry="2.550"/></g><g fill="#1c0f14"><ellipse cx="11.600" cy="24.100" rx=".78" ry="1.350"/><ellipse cx="20.400" cy="24.100" rx=".78" ry="1.350"/></g><g fill="#fff"><circle cx="10.800" cy="23.100" r=".62"/><circle cx="19.600" cy="23.100" r=".62"/></g><path fill="none" stroke="#1c0f14" stroke-width="1.300" stroke-linecap="round" d="M7.700 22.300c1.900-1.600 4.800-1.600 6.900-.1M24.300 22.300c-1.900-1.600-4.800-1.600-6.900-.1"/><path fill="none" stroke="#ff8a2a" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" d="M14.500 28.800c.500.500 1 .5 1.500 0 .5.500 1 .5 1.500 0"/>',
 dark:'<path fill="#4d46bd" d="M9.700 12.300C3.500 11.400 1.300 6.600 4.900.5 5.400 4.400 7.700 6.700 12.700 8ZM22.300 12.300c6.200-.9 8.400-5.700 4.800-11.800-.5 3.900-2.800 6.200-7.800 7.500Z"/><path fill="#efcd8c" d="M4.900.5C3.500 2.900 3 5.100 3.300 7c1.400-.1 2.500-.6 3.300-1.500C5.600 4.100 5.100 2.500 4.900.5ZM27.100.5c1.400 2.400 1.900 4.600 1.600 6.500-1.400-.1-2.500-.6-3.300-1.500 1-1.400 1.500-3 1.700-5Z"/><path fill="#2f2a88" d="M16 5.700C8.900 5.700 4.900 10 4.500 16.200 4.200 20.800 3.200 24.600 1 28.600c3.200-.4 5.400-1.500 6.900-3.300L9.300 30.500h13.400l1.400-5.200c1.500 1.800 3.700 2.900 6.900 3.300-2.200-4-3.200-7.800-3.500-12.400C27.100 10 23.100 5.700 16 5.700Z"/><path fill="#120f34" d="M7 20c.6-3.300 4.200-4.900 9-4.900s8.400 1.600 9 4.900c.1 6-3.900 9.700-9 9.700S6.900 26 7 20Z"/><path fill="#fff3d2" d="M7.900 20.300h7.300c.3 3.200-1.300 5.100-3.600 5.100s-3.900-1.900-3.700-5.100ZM24.100 20.300h-7.300c-.3 3.200 1.300 5.100 3.600 5.100s3.900-1.900 3.700-5.100Z"/><path fill="#ecb04c" d="M8.600 20.300h6c.2 2.800-1.100 4.400-3 4.400s-3.200-1.600-3-4.400ZM23.400 20.300h-6c-.2 2.800 1.100 4.400 3 4.400s3.200-1.600 3-4.400Z"/><g fill="#070512"><ellipse cx="11.700" cy="21.900" rx=".72" ry="2"/><ellipse cx="20.300" cy="21.900" rx=".72" ry="2"/></g><g fill="#fff"><circle cx="10.200" cy="21.700" r=".62"/><circle cx="18.800" cy="21.700" r=".62"/></g><path fill="none" stroke="#070512" stroke-width="1.400" stroke-linecap="round" d="M7.800 20.100h6.800M24.200 20.100h-6.800"/><path fill="none" stroke="#d9b46a" stroke-width=".9" stroke-linecap="round" d="M14.500 27.400h3"/><path fill="#ffeec2" d="m10.800 9.200.7 1.400-.7 1.400-.7-1.400ZM21.900 10.600l.5 1-.5 1-.5-1Z"/>'});
+Object.assign(FACE,{snake:'<path fill="#a9d94a" d="M7.5 18Q6.8 17.8 6.2 18.1L4.2 19.3Q3.6 19.7 3.4 20.3L2.1 24.6Q1.9 25.3 2.2 25.9L5.1 30.6Q5.5 31.2 6.1 31.5L12.7 34.9L13.4 20.2ZM18.6 20.2L19.3 34.9L25.9 31.5Q26.5 31.2 26.9 30.6L29.8 25.9Q30.1 25.3 29.9 24.6L28.6 20.3Q28.4 19.7 27.8 19.3L25.8 18.1Q25.2 17.8 24.5 18Z"/><path fill="#4b5a3d" d="M8.2 21.5L10.8 33.6L13.5 34.9L13.5 20.2ZM18.5 20.2L18.5 34.9L21.2 33.6L23.8 21.5Z"/><path fill="#5a3d92" d="M12.3 21.5L19.7 21.5L20.6 36.3L11.4 36.3Z"/><path fill="#f0dfd0" d="M14.5 21.5L17.5 21.5L18.5 36.3L13.5 36.3Z"/><path fill="none" stroke="#c7a7b4" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" d="M13.9 25.8Q16 26.8 18.1 25.8M13.8 28.4Q16 29.3 18.2 28.4M13.7 30.9Q16 31.9 18.3 30.9"/><path fill="#1d1030" d="M5.3 24.1Q5.2 23.1 6 22.5L6.6 21.9Q7.4 21.3 8.1 21.9L9.1 22.7Q9.9 23.3 9.9 24.3L9.9 25.4Q9.9 26.4 9.1 27L8.4 27.5Q7.6 28.1 6.8 27.5L6.2 27.1Q5.3 26.5 5.3 25.5ZM26.7 25.5Q26.7 26.5 25.8 27.1L25.2 27.5Q24.4 28.1 23.6 27.5L22.9 27Q22.1 26.4 22.1 25.4L22.1 24.3Q22.1 23.3 22.9 22.7L23.9 21.9Q24.6 21.3 25.4 21.9L26 22.5Q26.8 23.1 26.7 24.1Z"/><path fill="#f0dfd0" d="M6 24.4Q6 23.4 6.7 22.9L6.8 22.9Q7.5 22.3 8.2 23L8.3 23Q9 23.7 9 24.7L9 25Q9 26 8.3 26.5L8.3 26.5Q7.6 27 6.9 26.5L6.8 26.5Q6 26 6 25ZM26 25Q26 26 25.2 26.5L25.1 26.5Q24.4 27 23.7 26.5L23.7 26.5Q23 26 23 25L23 24.7Q23 23.7 23.7 23L23.8 23Q24.5 22.3 25.2 22.9L25.3 22.9Q26 23.4 26 24.4Z"/><path fill="#1d1030" d="M7.5 22.7L7.9 24.1Q8.2 24.8 7.9 25.4L7.5 26.8L7 25.4Q6.8 24.8 7 24.1ZM25 24.1Q25.2 24.8 25 25.4L24.5 26.8L24.1 25.4Q23.8 24.8 24.1 24.1L24.5 22.7Z"/><path fill="#3a2466" d="M11.5 10L9.1 7.2Q8.7 6.7 8.3 6.1L7.1 4.7Q6.7 4.1 6.5 3.4L5.7 .9L4.6 4.3Q4.4 4.8 4.6 5.3L5.7 8Q6 8.7 6.4 9.3L8.2 12ZM23.8 12L25.6 9.3Q26 8.7 26.3 8L27.4 5.3Q27.6 4.8 27.4 4.3L26.3 .9L25.5 3.4Q25.3 4.1 24.9 4.7L23.7 6.1Q23.3 6.7 22.9 7.2L20.5 10Z"/><path fill="#a9d94a" d="M8.7 6.7L7.1 4.7Q6.7 4.1 6.5 3.4L5.7 .9L4.6 4.3Q4.4 4.8 4.6 5.3L5.4 7.3ZM26.6 7.3L27.4 5.3Q27.6 4.8 27.4 4.3L26.3 .9L25.5 3.4Q25.3 4.1 24.9 4.7L23.3 6.7Z"/><path fill="#7a59b8" d="M18.4 8.5Q16 7.7 13.6 8.5L10.8 9.4Q9.4 9.9 8.3 10.9L6.5 12.5Q5.3 13.5 5.3 15L5.2 17.4Q5.2 18.6 6.1 19.4L8.7 21.9Q9.2 22.3 9.9 22.6L12.1 23.7Q12.7 24 13.4 24L18.6 24Q19.3 24 19.9 23.7L22.1 22.6Q22.8 22.3 23.3 21.9L25.9 19.4Q26.8 18.6 26.8 17.4L26.7 15Q26.7 13.5 25.5 12.5L23.7 10.9Q22.6 9.9 21.2 9.4Z"/><path fill="#9a78d6" d="M18.4 8.5Q16 7.7 13.6 8.5L10.8 9.4Q9.4 9.9 8.2 10.9L7.1 11.9Q6.8 12.2 7.2 12L10.2 11.1Q11.4 10.7 12.6 10.5L15 10.2Q16 10 17 10.2L19.4 10.5Q20.6 10.7 21.8 11.1L24.8 12Q25.2 12.2 24.9 11.9L23.8 10.9Q22.6 9.9 21.2 9.4Z"/><path fill="#f0dfd0" d="M9.4 22.4L11.5 21Q12.3 20.5 13.3 20.6L15.4 20.9Q16 21 16.6 20.9L18.7 20.6Q19.7 20.5 20.5 21L22.6 22.4L20.1 23.6Q19.3 24 18.4 24L13.6 24Q12.7 24 11.9 23.6Z"/><path fill="#fff8e4" d="M7.4 16.1L14 16.9L13.9 17.8Q13.8 18.7 13.2 19.4L13.1 19.4Q12.5 20.1 11.3 20.2L10.5 20.3Q9.2 20.3 8.4 19.5L8.3 19.5Q7.5 18.7 7.5 17.5Z"/><path fill="#5fa52a" d="M8.5 16.3L13.3 16.8L13.2 17.8Q13.1 18.8 12.3 19.4L12 19.6Q10.9 20.3 9.8 19.6L9.5 19.4Q8.7 18.8 8.6 17.8Z"/><path fill="#c9f35f" d="M8.8 18.6Q8.7 18.2 9.1 18.2L12.7 18.2Q13.1 18.2 12.9 18.6L12.8 18.8Q12.6 19.3 11.8 19.7L11.7 19.8Q10.9 20.2 10 19.8L9.9 19.7Q9.1 19.3 8.9 18.8Z"/><path fill="#fff8e4" d="M24.6 16.1L18 16.9L18.1 17.8Q18.2 18.7 18.8 19.4L18.9 19.4Q19.5 20.1 20.7 20.2L21.5 20.3Q22.8 20.3 23.6 19.5L23.7 19.5Q24.5 18.7 24.5 17.5Z"/><path fill="#5fa52a" d="M23.5 16.3L18.7 16.8L18.8 17.8Q18.9 18.8 19.7 19.4L20 19.6Q21.1 20.3 22.2 19.6L22.5 19.4Q23.3 18.8 23.4 17.8Z"/><path fill="#c9f35f" d="M23.2 18.6Q23.3 18.2 22.9 18.2L19.3 18.2Q18.9 18.2 19.1 18.6L19.2 18.8Q19.4 19.3 20.2 19.7L20.3 19.8Q21.1 20.2 22 19.8L22.1 19.7Q22.9 19.3 23.1 18.8Z"/><g fill="#1d1030"><ellipse cx="10.9" cy="18.1" rx="0.46" ry="1.68"/><ellipse cx="21.1" cy="18.1" rx="0.46" ry="1.68"/></g><g fill="#fff"><ellipse cx="9.6" cy="17.4" rx="0.46" ry="0.46"/><ellipse cx="20.2" cy="17.4" rx="0.46" ry="0.46"/></g><path fill="none" stroke="#1d1030" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M6.7 16.1L14.2 16.9M25.3 16.1L17.8 16.9"/><path fill="none" stroke="#1d1030" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" d="M12.3 21.3Q13.9 23 14.8 22.5Q15.7 21.9 16.5 22.5Q17.4 23 20 20.7"/>',
+spider:'<path fill="#8c1f43" d="M11.8 11.7L8 5.6Q7.6 5 7.5 4.3L6.6 .6L4.6 4.6Q4.3 5.1 4.5 5.7L5.5 9.6Q5.6 10.3 5.9 10.9L6.9 13.5ZM25.1 13.5L26.1 10.9Q26.4 10.3 26.5 9.6L27.5 5.7Q27.7 5.1 27.4 4.6L25.4 .6L24.5 4.3Q24.4 5 24 5.6L20.2 11.7Z"/><path fill="#c23a5c" d="M9.2 7.6L8 5.6Q7.6 5 7.5 4.3L6.6 .6L4.6 4.6Q4.3 5.1 4.5 5.7L5 7.7ZM27 7.7L27.5 5.7Q27.7 5.1 27.4 4.6L25.4 .6L24.5 4.3Q24.4 5 24 5.6L22.8 7.6Z"/><path fill="#f3e2c8" d="M7.3 3.4L6.6 .6L5.3 3.3ZM26.7 3.3L25.4 .6L24.7 3.4Z"/><path fill="#2b0a20" d="M5.1 20.1L26.9 20.1L25.8 32.2L20.3 30.2L11.7 30.2L6.2 32.2Z"/><path fill="#f3e2c8" d="M10 32.5L11.4 29L20.6 29L22 32.5L18.6 31.2L16 33L13.4 31.2Z"/><path fill="#c79fb6" d="M5.6 17.2L26.4 17.2L26.4 22.8Q26.4 23.8 25.8 24.6L24.4 26.5Q23.6 27.4 22.6 28L20.2 29.3Q19.3 29.7 18.3 29.7L13.7 29.7Q12.7 29.7 11.8 29.3L9.4 28Q8.4 27.4 7.6 26.5L6.2 24.6Q5.6 23.8 5.6 22.8Z"/><path fill="#9a7090" d="M5.6 17.2L26.4 17.2L26.4 20.9L22.6 19.9L19.5 21.7L16 20.1L12.5 21.7L9.4 19.9L5.6 20.9Z"/><path fill="#fff2ea" d="M7.2 21.7L14 22.7L13.9 23.7Q13.8 24.7 13.2 25.5L13.1 25.6Q12.5 26.4 11.3 26.5L10.4 26.5Q9.1 26.6 8.2 25.7L8.1 25.6Q7.3 24.7 7.3 23.5Z"/><path fill="#a3124c" d="M8.3 21.8L13.3 22.6L13.2 23.9Q13.2 24.9 12.4 25.5L11.9 25.8Q10.8 26.6 9.7 25.8L9.2 25.5Q8.4 24.9 8.4 23.9Z"/><path fill="#ff5d8f" d="M8.6 24.6Q8.4 24.2 8.8 24.2L12.7 24.2Q13.1 24.2 13 24.6L12.8 24.9Q12.6 25.5 11.8 25.9L11.7 26Q10.8 26.5 9.9 26L9.6 25.9Q8.8 25.5 8.6 24.9Z"/><path fill="#fff2ea" d="M24.8 21.7L18 22.7L18.1 23.7Q18.2 24.7 18.8 25.5L18.9 25.6Q19.5 26.4 20.7 26.5L21.6 26.5Q22.9 26.6 23.8 25.7L23.9 25.6Q24.7 24.7 24.7 23.5Z"/><path fill="#a3124c" d="M23.7 21.8L18.7 22.6L18.8 23.9Q18.8 24.9 19.6 25.5L20.1 25.8Q21.2 26.6 22.3 25.8L22.8 25.5Q23.6 24.9 23.6 23.9Z"/><path fill="#ff5d8f" d="M23.4 24.6Q23.6 24.2 23.2 24.2L19.3 24.2Q18.9 24.2 19 24.6L19.2 24.9Q19.4 25.5 20.2 25.9L20.3 26Q21.2 26.5 22.1 26L22.4 25.9Q23.2 25.5 23.4 24.9Z"/><g fill="#231527"><ellipse cx="10.8" cy="24" rx="0.75" ry="1.37"/><ellipse cx="21.2" cy="24" rx="0.75" ry="1.37"/></g><g fill="#fff"><ellipse cx="9.4" cy="23.2" rx="0.49" ry="0.49"/><ellipse cx="20.2" cy="23.2" rx="0.49" ry="0.49"/></g><path fill="none" stroke="#231527" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M6.5 21.6L14.2 22.7M25.5 21.6L17.8 22.7"/><path fill="none" stroke="#231527" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" d="M14.6 27.4Q15.9 28.1 17.6 27.1"/><path fill="#fff6e4" d="M16.4 27.9L17.4 27.4L17.2 29.3Z"/><path fill="#34203e" d="M18 10Q16 9.6 14 10L10.8 10.7Q9.7 11 8.7 11.7L4.8 14.6Q3.6 15.5 3.2 16.9L2.4 19.8Q2 20.9 2 22.1L2 25.4Q2 26.4 2.3 27.4L3.5 32L6.1 31L5.8 22.7Q5.8 22.4 6 22.2L9.4 18.9L12.5 20.8L16 18.9L19.5 20.8L22.6 18.9L26 22.2Q26.2 22.4 26.2 22.7L25.9 31L28.5 32L29.7 27.4Q30 26.4 30 25.4L30 22.1Q30 20.9 29.6 19.8L28.8 16.9Q28.4 15.5 27.2 14.6L23.3 11.7Q22.3 11 21.2 10.7Z"/><path fill="#55355f" d="M18 10Q16 9.6 14 10L10.8 10.7Q9.7 11 8.7 11.7L5.7 13.9Q5.3 14.2 5.7 14.1L9.1 13.1Q10.2 12.7 11.4 12.5L15 11.9Q16 11.7 17 11.9L20.6 12.5Q21.8 12.7 22.9 13.1L26.3 14.1Q26.7 14.2 26.3 13.9L23.3 11.7Q22.3 11 21.2 10.7Z"/><g fill="#231527"><ellipse cx="13.8" cy="15.6" rx="1.41" ry="1.41"/><ellipse cx="18.2" cy="15.6" rx="1.41" ry="1.41"/><ellipse cx="10" cy="16.8" rx="1.12" ry="1.12"/><ellipse cx="22" cy="16.8" rx="1.12" ry="1.12"/></g><g fill="#ff5d8f"><ellipse cx="13.8" cy="15.6" rx="0.98" ry="0.98"/><ellipse cx="18.2" cy="15.6" rx="0.98" ry="0.98"/><ellipse cx="10" cy="16.8" rx="0.75" ry="0.75"/><ellipse cx="22" cy="16.8" rx="0.75" ry="0.75"/></g>',
+knife:'<path fill="#8590bb" d="M3.3 .6L9 5Q9.2 5.2 9.3 5.5L11.9 12.2L7.6 13.9L5.3 8.2Q5.2 8 5.2 7.7ZM26.8 7.7Q26.8 8 26.7 8.2L24.4 13.9L20.1 12.2L22.7 5.5Q22.8 5.2 23 5L28.7 .6Z"/><path fill="#fffdf4" d="M3.3 .6L9 5Q9.2 5.2 9.3 5.5L11.9 12.2L9.7 13.1L7.2 6.9Q7.2 6.7 7.1 6.5ZM24.9 6.5Q24.8 6.7 24.8 6.9L22.3 13.1L20.1 12.2L22.7 5.5Q22.8 5.2 23 5L28.7 .6Z"/><path fill="#7a1532" d="M5.5 20.5L26.5 20.5L27.3 29.6L4.7 29.6Z"/><path fill="#c4264a" d="M11.4 28L20.6 28L21.4 33.2L10.6 33.2Z"/><path fill="#ea4b6c" d="M11.4 29.1L20.6 29.1L20.8 30.6L11.2 30.6Z"/><path fill="#9c3450" d="M6.1 16.4L25.9 16.4L26.1 22.8Q26.1 23.8 25.5 24.6L24 26.5Q23.3 27.4 22.2 28L19.9 29.2Q19 29.6 18 29.6L14 29.6Q13 29.6 12.1 29.2L9.8 28Q8.7 27.4 8 26.5L6.5 24.6Q5.9 23.8 5.9 22.8Z"/><path fill="#fff6ec" d="M7.5 22.3L14.1 23.5L14.1 24.3Q14 25.1 13.3 25.8L13.3 25.9Q12.6 26.6 11.4 26.7L10.6 26.7Q9.3 26.8 8.5 26L8.4 25.9Q7.6 25.1 7.6 23.9Z"/><path fill="#5b6da6" d="M8.8 22.6L13.2 23.3L13.1 24.3Q13.1 25.3 12.3 25.8L12 26Q11 26.7 10 26L9.8 25.8Q9 25.3 8.9 24.3Z"/><path fill="#c9d6f6" d="M9.1 25.1Q9 24.7 9.4 24.7L12.6 24.7Q13 24.7 12.9 25.1L12.8 25.3Q12.6 25.8 11.8 26.2L11.8 26.2Q11 26.6 10.2 26.2L10.1 26.2Q9.3 25.8 9.1 25.3Z"/><path fill="#fff6ec" d="M24.5 22.3L17.9 23.5L17.9 24.3Q18 25.1 18.7 25.8L18.7 25.9Q19.4 26.6 20.6 26.7L21.4 26.7Q22.7 26.8 23.5 26L23.6 25.9Q24.4 25.1 24.4 23.9Z"/><path fill="#5b6da6" d="M23.2 22.6L18.8 23.3L18.9 24.3Q18.9 25.3 19.7 25.8L20 26Q21 26.7 22 26L22.2 25.8Q23 25.3 23.1 24.3Z"/><path fill="#c9d6f6" d="M22.9 25.1Q23 24.7 22.6 24.7L19.4 24.7Q19 24.7 19.1 25.1L19.2 25.3Q19.4 25.8 20.2 26.2L20.2 26.2Q21 26.6 21.8 26.2L21.9 26.2Q22.7 25.8 22.9 25.3Z"/><g fill="#1c1228"><ellipse cx="11" cy="24.5" rx="0.41" ry="1.59"/><ellipse cx="21" cy="24.5" rx="0.41" ry="1.59"/></g><g fill="#fff"><ellipse cx="9.7" cy="23.8" rx="0.47" ry="0.47"/><ellipse cx="20" cy="23.8" rx="0.47" ry="0.47"/></g><path fill="none" stroke="#1c1228" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M6.8 22.2L14.3 23.5M25.2 22.2L17.7 23.5"/><path fill="none" stroke="#f2c3c8" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" d="M21.8 27.4L23.6 28.2"/><path fill="none" stroke="#1c1228" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" d="M14.6 27.7Q16 28 17.5 27"/><path fill="#c4264a" d="M6.5 12.8Q6.3 12.5 6.6 12.4L11 10.4Q11.3 10.3 11.4 10.6L12.4 13.5L7.6 15.3ZM24.4 15.3L19.6 13.5L20.6 10.6Q20.7 10.3 21 10.4L25.4 12.4Q25.7 12.5 25.5 12.8Z"/><path fill="#a3accc" d="M18 11.3Q16 10.8 14 11.3L11 12Q9.8 12.2 8.8 12.9L5.5 15.5Q4.3 16.4 3.9 17.8L3.2 20.5Q2.9 21.6 2.9 22.8L2.8 26.4Q2.8 27.4 2.9 28.4L4.1 35.7L6.1 27Q6.2 26.7 6.2 26.4L5.9 23.7Q5.9 23.5 6.1 23.4L8.3 21.5Q8.4 21.3 8.6 21.3L23.7 17.5L26.1 23.1Q26.2 23.3 26.2 23.5L26 26.4Q25.9 26.7 26 27L28 35.7L29.1 28.4Q29.2 27.4 29.2 26.4L29.1 22.8Q29.1 21.6 28.8 20.5L28.1 17.8Q27.7 16.4 26.5 15.5L23.2 12.9Q22.2 12.2 21 12Z"/><path fill="#dfe5f5" d="M18 11.3Q16 10.8 14 11.3L11 12Q9.8 12.2 8.8 12.9L5.5 15.5Q4.3 16.4 3.9 17.6L3.7 18.5Q3.6 18.9 3.9 18.7L7.9 16.3Q9.2 15.5 10.7 15.3L14.8 14.6Q16 14.4 17.2 14.6L21.3 15.3Q22.8 15.5 24.1 16.3L28.1 18.7Q28.4 18.9 28.3 18.5L28.1 17.6Q27.7 16.4 26.5 15.5L23.2 12.9Q22.2 12.2 21 12Z"/>'
+});
 const badge=k=>k?`<svg viewBox="0 0 32 32" aria-hidden="true">${FACE[k]}</svg>`:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#2c2142" stroke="#6f5f95" stroke-width="2"/></svg>';
 function paintBook(){
   $('petf').innerHTML=badge(pet&&pet.kind);$('pet').classList.toggle('none',!pet);
