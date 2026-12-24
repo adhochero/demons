@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 
 /* the grimoire: leather, gold corners, two pages, and a tab for every devil */
 #book{display:flex;flex-direction:column;align-items:center;color:var(--bark);filter:drop-shadow(0 12px 16px #1a0d2a8c)}
-#tabs{display:flex;align-self:stretch;justify-content:center;gap:1px;padding:0 20px;margin-bottom:-9px;min-height:50px}
+#tabs{display:flex;align-self:stretch;justify-content:center;gap:1px;padding:0 42px;margin-bottom:-9px;min-height:50px}#tabs.many{padding:0 40px 0 12px}
 .tab{position:relative;flex:0 1 44px;height:54px;margin:0;padding:5px 3px 18px;border:2px solid var(--edge);border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#d3b277,#bd975d);transform:translateY(7px);transition:transform .15s}.tab svg{display:block;width:100%;max-width:27px;margin:auto}
 .tab[aria-selected=true]{background:linear-gradient(#fbf0d3,#eedcae);transform:none}.tab .on{position:absolute;right:-5px;top:-9px;width:20px;height:20px;z-index:1}
 #spread{position:relative;perspective:1500px}#cover{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #leaf>div{position:absolute;inset:11px 12px 12px 0;overflow:hidden;background:linear-gradient(90deg,#dcc08a,#f3e4bd 16%,#f6e9c8);border:1.5px solid #6b4a3a;border-left:0;border-radius:0 6px 6px 0;-webkit-backface-visibility:hidden;backface-visibility:hidden}#leaf>div+div{transform:rotateY(180deg);background:linear-gradient(270deg,#dcc08a,#f3e4bd 16%,#f6e9c8);border:1.5px solid #6b4a3a;border-right:0;border-radius:6px 0 0 6px}
 #leaf .page{width:auto;inset:-11px -12px -12px 0}#leaf>div+div .page{inset:-11px 0 -12px -12px}
 #freeall{margin-top:12px;min-height:40px;padding:0 16px;border:0;background:none;color:#e9d9f5;opacity:.75;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}#freeall[hidden]{display:none}
-#book .seal{right:-8px;bottom:-21px}
+#book .seal{right:-8px;top:-20px}
 
 /* the map: a parchment between two rolled ends */
 #chart{filter:drop-shadow(0 12px 16px #1a0d2a8c)}
@@ -3132,7 +3132,7 @@ function paintBook(){
   $('soot').textContent=sv.soot;$('jar').setAttribute('aria-label',sv.soot+' wisps');[...$('puffs').children].forEach((q,i)=>q.style.display=sv.soot>[0,9,24][i]?'':'none');
   $('pet').hidden=!pet;if(pet&&$('petf').dataset.k!==pet.kind){$('petf').dataset.k=pet.kind;$('petf').innerHTML=badge(pet.kind);$('pet').setAttribute('aria-label',pet.k.n)}
   if(book.hidden)return;if(!sv.bound.includes(leaf))leaf=sv.active||sv.bound[0]||null;
-  $('freeall').hidden=!sv.bound.length;$('tabs').innerHTML=sv.bound.map(k=>`<button class="tab${k===sv.active?' out':''}" role="tab" data-k="${k}" aria-selected="${k===leaf}" aria-label="${KINDS[k].n}">${badge(k)}${k===sv.active?'<svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffc46b" stroke="#251b38" stroke-width="2" stroke-linejoin="round" d="M10 2l2.100 5.900L18 10l-5.900 2.100L10 18l-2.100-5.900L2 10l5.900-2.100Z"/></svg>':''}</button>`).join('');
+  $('freeall').hidden=!sv.bound.length;$('tabs').classList.toggle('many',sv.bound.length>6);$('tabs').innerHTML=sv.bound.map(k=>`<button class="tab${k===sv.active?' out':''}" role="tab" data-k="${k}" aria-selected="${k===leaf}" aria-label="${KINDS[k].n}">${badge(k)}${k===sv.active?'<svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffc46b" stroke="#251b38" stroke-width="2" stroke-linejoin="round" d="M10 2l2.100 5.900L18 10l-5.900 2.100L10 18l-2.100-5.900L2 10l5.900-2.100Z"/></svg>':''}</button>`).join('');
   if(!turning){const[a,b]=pagesOf(leaf);lay(pageL,a,leaf);lay(pageR,b,leaf)}}
 /* going on, the right page lifts and lands on the left. Going back, the left one lands on the right */
 function turnTo(k){if(!k||k===leaf||turning)return;const old=leaf,on=sv.bound.indexOf(k)>sv.bound.indexOf(old),[oa,ob]=pagesOf(old),[na,nb]=pagesOf(k);leaf=k;if(lazy.matches)return paintBook();
