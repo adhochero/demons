@@ -1568,7 +1568,7 @@ function* lunge(d,len,wind,dmg){
   d.wind=0;d.dash={a,spd:len/.09,t:.09};strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);yield .2;d.run.go=0}
 /* the Bear's charge: a heavy run that bends after you but can only turn so fast. Roll through it, or break to the side late.
    Its mark on the ground rides along in front of it, so you always see where it's heading. The far end fades out, because it isn't going to stop there */
-const RUN=10.5,BEND=1.15;
+const RUN=10.5,BEND=.9;
 function* rush(d,wind,dmg){
   if(stuck(d)){yield .3;return}
   const w=wind*T.tele,p=d.g.position;d.yaw=toMe(d);d.rush={t:w,v:0,ran:0,dmg,past:0,done:0,foot:.6,x:p.x,z:p.z,stuck:0};
