@@ -11,7 +11,6 @@ BUILD.home=()=>{const B=fresh(),PL=[0x775d96,0x674e85,0x866ca3,0x594275],o=B.o,W
     const y=y1,X=x+LX(y),Z=z+LZ(y);o.loft(10,[{y:y-.10,r:.46,x:X,z:Z,c:0xb9a9ae},{y:y-.02,r:.61,x:X,z:Z,c:0xd5c6c7},{y:y+.12,r:.60,x:X,z:Z},{y:y+.12,r:.60,x:X,z:Z,cut:1,c:0xe6dad4},{y:y+.125,r:.40,x:X,z:Z},{y:y+.125,r:.40,x:X,z:Z,cut:1,c:0x4a3d4c},{y:y+.08,r:0,x:X,z:Z}]);for(const[a,b,h]of[[.16,-.10,.36],[-.15,.11,.50]])o.loft(8,[{y:y+.08,r:.17,x:X+a,z:Z+b,c:0xa85f48},{y:y+.08+h,r:.14,x:X+a,z:Z+b,c:0xc47a5c},{y:y+.11+h,r:.17,x:X+a,z:Z+b},{y:y+.17+h,r:.16,x:X+a,z:Z+b},{y:y+.17+h,r:.11,x:X+a,z:Z+b,cut:1,c:0x4a3038},{y:y+.12+h,r:0,x:X+a,z:Z+b}])}
   M.gF=[[-1.9,-.2]];M.gS=[[-2.6,.2]];const T=done(B,[4.0,3.6],[M],{w:1.1});T.tall=10;return T};BUILD.home_m=()=>mirrored(BUILD.home());
 const covenHouse=(r,f,yaw,s)=>{raise('home_m',r,f,yaw,s);const k=s*BIG,[x,z]=W(r,f);litter(x,z,5.4*k,.9)};
-M_.cauldron=(()=>{const o=clay();for(let i=0;i<7;i++){const a=i/7*TAU;o.add(M_.rock,mat4(Math.cos(a)*.52,-.04,Math.sin(a)*.52,a,.22))}o.loft(9,[{y:.14,r:0,c:0xffa040,g:1},{y:.16,r:.34},{y:.2,r:.2,c:0xffd070}]).loft(10,[{y:.22,r:.16,c:0x2f2a40},{y:.36,r:.42,c:0x3d3650},{y:.62,r:.48,c:0x4a4260},{y:.8,r:.4},{y:.84,r:.47,c:0x5f5678},{y:.88,r:.45},{y:.86,r:.38},{y:.78,r:.36,cut:1,c:0x7fcf6a,g:.55},{y:.79,r:0,c:0xb8f08a}]);bar(o,[.1,.8,0],[.45,1.5,.2],.05,.05,0xb98560);return o})();
 /* a smouldering camp fire */
 const campfire=(r,f)=>{for(let i=0;i<7;i++){const a=i/7*TAU;put('rock',r+Math.cos(a)*.6,f+Math.sin(a)*.6,{yaw:a,s:.2})}put('candle',r,f,{s:[3.2,2.2,3.2],solid:.2});const[x,z]=W(r,f);lamp(x,.6,z,2.4,6);SMOKE.push([x,.9,z])};
 /* everything that belongs near a road: lanterns on the upper side */
@@ -85,7 +84,7 @@ raise('millK',-52.2,84.4,0);put('logs',-44,90,{yaw:Q,dark:1.2,solid:.7,room:1});
 for(const[n,b]of[['west','bridge'],['north','woodbridge'],['east','bridge'],['meadow','bridge'],['camp','plankbridge'],['shore','plankbridge']])raise(b,...CROSS[n].slice(0,3));
 
 /* ---- by the lake: your cottage, the landing, the travelling show ---- */
-covenHouse(-94,-85,Q,BIG>1?1.15:1);maple(-99.6,-79.4,1.55,'amber');maple(-90.2,-77.6,1.25,'orange');put('cauldron',-87,-94.2,{yaw:YAW,s:1.15,dark:.9,solid:.6,room:1.2});{const[x,z]=W(-87,-94.2);lamp(x,.5,z,1.8,4.5);SMOKE.push([x,1,z])}jack(-88.6,-88.2,1);lantern(-84.4,-89.2,-1);shrooms(-98.4,-91,4,1.3);put('logs',-97.6,-82,{yaw:Q,dark:1.2,solid:.7,room:1});
+covenHouse(-94,-85,Q,BIG>1?1.15:1);maple(-99.6,-79.4,1.55,'amber');maple(-90.2,-77.6,1.25,'orange');/* this corner of the yard stays empty. The two throws of the dice keep everything after it where it was */R();R();taken.push([-87,-94.2,1.38]);jack(-88.6,-88.2,1);lantern(-84.4,-89.2,-1);shrooms(-98.4,-91,4,1.3);put('logs',-97.6,-82,{yaw:Q,dark:1.2,solid:.7,room:1});
 raise('dock',52.4,-134.5,-YAW);raise('tinyhome',67,-119,.05);raise('boat',58.6,-137.5,.9);raise('boat',45,-136,-.4);put('logs',61.5,-123,{yaw:0,dark:1.2,solid:.7,room:1});
 raise('tent',99,-96,YAW);raise('wagon',88.6,-100,Q);raise('wagon',109.5,-101.5,0);campfire(98.4,-105);lantern(93,-109,1);lantern(105,-108,-1);jack(94.6,-99.5,.9);log(94,-106.4,.8,.9);log(103,-105.6,-.6,.9);
 
