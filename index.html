@@ -984,13 +984,14 @@ const WN=30,WL=.95,wispAll=[],wispGeo=(()=>{const p=[],ix=[];for(let k=0;k<5;k++
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setIndex(ix);return g})();
 const WISP_V=`#define N ${WN}
 varying vec3 q;varying float go;uniform vec4 path[N];uniform float uTime,seed;void main(){q=position;float a=q.y,k=q.z;vec4 v;
-  /* the faster it goes, the more the smudge is drawn out along its way */
+  /* the faster it goes, the more the smudge is drawn out along its way. */
   vec2 D=(mat3(viewMatrix)*(path[0].xyz-path[8].xyz)).xy;go=clamp(length(D)*1.5,0.,1.);
   if(k>8.){D=normalize(D+vec2(0.,.02));v=viewMatrix*vec4(path[0].xyz,1.);v.xy+=vec2(-D.y,D.x)*q.x*(.23-.02*go)+D*(q.y*(.30+.22*go)+.02-.40*go);}
-  else{int i=int(a*float(N-1)+.5);vec4 p=path[i];vec3 T=path[i<N-3?i+3:N-1].xyz-path[i>3?i-3:0].xyz;v=viewMatrix*vec4(p.xyz,1.);vec2 t=(mat3(viewMatrix)*T).xy+vec2(0.,.0004),S=normalize(vec2(-t.y,t.x));
-    /* strands leave the smudge from one point, then each curls off its own way. The curls stay where they were left, so they look like smoke and not like string */
+  else{int i=int(a*float(N-1)+.5);vec4 p=path[i],T=path[i<N-3?i+3:N-1]-path[i>3?i-3:0];v=viewMatrix*vec4(p.xyz,1.);vec2 t=(mat3(viewMatrix)*T.xyz).xy+vec2(0.,.0004),S=normalize(vec2(-t.y,t.x));
+    /* strands leave the smudge from one point, then each curls off its own way. The curls stay where they were left, so they look like smoke
+       and not like string. Where the way folds back on itself, as you see it, a strand thins out, or it would crease */
     float r=k-2.,reach=1.-.16*abs(r),d=p.w-uTime*.35,wave=sin(d*(4.2+k*.7)+k*2.4+seed)+.45*sin(d*(9.-k*.8)+k*4.1+seed*1.7),open=smoothstep(0.,.60,a);
-    v.xy+=S*(r*.055*smoothstep(0.,.30,a)*(1.-a*.6)+wave*.150*open*(1.-.30*a));v.xy+=S*q.x*(k<.5||k>3.5?.055:k<1.5||k>2.5?.085:.120)*1.12*pow(max(0.,1.-a/reach),.70)*(.35+.65*smoothstep(0.,.24,a));q.y=a/reach;}
+    v.xy+=S*(r*.055*smoothstep(0.,.30,a)*(1.-a*.6)+wave*.150*open*(1.-.30*a));v.xy+=S*q.x*(k<.5||k>3.5?.055:k<1.5||k>2.5?.085:.120)*1.12*pow(max(0.,1.-a/reach),.70)*(.35+.65*smoothstep(0.,.24,a))*smoothstep(.12,.50,length(t)/max(T.w,.0001));q.y=a/reach;}
   v.z+=.25;gl_Position=projectionMatrix*v;}`;
 const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o;uniform sampler2D tNoise;void main(){float b,al;vec3 c;
   if(q.z>8.){vec2 u=vec2(q.x*.105,q.y*.085+uTime*(.09+.30*go))+vec2(seed*.137,seed*.071);float n=texture2D(tNoise,u).g,m=texture2D(tNoise,u*2.1+.37).r,w=mix(.40+.60*smoothstep(1.,-.35,q.y),.42+.58*smoothstep(-1.,.45,q.y),go);
@@ -1000,17 +1001,17 @@ const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o;uniform
   al*=o;if(al<.012)discard;
   /* mostly shadow. Only its heart still glows a little */
   c=mix(vec3(.140,.075,.230),vec3(.285,.170,.480),smoothstep(.20,.80,b));c=mix(c,vec3(.500,.345,.830),smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));gl_FragColor=vec4(c,al);}`;
-const wisp=(a,quiet)=>{const o=take('wisp',()=>{const m=new THREE.Mesh(wispGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{path:{value:[...Array(WN)].map(()=>new THREE.Vector4())},seed:{value:0},o:{value:0},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V,fragmentShader:WISP_F}));m.frustumCulled=false;m.renderOrder=7;return m}),d=o.userData;
-  d.h=[];d.age=d.gone=0;d.quiet=quiet;d.x=Math.cos(a);d.z=-Math.sin(a);o.material.uniforms.o.value=0;o.material.uniforms.seed.value=nth(wispAll.length+U.uTime.value*7)*40;if(!wispAll.includes(o))wispAll.push(o);return o};
+const wisp=quiet=>{const o=take('wisp',()=>{const m=new THREE.Mesh(wispGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{path:{value:[...Array(WN)].map(()=>new THREE.Vector4())},seed:{value:0},o:{value:0},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V,fragmentShader:WISP_F}));m.frustumCulled=false;m.renderOrder=7;return m}),d=o.userData;
+  d.h=[];d.age=d.gone=0;d.quiet=quiet;o.material.uniforms.o.value=0;o.material.uniforms.seed.value=nth(wispAll.length+U.uTime.value*7)*40;if(!wispAll.includes(o))wispAll.push(o);return o};
 /* it has reached the witch: the head is gone, and the last of the smoke is drawn in after it */
 const wispIn=o=>{o.userData.gone=.001};
 const wispAir=dt=>{for(let i=wispAll.length;i--;){const o=wispAll[i],d=o.userData,u=o.material.uniforms,h=d.h,p=o.position;if(!o.parent){wispAll.splice(i,1);continue}if(d.quiet)continue;
   d.age+=dt;if(d.gone){d.gone+=dt;p.copy(U.uHero.value);p.y=.95;if(d.gone>.34){give(o);wispAll.splice(i,1);continue}}
   h.unshift([p.x,p.y,p.z,d.age]);while(h.length>2&&d.age-h[h.length-2][3]>WL)h.pop();u.o.value=Math.min(1,d.age/.16)*(d.gone?Math.max(0,1-d.gone/.34):1);
-  /* where it was a moment ago, up to two metres back, and how far the smoke has drifted since: up, and around the spot where the devil stood */
+  /* where it was a moment ago, up to two metres back, and how far the smoke has drifted since */
   let back=Math.min(WL,d.age),run=0;for(let k=1;k<h.length;k++){run+=Math.hypot(h[k][0]-h[k-1][0],h[k][1]-h[k-1][1],h[k][2]-h[k-1][2]);if(run>1.9){back=Math.min(back,d.age-h[k][3]);break}}
   let j=0,far=0;const s=u.seed.value;for(let k=0;k<WN;k++){const w=k/(WN-1)*back,t=d.age-w;while(j<h.length-2&&h[j+1][3]>t)j++;const A=h[j],B=h[Math.min(j+1,h.length-1)],f=A[3]-B[3]>1e-6?clamp((A[3]-t)/(A[3]-B[3])):0,x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f,z=A[2]+(B[2]-A[2])*f,g=w*w*1.1,P=u.path.value,q=P[k];
-    q.set(x+d.x*w*1.7+Math.sin(w*7+s-d.age*2.1)*g*.6,y+w*.95,z+d.z*w*1.7+Math.cos(w*6+s*1.7-d.age*1.8)*g*.6,0);if(k)far+=Math.hypot(q.x-P[k-1].x,q.y-P[k-1].y,q.z-P[k-1].z);q.w=far}}};
+    q.set(x+Math.sin(w*7+s-d.age*2.1)*g*.6,y+w*.45,z+Math.cos(w*6+s*1.7-d.age*1.8)*g*.6,0);if(k)far+=Math.hypot(q.x-P[k-1].x,q.y-P[k-1].y,q.z-P[k-1].z);q.w=far}}};
 /* ---------- attacks ---------- */
 /* where a hit is about to land: a faint red tint with a thin edge. It deepens from the start outward and is full when the hit comes.
    Same shapes, sizes and timing as the hit itself */
@@ -1125,7 +1126,7 @@ const blow=(by,kind,w,l,hole,go)=>{const H=HIT[by],round=kind!=='r',look=H.dark?
 const blowStep=(o,t)=>{const[s,m]=o.children,u=s.material.uniforms,v=m&&m.material.uniforms,{H,go,look}=o.userData;u.k.value=Math.min(1.001,t/go);u.z.value=clamp((t-go-H.stay*.5)/(H.sink+H.stay*.5));
   if(look==='bits')v.uPop.value.x=t;else if(look){v.k.value=look==='wave'?1-(1-Math.min(1,t/go/1.9))**2:Math.min(1,t/go);v.z.value=clamp((t-go-H.stay)/H.sink)}};
 /* in the first seconds every kind of attack is drawn once, out of sight and one at a time, so the first hit of a fight doesn't stutter */
-const warmUp=[()=>wisp(0,true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
+const warmUp=[()=>wisp(true),()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,2],['paws','r',1.6,2],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
 const warmStep=()=>{if(warmO){give(warmO);warmO=null}if(warmUp.length&&--warmT<0){warmT=3;warmO=warmUp.shift()();warmO.position.copy(U.uHero.value);warmO.position.y=.05}};
 /* a soap-bubble shield: clear in the middle, bright at the rim */
 const shield=(size,color)=>new THREE.Mesh(new THREE.IcosahedronGeometry(size,2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},a:{value:1}},
@@ -1682,8 +1683,8 @@ function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;d.lat
 function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&sv.bound.includes(d.kind)))return;
   const p=d.g.position;
   if(bind){d.bye=.8;return}
-  const n=PERK[d.kind].soot;for(let i=0;i<n;i++){const a=i/n*6.283+now2,o=art.wisp(a);o.position.set(p.x,d.k.h*.5,p.z);
-    wisps.push({o,t:-i*.05,vx:Math.sin(a)*2.4,vz:Math.cos(a)*2.4,s:1})}
+  const n=PERK[d.kind].soot;for(let i=0;i<n;i++){const o=art.wisp();o.position.set(p.x,d.k.h*.5,p.z);
+    wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
   for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2,Math.cos(i*.785)*2);gone(d)}
 function gone(d){d.stun=false;d.bye=0;d.dead=7;d.g.visible=false}
 function stunned(){let b=null,bd=8;for(const d of demons)if(d.stun&&!d.bye){const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
@@ -1741,9 +1742,11 @@ function gloomStep(dt){const g=art.U.uGloom.value,d=demons.find(o=>o.kind==='dar
   if(d){g.x=d.g.position.x;g.y=d.g.position.z;g.z=Math.min(15,(g.w<.02?1.5:g.z)+dt*12);g.w+=(1-g.w)*(1-Math.exp(-8*dt))}else g.w=Math.max(0,g.w-dt*1.8)}
 function wispStep(dt){
   for(let i=wisps.length;i--;){const w=wisps[i];w.t+=dt;if(w.t<0)continue;const p=w.o.position;
-    if(w.t<.7){const k=1-w.t/.7;p.x+=w.vx*k*dt;p.z+=w.vz*k*dt;p.y+=1.6*k*dt}
-    else{const dx=P.position.x-p.x,dy=.9-p.y,dz=P.position.z-p.z,q=Math.hypot(dx,dy,dz),v=(3+(w.t-.7)*16)*dt;
-      if(q<v+.2){art.wispIn(w.o);wisps.splice(i,1);sv.soot+=w.s;keep();paintBook();continue}p.x+=dx/q*v;p.y+=dy/q*v;p.z+=dz/q*v}}}
+    /* they swirl up around the spot where the devil stood, wider and wider, then bend over and pour into her */
+    if(w.t<.7){const u=w.t/.7,r=u*(2-u),dr=(2-2*u)/.7,a=w.a+w.t*5,S=Math.sin(a),C=Math.cos(a);p.x=w.x+S*r;p.z=w.z+C*r;w.vx=C*r*5+S*dr;w.vz=C*dr-S*r*5;w.vy=1.6*(1-u);p.y+=w.vy*dt}
+    else{const dx=P.position.x-p.x,dy=.9-p.y,dz=P.position.z-p.z,q=Math.hypot(dx,dy,dz),m=w.t-.7,v=3+m*16,f=Math.min(1,dt*(5+m*60));
+      if(q<v*dt+.2){art.wispIn(w.o);wisps.splice(i,1);sv.soot+=w.s;keep();paintBook();continue}
+      w.vx+=(dx/q*v-w.vx)*f;w.vy+=(dy/q*v-w.vy)*f;w.vz+=(dz/q*v-w.vz)*f;p.x+=w.vx*dt;p.y+=w.vy*dt;p.z+=w.vz*dt}}}
 /* a stunned devil slumps and waits for your choice; walk far away and it recovers */
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
