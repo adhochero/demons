@@ -7,6 +7,11 @@ r("#sl h3{margin:20px 0 0;","#go{display:grid;grid-template-columns:1fr 1fr;gap:
 r('  <h2>Tuning</h2>','  <h2>Go to</h2>\n  <p>Jump straight to a place, for testing.</p>\n  <div id="go"></div>\n  <h2>Tuning</h2>')
 r('<p id="tip" class="plate">Tap a devil to lock on, then swipe to cast.<br>Dodge out of the red.</p>','<p id="tip" class="plate">Welcome home. Take the curved stairs down, and the front door is on your left.</p>')
 r('<meta name="claude:search" content="A mobile movement and combat prototype for a spooky-cute witch game. Walk, sprint and dodge-roll a little witch around an autumn graveyard with a thumbstick,','<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick,')
+# stamina: a sprint lasts a little longer and it comes back a little faster. It only pauses once it has run out and turned red
+r("drain:16,rest:20,rwait:2,","drain:13,rest:23,rwait:2,")
+r("if(!o.pop60)delete o.pop;Object.assign(T,o)}catch(e){}T.pop60=1;","if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;")
+r("function spend(n){st.v=Math.max(0,st.v-n);st.wait=T.rwait}","function spend(n){st.v=Math.max(0,st.v-n);st.wait=st.v>0?0:T.rwait}")
+r("['rwait','Wait before refill',","['rwait','Wait once it has run out',")
 
 # ---- the scene
 r("cols=art.cols;","solid=art.bump,coven=art.coven;")
