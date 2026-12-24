@@ -36,7 +36,7 @@ async def export():
     out={}
     async def f(pg):
         await pg.add_style_tag(content=wshot.HIDE);await pg.evaluate(SET,WHO)
-        out['r']=await pg.evaluate("()=>{const B=%s,M=G.art.ROOM_MESH,o={lights:M.lights,sun:M.sun,cards:B(M.cards)};for(const k of['edge','flat'])for(const q of['p','n','c','g','ix'])o[k+q]=B(M[k][q]);return o}"%B64)
+        out['r']=await pg.evaluate("()=>{const B=%s,M=G.art.ROOM_MESH,o={lights:M.lights,soft:M.soft,sun:M.sun,cards:B(M.cards)};for(const k of['edge','flat'])for(const q of['p','n','c','g','ix'])o[k+q]=B(M[k][q]);return o}"%B64)
         out['c']=await pg.evaluate("""()=>{const B=%s,T=G.THREE,o=[];for(const m of CH){const g=m.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count,p=new Float32Array(n*3),q=new Float32Array(n*3),v=new T.Vector3(),M=new T.Matrix3().getNormalMatrix(m.matrixWorld);for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);p.set([v.x,v.y,v.z],i*3);v.fromBufferAttribute(N,i).applyMatrix3(M).normalize();q.set([v.x,v.y,v.z],i*3)}const ix=g.index?new Uint32Array(g.index.array):new Uint32Array([...Array(n).keys()]);o.push({p:B(p),n:B(q),ix:B(ix)})}return o}"""%B64)
     await session('wroom.html',f,300,300,1)
     d=lambda s,t=np.float32:np.frombuffer(base64.b64decode(s),t)
@@ -54,7 +54,7 @@ async def export():
     with open('light/in.bin','wb') as f:
         f.write(struct.pack('8i',len(P),len(I),len(L),len(GROUPS),GROUPS.index('sun'),GROUPS.index('sky'),GROUPS.index('fill'),len(P)-nr))
         for a,t in((P,np.float32),(N,np.float32),(C,np.float32),(Gl,np.float32),(I,np.int32),(L,np.float32),(np.array(r['sun']),np.float32),(np.array(SUND),np.float32)):f.write(np.ascontiguousarray(a,t).tobytes())
-    json.dump(cnt,open('light/cnt.json','w'));print("corners",cnt,len(P),"triangles",len(I))
+    json.dump(cnt,open('light/cnt.json','w'));open('light/soft.txt','w').write(''.join('%d %d\n'%tuple(q) for q in r['soft']));print("corners",cnt,len(P),"triangles",len(I))
 def mixed():
     cnt=json.load(open('light/cnt.json'));n=sum(cnt);E=np.fromfile('light/out.bin',np.float32).reshape(n,len(GROUPS),3);M=json.load(open('light/mix.json'));o=np.zeros((n,3),np.float32)
     pos=np.fromfile('light/in.bin',np.float32,offset=32)[:n*3].reshape(-1,3);rr=np.hypot(pos[:,0]+3.28,pos[:,2]+1.60);sel=(pos[:,1]>3.41)&(pos[:,1]<4.0)&(rr>1.27)&(rr<1.7)|(pos[:,1]>2.6)&(pos[:,1]<3.5)&(rr>1.30)&(rr<1.56)&(np.abs(np.abs(np.arctan2(pos[:,0]+3.28,pos[:,2]+1.60)-.835)-1.02)<.13)

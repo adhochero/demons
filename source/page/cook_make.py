@@ -16,6 +16,9 @@ r("const ao=(x,z,rad,amt=.9)=>dab(field,MN,3,x,z,rad,amt),litter=(x,z,rad,amt=.8
 r("tile(x,z).solid.add(M_[name],mat4(x,y===0&&!/^fall/.test(name)?sink(r,f):y,z,yaw,s,tx,tz),mul||[v,v,v]);","{const Y=y===0&&!/^fall/.test(name)?sink(r,f):y,S_=Array.isArray(s)?s:[s,s,s];REC.inst.push([name,x,Y,z,yaw,...S_,tx,tz,v,mul]);IN++;tile(x,z).solid.add(M_[name],mat4(x,Y,z,yaw,s,tx,tz),mul||[v,v,v]);IN--}")
 r("const B=typeof name==='string'?(STAND[name]=STAND[name]||BUILD[name]()):name,","const ss=seed,had=STAND[name],B=typeof name==='string'?(STAND[name]=STAND[name]||BUILD[name]()):name,")
 r("  if(!B.skin)skinned(B);(B.plain?T.solid:T.trim).add(B.o,M,null);","  if(!B.skin)skinned(B);{let i=REC.stands.findIndex(q=>q.B===B);if(i<0){i=REC.stands.length;REC.stands.push({B,name:typeof name==='string'?name:'',seed:ss,plain:B.plain?1:0})}REC.raised.push([i,x,name==='boat'?-LOW:0,z,yaw,s])}IN++;(B.plain?T.solid:T.trim).add(B.o,M,null);")
+# what blocks the way keeps its name and height, so cook2.py can leave out the small things
+r("if(solid)cols.push({x,z,r:solid*k});","if(solid)cols.push({x,z,r:solid*k,n:name,h:tallOf(name)*(Array.isArray(s)?s[1]:s)});")
+r("function put(name,r,f,{yaw=YAW","const tallOf=n=>{const p=M_[n].p;let h=0;for(let i=1;i<p.length;i+=3)h=Math.max(h,p[i]);return h};\nfunction put(name,r,f,{yaw=YAW")
 r("  const[fw,fl]=B.foot;if(room){","  IN--;const[fw,fl]=B.foot;if(room){")
 r("function leafFall(x,z,rad,n,pal){","function leafFall(x,z,rad,n,pal){REC.fall.push([x,z,rad,n,pal[0],pal[1]]);IN++;try{leafFall_(x,z,rad,n,pal)}finally{IN--}}\nfunction leafFall_(x,z,rad,n,pal){")
 r("function lamp(x,y,z,s,ground=0){","function lamp(x,y,z,s,ground=0){if(ground)REC.lampg.push([x,z,ground]);")

@@ -11,8 +11,12 @@ for s in(0,1):
     if s==0:
         # steps are not in the way, railings are
         bl=np.where(stairs,top[s]>.62,bl);bl=np.where(steps&~stairs,top[s]>.5,bl);ok=ok&((fh[s]>0)|stairs|steps|(r<4.1))
+        # the wall beside the stairs is one clean curve: the edge of the floor above it doesn't catch your shoulder
+        bl&=~(stairs&(r>3.86)&(r<4.4))
         # round hearth: you can't step onto it (hot), and nothing behind the fireplace
         bl|=(np.hypot(X+1.92,Z+.50)<1.55)|(np.hypot(X+3.28,Z+1.60)<1.45)|((X<-3.2)&(Z<-1.2)&(Z>-3.1))
+        # the dark corner between the hearth and the herb bench: nobody would see you there
+        bl|=(X<-2.75)&(Z<.95)&(Z>-1.2)
     else:
         ok=ok&(fh[s]>0)&(Z>-4.45)
     free=ok&~bl

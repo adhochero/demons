@@ -27,13 +27,13 @@ for s,pts,rad in((0,[(-2.55,4.3)],.20),(1,[(-.32,-3.45),(-3.25,1.49)],.15)):
     for a,b in pts:
         m=flood(s,a,b,rad);ys,xs=np.nonzero(m);keep={}
         for j,i in zip(ys,xs):
-            k=(j//11,i//11)
+            k=(j//8,i//8)
             if k not in keep:keep[k]=(j,i)
         for j,i in keep.values():
             for d,asp in((27,.75),(22,2.3)):V.append([X0+(i+.5)*S,fl[s][j,i],Z0+(j+.5)*S,d,asp,0])
 np.array(V,np.float32).tofile('/tmp/views.bin');print('views',len(V))
 subprocess.run(['./room_tool','see',W+'in.bin',str(nE+nF),'/tmp/views.bin','/tmp/seen.bin',sys.argv[1] if len(sys.argv)>1 else '1500'],check=True)
-seen=np.fromfile('/tmp/seen.bin',np.int32);room=I[:,0]<nE+nF;vis=(seen>12)&room;print('triangles',room.sum(),'visible',vis.sum(),'edge',(vis&(I[:,0]<nE)).sum())
+seen=np.fromfile('/tmp/seen.bin',np.int32);room=I[:,0]<nE+nF;vis=(seen>3)&room;print('triangles',room.sum(),'visible',vis.sum(),'edge',(vis&(I[:,0]<nE)).sum())
 T=I[vis];T=T[np.argsort(T[:,0]>=nE,kind='stable')]
 # ---- corners in the order they are used
 order=np.full(n,-1,np.int64);o=[];

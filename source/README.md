@@ -25,6 +25,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 - `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
+- Small things are only there to look at, she walks straight over them. Outside they are named in `SMALL` in `page/cook2.py`, inside the coven they are the ones made inside `soft()` in `world/room2.js`.
 - If a place moves, also change its name spot in `page/game.py` (`PLACES`), its devils (`haunts`) and its drawing on the map in `page/ui/map.js`. Rivers, roads and trees on the map follow by themselves.
 
 ## Checks
@@ -33,6 +34,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 
 - `fight.py` every devil fights exactly as in `base.html`
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
+- `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `perf.py` start-up time and how much is drawn

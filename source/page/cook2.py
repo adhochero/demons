@@ -5,6 +5,9 @@ import asyncio,sys,json,base64,time
 import numpy as np
 sys.path.insert(0,ROOT+'/tests')
 from shots import session
+# small things are only there to look at: nobody bumps into them. Stones count as small when they are lower than half a metre
+SMALL={'pumpkin','pumpkinB','pumpkinC','jack','basket','basketB','potA'}
+def small(name,height):return name in SMALL or name in('rock','rockB') and height<.5
 B64="""a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}"""
 async def main():
     async def g(pg):
@@ -13,7 +16,7 @@ async def main():
         for k in('inst','raised','ball','card','fall','custom','ao','litter','lampg','wood'):o[k]=json.loads(await J('REC.'+k))
         o['stands']=json.loads(await J("REC.stands.map(q=>{const B=q.B,c=k=>k&&{p:k.p,n:k.n,t:k.t,g:k.g,s:k.s,ix:k.ix};return{name:q.name,seed:q.seed,plain:q.plain,lamp:B.lamp,smoke:B.smoke,foot:B.foot,tall:B.tall,door:B.door||null,geo:q.name?null:{o:c(B.o),skin:c(B.skin),leaf:B.leaf}}})"))
         o['seeds']=json.loads(await J('SEEDS'))
-        o['cols']=json.loads(await J('FN.cols.map(c=>[c.x,c.z,c.r])'));o['glows']=json.loads(await J('FN.glows'));o['smoke']=json.loads(await J('FN.SMOKE'))
+        C=json.loads(await J('FN.cols.map(c=>[c.x,c.z,c.r,c.n||"",c.h||9])'));o['cols']=[c[:3] for c in C if not small(*c[3:])];o['small']=[c[:4] for c in C if small(*c[3:])];o['big']=[c[:4] for c in C if not small(*c[3:])];print('blocks the way',len(o['cols']),'small things you walk past',len(C)-len(o['cols']));o['glows']=json.loads(await J('FN.glows'));o['smoke']=json.loads(await J('FN.SMOKE'))
         o['cross']=json.loads(await J('FN.CROSS'));o['roads']=json.loads(await J('FN.ROADS'));o['yards']=json.loads(await J('FN.YARDS'));o['clear']=json.loads(await J('FN.CLEAR'));o['homes']=json.loads(await J('FN.HOMESTEADS'));o['trees']=json.loads(await J('FN.TREES'));o['placed']=json.loads(await J('FN.PLACED'))
         o['gorge']=json.loads(await J("(()=>{const g=FN.gorgeWater();return{p:[...g.attributes.position.array],ix:[...g.index.array]}})()"))
         json.dump(o,open('cook.json','w'))
