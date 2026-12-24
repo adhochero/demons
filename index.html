@@ -224,12 +224,34 @@ const mk=(vs,fs,own,o)=>{const u=THREE.UniformsUtils.clone(THREE.UniformsLib.lig
    lift: characters look for shade a little way toward the sun, so a hat never throws a hard shadow on its own face.
    Every solid also has an "edge" twin: the same shape nudged a couple of pixels toward the sun, in cream, which leaves an even bright line */
 const EDGE={uRes:{value:new THREE.Vector2(828,1792)}};
-function paint({map=null,side=THREE.FrontSide,grain=.10,lift=0,turned=[.65,.81,.90],shaded=[.50,.73,.86],px=2.0,light=null,lining=[0,0,0,0],velvet=0}={}){
+function paint({map=null,side=THREE.FrontSide,grain=.10,lift=0,turned=[.65,.81,.90],shaded=[.50,.73,.86],px=2.0,light=null,lining=[0,0,0,0],velvet=0,pop=0}={}){
   const e=new THREE.Color(0),own={emissive:{value:e},uGrain:{value:grain},tMap:{value:map},uShift:{value:0},uLift:{value:lift},uTurned:{value:new THREE.Vector3(...turned)},uShaded:{value:new THREE.Vector3(...shaded)},uPx:{value:px},uRes:EDGE.uRes,
-    uHeat:{value:1},uRim:{value:light?new THREE.Vector4(...hex(light),.72):new THREE.Vector4(1,.965,.87,0)},uLining:{value:new THREE.Vector4(...lining)}};
+    uHeat:{value:1},uRim:{value:light?new THREE.Vector4(...hex(light),.72):new THREE.Vector4(1,.965,.87,0)},uLining:{value:new THREE.Vector4(...lining)}};if(pop){own.uPop={value:new THREE.Vector4()};own.uBox={value:new THREE.Vector3()}}
   const vs=VS_HEAD+`attribute vec3 tint;attribute float glo,sway;varying vec3 vT;varying float vG;varying vec2 vUv;uniform float uLift,uPx;uniform vec2 uRes;uniform vec3 uSun;
-void main(){vec4 worldPosition=modelMatrix*vec4(position,1.);worldPosition.xyz+=breeze(worldPosition.xyz,sway);
-  vec3 wn=normalize(mat3(modelMatrix)*normal);vP=worldPosition.xyz;vN=wn;vT=tint;vG=glo;vUv=uv;
+#ifdef POP
+/* pv: across or angle, along, turn, size. mo: lean at first, lean when up, a random number, how it moves. uPop: seconds since the hit began, how long the front travels, how long shapes stay and take to go. uBox: width or radius, length or hole, 1 when round */
+attribute vec4 pv,mo;uniform vec4 uPop;uniform vec3 uBox;
+void pop(inout vec3 p,inout vec3 n){
+  float age=uPop.x-pv.y*uPop.y,u=clamp(age/.06,0.,1.),up=1.-(1.-u)*(1.-u),dn=smoothstep(0.,1.,(age-uPop.z-mo.z*.06)/uPop.w),k=up*(1.-dn),big=1.+.16*sin(u*3.1416);
+  if(k<.004){p=vec3(0.,-9.,0.);return;}
+  p*=pv.w;
+  if(mo.w>3.5){float cut=1.8-2.2*clamp(age/.08,0.,1.),out_=1.8-1.9*clamp((age-.10)/.11,0.,1.);p.y=clamp(p.y,max(cut,0.),max(out_,.02));}
+  else if(mo.w<.5||mo.w>1.5)p*=vec3(mix(.5,1.,k),k*big,mix(.5,1.,k));else p.y=p.y*big-(1.-k)*1.25*pv.w;
+  if(mo.w>1.5&&mo.w<2.5){float h=max(p.y,0.);p.x+=sin(uTime*23.+mo.z*40.+h*4.)*.10*h;p.z+=cos(uTime*19.+mo.z*70.+h*5.)*.08*h;}
+  vec3 D=vec3(viewMatrix[0][2],0.,viewMatrix[2][2])*mat3(modelMatrix);D=normalize(vec3(D.x,0.,D.z));
+  /* those that would lean right at you stand up straighter, so you still see their shape */
+  float l=mix(mo.x,mo.y,k);if(uBox.z>.5&&abs(pv.z)<1.)l-=(mo.w>.5&&mo.w<1.5?.62:.34)*max(0.,sin(pv.x)*D.x+cos(pv.x)*D.z)*k;
+  float c=cos(l),d=sin(l);p.yz=vec2(p.y*c-p.z*d,p.y*d+p.z*c);n.yz=vec2(n.y*c-n.z*d,n.y*d+n.z*c);
+  if(mo.w>2.5){p=vec3(D.z,0.,-D.x)*p.x+vec3(0.,p.y,0.)+D*(p.z+.30);n=D;}
+  else{float h=pv.z+(uBox.z>.5?pv.x:0.);c=cos(h);d=sin(h);p.xz=vec2(p.x*c+p.z*d,p.z*c-p.x*d);n.xz=vec2(n.x*c+n.z*d,n.z*c-n.x*d);}
+  p.xz+=uBox.z>.5?vec2(sin(pv.x),cos(pv.x))*mix(uBox.y,uBox.x,pv.y):vec2(pv.x*uBox.x,pv.y*uBox.y);}
+#endif
+void main(){vec3 at=position,nor=normal;
+#ifdef POP
+  pop(at,nor);
+#endif
+  vec4 worldPosition=modelMatrix*vec4(at,1.);worldPosition.xyz+=breeze(worldPosition.xyz,sway);
+  vec3 wn=normalize(mat3(modelMatrix)*nor);vP=worldPosition.xyz;vN=wn;vT=tint;vG=glo;vUv=uv;
   vec4 v=viewMatrix*worldPosition;
 #ifdef EDGE
   v.z-=.10;gl_Position=projectionMatrix*v;gl_Position.xy+=vec2(-.86,.51)*uPx*2./uRes*gl_Position.w*min(1.,30./-v.z);
@@ -266,7 +288,7 @@ void main(){spotAt(vP);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 a=vT;fl
   gl_FragColor=vec4(far(c+emissive,vP),1.);
 #endif
 }`;
-  const mat=mk(vs,fs,own,{side,shadowSide:THREE.DoubleSide,defines:Object.assign(light?{SKIN:1,LIGHT:1}:map?{SKIN:1}:{},velvet?{VELVET:1}:{})});
+  const mat=mk(vs,fs,own,{side,shadowSide:THREE.DoubleSide,defines:Object.assign(light?{SKIN:1,LIGHT:1}:map?{SKIN:1}:{},velvet?{VELVET:1}:{},pop?{POP:1}:{})});
   mat.emissive=e;if(px){const h=mk(vs,fs,{},{side:THREE.DoubleSide,defines:{EDGE:1}});Object.assign(h.uniforms,own);mat.userData.edge=h}return mat}
 
 /* leaves: flat paper-like clusters that always face you, colored light on the sunny side and deep below */
@@ -946,21 +968,96 @@ const orb=(color,size,core=.36)=>{const key='orb'+color+'|'+core,q=take(key,()=>
   vertexShader:'varying vec2 q;void main(){q=position.xy;float s=length(modelMatrix[0].xyz);vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.);v.xy+=position.xy*s;v.z+=.25;gl_Position=projectionMatrix*v;}',
   fragmentShader:`varying vec2 q;uniform vec3 c;uniform float w;void main(){float d=length(q),b=1.-smoothstep(w*1.05,w*1.75,d),h=1.-smoothstep(w*.25,w*1.25,length(q-vec2(-.04,.05))),g=pow(max(0.,1.-d),1.7);
   vec3 k=mix(c*g*.85,mix(c,vec3(1.,.98,.93),h),b);gl_FragColor=vec4(k,max(b,g*.6));}`}));const m=new THREE.Mesh(glowGeo,mat);m.renderOrder=7;m.frustumCulled=false;m.userData.c=color;return m});q.scale.setScalar(size);return q};
-/* danger marks. Same shapes, sizes and timing as before: painted red, a hard edge, and a bright front that reaches the edge as the hit lands */
+/* ---------- attacks ---------- */
+/* where a hit is about to land: a faint red tint with a thin edge. It deepens from the start outward and is full when the hit comes.
+   Same shapes, sizes and timing as the hit itself */
 const WARN_V='varying vec2 q;varying vec2 w;void main(){q=position.xz;vec4 p=modelMatrix*vec4(position,1.);w=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}';
-const warnFs=shape=>`varying vec2 q,w;uniform vec2 s;uniform float k,o;uniform sampler2D tNoise;void main(){float e,f;${shape}
-  float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;float br=texture2D(tNoise,w*.42).b,on=smoothstep(-a,a,f+(br-.5)*.10);
-  vec4 c=vec4(mix(vec3(.86,.10,.20),vec3(.95,.16,.22),br),mix(.40,.74,on)+(br-.5)*.12);
-  float front=on*(1.-smoothstep(.07,.11,f)),rim=1.-smoothstep(.055,.055+a*2.,e);c=mix(c,vec4(.62,.03,.14,.95),rim);c=mix(c,vec4(1.,.95,.84,1.),front);
-  gl_FragColor=vec4(c.rgb,c.a*in_*o);}`;
+/* e: metres to the edge, f: metres behind the front, m: metres across and along, or angle and radius */
+const AREA={c:'float d=length(q);e=(1.-d)*s.x;f=(k-d)*s.x;m=vec2(atan(q.x,q.y),d*s.x);',r:'e=min((.5-abs(q.x))*s.x,min(q.y,1.-q.y)*s.y);f=(k-q.y)*s.y;m=vec2(q.x*s.x,q.y*s.y);',o:'float d=length(q)*s.x;e=min(s.x-d,d-s.y);f=mix(s.y,s.x,k)-d;m=vec2(atan(q.x,q.y),d);'};
+const warnFs=shape=>`varying vec2 q,w;uniform vec2 s;uniform float k,o;uniform vec4 uGloom;uniform sampler2D tNoise;void main(){float e,f;vec2 m;${shape}
+  float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;float br=texture2D(tNoise,w*.42).b-.5,on=smoothstep(-.20,.06,f+br*.18),dim=uGloom.w*(1.-smoothstep(uGloom.z*.68,uGloom.z,distance(w,uGloom.xy)));
+  float rim=1.-smoothstep(.028,.028+a*1.7,e),soft=1.-smoothstep(0.,.45,e);
+  gl_FragColor=vec4(mix(vec3(.72,.10,.19),vec3(.90,.20,.24),on),((.06+.15*on+.14*on*(1.-smoothstep(0.,.45,f))+.12*soft+br*.05)*mix(1.,.72,dim)+.48*rim*mix(1.,.72,dim))*in_*o);}`;
 const warnGeo={c:new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),r:new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)};warnGeo.o=warnGeo.c;
-const warnFrag={c:warnFs('float d=length(q);e=(1.-d)*s.x;f=(k-d)*s.x;'),r:warnFs('e=min((.5-abs(q.x))*s.x,min(q.y,1.-q.y)*s.y);f=(k-q.y)*s.y;'),o:warnFs('float d=length(q)*s.x;e=min(s.x-d,d-s.y);f=mix(s.y,s.x,k)-d;')};
-function warn(kind,w,l){const m=take('warn'+kind,()=>new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2(w,l)},k:{value:0},o:{value:1},tNoise:U.tNoise},vertexShader:WARN_V,fragmentShader:warnFrag[kind]}))),q=m.material.uniforms;q.s.value.set(w,l);q.k.value=0;m.scale.set(w,1,kind==='r'?l:w);m.renderOrder=1;return m}
-/* the hit itself: a hot streak with colored sides that fades toward its tail */
-const whipGeo={c:new THREE.CylinderGeometry(1,1,1,28,1).translate(0,.5,0),r:new THREE.BoxGeometry(1,1,1).translate(0,.5,.5),o:new THREE.LatheGeometry([[.72,0],[.90,.9],[1,.35],[1,0]].map(q=>new THREE.Vector2(...q)),28)};
-const whip=(kind,color)=>{const m=take('whip'+kind,()=>new THREE.Mesh(whipGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},a:{value:1}},
-  vertexShader:'varying vec3 p;varying float up;void main(){p=position;up=step(.5,normal.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 p;varying float up;uniform vec3 c;uniform float a;void main(){float g=${kind==='c'?'smoothstep(.10,.95,length(p.xz))':kind==='o'?'smoothstep(.70,.92,length(p.xz))':'smoothstep(-.15,.75,p.z)'};vec3 k=mix(c,vec3(1.,.97,.90),up*mix(.35,1.,g));gl_FragColor=vec4(k,a*mix(.25,1.,g));}`}))),q=m.material.uniforms;q.c.value.set(color);q.a.value=1;m.renderOrder=3;return m};
+const warnFrag={c:warnFs(AREA.c),r:warnFs(AREA.r),o:warnFs(AREA.o)};
+function warn(kind,w,l){const m=take('warn'+kind,()=>new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2(w,l)},k:{value:0},o:{value:1},tNoise:U.tNoise,uGloom:U.uGloom},vertexShader:WARN_V,fragmentShader:warnFrag[kind]}))),q=m.material.uniforms;q.s.value.set(w,l);q.k.value=q.o.value=0;m.scale.set(w,1,kind==='r'?l:w);m.renderOrder=1;return m}
+/* what the hit looks like. Every devil has one idea of its own, made of the same stuff as itself: the Imp's teeth, the Bear's claws, the Hexer's diamonds,
+   flames, eyes in the dark, and bones. A few small shapes come up as the front of the hit passes and are gone a moment later.
+   Under them a quick wash of the devil's color shows exactly where it landed. The graphics chip does all the moving */
+const nth=i=>{const q=Math.sin(i*12.9898+4.1)*43758.5453;return q-Math.floor(q)};
+/* [model, across or angle, along 0-1, turn, size, lean at first, lean when up, how it moves: 0 grows, 1 slides out of the ground, 2 flickers, 3 looks at you] */
+const flock=list=>{const o=clay(),pv=[],mo=[];list.forEach(([c,u,v,turn=0,size=1,l0=0,l1=0,how=0],i)=>{const b=o.g.length;for(const k of['p','n','t','g','u','s'])for(const x of c[k])o[k].push(x);for(const x of c.ix)o.ix.push(x+b);for(let j=0;j<c.g.length;j++){pv.push(u,v,turn,size);mo.push(l0,l1,nth(i),how)}});
+  const g=o.geo();g.setAttribute('pv',new THREE.BufferAttribute(new Float32Array(pv),4));g.setAttribute('mo',new THREE.BufferAttribute(new Float32Array(mo),4));return g};
+const HIT={};
+{const PI=Math.PI,H=PI/2,seq=(n,f)=>[...Array(n)].map((_,i)=>f(i,n>1?i/(n-1):0)),LR=[-1,1];
+  const spike=(m,path,c,gl=0)=>clay().tube(m,path,c,{gl});
+  /* the Imp: a mouth in the ground that snaps shut */
+  const tooth=[.74,.60].map(h=>spike(4,[[0,-.06,0,.25,.8],[0,h*.45,.03,.175,.8],[0,h,0,0]],[0xf7b9b6,0xfff0dc,0xffffff],[.1,.25,.3]));
+  const gum=clay().loft(6,[{y:-.05,r:.36,rz:.20,c:0x8f1d45},{y:.10,r:.29,rz:.15,c:0xc92b5e},{y:.17,r:0,c:0xe8507e}]);
+  const lip=v=>Math.pow(Math.sin(PI*clamp(v,.02,.98)),.45);
+  HIT.imp={stay:.10,sink:.13,st:0,
+    r:()=>LR.flatMap(s=>seq(6,i=>{const v=.07+(i+(s>0?.5:0))/6.5,b=lip(v),q=-s*H-s*(v-.5)*.9;return[[tooth[i%2],s*.54*b,v,q,.72+.28*b,-1.9,.86],[gum,s*.55*b,v,q,.80+.20*b,0,0,1]]}).flat()),
+    c:()=>[...seq(8,i=>[tooth[i%2],i/8*TAU,.92,PI,.86,-1.9,.80]),...seq(8,i=>[gum,i/8*TAU,.94,PI,.86,0,0,1])]};
+  /* the Bear: claws that rip along the ground, and paws that break it */
+  const clod=[0,1,2].map(k=>{const f=a=>1+.24*Math.sin(a*2.3+k*2.1);return clay().loft(5,[{y:-.30,r:.14,rz:.10,k:f,c:0x3c2229},{y:.02,r:.36,rz:.18,k:f,c:0x7a4633},{y:.40,r:.27,rz:.12,x:.03,k:f,c:0xb8683f},{y:.47,r:0,x:.06,c:0xeab27e}])});
+  /* four claw strokes, thick in the middle, dark behind and bright in front */
+  const swipe=clay();for(let i=0;i<4;i++)for(const[w,z,A,B]of[[.150,0,0x5a2a22,0xa8492c],[.082,.05,0xffd9a8,0xfff8ea]]){const at=t=>{const e=Math.sin(t*PI),x=(i-1.5)*.40+.62*(t-.5)+.24*e,y=1.62-1.56*t,r=w*Math.pow(e,.65);return[[x-r,y,z],[x+r,y,z]]};
+    for(let k=0;k<5;k++){const[a,b]=at(k/5),[c,d]=at((k+1)/5),A1=hex(k%2?A:B);swipe.face([c,d,b,a],[A1,A1,A1,A1],{g:1})}}
+  HIT.brute={stay:.17,sink:.20,st:1,
+    r:()=>[[swipe,0,1.0,0,1,0,0,4],...seq(8,(i,t)=>[clod[i%3],(i%2?1:-1)*(.46+.08*nth(i)),.08+t*.80,(i%2?1:-1)*H+.6*(nth(i+9)-.5),.46+.22*nth(i+3),0,.55,1])],
+    c:()=>[...seq(5,i=>[clod[i%3],i/5*TAU+.2,.46,0,.80,0,.42,1]),...seq(9,i=>[clod[(i+1)%3],i/9*TAU,.86,.2*(nth(i)-.5),1.12+.35*nth(i+5),0,.62,1])]};
+  /* the Hexer: diamonds off its robe, dealt out in a row */
+  const gem=(a,b)=>clay().loft(4,[{y:-.04,r:0,c:a},{y:.44,r:.215,rz:.12,c:a,g:.25},{y:.44,r:.215,rz:.12,cut:1,c:b,g:.25},{y:1,r:0,c:b,g:.45}]);
+  const teal=gem(0x1f7f80,0x5df0cf),gold=gem(0xb07a34,0xf6d17c),navy=gem(0x15323f,0x2f9a94);
+  HIT.hexer={stay:.13,sink:.14,st:2,
+    r:()=>seq(13,(i,t)=>[i%2?gold:teal,0,.035+t*.945,PI/4*(nth(i)-.5),.80+.12*(i%2),0,0,0]),
+    c:()=>[[teal,0,0,.4,1.45,0,0,0],...seq(6,i=>[gold,i/6*TAU,.50,0,.92,0,.24,0]),...seq(11,i=>[i%2?teal:navy,i/11*TAU+.2,.90,0,.98,0,.42,0])]};
+  /* Fire */
+  const lick=[0,1].map(k=>spike(5,[[0,-.05,0,.17],[.05-.10*k,.26,0,.225],[-.05+.10*k,.58,.02,.14],[.03-.06*k,1,0,0]],[0xd93a1e,0xff6a1c,0xffb63a,0xfff0b0],[.75,.9,1,1]));
+  HIT.fire={stay:.14,sink:.24,st:3,
+    r:w=>w>.8?seq(17,(i,t)=>[lick[i%2],[-.32,.32,0][i%3],.03+t*.80,0,(.74+.5*nth(i))*(i%3===2?1.25:.95),0,.12,2]):seq(14,(i,t)=>[lick[i%2],(i%2?.20:-.20),.03+t*.95,0,.62+.42*nth(i+2),0,.10,2]),
+    c:()=>[[lick[0],0,0,0,1.75,0,0,2],...seq(5,i=>[lick[i%2],i/5*TAU+.5,.52,0,1.12+.25*nth(i),0,.10,2]),...seq(8,i=>[lick[i%2],i/8*TAU,.90,0,.74+.22*nth(i+7),0,.24,2])]};
+  /* The Dark: it rises like a wave, and something in it opens its eyes */
+  const lap=[0,1].map(k=>spike(5,[[0,-.12,-.02,.33],[.05-.10*k,.30,-.08,.30],[-.03+.06*k,.70,-.02,.17],[.08-.16*k,1.12,.24,0]],[0x0d0b2b,0x1d1960,0x3f3ab0,0x9a94ff],[.35,.35,.45,.85]));
+  const eye=clay();for(const s of LR){const x=s*.20,q=(a,b,z,c)=>eye.face([[x-a,.62,z],[x-a*.55,.62-b*.8,z],[x+a*.55,.62-b*.8,z],[x+a,.62,z],[x+a*.5,.62+b*(s<0?.35:1),z],[x-a*.5,.62+b*(s<0?1:.35),z]],c,{g:1});q(.145,.125,0,0xffe08a);q(.040,.105,.02,0x120f34)}
+  const waves=rows=>rows.flatMap(([v,n],k)=>seq(n,i=>[lap[(i+k)%2],(i+k*.5)/n*TAU,v,.25*(nth(i+k*31)-.5),.80+.45*nth(i*3+k),-.5,.34,1])),eyes=rows=>rows.flatMap(([v,n],k)=>seq(n,i=>[eye,(i+.35+.4*nth(i+k*7))/n*TAU,v+.10*(nth(i+k*17)-.5),0,.85+.5*nth(i+k*5),0,0,3]));
+  HIT.dark={stay:.13,sink:.24,st:4,
+    r:()=>[...LR.flatMap(s=>seq(7,(i,t)=>[lap[i%2],s*.40,.05+t*.82,s*(1.05+.3*(nth(i+s)-.5)),.86+.34*nth(i*2+s),-.6,.50,1])),...seq(5,(i,t)=>[eye,(i%2?.52:-.52),.14+t*.62,0,1.05,0,0,3])],
+    c:()=>[...waves([[.32,6],[.86,13]]),...eyes([[.62,4]])],
+    o:w=>w<5.5?[...waves([[.08,11],[.52,16],[.94,21]]),...eyes([[.30,4],[.74,6]])]:[...waves([[.08,22],[.52,28],[.94,34]]),...eyes([[.30,7],[.74,9]])]};
+  /* Death: what is under the ground comes up */
+  const rib=spike(4,[[0,-.20,0,.115],[0,.34,-.13,.105],[0,.78,-.03,.080],[0,1.08,.26,0]],[0xa98a86,0xe6cdb4,0xf5e8cf,0xfffaf0]),thin=spike(3,[[0,-.20,0,.120],[0,.50,-.12,.095],[0,1.05,.30,0]],[0xb89a90,0xf5e8cf,0xfffaf0]);
+  /* right and toward you, as you see it, turned into an angle and a distance */
+  const spot=(x,z,face)=>{const X=RT.x*x-F.x*z,Z=RT.z*x-F.z*z,u=Math.atan2(X,Z);return[u,Math.hypot(X,Z),Math.atan2(RT.x*face,RT.z*face)-u]};
+  HIT.boss={stay:.18,sink:.20,st:5,
+    r:w=>w>1?LR.flatMap(s=>seq(7,(i,t)=>[rib,s*.46,.07+t*.86,-s*H,1.5,-1.2,.30,1])):LR.flatMap(s=>seq(8,(i,t)=>[thin,s*.50,.05+t*.92,-s*H,.82,-1.0,.10,1])),
+    c:w=>w<2?LR.flatMap(s=>seq(4,(i,t)=>{const[u,v,q]=spot(s*(.70-.10*Math.abs(t*2-1)),-.62+t*1.24,-s);return[rib,u,v,q,[1.5,1.72,1.66,1.36][i],-1.3,.26,1]}))
+      :[...seq(8,i=>[rib,i/8*TAU,.40,0,1.0,-.5,.30,1]),...seq(15,i=>[rib,i/15*TAU+.2,.86,0,1.45+.15*nth(i),-.5,.42,1])]};
+}
+/* the wash and its two colors: settled, and hot at the front */
+const HUE={imp:[0x4a0c2a,0xff4a80],brute:[0x3a2220,0xffc48a],hexer:[0x1f8f8a,0xf0c566],fire:[0xe2451c,0xffd666],dark:[0x0b0926,0x6a63e0],boss:[0x5a33a0,0xd9b8ff]};
+const washFs=(shape,round)=>`varying vec2 q,w;uniform vec2 s;uniform float k,z,st;uniform vec3 c,c2;uniform sampler2D tNoise;void main(){float e,f;vec2 m;${shape}
+  float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;vec4 nz=texture2D(tNoise,w*.42);float br=nz.b-.5,on=smoothstep(-.06,.06,f+br*.12);if(on<.01)discard;
+  float hot=on*(1.-smoothstep(0.,1.1,f)),left=1.-z,torn=smoothstep(0.,.20,e+(nz.g-.5)*.34);vec4 o;
+  if(st<.5)o=vec4(mix(c,c2,hot*.45),.86*smoothstep(0.,.07,${round?'e-z*s.x':'s.x*(.56*pow(max(0.,sin(3.1416*clamp(q.y,0.,1.))),.45)*(1.-z)-abs(q.x))'}));
+  else if(st<1.5){${round?`float n=m.x/6.2832*9.,i=floor(n+.5),x=(n-i)*.698*m.y+(texture2D(tNoise,vec2(m.y*.21,i*.137)).r-.5)*.62*min(m.y,1.6),b=.17*(1.-m.y/s.x)+.022;`
+    :`float t=m.y/s.y,i=clamp(floor(m.x/(s.x*.235)+2.),0.,3.),x=m.x-(i-1.5)*s.x*.235*(.80+.35*sin(t*3.1416))+(nz.g-.5)*.05,b=.105*pow(max(0.,4.*t*(1.-t)),.55);`}
+    float g=smoothstep(a,-a,abs(x)-b),r=smoothstep(.080,.0,abs(x)-b);o=vec4(mix(mix(mix(vec3(.62,.36,.22),c2,hot),vec3(1.,.90,.72),r*.7),c,g),max(mix(.24,.70,hot)*torn,max(r*.60,g*.94)*smoothstep(0.,.05,e))*left);}
+  else if(st<2.5){vec2 p=${round?'vec2(q.x-q.y,(q.x+q.y)*.62)*s.x*1.05':'vec2(m.x/s.x+.5,m.y*1.25)'},i=fract(p)-.5;float g=smoothstep(-.03,.03,.5-abs(i.x)-abs(i.y));o=vec4(mix(mix(c*.45,c,g),c2,hot*.6),mix(.42,.85,hot)*left);}
+  else if(st<3.5){float b=smoothstep(.35,.65,nz.g+hot*.5-z*.5);o=vec4(mix(mix(vec3(.20,.07,.06),c,b),c2,hot),mix(.50,.92,hot)*torn*(1.-z*z));}
+  else if(st<4.5){float g=smoothstep(0.,.50,e+(nz.g-.5)*.7),tw=step(.990,fract(sin(dot(floor(w*9.),vec2(12.99,78.23)))*43758.55));o=vec4(mix(c,c2,hot*.35)+tw*vec3(1.,.93,.76)*.9,.88*g*(1.-z*z));}
+  else o=vec4(mix(c,c2,hot),mix(.10+.26*smoothstep(.35,.65,nz.g),.78,hot)*torn*left);
+  gl_FragColor=vec4(o.rgb,o.a*in_*on);}`;
+const washFrag={c:washFs(AREA.c,1),r:washFs(AREA.r,0),o:washFs(AREA.o,1)},hitGeo={};
+/* w: width or radius. l: length. hole: the safe middle of a ring. go: seconds the front travels */
+const blow=(by,kind,w,l,hole,go)=>{const H=HIT[by],id=by+kind+(kind==='o'?(w<5.5?'a':'b'):kind==='r'?(w>1?'L':''):w<2?'s':'');
+  const o=take(id,()=>{const g=new THREE.Group(),h=HUE[by],s=new THREE.Mesh(warnGeo[kind],new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{s:{value:new THREE.Vector2()},k:{value:0},z:{value:0},st:{value:H.st},c:{value:new THREE.Color(h[0])},c2:{value:new THREE.Color(h[1])},tNoise:U.tNoise},vertexShader:WARN_V,fragmentShader:washFrag[kind]}));
+    s.renderOrder=3;const m=new THREE.Mesh(hitGeo[id]||(hitGeo[id]=flock(H[kind](w))),paint({pop:1,side:THREE.DoubleSide,px:0,grain:0,turned:[.80,.79,.88],shaded:[.70,.80,.88]}));m.receiveShadow=true;m.frustumCulled=false;g.add(s,m);return g});
+  const[s,m]=o.children,u=s.material.uniforms,v=m.material.uniforms;s.scale.set(w,1,kind==='r'?l:w);u.s.value.set(w,kind==='r'?l:hole);v.uBox.value.set(w,kind==='r'?l:hole,kind==='r'?0:1);v.uPop.value.set(0,kind==='c'?go*.5:go,H.stay,H.sink);u.k.value=-1;u.z.value=0;o.userData.go=go;o.userData.life=go+H.stay+H.sink+.13;return o};
+const blowStep=(o,t)=>{const[s,m]=o.children,u=s.material.uniforms,p=m.material.uniforms.uPop.value,go=o.userData.go;p.x=t;u.k.value=Math.min(1.001,t/go);u.z.value=clamp((t-go-p.z*.5)/(p.w+p.z*.5))};
+/* in the first seconds every kind of attack is drawn once, out of sight and one at a time, so the first hit of a fight doesn't stutter */
+const warmUp=[()=>warn('c',1,1),()=>warn('r',1,1),()=>warn('o',2,1),...[['imp','r',1.1,4],['imp','c',.9,.9],['brute','c',2.7,2.7],['brute','r',1.6,4],['hexer','r',.5,10],['hexer','c',1.5,1.5],['fire','r',1.3,5.7],['fire','r',.5,10],['fire','c',.95,.95],['dark','o',4.3,4.3,1.7],['dark','o',7.2,7.2,4.3],['dark','c',2.1,2.1],['dark','r',1.3,5],['boss','r',2.2,6.4],['boss','r',.5,10],['boss','c',1.6,1.6],['boss','c',3.6,3.6]].map(q=>()=>blow(q[0],q[1],q[2],q[3],q[4]||0,.1))];let warmT=40,warmO=null;
+const warmStep=()=>{if(warmO){give(warmO);warmO=null}if(warmUp.length&&--warmT<0){warmT=3;warmO=warmUp.shift()();warmO.position.copy(U.uHero.value);warmO.position.y=.05}};
 /* a soap-bubble shield: clear in the middle, bright at the rim */
 const shield=(size,color)=>new THREE.Mesh(new THREE.IcosahedronGeometry(size,2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},a:{value:1}},
   vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
@@ -974,8 +1071,8 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 /* little diamonds that scatter from spells and hits */
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
-const bitStep=dt=>{moteStep(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{U,EDGE,W,cols,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,count,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,warn,whip,give,shield,lockRing,bindRing,spark,bitStep}}
+const bitStep=dt=>{moteStep(dt);warmStep();for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
+return{U,EDGE,W,cols,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,count,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,warn,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -1008,7 +1105,7 @@ const hero=art.witch(),tip=hero.tip;hero.root.position.y=-.6;roll.add(hero.root)
 /* smoke puffs */
 const puffs=[];for(let i=0;i<30;i++)puffs.push({o:art.puffMesh(),life:0,vx:0,vz:0,s:.2});
 let pi=0;
-function puff(x,z,vx,vz){const p=puffs[pi++%puffs.length];p.o.position.set(x,.13,z);p.o.rotation.set(Math.random()*6,Math.random()*6,0);p.o.visible=true;p.life=1;p.vx=vx;p.vz=vz;p.s=.15+Math.random()*.10;p.w=.85+Math.random()*.3}
+function puff(x,z,vx,vz){const p=puffs[pi++%puffs.length];p.o.position.set(x,.13,z);p.o.rotation.set(Math.random()*6,Math.random()*6,0);p.o.visible=true;p.o.scale.setScalar(.01);p.life=1;p.vx=vx;p.vz=vz;p.s=.15+Math.random()*.10;p.w=.85+Math.random()*.3}
 
 /* ---------- pad ---------- */
 const pc=$('pad'),ctx=pc.getContext('2d');let cw=0,ch=0,dpr=1;
@@ -1158,8 +1255,8 @@ function tele(d,kind,x,z,a,w,l,dur,hold){const o=art.warn(kind,w,l);o.position.s
 function dropTele(t){art.give(t.o)}
 function clearOf(d){for(let i=teles.length;i--;)if(teles[i].d===d){dropTele(teles[i]);teles.splice(i,1)}}
 /* the hit: starts at the devil and whips outward in go seconds; it hurts as its front passes over you */
-function strike(kind,x,z,a,w,l,go,dmg,show){const o=art.whip(kind,0xff3d5c);
-  o.position.set(x,.05,z);o.rotation.y=a;o.scale.set(.001,.001,.001);hits.push({o,kind,x,z,a,w,l,go,dmg,show:show||1,t:0,front:0})}
+function strike(by,kind,x,z,a,w,l,go,dmg,hole=0){const o=art.blow(by,kind,w,l,hole,go);
+  o.position.set(x,.05,z);o.rotation.y=a;hits.push({o,kind,x,z,a,w,l,go,dmg,hole,t:0,front:0})}
 function sweep(h,front){const dx=P.position.x-h.x,dz=P.position.z-h.z;let f,q=0;
   if(h.kind!=='r'){f=Math.hypot(dx,dz);if(h.hole&&f<h.hole-.05)return}else{f=dx*Math.sin(h.a)+dz*Math.cos(h.a);q=Math.abs(dx*Math.cos(h.a)-dz*Math.sin(h.a));if(f<-.2||q>h.w/2+.13)return}
   if(f<=front+.15&&f>=h.front-.25)hurt(h.dmg)}
@@ -1169,20 +1266,20 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const toMe=d=>Math.atan2(P.position.x-d.g.position.x,P.position.z-d.g.position.z);
 function* lunge(d,len,wind,dmg){
   const w=wind*T.tele,a=d.yaw=toMe(d),x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w,.09);d.wind=1;yield w;
-  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike('r',x,z,a,W,len+d.r,.09,dmg,.5);yield .2}
+  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);yield .2}
 function* slam(d,r,wind,dmg){
   const w=wind*T.tele;tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w,.1);d.wind=1;yield w;d.wind=0;
-  strike('c',d.g.position.x,d.g.position.z,0,r,r,.1,dmg);
+  strike(d.kind,'c',d.g.position.x,d.g.position.z,0,r,r,.1,dmg);
   for(let i=0;i<9;i++){const a=i/9*6.283;puff(d.g.position.x+Math.sin(a)*r*.6,d.g.position.z+Math.cos(a)*r*.6,Math.sin(a)*2,Math.cos(a)*2)}
   yield .15}
 function* rays(d,as,wind,dmg){
   const w=wind*T.tele,x=d.g.position.x,z=d.g.position.z;for(const a of as)tele(d,'r',x,z,a,.5,RAY,w,.2);d.wind=1;yield w;d.wind=0;
-  for(const a of as)strike('r',x,z,a,.5,RAY,.2,dmg);yield .3}
+  for(const a of as)strike(d.kind,'r',x,z,a,.5,RAY,.2,dmg);yield .3}
 function* fan(d,n,gap,wind,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,dmg)}
 function* burst(d,n,off,wind,dmg){yield* rays(d,[...Array(n)].map((_,i)=>d.yaw+(i+off)/n*6.283),wind,dmg)}
 function* rain(d,n,r,wind,gap,dmg){
   for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.1);
-    d.later.push({t:w,f:()=>{strike('c',x,z,0,r,r,.1,dmg);for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
+    d.later.push({t:w,f:()=>{strike(d.kind,'c',x,z,0,r,r,.1,dmg);if(d.kind==='hexer')for(const c of[0x5df0cf,0xf6d17c])art.spark(x,.3,z,c,6,3.4,.075);else for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
     d.wind=1;yield gap*T.tele}
   yield Math.max(0,wind-gap)*T.tele;d.wind=0}
 
@@ -1216,7 +1313,7 @@ const KINDS={
     function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}]}};
 /* a hit that lands a little later while the devil goes on with something else. A ring has a hole: w is its outer edge, l its inner edge */
 function later(d,kind,x,z,w,l,wind,dmg){const t=wind*T.tele;tele(d,kind,x,z,0,w,l,t,.1);
-  d.later.push({t,f:()=>{strike(kind,x,z,0,w,w,l?.16:.1,dmg);if(l)hits[hits.length-1].hole=l;if(d.kind==='fire')art.spark(x,.15,z,0xff8a2a,6,3.2,.085);for(let i=0;i<7;i++){const a=i/7*6.283,q=l?(w+l)/2:w*.4;puff(x+Math.sin(a)*q,z+Math.cos(a)*q,Math.sin(a)*2,Math.cos(a)*2)}}})}
+  d.later.push({t,f:()=>{strike(d.kind,kind,x,z,0,w,w,l?.16:.1,dmg,l);if(d.kind==='fire')art.spark(x,.15,z,0xff8a2a,6,3.2,.085);for(let i=0;i<7;i++){const a=i/7*6.283,q=l?(w+l)/2:w*.4;art.spark(x+Math.sin(a)*q,.6,z+Math.cos(a)*q,d.kind==='dark'?0xffeec2:0xffc04a,1,1.6,.055)}}})}
 
 function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
@@ -1239,7 +1336,7 @@ function hurt(n){
   n*=T.edmg;me.hp-=n;me.inv=.5;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
   if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the start…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#fff1d9')}
-const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x3fc457,cburn:0xff9524};
+const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x2fd0b4,cburn:0xff9524};
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
 function cast(i){
@@ -1313,14 +1410,12 @@ function combat(dt){
     const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.wind,dash:!!d.dash,calm:!d.mad});if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?0x1c4a14:x.userData.e);
   }
-  for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);t.o.material.uniforms.k.value=Math.min(t.t/t.dur,1);
+  for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
     if(t.t>=t.dur+t.hold){dropTele(t);teles.splice(i,1)}}
-  for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/h.go,1),tail=Math.min(Math.max(0,(h.t-h.go*.6)/.18),1);
+  for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/h.go,1);
     if(h.front<h.l){if(!h.own)sweep(h,h.l*out);h.front=h.l*out}
-    if(tail>=1&&out>=1){art.give(h.o);hits.splice(i,1);continue}
-    h.o.material.uniforms.a.value=1-tail*.6;
-    if(h.kind!=='r')h.o.scale.set(h.w*out,.45*(1-tail)+.01,h.w*out);
-    else{const b=h.l*tail*.98;h.o.position.x=h.x+Math.sin(h.a)*b;h.o.position.z=h.z+Math.cos(h.a)*b;h.o.scale.set(h.w*h.show*(1-tail*.5),.4*(1-tail*.6),Math.max(.01,h.l*out-b))}}
+    if(h.t>=h.o.userData.life){art.give(h.o);hits.splice(i,1);continue}
+    art.blowStep(h.o,h.t)}
   for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);art.give(s.o);shots.splice(i,1)}
     else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*.1;if(Math.random()<.7)art.spark(p.x,p.y,p.z,SPELL[s.kind],1,.5,s.kind==='blast'?.09:.06)}}
@@ -1535,8 +1630,8 @@ function petStep(dt){
       if(pet.mode==='wind'){sq=1;if(pet.t<=0){if(pet.kind==='hexer'||pet.kind==='fire'){shoot(pet.kind==='fire'?'cburn':'chex',e,p);rest();pet.mode='hold';pet.t=.25}else if(pet.kind==='dark'){me.mend=4;float(P.position.x,P.position.z,1.9,'+15','#cfc6ff');rest();pet.mode='hold';pet.t=.4}else pet.mode='dash'}}
       else{run=1;const v=20*dt;if(q>e.r+.45+v){p.x+=x/q*v;p.z+=z/q*v}
         else{rest();pet.mode='hold';pet.t=.3;
-          if(pet.kind==='imp'){harm(e,14);for(let i=0;i<5;i++)puff(p.x,p.z,Math.sin(i*1.26)*2,Math.cos(i*1.26)*2)}
-          else{const c=e.g.position;strike('c',c.x,c.z,0,2.6,2.6,.12,0);const h=hits[hits.length-1];h.own=1;h.o.material.uniforms.c.value.setHex(0x8f6dff);for(const o of demons)if(o.mad&&!o.dead&&!o.stun&&dist2(o.g.position,c)<2.6)harm(o,24)}}}}}
+          if(pet.kind==='imp'){strike('imp','c',e.g.position.x,e.g.position.z,0,e.r+.5,e.r+.5,.06,0);hits[hits.length-1].own=1;harm(e,14);for(let i=0;i<5;i++)puff(p.x,p.z,Math.sin(i*1.26)*2,Math.cos(i*1.26)*2)}
+          else{const c=e.g.position;strike(pet.kind,'c',c.x,c.z,0,2.6,2.6,.12,0);hits[hits.length-1].own=1;for(const o of demons)if(o.mad&&!o.dead&&!o.stun&&dist2(o.g.position,c)<2.6)harm(o,24)}}}}}
   pet.sq+=(sq-pet.sq)*(1-Math.exp(-16*dt));pet.g.rotation.y=pet.yaw;
   const w=Math.sin(now2*(run?16:3))*(run?.07:.02);pet.b.scale.set(1+.15*pet.sq-w*.5,1-.28*pet.sq+w,1+.15*pet.sq);pet.b.rotation.x=pet.mode==='dash'?.4:target?0:run*.15;art.act(pet,dt,now2,{wind:pet.mode==='wind'?1:0,dash:pet.mode==='dash',calm:!target,dim:pet.cd>0?1:0});
   if(pet.kind==='brute'&&pet.cd<=0){guardM.visible=true;guardM.position.set(p.x,.55,p.z);guardM.scale.setScalar(.8);guardM.rotation.y+=dt}
