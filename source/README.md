@@ -14,6 +14,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | --- | --- | --- |
 | Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
+| The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
 | Bars, grimoire, map and jar | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
 | The world outside | `world/core.js` (ground, roads, water), `world/fill.js` (what stands where), `world/town.js`, `world/kit.js`, `world/houses.js`, `world/props*.js` (models) | `./rebuild-world.sh` |
@@ -23,7 +24,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, and at the end `page/witch.py`, which gives the witch the look and the faces she has now.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, and at the end `page/folk.py` with the people of the village.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -53,6 +54,19 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The front of her head goes straight down (`HR`), so her eyes and mouth sit on the front of it and not on the underside. It leans back a little and the brim lifts in front, so you see her face from the game's camera. When she's turned away from it she holds her head straight (`lean`), so from behind the hat still stands up.
 - Keep the scarf a different color from her skin. In cream it runs into her face on a phone.
 - Her joints are where they always were, so everything in `pose()` still fits.
+
+## The people of the village
+
+`page/wild/folk.js` has what they look like, `page/wild/town.js` what they do all day.
+
+- They have the witch's head, eyes and paint, but they are round where she and the devils have points. Nobody wears a uniform and nobody matches, any of them could end up in the priest's crowd. Each one has a hint of what they are afraid of: the baker's mustache is half singed, the seamstress's pins look like a spider.
+- `FOLK.make(kind, mob)` makes one. `mob` is `'torch'` or `'fork'` and only for when they come as a mob, they don't carry those around otherwise.
+- `WHO` in `town.js` is the list of people: how they walk (`gait`), which devil they are afraid of (`fear`) and their `day`, the places they go to. A place is where they stand, where they look, what they do there (`ACT`), for how many seconds, and the street corner next to it. They mostly pick a place close by. Places where they face the camera are best, that way you see their faces.
+- `NODES` and `LINKS` are the street corners and which ones you can walk between. Run `tests/ways.py` after a change there or in the village.
+- They step aside in time when she comes through (`dodge`), so she never bumps into anybody. If she runs at them they get a fright. They look up when she stops by, wave once in a while and when you tap them. The priest only nods.
+- The devil at her side scares them, the one made of their own fear from further off (`threat`). They get used to it while it's around (`used`), and slowly forget again when it's gone.
+- Two who stand side by side talk to each other (`mate`).
+- Their bodies are made the first time she goes outside, while the screen is dark (`arrive`). They have their own dice, so a fight never depends on what goes on in the village.
 
 ## Berserk devils and hugs
 
@@ -87,6 +101,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her
 - `face_test.py` checks that her face follows what happens to her
+- `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
