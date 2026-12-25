@@ -44,7 +44,7 @@ const CHART=(()=>{
   const flower=(x,y)=>{pen([[x,y],[x+.3,y-3]],.5,.1,.1,.05);const c=I.fillStyle;I.fillStyle='#8a63a8';for(let i=0;i<4;i++){const a=i*1.571+.5;dot(x+.3+Math.cos(a)*1.1,y-4+Math.sin(a)*1.1,.72)}I.fillStyle=c};
   const sheep=(x,y,f=1)=>{const q=[];for(let i=0;i<=18;i++){const a=i/18*TAU,r=1+.13*Math.abs(Math.sin(a*3.5));q.push([x+Math.cos(a)*3.9*r,y-3.6+Math.sin(a)*2.6*r])}poly(q);clear();pen(q,.75,.02,.02,.05);for(const a of[-2,-.6,1,2.3])pen([[x+a,y-1.2],[x+a,y+.8]],.65,.1,.1,.02);I.beginPath();I.ellipse(x+f*4.4,y-4.2,1.5,1.15,f*.5,0,TAU);I.fill()};
   let G;
-  const LABEL=[],name=(t,r,f,s=13,dx=0,dy=0,a=0)=>LABEL.push([t,X(r)+dx,Y(f)+dy,s,a]);
+  const LABEL=[],name=(t,r,f,s=13,dx=0,dy=0,a=0)=>LABEL.push([t,X(r)+dx,Y(f)+dy,s,a,r,f]);
 
   function sheet(c,w,h){ /* the parchment: warm in the middle, browner to the edges, a few stains and two folds */
     const g=c.createRadialGradient(w*.48,h*.45,w*.12,w*.5,h*.5,h*.66);g.addColorStop(0,'#f3e2b9');g.addColorStop(.6,'#ecd6a5');g.addColorStop(1,'#d8b87d');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -123,4 +123,6 @@ const CHART=(()=>{
     {const x=54,y=440,R=19;I.beginPath();I.arc(x,y,R*1.02,0,TAU);clear();for(const e of[R*.62,R*.68])pen(Array.from({length:33},(_,i)=>[x+Math.cos(i/32*TAU)*e,y+Math.sin(i/32*TAU)*e]),.6,.02,.02,.05);for(let i=0;i<8;i++){const a=i/8*TAU-TAU/4,l=i%2?R*.60:R*(i?1:1.12),b=a+TAU/16,q=R*.20,c=a-TAU/16;poly([[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q],[x,y],[x+Math.cos(c)*q,y+Math.sin(c)*q]]);clear();pen([[x+Math.cos(c)*q,y+Math.sin(c)*q],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q]],.7,.05,.05,.02);poly([[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q]]);I.fill()}I.font='700 12px '+F;I.fillText('N',x,y-R*1.12-7)}
     /* water and roofs were washed in with thinned ink, under the lines */
     C.globalCompositeOperation='multiply';C.globalAlpha=.46;C.drawImage(G.canvas,0,0,W,H);C.globalAlpha=1;C.drawImage(I.canvas,0,0,W,H);C.globalCompositeOperation='source-over';folds(C,W,H);edges(C,W,H);return wash?G.canvas:I.canvas}
-  return{W,H,X,Y,draw}})();
+  /* the place whose name is written here, and the spot of the world under a spot on the sheet */
+  const nameAt=(x,y)=>{for(const[t,a,b,s,,r,f]of LABEL)if(Math.abs(x-a)<t.length*s*.27+3&&Math.abs(y-b)<s*.5+4)return{n:({Standing:'the standing stones',stones:'the standing stones',Deep:'the deep forest',forest:'the deep forest',Forgotten:'the forgotten house',house:'the forgotten house','Travelling show':'the travelling show',Waterfall:'the waterfall','Far farm':'the far farm','Berry woods':'the berry woods',Lakeside:'the lakeside'})[t]||t.replace('The','the'),r,f};return null};
+  return{W,H,X,Y,draw,nameAt,world:(x,y)=>[(x-14)/.788-236,350-(y-18)/.866]}})();

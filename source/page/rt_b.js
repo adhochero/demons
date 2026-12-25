@@ -112,6 +112,12 @@ const arc=(L,h)=>x=>h*Math.cos(clamp(x/L,-1,1)*Math.PI/2),SPANS=(c=>[[...c.west,
 const spanAt=(x,z,out=.6)=>{for(const s of SPANS){const a=(x-s.x)*s.ux+(z-s.z)*s.uz,b=-(x-s.x)*s.uz+(z-s.z)*s.ux;if(Math.abs(a)<s.L+out&&Math.abs(b)<s.w+.25)return[s,a,b]}return null};
 /* how high the ground is */
 const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};
+/* the whole country as squares of a metre, for finding the way: 0 nobody can stand there, 1 close to something, 2 open. r0 and f0: its lower left corner */
+function survey(r0,f0,nr,nf){const g=new Uint8Array(nr*nf);for(let j=0,c=0;j<nf;j++)for(let i=0;i<nr;i++,c++){const[x,z]=W(r0+i+.5,f0+j+.5),e=rimAt(x,z)-1.6;if(e<0)continue;const d=Math.min(e,waterAt(x,z)-.38);g[c]=d<0?0:d<.7?1:2}
+  for(let k=0;k<bumps.N;k++){const x=bumps.x[k],z=bumps.z[k],q=bumps.q[k]+.36,r=RT.x*x+RT.z*z-r0-.5,f=F.x*x+F.z*z-f0-.5,m=q+.6;for(let j=Math.max(0,Math.ceil(f-m));j<=Math.min(nf-1,f+m);j++)for(let i=Math.max(0,Math.ceil(r-m));i<=Math.min(nr-1,r+m);i++){const c=j*nr+i,d=Math.hypot(i-r,j-f)-q;if(d<0)g[c]=0;else if(d<.6&&g[c]>1)g[c]=1}}
+  /* bridges last: they go over the water */
+  for(const s of SPANS){const r=RT.x*s.x+RT.z*s.z-r0,f=F.x*s.x+F.z*s.z-f0,m=s.L+2;for(let j=Math.floor(f-m);j<f+m;j++)for(let i=Math.floor(r-m);i<r+m;i++){const[x,z]=W(r0+i+.5,f0+j+.5),a=(x-s.x)*s.ux+(z-s.z)*s.uz,b=-(x-s.x)*s.uz+(z-s.z)*s.ux;if(Math.abs(a)<(s.L>5.65?s.L-.4:s.L+.6)&&Math.abs(b)<Math.max(.75,s.w-.3))g[j*nr+i]=2}}
+  return g}
 /* nobody walks through things, into the water or off the edge of the world. r: how wide the walker is */
 function bump(p,r){const a=RT.x*p.x+RT.z*p.z-R0,b=F.x*p.x+F.z*p.z-F0,m=3+r,i0=Math.max(0,Math.floor((a-m)/TS)),i1=Math.min(TW-1,Math.floor((a+m)/TS)),j0=Math.max(0,Math.floor((b-m)/TS)),j1=Math.min(TH-1,Math.floor((b+m)/TS));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=j*TW+i;for(let k=bumps.at[t];k<bumps.at[t+1];k++){const dx=p.x-bumps.x[k],dz=p.z-bumps.z[k],d=Math.hypot(dx,dz),q=bumps.q[k]+r;if(d<q&&d>1e-4){p.x=bumps.x[k]+dx/d*q;p.z=bumps.z[k]+dz/d*q}}}

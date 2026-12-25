@@ -81,9 +81,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 /* the map: a parchment between two rolled ends */
 #chart{filter:drop-shadow(0 12px 16px #1a0d2a8c)}
 #sheet{position:relative;overflow:hidden auto;overscroll-behavior:contain;margin:0 auto;scrollbar-width:none;touch-action:pan-y}#sheet::-webkit-scrollbar{display:none}
-#land{position:relative}#ink{display:block;width:100%;height:100%}
+#land{position:relative;container-type:inline-size}#ink{display:block;width:100%;height:100%}
 .rod{position:relative;z-index:2;display:block;height:19px;margin:0 -9px;border:2px solid var(--edge);border-radius:9px;background:linear-gradient(#b98d54,#f4e2b2 34%,#e2c587 60%,#a87c47)}.rod:first-child{margin-bottom:-3px}.rod.end{margin-top:-3px}
 .rod::before,.rod::after{content:"";position:absolute;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#7a5233 0 1.4px,#ecd6a2 1.9px 3.3px,#8a5f3a 3.8px 4.6px,#ecd6a2 5.1px)}.rod::before{left:0}.rod::after{right:0}
+#cross{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;overflow:visible;pointer-events:none}#land{cursor:pointer}
+#maphint{position:absolute;left:0;right:0;bottom:1.1%;margin:0;padding:0 14px;font-size:clamp(12.5px,3.5cqw,16px);line-height:1.15;color:#4b3450;text-align:center;pointer-events:none}
 #hat{position:absolute;width:34px;height:42px;margin:-40px 0 0 -17px;overflow:visible;pointer-events:none}#hat g{animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3px)}}
 #chart .seal{right:-14px;top:-17px}
 @media(orientation:landscape) and (max-height:600px){#chart .seal{top:-7px}}
@@ -99,7 +101,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 <div id="dim"></div>
 <div id="desk">
   <div id="book" role="dialog" aria-label="Grimoire" hidden><div id="tabs" role="tablist" aria-label="Your devils"></div><div id="spread"><svg id="cover" aria-hidden="true"></svg><div class="page l"></div><div class="page r"></div><div id="leaf" hidden><div></div><div></div></div><button class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div><button id="freeall">Release all (testing)</button></div>
-  <div id="chart" role="dialog" aria-label="Map" hidden><i class="rod"></i><div id="sheet"><div id="land"><canvas id="ink"></canvas><svg id="hat" viewBox="0 0 34 42" aria-hidden="true"><ellipse cx="17" cy="39.500" rx="5.500" ry="2.200" fill="#cf3f68" stroke="#251b38" stroke-width="1.600"/><g stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path fill="#5f4a94" d="M7.500 27C10 20.500 10.500 14 14.500 8.500 17 5 20.500 2.500 25.500 2.500c-1 2.200-.2 3.800 2.500 5-3.500.3-5.300 1.500-5.500 4C22.200 17 24.500 22 26.500 27Z"/><path fill="#efa94e" d="M8.300 24.500c5.500 2.300 11.700 2.300 17.300 0l1.500 4.300c-6.500 2.600-13.700 2.600-20.300 0Z"/><path fill="#4d3b7c" d="M2.500 30.300c2.300-1.500 4-1.900 5.300-1.900 6 2 12.200 2 18.400 0 1.300 0 3 .4 5.300 1.900C26 35.700 8 35.700 2.500 30.300Z"/></g></svg></div></div><i class="rod end"></i><button class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
+  <div id="chart" role="dialog" aria-label="Map" hidden><i class="rod"></i><div id="sheet"><div id="land"><canvas id="ink"></canvas><svg id="cross" viewBox="0 0 30 30" style="display:none" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-dasharray="30"><path class="x" stroke="#f6e4ba" stroke-width="7.500" d="M6.500 7C11 11 18 18.500 23.500 23"/><path class="x" stroke="#f6e4ba" stroke-width="7.500" d="M23 6C18.500 11 11.500 18 6 24.500"/><path class="x" stroke="#c22f55" stroke-width="4" d="M6.500 7C11 11 18 18.500 23.500 23"/><path class="x" stroke="#c22f55" stroke-width="4" d="M23 6C18.500 11 11.500 18 6 24.500"/></g></svg><p id="maphint" aria-live="polite">Tap a place you want to go to.</p><svg id="hat" viewBox="0 0 34 42" aria-hidden="true"><ellipse cx="17" cy="39.500" rx="5.500" ry="2.200" fill="#cf3f68" stroke="#251b38" stroke-width="1.600"/><g stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path fill="#5f4a94" d="M7.500 27C10 20.500 10.500 14 14.500 8.500 17 5 20.500 2.500 25.500 2.500c-1 2.200-.2 3.800 2.500 5-3.500.3-5.300 1.500-5.500 4C22.200 17 24.500 22 26.500 27Z"/><path fill="#efa94e" d="M8.300 24.500c5.500 2.300 11.700 2.300 17.300 0l1.500 4.300c-6.500 2.600-13.700 2.600-20.300 0Z"/><path fill="#4d3b7c" d="M2.500 30.300c2.300-1.500 4-1.900 5.300-1.900 6 2 12.200 2 18.400 0 1.300 0 3 .4 5.300 1.900C26 35.700 8 35.700 2.500 30.300Z"/></g></svg></div></div><i class="rod end"></i><button class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
 </div>
 <div id="kit">
   <button id="bookb" aria-label="Grimoire" aria-expanded="false" aria-controls="book"><svg viewBox="0 0 64 68" aria-hidden="true"><g stroke="#251b38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#cf4a72" d="M25.500 55 24 67l5.200-3 4.300 3.600L34.500 54Z"/><path fill="#3d2a5f" d="M14 7 7.500 11.500 11 59.500 15 63 59.500 57.300 57 49Z"/><path fill="#f3e2b9" d="M14.500 55 57 48.500 57.900 54 15.500 60Z"/><path fill="#7150a3" d="M14 7 53 3.500 57 48.500 17.500 54.500Z"/><path fill="#4b3474" d="M14 7 7.500 11.500 11 59.500 17.500 54.500Z"/></g><path fill="#fff" opacity=".13" d="M15.600 8.600 51.600 5.300 52.300 13 24 53 19 53.700Z"/><path fill="none" stroke="#3a2759" stroke-width="1" opacity=".55" d="M17 57.200 57.200 51.400"/><g fill="#eeb062"><path d="M15.300 8.500 25.500 7.500 16.100 17.600ZM51.700 5.100 52.700 15.300 42 6ZM55.300 47.100 45.200 48.600 54.300 37ZM18.800 52.700 28.900 51.100 18 42.600Z"/><path d="M36.500 18.300a10.300 10.300 0 1 0 6.700 14.300 8.600 8.600 0 1 1-6.700-14.300Z"/><path d="M43.300 15.800l1.300 4 4 1.300-4 1.300-1.300 4-1.300-4-4-1.300 4-1.300Z"/></g><g stroke="#eeb062" stroke-width="1.800" stroke-linecap="round"><path d="M9.700 21.800 13.500 19.100M11.600 47.600 15.500 44.700"/></g></svg></button>
@@ -146,9 +148,9 @@ const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns. Wisps are saved under their first name, soot */
-const sv={soot:0,bound:[],active:null};
+const sv={soot:0,bound:[],active:null,mark:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -1305,6 +1307,12 @@ const arc=(L,h)=>x=>h*Math.cos(clamp(x/L,-1,1)*Math.PI/2),SPANS=(c=>[[...c.west,
 const spanAt=(x,z,out=.6)=>{for(const s of SPANS){const a=(x-s.x)*s.ux+(z-s.z)*s.uz,b=-(x-s.x)*s.uz+(z-s.z)*s.ux;if(Math.abs(a)<s.L+out&&Math.abs(b)<s.w+.25)return[s,a,b]}return null};
 /* how high the ground is */
 const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};
+/* the whole country as squares of a metre, for finding the way: 0 nobody can stand there, 1 close to something, 2 open. r0 and f0: its lower left corner */
+function survey(r0,f0,nr,nf){const g=new Uint8Array(nr*nf);for(let j=0,c=0;j<nf;j++)for(let i=0;i<nr;i++,c++){const[x,z]=W(r0+i+.5,f0+j+.5),e=rimAt(x,z)-1.6;if(e<0)continue;const d=Math.min(e,waterAt(x,z)-.38);g[c]=d<0?0:d<.7?1:2}
+  for(let k=0;k<bumps.N;k++){const x=bumps.x[k],z=bumps.z[k],q=bumps.q[k]+.36,r=RT.x*x+RT.z*z-r0-.5,f=F.x*x+F.z*z-f0-.5,m=q+.6;for(let j=Math.max(0,Math.ceil(f-m));j<=Math.min(nf-1,f+m);j++)for(let i=Math.max(0,Math.ceil(r-m));i<=Math.min(nr-1,r+m);i++){const c=j*nr+i,d=Math.hypot(i-r,j-f)-q;if(d<0)g[c]=0;else if(d<.6&&g[c]>1)g[c]=1}}
+  /* bridges last: they go over the water */
+  for(const s of SPANS){const r=RT.x*s.x+RT.z*s.z-r0,f=F.x*s.x+F.z*s.z-f0,m=s.L+2;for(let j=Math.floor(f-m);j<f+m;j++)for(let i=Math.floor(r-m);i<r+m;i++){const[x,z]=W(r0+i+.5,f0+j+.5),a=(x-s.x)*s.ux+(z-s.z)*s.uz,b=-(x-s.x)*s.uz+(z-s.z)*s.ux;if(Math.abs(a)<(s.L>5.65?s.L-.4:s.L+.6)&&Math.abs(b)<Math.max(.75,s.w-.3))g[j*nr+i]=2}}
+  return g}
 /* nobody walks through things, into the water or off the edge of the world. r: how wide the walker is */
 function bump(p,r){const a=RT.x*p.x+RT.z*p.z-R0,b=F.x*p.x+F.z*p.z-F0,m=3+r,i0=Math.max(0,Math.floor((a-m)/TS)),i1=Math.min(TW-1,Math.floor((a+m)/TS)),j0=Math.max(0,Math.floor((b-m)/TS)),j1=Math.min(TH-1,Math.floor((b+m)/TS));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=j*TW+i;for(let k=bumps.at[t];k<bumps.at[t+1];k++){const dx=p.x-bumps.x[k],dz=p.z-bumps.z[k],d=Math.hypot(dx,dz),q=bumps.q[k]+r;if(d<q&&d>1e-4){p.x=bumps.x[k]+dx/d*q;p.z=bumps.z[k]+dz/d*q}}}
@@ -1967,21 +1975,22 @@ varying vec3 q;varying float go;uniform vec4 path[N];uniform float uTime,seed;vo
     float r=k-2.,reach=1.-.16*abs(r),d=p.w-uTime*.35,wave=sin(d*(4.2+k*.7)+k*2.4+seed)+.45*sin(d*(9.-k*.8)+k*4.1+seed*1.7),open=smoothstep(0.,.60,a);
     v.xy+=S*(r*.055*smoothstep(0.,.30,a)*(1.-a*.6)+wave*.150*open*(1.-.30*a));v.xy+=S*q.x*(k<.5||k>3.5?.055:k<1.5||k>2.5?.085:.120)*1.12*pow(max(0.,1.-a/reach),.70)*(.35+.65*smoothstep(0.,.24,a))*smoothstep(.12,.50,length(t)/max(T.w,.0001));q.y=a/reach;}
   v.z+=.25;gl_Position=projectionMatrix*v;}`;
-const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o;uniform sampler2D tNoise;void main(){float b,al;vec3 c;
+const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o,lit;uniform sampler2D tNoise;void main(){float b,al;vec3 c;
   if(q.z>8.){vec2 u=vec2(q.x*.105,q.y*.085+uTime*(.09+.30*go))+vec2(seed*.137,seed*.071);float n=texture2D(tNoise,u).g,m=texture2D(tNoise,u*2.1+.37).r,w=mix(.40+.60*smoothstep(1.,-.35,q.y),.42+.58*smoothstep(-1.,.45,q.y),go);
     b=1.-length(vec2(q.x/w,q.y))-(n-.44)*.85-(m-.5)*.42;al=smoothstep(.02,1.10,b)*.80;}
   else{float a=q.y;if(a>1.)discard;float n=texture2D(tNoise,vec2(q.x*.030+q.z*.31+seed*.11,a*.62-uTime*.24)).g,m=texture2D(tNoise,vec2(q.x*.060+q.z*.53,a*1.30-uTime*.44+seed*.2)).r,e=1.-q.x*q.x;
     b=e*(1.10-a*.55)-(n-.42)*.70-(m-.5)*.40;al=smoothstep(.02,1.10,b)*e*.78*(1.-a*a*a)*smoothstep(0.,.20,a);}
   al*=o;if(al<.012)discard;
   /* mostly shadow. Only its heart still glows a little */
-  c=mix(vec3(.140,.075,.230),vec3(.285,.170,.480),smoothstep(.20,.80,b));c=mix(c,vec3(.500,.345,.830),smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));gl_FragColor=vec4(c,al);}`;
-const wisp=quiet=>{const o=take('wisp',()=>{const m=new THREE.Mesh(wispGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{path:{value:[...Array(WN)].map(()=>new THREE.Vector4())},seed:{value:0},o:{value:0},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V,fragmentShader:WISP_F}));m.frustumCulled=false;m.renderOrder=7;return m}),d=o.userData;
-  d.h=[];d.age=d.gone=0;d.quiet=quiet;o.material.uniforms.o.value=0;o.material.uniforms.seed.value=nth(wispAll.length+U.uTime.value*7)*40;if(!wispAll.includes(o))wispAll.push(o);return o};
+  c=mix(vec3(.140,.075,.230),vec3(.285,.170,.480),smoothstep(.20,.80,b));c=mix(c,vec3(.500,.345,.830),smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));if(lit>.5){c=mix(vec3(.55,.36,.80),vec3(1.,.74,.36),smoothstep(.10,.50,b));c=mix(c,vec3(1.,.97,.84),smoothstep(.42,.90,b));al=min(1.,al*1.35);}gl_FragColor=vec4(c,al);}`;
+const wisp=(quiet,lit=0)=>{const o=take(lit?'wisplit':'wisp',()=>{const m=new THREE.Mesh(wispGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{path:{value:[...Array(WN)].map(()=>new THREE.Vector4())},seed:{value:0},o:{value:0},lit:{value:lit},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V,fragmentShader:WISP_F}));m.frustumCulled=false;m.renderOrder=7;return m}),d=o.userData;
+  d.h=[];d.age=d.gone=d.fade=0;d.quiet=quiet;o.material.uniforms.o.value=0;o.material.uniforms.seed.value=nth(wispAll.length+U.uTime.value*7)*40;if(!wispAll.includes(o))wispAll.push(o);return o};
 /* it has reached the witch: the head is gone, and the last of the smoke is drawn in after it */
 const wispIn=o=>{o.userData.gone=.001};
 const wispAir=dt=>{for(let i=wispAll.length;i--;){const o=wispAll[i],d=o.userData,u=o.material.uniforms,h=d.h,p=o.position;if(!o.parent){wispAll.splice(i,1);continue}if(d.quiet)continue;
   d.age+=dt;if(d.gone){d.gone+=dt;p.copy(U.uHero.value);p.y=.95;if(d.gone>.34){give(o);wispAll.splice(i,1);continue}}
-  h.unshift([p.x,p.y,p.z,d.age]);while(h.length>2&&d.age-h[h.length-2][3]>WL)h.pop();u.o.value=Math.min(1,d.age/.16)*(d.gone?Math.max(0,1-d.gone/.34):1);
+  if(d.fade){d.fade+=dt;if(d.fade>.55){give(o);wispAll.splice(i,1);continue}}
+  h.unshift([p.x,p.y,p.z,d.age]);while(h.length>2&&d.age-h[h.length-2][3]>WL)h.pop();u.o.value=Math.min(1,d.age/.16)*(d.gone?Math.max(0,1-d.gone/.34):1)*(d.fade?Math.max(0,1-d.fade/.55):1);
   /* where it was a moment ago, up to two metres back, and how far the smoke has drifted since */
   let back=Math.min(WL,d.age),run=0;for(let k=1;k<h.length;k++){run+=Math.hypot(h[k][0]-h[k-1][0],h[k][1]-h[k-1][1],h[k][2]-h[k-1][2]);if(run>1.9){back=Math.min(back,d.age-h[k][3]);break}}
   let j=0,far=0;const s=u.seed.value;for(let k=0;k<WN;k++){const w=k/(WN-1)*back,t=d.age-w;while(j<h.length-2&&h[j+1][3]>t)j++;const A=h[j],B=h[Math.min(j+1,h.length-1)],f=A[3]-B[3]>1e-6?clamp((A[3]-t)/(A[3]-B[3])):0,x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f,z=A[2]+(B[2]-A[2])*f,g=w*w*1.1,P=u.path.value,q=P[k];
@@ -2184,7 +2193,7 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
 const bitStep=dt=>{moteStep(dt);warmStep();wispAir(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{coven,goIn,U,EDGE,W,bump,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
+return{coven,goIn,U,EDGE,W,bump,survey,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -2389,7 +2398,7 @@ function update(dt){
   if(sprinting){dustT-=dt;if(dustT<=0){dustT=.07;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
   for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
     p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.42;p.vx*=1-dt*2;p.vz*=1-dt*2;const u=1-p.life,k=p.s*(u<.5?.42+1.16*Math.sqrt(u):1.24*Math.sqrt(Math.max(0,1-(u-.5)/.5)));p.o.scale.set(k*p.w,k,k/p.w)}
-  art.airStep(dt);art.bitStep(dt);
+  art.airStep(dt);art.bitStep(dt);TRAIL.step(dt);
   combat(dt);
   /* in a fight, lean the camera toward the target and pull back a little */
   const inF=target&&target.mad?1:0;zoom+=(inF-zoom)*(1-Math.exp(-3*dt));
@@ -3004,7 +3013,7 @@ const CHART=(()=>{
   const flower=(x,y)=>{pen([[x,y],[x+.3,y-3]],.5,.1,.1,.05);const c=I.fillStyle;I.fillStyle='#8a63a8';for(let i=0;i<4;i++){const a=i*1.571+.5;dot(x+.3+Math.cos(a)*1.1,y-4+Math.sin(a)*1.1,.72)}I.fillStyle=c};
   const sheep=(x,y,f=1)=>{const q=[];for(let i=0;i<=18;i++){const a=i/18*TAU,r=1+.13*Math.abs(Math.sin(a*3.5));q.push([x+Math.cos(a)*3.9*r,y-3.6+Math.sin(a)*2.6*r])}poly(q);clear();pen(q,.75,.02,.02,.05);for(const a of[-2,-.6,1,2.3])pen([[x+a,y-1.2],[x+a,y+.8]],.65,.1,.1,.02);I.beginPath();I.ellipse(x+f*4.4,y-4.2,1.5,1.15,f*.5,0,TAU);I.fill()};
   let G;
-  const LABEL=[],name=(t,r,f,s=13,dx=0,dy=0,a=0)=>LABEL.push([t,X(r)+dx,Y(f)+dy,s,a]);
+  const LABEL=[],name=(t,r,f,s=13,dx=0,dy=0,a=0)=>LABEL.push([t,X(r)+dx,Y(f)+dy,s,a,r,f]);
 
   function sheet(c,w,h){ /* the parchment: warm in the middle, browner to the edges, a few stains and two folds */
     const g=c.createRadialGradient(w*.48,h*.45,w*.12,w*.5,h*.5,h*.66);g.addColorStop(0,'#f3e2b9');g.addColorStop(.6,'#ecd6a5');g.addColorStop(1,'#d8b87d');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -3083,7 +3092,90 @@ const CHART=(()=>{
     {const x=54,y=440,R=19;I.beginPath();I.arc(x,y,R*1.02,0,TAU);clear();for(const e of[R*.62,R*.68])pen(Array.from({length:33},(_,i)=>[x+Math.cos(i/32*TAU)*e,y+Math.sin(i/32*TAU)*e]),.6,.02,.02,.05);for(let i=0;i<8;i++){const a=i/8*TAU-TAU/4,l=i%2?R*.60:R*(i?1:1.12),b=a+TAU/16,q=R*.20,c=a-TAU/16;poly([[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q],[x,y],[x+Math.cos(c)*q,y+Math.sin(c)*q]]);clear();pen([[x+Math.cos(c)*q,y+Math.sin(c)*q],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q]],.7,.05,.05,.02);poly([[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(b)*q,y+Math.sin(b)*q]]);I.fill()}I.font='700 12px '+F;I.fillText('N',x,y-R*1.12-7)}
     /* water and roofs were washed in with thinned ink, under the lines */
     C.globalCompositeOperation='multiply';C.globalAlpha=.46;C.drawImage(G.canvas,0,0,W,H);C.globalAlpha=1;C.drawImage(I.canvas,0,0,W,H);C.globalCompositeOperation='source-over';folds(C,W,H);edges(C,W,H);return wash?G.canvas:I.canvas}
-  return{W,H,X,Y,draw}})();
+  /* the place whose name is written here, and the spot of the world under a spot on the sheet */
+  const nameAt=(x,y)=>{for(const[t,a,b,s,,r,f]of LABEL)if(Math.abs(x-a)<t.length*s*.27+3&&Math.abs(y-b)<s*.5+4)return{n:({Standing:'the standing stones',stones:'the standing stones',Deep:'the deep forest',forest:'the deep forest',Forgotten:'the forgotten house',house:'the forgotten house','Travelling show':'the travelling show',Waterfall:'the waterfall','Far farm':'the far farm','Berry woods':'the berry woods',Lakeside:'the lakeside'})[t]||t.replace('The','the'),r,f};return null};
+  return{W,H,X,Y,draw,nameAt,world:(x,y)=>[(x-14)/.788-236,350-(y-18)/.866]}})();
+/* ================= the way there: mark a spot on the map, and every few seconds lights drift off towards it ================= */
+/* The country as squares of a metre: 0 nobody can stand there, 1 close to something, 2 open. From the spot, the steps to every other square are counted
+   once, around water, houses and trees. After that the shortest way is always the way down, from wherever she happens to be */
+const TRAIL=(()=>{
+  const R1=-236,F1=-146,NR=472,NF=470,N=NR*NF,FAR=1e9;let land=null,steps=null,goal=null,indoors=null;
+  const cellOf=(x,z)=>[Math.floor(RT.x*x+RT.z*z)-R1,Math.floor(F.x*x+F.z*z)-F1],spot=c=>{const r=c%NR+.5+R1,f=Math.floor(c/NR)+.5+F1;return[RT.x*r+F.x*f,RT.z*r+F.z*f]};
+  const ways=NRow=>[[1,5],[-1,5],[NRow,5],[-NRow,5],[NRow+1,7],[NRow-1,7],[1-NRow,7],[-NRow-1,7]];
+  /* count the steps out from one square. Buckets instead of sorting: a step costs 14 at most */
+  function count(g,w,from){const D=new Int32Array(g.length).fill(FAR),B=Array.from({length:16},()=>[]),S=ways(w);let left=1;D[from]=0;B[0].push(from);
+    for(let d=0;left>0;d++){const b=B[d&15];while(b.length){const c=b.pop();left--;if(D[c]!==d)continue;
+      for(let k=0;k<8;k++){const[s,q]=S[k],n=c+s;if(!g[n])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const e=d+q+(g[n]<2?q:0);if(e<D[n]){D[n]=e;B[e&15].push(n);left++}}}}
+    return D}
+  function look(){if(land)return;land=art.survey(R1,F1,NR,NF);for(let i=0;i<NR;i++)land[i]=land[N-NR+i]=0;for(let j=0;j<NF;j++)land[j*NR]=land[j*NR+NR-1]=0;
+    /* whatever can't be reached from the front door doesn't count */
+    const D=count(land,NR,near(land,NR,NF,...cellOf(PORCH.x+1.2,PORCH.z)));for(let c=0;c<N;c++)if(D[c]>=FAR)land[c]=0}
+  /* the closest square somebody can stand on */
+  function near(g,w,h,i,j,max=999){i=Math.max(1,Math.min(w-2,i));j=Math.max(1,Math.min(h-2,j));let best=-1,bd=FAR;for(let r=0;r<=Math.min(max,bd+1);r++)for(let a=-r;a<=r;a++)for(const[u,v]of r?[[a,-r],[a,r],[-r,a],[r,a]]:[[0,0]]){const x=i+u,y=j+v,d=Math.hypot(u,v);if(d<bd&&x>0&&y>0&&x<w-1&&y<h-1&&g[y*w+x]){bd=d;best=y*w+x}}return best}
+  /* inside the coven the way leads to the front door: squares of 15 cm, from the map of what you can walk on */
+  const Q=.15,IW=88,IH=84,IX=-4.9,IZ=-5.4;
+  function rooms(){if(indoors)return;const g=new Uint8Array(IW*IH);for(let j=1;j<IH-1;j++)for(let i=1;i<IW-1;i++){const d=coven.room(IX+(i+.5)*Q,IZ+(j+.5)*Q,0);g[j*IW+i]=d>.36?2:d>.19?1:0}
+    indoors={g,D:count(g,IW,near(g,IW,IH,Math.floor((HALL.x-IX)/Q),Math.floor((HALL.z+.35-IZ)/Q)))}}
+  /* the next metres of the way as a few straight pieces: follow the squares down, then pull the string tight */
+  function pieces(g,D,w,h,cell,at,x,z,max,end){const c0=near(g,w,h,...cell(x,z),5);if(c0<0||D[c0]>=FAR)return null;const S=ways(w),C=[c0];let c=c0;
+    while(D[c]>0&&C.length<max){let b=-1,bd=FAR;for(let k=0;k<8;k++){const n=c+S[k][0];if(!g[n]||D[n]>=D[c])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const d=D[n]+S[k][1]*(g[n]<2?2:1);if(d<bd){bd=d;b=n}}if(b<0)break;C.push(c=b)}
+    const clear=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(l/(w===NR?.4:.06));for(let i=1;i<m;i++){const t=i/m,[u,v]=cell(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if(g[v*w+u]<1)return false}return true};
+    const out=[[x,z]];let k=0;while(k<C.length-1){let m=C.length-1;while(m>k+1&&!clear(out[out.length-1],at(C[m])))m--;out.push(at(C[m]));k=m}
+    if(D[C[C.length-1]]===0&&end){if(out.length>1)out.pop();out.push(end)}return out}
+  /* even steps along it, with the corners rounded off */
+  function soften(P,len,gap){const o=[P[0]];let left=gap,L=0;for(let i=0;i<P.length-1&&L<len;i++){const[a,b]=P[i],dx=P[i+1][0]-a,dz=P[i+1][1]-b,l=Math.hypot(dx,dz);let t=left;for(;t<=l&&L<len;t+=gap){o.push([a+dx*t/l,b+dz*t/l]);L+=gap}left=t-l}
+    for(let n=0;n<3;n++)for(let i=1;i<o.length-1;i++)o[i]=[(o[i-1][0]+o[i][0]*2+o[i+1][0])/4,(o[i-1][1]+o[i][1]*2+o[i+1][1])/4];return o}
+
+  /* the lights: loose dust around a few brighter ones. Each keeps a little halo of dusk around it, so it shows on a pale road as well as in the woods */
+  const M=72,pos=new Float32Array(M*12),inf=new Float32Array(M*16),B1=new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage),B2=new THREE.BufferAttribute(inf,4).setUsage(THREE.DynamicDrawUsage),G=new THREE.BufferGeometry(),ix=[];
+  {const c=[];for(let i=0;i<M;i++){c.push(-1,-1,1,-1,1,1,-1,1);const b=i*4;ix.push(b,b+1,b+2,b,b+2,b+3)}G.setAttribute('position',B1);G.setAttribute('inf',B2);G.setAttribute('off',new THREE.BufferAttribute(new Float32Array(c),2));G.setIndex(ix)}
+  const dust=new THREE.Mesh(G,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+    vertexShader:'attribute vec4 inf;attribute vec2 off;varying vec2 q;varying vec3 k;void main(){q=off;k=inf.yzw;vec4 v=viewMatrix*vec4(position,1.);v.xy+=off*inf.x;v.z+=.3;gl_Position=projectionMatrix*v;}',
+    /* k: how bright, gold or violet, and how much of a star it is */
+    fragmentShader:`varying vec2 q;varying vec3 k;void main(){float d=length(q);if(d>1.||k.x<.004)discard;vec2 a=abs(q);float core=1.-smoothstep(.10,.26,d),ray=smoothstep(0.,.20,1.-(pow(a.x,.60)+pow(a.y,.60))/.90)*k.z,glow=pow(1.-d,2.2),b=clamp(max(core,ray),0.,1.);
+      vec3 c=mix(vec3(1.,.72,.26),vec3(.72,.58,1.),k.y),c1=mix(c,vec3(1.,.985,.93),smoothstep(.35,1.,b));float al=max(b,glow*.66);vec3 col=mix(mix(vec3(.34,.16,.36),c,smoothstep(.06,.46,glow)),c1,b)*al+c*glow*.22;gl_FragColor=vec4(col*k.x,al*k.x);}`}));
+  dust.frustumCulled=false;dust.renderOrder=7;dust.visible=false;scene.add(dust);
+  const lights=[],leads=[];let free_=[...Array(M).keys()],due=0,mark=null,had=0;
+  const light=o=>{if(free_.length){o.i=free_.pop();o.t=-(o.wait||0);lights.push(o)}};
+  /* one breath of it: it gathers around her, then streams away along the path and comes apart at the end */
+  function breathe(){const p=P.position;let q,len,gap;
+    if(room){rooms();const L=up?LADDERS[p.z<-1.3?0:1].top:null;gap=.16;len=5;q=L?[[p.x,p.z],L]:pieces(indoors.g,indoors.D,IW,IH,(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],p.x,p.z,90,[HALL.x,HALL.z])}
+    else{gap=.5;len=12;q=pieces(land,steps,NR,NF,cellOf,spot,p.x,p.z,40,goal)}
+    if(!q||q.length<2)return;q=soften(q,len,gap);const l=(q.length-1)*gap;if(l<gap*2)return;
+    const n=room?16:26,k0=Math.random()*6.283,T1=(room?1.5:1.15)+l*(room?.22:.135);
+    for(let i=0;i<2;i++){const w=art.wisp(0,1);w.position.set(p.x,p.y+.8,p.z);leads.push({m:w,t:-i*.16,q,l,gap,T:T1*(.98+i*.1),a:k0+i*3.1,w:k0*2+i*2.6,side:i?.34:-.30,high:.78+i*.22,in:room})}
+for(let i=0;i<n;i++){const big=i%7===0;light({q,l,gap,wait:i*.045+Math.random()*.10,T:T1*(.92+Math.random()*.2),a:k0+i*2.4,w:Math.random()*6.283,s:(big?.25:.09+Math.random()*.10)*(room?.78:1),hue:Math.random()<.36?1:0,star:big||i%5===2?1:0,side:(Math.random()-.5)*(big?.16:.62)*(room?.5:1),high:.62+Math.random()*(big?.25:.62),in:room})}}
+  /* where something on its way is by now: around her first, then along the path. It sways as it goes, and drifts apart towards the end */
+  function along(o,u){const e=u*u*(3-2*u)*.75+u*.25,m=e*(o.q.length-1),i=Math.min(o.q.length-2,m|0),f=m-i,A=o.q[i],B=o.q[i+1],dx=B[0]-A[0],dz=B[1]-A[1],h=Math.hypot(dx,dz)||1,d=m*o.gap,k=o.in?.45:1,g=smooth3(u/.24),
+      w=(Math.sin(d*(o.in?2.4:1.05)+o.w)*.24+o.side*(1+u*u*1.3))*k,rx=P.position.x+Math.cos(o.a+o.t*4)*.62,rz=P.position.z+Math.sin(o.a+o.t*4)*.62,
+      X=A[0]+dx*f-dz/h*w,Z=A[1]+dz*f+dx/h*w,x=rx+(X-rx)*g,z=rz+(Z-rz)*g;return[x,ground(x,z)+(o.high+Math.sin(d*(o.in?3:1.4)+o.w*2)*.13)*(o.in?.85:1)+(1-g)*.25+u*u*.35,z]}
+  /* the spot itself: when she gets close, a little dust turns above it */
+  function glimmer(){const a=Math.random()*6.283;light({at:goal,T:1.7,a,w:a,s:.06+Math.random()*.09,hue:Math.random()<.36?1:0,star:Math.random()<.35?1:0})}
+  function step(dt){
+    if(mark){const p=P.position,fight=demons.some(d=>d.mad&&!d.dead&&!d.stun);due-=dt;
+      if(!room){const[i,j]=cellOf(p.x,p.z),c=near(land,NR,NF,i,j,4),far=c<0?FAR:steps[c]/5;
+        if(Math.hypot(p.x-goal[0],p.z-goal[1])<2.4||far<1.6)arrived();
+        else{if(far<18&&(had-=dt)<0){had=.12;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){due=3.3;breathe()}}}
+      else if(due<=0&&!trip&&!climb){due=3.3;breathe()}}
+    for(let n=leads.length;n--;){const o=leads[n];o.t+=dt;const u=Math.max(0,o.t/o.T);if(u>=1||o.in!==room){o.m.userData.fade=.001;leads.splice(n,1);continue}const[x,y,z]=along(o,u);o.m.position.set(x,y,z)}
+    if(!lights.length){if(dust.visible)dust.visible=false;return}
+    dust.visible=true;let live=0;
+    for(let n=lights.length;n--;){const o=lights[n];o.t+=dt;const u=o.t/o.T;if(u>=1){inf.fill(0,o.i*16,o.i*16+16);free_.push(o.i);lights.splice(n,1);continue}
+      let x=0,y=0,z=0,al=0,s=o.s;if(u>0){const flick=.78+.22*Math.sin(o.t*13+o.w);
+        if(o.at){const r=.75*(1-u*.7),a=o.a+o.t*2.2;x=o.at[0]+Math.cos(a)*r;z=o.at[1]+Math.sin(a)*r;y=ground(x,z)+.15+u*1.9;al=Math.min(1,u*5)*Math.min(1,(1-u)*3)*flick}
+        else if(o.out){x=o.x+o.vx*u*(2-u);z=o.z+o.vz*u*(2-u);y=o.y+u*1.5;al=Math.min(1,(1-u)*2.4)*flick}
+        else{[x,y,z]=along(o,u);al=Math.min(1,u*7)*Math.min(1,(1-u)*2.6)*flick;s*=.7+.5*Math.sin(Math.min(1,u*1.2)*3.1416)}}
+      const b=o.i*12,c=o.i*16;for(let v=0;v<4;v++){pos[b+v*3]=x;pos[b+v*3+1]=y;pos[b+v*3+2]=z;inf[c+v*4]=s*1.9;inf[c+v*4+1]=al;inf[c+v*4+2]=o.hue;inf[c+v*4+3]=o.star}live++}
+    B1.needsUpdate=B2.needsUpdate=true}
+  const smooth3=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
+  function arrived(){const p=P.position;for(let i=0;i<20;i++){const a=i/20*6.283,v=.9+Math.random()*1.1;light({out:1,x:goal[0],y:ground(...goal)+.3+Math.random()*.5,z:goal[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,T:.9+Math.random()*.5,w:a,s:.08+Math.random()*.12,hue:i%3?0:1,star:i%2})}
+    say(mark.n?'You’ve reached '+mark.n+'.':'You’re there.');clear()}
+  function clear(){mark=goal=steps=null;sv.mark=null;keep();cross()}
+  return{step,clear,get mark(){return mark},get goal(){return goal},
+    /* r right, f up from the village square. It lands on the closest place you can walk to */
+    set(r,f,n){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);steps=count(land,NR,c);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
+    /* for testing */
+    dbg:()=>({land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
 /* one window at a time. The scene goes dim behind it, and a tap out there puts it away */
 const lazy=matchMedia('(prefers-reduced-motion:reduce)'),deskSize=()=>{const r=$('desk').getBoundingClientRect();return[r.width,r.height]};
 function openWin(w){for(const[q,b]of[[book,'bookb'],[chart,'mapb']]){q.hidden=q!==w;$(b).setAttribute('aria-expanded',q===w)}$('dim').classList.toggle('on',!!w);if(w){showPanel(false);w===book?openBook():openMap()}}
@@ -3158,6 +3250,9 @@ function openMap(again){const[W,H,L,roll]=inkMap();$('sheet').style.width=W+'px'
   if(!again&&!lazy.matches)$('sheet').animate([{height:'26px'},{height:H+'px'}],{duration:360,easing:'cubic-bezier(.22,.85,.3,1)'})}
 /* inside the coven the hat hangs over the house */
 function mapStep(){if(chart.hidden)return;const p=P.position,r=room?-91:RT.x*p.x+RT.z*p.z,f=room?-88:F.x*p.x+F.z*p.z,s=$('hat').style;s.left=CHART.X(r)/CHART.W*100+'%';s.top=(CHART.Y(f)-(room?25:0))/CHART.H*100+'%'}
+/* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place */
+function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=m?'Follow the lights. Tap the cross to remove it.':'Tap a place you want to go to.';if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
+$('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* the letters are drawn too, so it waits for their font. Then it is ready before she first unrolls it */
 try{document.fonts.load('700 20px "Almendra"').then(()=>{inked=0;chart.hidden?inkMap():openMap(true)})}catch(e){}
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB')choose(true);if(e.code==='KeyE')choose(false)});
@@ -3186,7 +3281,7 @@ function keepPace(ms){
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 let last=performance.now();
 function frame(now){keepPace(now-last);const dt=Math.min((now-last)/1000,.05);last=now;update(dt);drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
-goHome();requestAnimationFrame(frame);
+if(sv.mark)TRAIL.set(...sv.mark);cross();goHome();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
