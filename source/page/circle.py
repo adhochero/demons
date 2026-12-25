@@ -5,7 +5,7 @@ r("  function freed_(d){const h=d.mind.h;",b+"  function freed_(d){const h=d.min
 r("invite,freed:freed_}})();","invite,freed:freed_,vow:vow_}})();")
 # ---- which sign it is. Both take the smoke off
 r("(bind&&sv.bound.includes(d.kind)))return;\n  const p=d.g.position;\n  if(bind){d.bye=.8;return}","(bind&&owns(d.kind)))return;\n  const p=d.g.position;\n  if(bind&&!d.mind){d.bye=.8;return}")
-r("+' wisps','#d8c6ff');freed(d)}","+' wisps','#d8c6ff');freed(d,bind)}")
+r("\n  freed(d)}","\n  freed(d,bind)}")
 r("function freed(d){","function freed(d,bind){")
 r("reset(d);d.yaw=a;d.sq=q;if(d.mind)WILD.freed(d)}","reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;if(bind){d.vow=1;WILD.vow(d)}else WILD.freed(d)}")
 r("function stunned(){let b=null,bd=8;","function stunned(){if(vowing())return null;let b=null,bd=8;")

@@ -7,7 +7,7 @@ from shots2 import session
 P=sys.argv[1]
 async def phones(pg):
     e=pg.evaluate;s=lambda n:pg.screenshot(path=f'/tmp/dp_{n}.png')
-    await e("()=>{document.getElementById('tip').style.display='none';G.sv.bound=['imp','fire','snake','storm','hexer','dark'];G.sv.soot=28;G.summon('storm');G.go(-119-3.2,-8-3.6,30);const d=G.demons.find(d=>d.kind==='brute'),[bx,bz]=G.at(-119,-8);d.g.position.set(bx,0,bz);G.target=d;G.harm(d,8);G.run(2);d.wait=0;G.me.hp=78;G.me.mp=62;G.st.v=70;for(let i=0;i<260&&!d.wind;i++)G.run(1);G.run(26);document.getElementById('where').textContent=G.placeAt();G.draw()}");await s('fight')
+    await e("()=>{document.getElementById('tip').style.display='none';G.sv.bound=['imp','fire','snake','storm','hexer','dark'];G.summon('storm');G.go(-119-3.2,-8-3.6,30);const d=G.demons.find(d=>d.kind==='brute'),[bx,bz]=G.at(-119,-8);d.g.position.set(bx,0,bz);G.target=d;G.harm(d,8);G.run(2);d.wait=0;G.me.hp=78;G.me.mp=62;G.st.v=70;for(let i=0;i<260&&!d.wind;i++)G.run(1);G.run(26);document.getElementById('where').textContent=G.placeAt();G.draw()}");await s('fight')
     await e("()=>{G.target=null;G.go(.4,-7.9,60);G.run(40);G.draw()}");await e("()=>G.TRAIL.set(-186,206,'Standing stones')");await pg.click('#mapb');await pg.wait_for_timeout(800);await s('map');await e('()=>G.TRAIL.clear()')
     d=await e("()=>{const c=document.createElement('canvas');CHART_.draw(c,3.4);return c.toDataURL('image/png')}".replace('CHART_','G.CHART'));open('/tmp/dp_chart.png','wb').write(base64.b64decode(d.split(',')[1]))
     await pg.click('#bookb');await pg.wait_for_timeout(700);await pg.click('.tab[data-k=dark]');await pg.wait_for_timeout(900);await s('book')

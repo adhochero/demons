@@ -1,7 +1,7 @@
-/* her things, top right: the grimoire, the map with the name of the place under it, and the jar of wisps */
+/* her things, top right: the grimoire, and the map with the name of the place under it */
 #kit{--w:clamp(44px,13.4vw,56px);position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 11px);display:flex;align-items:flex-start;gap:8px;pointer-events:none;filter:drop-shadow(0 3px 4px #2a143a66)}
 #kit button{display:block;width:var(--w);margin:0;padding:0;border:0;background:none;pointer-events:auto;transition:transform .12s}#kit button:active{transform:scale(.92)}
 #kit svg{display:block;width:100%;height:auto;overflow:visible}
-#mapw{position:relative;display:block}#jar{width:calc(var(--w)*.84)}
-/* the name is a drawing too, so its dark edge is round and even */
-#kit #wherew{position:absolute;top:calc(var(--w)*1.1 - 1px);left:50%;width:100px;height:24px;margin-left:-50px}#where{font:700 18px var(--title);fill:var(--ink);stroke:var(--edge);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#mapw{position:relative;display:block}
+/* the name is a drawing too, so its dark edge is round and even. It ends where the map does, so a long one doesn't run off the screen */
+#kit #wherew{position:absolute;top:calc(var(--w)*1.1 - 1px);right:0;width:100px;height:24px}#where{font:700 18px var(--title);fill:var(--ink);stroke:var(--edge);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}

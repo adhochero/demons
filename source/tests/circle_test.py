@@ -5,6 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json,math
 sys.path.insert(0,ROOT+'/tests')
 import shots2
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={WISP:()=>wisps.length,",1)
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={berserk,quiet,HUG,get emb(){return emb},PERK,eased,darken,wisps,stunned,riteSpot,rune,owns,get now(){return now2},onScreen,",1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={tick(n){for(let i=0;i<n;i++){update(1/60);drawPad(1/60);drawCombat(1/60)}},",1)
@@ -15,10 +16,10 @@ JS=r"""()=>{const P=G.P.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),R=n=>{for(
  fresh(k,own=[],pet=null,m=2.1,turn=.8){G.goHome();G.sv.mill=4;/* the one at the mill has a test of its own */if(k==='spider'&&G.berserk.spider){G.berserk.spider.g.fear=null;G.berserk.spider=null}G.sv.bound=own.slice();G.summon(pet);G.me.hp=G.me.mp=100;for(const q in G.quiet)delete G.quiet[q];R(2);if(!G.berserk[k])G.darken(k);const b=G.berserk[k];let a=turn;
    const free=(x,z)=>{const c={x,z};G.art.bump(c,.4);return Math.hypot(c.x-x,c.z-z)<.01};for(let i=0;i<24&&!(free(b.x+Math.sin(a)*m,b.z+Math.cos(a)*m)&&free(b.x+Math.sin(a)*m*.6,b.z+Math.cos(a)*m*.6));i++)a+=.26;
    G.goOut(b.x+Math.sin(a)*m,b.z+Math.cos(a)*m,a+Math.PI);R(1);let i=0;while(!b.h.d&&i++<400)R(1);const d=b.h.d;for(const e of G.demons)if(e!==d&&e.fear)e.fear=0;G.harm(d,9999);G.tick(100);for(const e of G.demons)if(e!==d&&(e.mad||e.stun)){e.mad=false;e.stun=false;e.g.position.x+=40;}
-   d.g.position.x=b.x;d.g.position.z=b.z;P.x=b.x+Math.sin(a)*m;P.z=b.z+Math.cos(a)*m;R(3);window.O=d;V.n0=G.sv.soot;G.draw();return[k,!!d.stun,+D(d.g.position,P).toFixed(2)]},
+   d.g.position.x=b.x;d.g.position.z=b.z;P.x=b.x+Math.sin(a)*m;P.z=b.z+Math.cos(a)*m;R(3);window.O=d;G.draw();return[k,!!d.stun,+D(d.g.position,P).toFixed(2)]},
  spot(){G.draw();const q=G.riteSpot(O);return[q.x,q.y,q.R]},
  /* plays on until it's hers, and writes down when what happened */
- watch(max=14,each){const r={},d=O,k=d.kind,was=!!G.pet,at=d.g.position;const n0=V.n0;let t=0,gap=0,hug=0,far=0;while(t<max){R(1);t+=1/60;each&&each(t);if(!r.wisps&&G.sv.soot-n0>=G.PERK[k].soot)r.wisps='all '+(G.sv.soot-n0)+' after '+t.toFixed(1)+' s';if(G.emb&&G.emb.ph==='hug'){if(!r.hug)r.hug=+t.toFixed(2);hug+=1/60;gap=D(at,P)}else if(r.hug&&!d.bye&&!r.ring)far=Math.max(far,D(at,P)-gap);if(d.bye>0&&!r.ring){r.ring=+t.toFixed(2);r.clean=!d.fog&&d.dark.value<.06;r.size=+d.g.scale.x.toFixed(2)}if(G.sv.bound.includes(k)){r.done=+t.toFixed(2);break}}
+ watch(max=14,each){const r={},d=O,k=d.kind,was=!!G.pet,at=d.g.position;let t=0,most=0,gap=0,hug=0,far=0;while(t<max){R(1);t+=1/60;each&&each(t);most=Math.max(most,G.WISP());if(!r.wisps&&most>=G.PERK[k].soot&&!G.WISP())r.wisps='all '+most+' after '+t.toFixed(1)+' s';if(G.emb&&G.emb.ph==='hug'){if(!r.hug)r.hug=+t.toFixed(2);hug+=1/60;gap=D(at,P)}else if(r.hug&&!d.bye&&!r.ring)far=Math.max(far,D(at,P)-gap);if(d.bye>0&&!r.ring){r.ring=+t.toFixed(2);r.clean=!d.fog&&d.dark.value<.06;r.size=+d.g.scale.x.toFixed(2)}if(G.sv.bound.includes(k)){r.done=+t.toFixed(2);break}}
    r.hugs=+hug.toFixed(1);r.stepBack=+far.toFixed(2);R(30);r.with=G.pet&&G.pet.kind;r.ring_off=!G.rune.visible;r.eased=!G.berserk[k];r.gone=!d.g.visible||!d.mind;return r}}}"""
 async def main(pg):
     e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS);m=pg.mouse
@@ -55,7 +56,7 @@ async def main(pg):
     print('--- the wrong stroke does nothing, and says why')
     await e("()=>V.fresh('spider')");await slash();print('slash, not hers yet:',await e("()=>[O.stun,!O.vow,G.sv.bound.length===0]"),await e(say))
     await e("()=>V.fresh('spider',['spider'])");await circle();print('circle, hers already:',await e("()=>[O.stun,!O.vow]"),await e(say))
-    n=await e("()=>G.sv.soot");await slash();print('slash, hers already:',await e("()=>[!O.stun,!O.fear,O.mind.h.friend]"),'wisps',await e("n=>{V.R(200);return G.sv.soot-n}",n))
+    await slash();n=await e("()=>G.WISP()");print('slash, hers already:',await e("()=>[!O.stun,!O.fear,O.mind.h.friend]"),'wisps',n,'and',await e("()=>{V.R(200);return G.WISP()}"),'left')
     print('--- in the way of it')
     async def case(name,setup,each='',after='()=>null',own='[]',pet='null'):
         await e("()=>V.fresh('imp',%s,%s)"%(own,pet));await e("()=>{%s}"%setup);await circle();r=await e("()=>V.watch(14,%s)"%(each or 'null'));print('%-34s'%name,json.dumps(r),await e(after))

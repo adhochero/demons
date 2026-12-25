@@ -16,7 +16,7 @@ async def go(p,w,h,q=''):
         elif 'googleapis' in u:await r.fulfill(body=shots.FONTS,content_type='text/css')
         else:await r.fulfill(body='',content_type='text/css')
     await pg.route('**/*',hd);t=time.time()
-    await pg.add_init_script("if(!localStorage.getItem('demons-save'))localStorage.setItem('demons-save',JSON.stringify({soot:7,bound:['imp','fire','brute'],active:'imp'}))")
+    await pg.add_init_script("if(!localStorage.getItem('demons-save'))localStorage.setItem('demons-save',JSON.stringify({bound:['imp','fire','brute'],active:'imp'}))")
     await pg.goto('http://x.test/'+q);print(w,h,q,'loaded %.1f s'%(time.time()-t));await pg.wait_for_timeout(2500)
     return b,c,pg,errs
 async def main():
@@ -28,13 +28,13 @@ async def main():
             await pg.wait_for_timeout(ms);await cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(200)
         st=lambda:pg.evaluate("()=>({book:!book_(),map:!map_(),gear:document.getElementById('gear').hidden})".replace('book_()',"document.getElementById('book').hidden").replace('map_()',"document.getElementById('chart').hidden"))
         name=lambda:pg.evaluate("()=>{const h=document.querySelector('.page.r h2');return h&&h.textContent}")
-        print('start',await st(),await pg.inner_text('#soot') if False else await pg.evaluate("()=>[document.getElementById('soot').textContent,document.getElementById('where').textContent]"));await sh('start')
+        print('start',await st(),await pg.evaluate("()=>document.getElementById('where').textContent"));await sh('start')
         await pg.tap('#mapb');await pg.wait_for_timeout(600);print('tap map',await st());await sh('map')
         await pg.tap('#bookb');await pg.wait_for_timeout(500);print('tap book',await st(),await name())
         r=await pg.evaluate("()=>{const r=document.getElementById('spread').getBoundingClientRect();return[r.x,r.y,r.width,r.height]}");cx,cy=r[0]+r[2]/2,r[1]+r[3]/2
         await drag(cx+90,cy,cx-70,cy);await pg.wait_for_timeout(900);print('swipe left',await name());await drag(cx+90,cy,cx-70,cy);await pg.wait_for_timeout(900);print('swipe left',await name());await drag(cx+90,cy,cx-70,cy);await pg.wait_for_timeout(700);print('swipe past the end',await name());await drag(cx-90,cy,cx+70,cy);await pg.wait_for_timeout(900);print('swipe right',await name())
-        await pg.tap('.call');await pg.wait_for_timeout(500);print('summon',await pg.evaluate("()=>[document.getElementById('soot').textContent,document.querySelector('.call').textContent,document.getElementById('pet').getAttribute('aria-label')]"));await sh('book')
-        await pg.tap('.tab[data-k=imp]');await pg.wait_for_timeout(900);print('and the other one, for free',await pg.evaluate("()=>[document.querySelector('.call').disabled,document.querySelector('.call').textContent]"),await name())
+        await pg.tap('.call');await pg.wait_for_timeout(500);print('summon',await pg.evaluate("()=>[document.querySelector('.call').textContent,document.getElementById('pet').getAttribute('aria-label')]"));await sh('book')
+        await pg.tap('.tab[data-k=imp]');await pg.wait_for_timeout(900);print('and the other one',await pg.evaluate("()=>[document.querySelector('.call').disabled,document.querySelector('.call').textContent]"),await name())
         await pg.tap('#book .seal');await pg.wait_for_timeout(300);print('seal',await st());await pg.tap('#mapb');await pg.wait_for_timeout(500);await pg.touchscreen.tap(200,755);await pg.wait_for_timeout(300);print('tap outside',await st());await pg.tap('#mapb');await pg.wait_for_timeout(500);await pg.tap('#chart .seal');await pg.wait_for_timeout(300);print('X on the map',await st())
         X,Y=30+64*1.35,780-30-64*1.35;a=await pg.evaluate("()=>document.getElementById('where').textContent");await drag(X,Y,X+50,Y,1500);await sh('walk')
         print('errors',errs[:5]);await b.close()

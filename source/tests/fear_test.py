@@ -4,6 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
 sys.path.insert(0,ROOT+'/tests')
 import shots2
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={WISP:()=>wisps.length,",1)
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={berserk,quiet,HUG,get emb(){return emb},PERK,eased,darken,wisps,get now(){return now2},flow,",1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 JS=r"""()=>{
@@ -19,12 +20,12 @@ JS=r"""()=>{
  full(k,o={}){const b=T0.fresh(k),d=T0.near(b,14);R(60);let t=0;while(!d.mad&&t<9){PLAY.steer(at(d).x,at(d).z,false);R(1);t+=1/60}PLAY.stop();const r={k,noticed:+D(at(d),P).toFixed(1)};let hurt=0,was=G.me.hp,f=0,caught=0;G.target=d;
    while(!d.stun&&f<60){if(!G.target)G.target=mad()[0]||null;if(Math.floor(f*60)%45===0){G.me.mp=100;G.cast(Math.floor(f*60)%135===0?1:0)}R(1);f+=1/60;if(G.me.hp<was)hurt+=was-G.me.hp;if(G.me.hp<40)G.me.hp=100;was=G.me.hp;caught=Math.max(caught,mad().length-1)}
    r.fight=+f.toFixed(1)+' s';r.hurt=Math.round(hurt);r.friends=caught;G.me.hp=100;
-   for(const e of mad())G.harm(e,999);R(8);const n0=G.sv.soot,w=G.PERK[k].soot,all=G.demons.filter(e=>e.stun),want=all.reduce((s,e)=>s+G.PERK[e.kind].soot,0);
+   for(const e of mad())G.harm(e,999);R(8);const all=G.demons.filter(e=>e.stun),want=all.reduce((s,e)=>s+G.PERK[e.kind].soot,0);
    /* she stands next to it, the way you do when you have just drawn the line */
    if(o.near){P.x=at(d).x+d.r+.8;P.z=at(d).z+.3;R(1)}
-   const pos={x:at(d).x,z:at(d).z};for(const e of all)G.choose(false,e);r.there=G.demons.includes(d)&&d.g.visible&&!d.dead&&D(at(d),pos)<.3;r.clean=!d.fear&&!d.fog&&!d.mad&&d.hp===d.max;let hug='',h=0;const seen=new Set();
+   const pos={x:at(d).x,z:at(d).z};for(const e of all)G.choose(false,e);r.there=G.demons.includes(d)&&d.g.visible&&!d.dead&&D(at(d),pos)<.3;r.wisps=G.WISP()===want;r.clean=!d.fear&&!d.fog&&!d.mad&&d.hp===d.max;let hug='',h=0;const seen=new Set();
    for(let i=0;i<60*9;i++){R(1);if(G.emb&&!hug){hug=G.emb.o===d?'from it':'?'}if(G.emb&&G.emb.ph==='hug')h++}
-   r.wisps=G.sv.soot-n0===want;r.hug=hug?hug+' '+(h/60).toFixed(1)+' s':'-';r.friend=!!b.h.friend;r.next=G.berserk[k]?'too early':'in '+Math.round(G.quiet[k]-G.now+9)+' s';r.awayFromHer=+D(at(d),P).toFixed(1);r.ok=finite()&&!mad().length;
+   r.wisps=r.wisps&&!G.WISP();r.hug=hug?hug+' '+(h/60).toFixed(1)+' s':'-';r.friend=!!b.h.friend;r.next=G.berserk[k]?'too early':'in '+Math.round(G.quiet[k]-G.now+9)+' s';r.awayFromHer=+D(at(d),P).toFixed(1);r.ok=finite()&&!mad().length;
    /* and now she asks */
    const d2=b.h.d;if(d2){P.x=at(d2).x+3;P.z=at(d2).z+3;R(30);const a=G.HUG.ask(d2,'wild');let q=0;while(G.emb&&G.emb.ph!=='hug'&&q<600){R(1);q++}r.asked=a?(G.emb&&G.emb.ph==='hug'?'comes in '+(q/60).toFixed(1)+' s':'gave up'):'no';const gap=G.emb?D(at(d2),P):0;R(60);PLAY.steer(P.x+5,P.z,false);R(2);r.letsGo=!G.emb;PLAY.stop();R(60);r.ok=r.ok&&finite()}
    return r},

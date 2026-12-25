@@ -6,7 +6,7 @@ $('dim').addEventListener('click',()=>openWin(null));for(const b of document.que
 addEventListener('keydown',e=>{if(e.code==='Escape')openWin(null)});
 addEventListener('resize',()=>{if(!book.hidden)openBook(true);if(!chart.hidden)openMap(true)});
 
-/* a small hop when something lands in the jar or in the book */
+/* a small hop when something lands in the book */
 const nudge=i=>{const e=$(i);if(lazy.matches)return;if(e.hop)e.hop.cancel();e.hop=e.animate([{transform:'none'},{transform:'translateY(-4px) scale(1.12) rotate(-4deg)',offset:.35},{transform:'none'}],{duration:320,easing:'ease-out'})};
 
 /* the picture on a devil's page is the devil itself. It holds still for a moment in good light and gets a contour in ink */
@@ -42,7 +42,6 @@ function pagesOf(k){if(!k)return['<svg class="pic" viewBox="0 0 150 170" fill="n
   const on=sv.active===k,p=PERK[k];return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}">${on?'Send away':'Summon'}</button>`]}
 const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k),0,0)};
 function paintBook(){
-  $('soot').textContent=sv.soot;$('jar').setAttribute('aria-label',sv.soot+' wisps');[...$('puffs').children].forEach((q,i)=>q.style.display=sv.soot>[0,9,24][i]?'':'none');
   $('pet').hidden=!pet;if(pet&&$('petf').dataset.k!==pet.kind){$('petf').dataset.k=pet.kind;$('petf').innerHTML=badge(pet.kind);$('pet').setAttribute('aria-label',pet.k.n)}
   if(book.hidden)return;if(!sv.bound.includes(leaf))leaf=sv.active||sv.bound[0]||null;
   $('freeall').hidden=!sv.bound.length;$('tabs').classList.toggle('many',sv.bound.length>6);$('tabs').innerHTML=sv.bound.map(k=>`<button class="tab${k===sv.active?' out':''}" role="tab" data-k="${k}" aria-selected="${k===leaf}" aria-label="${KINDS[k].n}">${badge(k)}${k===sv.active?'<svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffc46b" stroke="#251b38" stroke-width="2" stroke-linejoin="round" d="M10 2l2.100 5.900L18 10l-5.900 2.100L10 18l-2.100-5.900L2 10l5.900-2.100Z"/></svg>':''}</button>`).join('');

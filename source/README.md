@@ -16,7 +16,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
-| Bars, grimoire, map and jar | `page/screen.py`, `page/ui/` | `./build.sh` |
+| Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
 | The world outside | `world/core.js` (ground, roads, water), `world/fill.js` (what stands where), `world/town.js`, `world/kit.js`, `world/houses.js`, `world/props*.js` (models) | `./rebuild-world.sh` |
 | The inside of the coven | `world/room.js`, `world/room2.js`, light strengths in `world/light/mix.json` | `./rebuild-coven.sh` |
@@ -76,7 +76,6 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - A tap on somebody (`TALK.ask`): she walks to a spot next to them where you can see both faces (`place`), they turn to each other, the camera comes closer, and the box opens. If something is in between, like a fence, they talk across it. The thumb stops it before it has begun, the seal at any time, and so does a berserk devil.
 - A talk is a list of lines: what they say, how they look while they say it (`happy`, `scared`), and, if she can answer, the answers with what each one leads to. Keep them short, they have to fit on a small phone. `tests/talk_test.py` checks that.
 - `LINES.of` picks the talk: a quest first, then news (`NEWS`, each heard once), then small talk in turn (`SMALL`).
-- The fourth thing in a line is something that happens when they say it. That's how fear comes off a person: put into `owed` who it is, how many wisps, and the message for afterwards, and call `settle` at the right line. If the talk ends before that, it happens then, so it never gets lost.
 - `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them.
 - The devil at her side stands further back while they talk (`chat` in `beside.js`). Somebody who is afraid of exactly that devil won't talk, and a message says why.
 
@@ -104,8 +103,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 ## Berserk devils and hugs
 
 - One devil of each kind is berserk at any time (`darken`). It keeps to its own spot in its home (`DENS`), runs about in a panic (`fury`), and goes for her when she comes within `GOES` metres. The calm ones can't be hurt, spells pass them by.
-- Wisps are fear. They come from berserk devils and from people who aren't scared any more (`settle` in `lines.js`). Summoning a devil costs nothing.
-- The wisps that go round a berserk one are the ones she gets for it. Worn out, it shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off. After a slash it stays where it is and is itself again (`freed`, `thanks`), and from then on it knows her (`h.friend`, `greet`). After a circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there. Either way it takes 60 to 110 seconds until the next one of that kind goes berserk, somewhere else (`eased`).
+- Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
+- The more fear is on a berserk one, the more wisps go round it, six at most (`soot` in `PERK` is how many come off it). Worn out, it shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off. After a slash it stays where it is and is itself again (`freed`, `thanks`), and from then on it knows her (`h.friend`, `greet`). After a circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there. Either way it takes 60 to 110 seconds until the next one of that kind goes berserk, somewhere else (`eased`).
 - There is only one Death. It lives in front of the old ruin, takes about twice as long to wear out, and goes berserk again after about seven minutes. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - When one attacks, the fear can jump over to its friends (`caught`). If she runs, they calm down again, and it goes back to its spot, still berserk.
 - The smoke on the map is `chartFear` in `page/fear.py`. The dark wisps that fly past her towards the nearest one are `flowStep`.

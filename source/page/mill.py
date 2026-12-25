@@ -32,7 +32,7 @@ r("w.up=group(0,0,0,M(join(coat,cape,scarf,blank(bag))),...w.arms,w.head);","con
 r("const[,r,f]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{","const[,r,f,first]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(first)first();")
 r("['The mill',-48,77],","['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],")
 r("const hero=art.witch(),tip=hero.tip;","const hero=art.witch(),tip=hero.tip;hero.wear(sv.scarf);")
-r("const sv={soot:0,bound:[],active:null,mark:null};","const sv={soot:0,bound:[],active:null,mark:null,mill:0,scarf:null};")
+r("const sv={bound:[],active:null,mark:null};","const sv={bound:[],active:null,mark:null,mill:0,scarf:null};")
 # ---- the one at the mill comes first. The others keep their distance from it, not the other way round
 r("for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}","if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}")
 r("s=(far<40?-2:0)+far/90+dice()*.8+","s=(den!==DENS[g.i]?9:0)+(far<40?-2:0)+far/90+dice()*.8+")

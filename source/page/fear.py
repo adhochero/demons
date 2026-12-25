@@ -48,9 +48,9 @@ r("""  const n=PERK[d.kind].soot;for(let i=0;i<n;i++){const o=art.wisp();o.posit
     wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
   for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2,Math.cos(i*.785)*2);gone(d)}""","""  const n=PERK[d.kind].soot,fog=d.fog||[];d.fog=null;
   /* the ones that went round and round it let go and fly on from where they are */
-  for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z,s:1});continue}
-    const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
-  float(p.x,p.z,d.k.h+.25,'+'+n+' wisps','#d8c6ff');freed(d)}""")
+  for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z});continue}
+    const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z})}
+  freed(d)}""")
 r("if(d.mind){/* left alone, it gets up where it is */d.home={x:p.x,z:p.z};const a=d.yaw;reset(d);d.yaw=a;WILD.calmed(d)}else reset(d)","if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)")
 r("line('Slash for '+PERK[d.kind].soot+' wisps','#ffd391',y);if(!own)line('Circle to bind','#d8c6ff',y+20);","line('Slash to free it','#ffd391',y);if(!own)line('Circle to take it home','#d8c6ff',y+20);")
 r("say('That one is already in your grimoire. Slash it for wisps.')","say('You already have one like that. Slash the smoke off to free it.')")

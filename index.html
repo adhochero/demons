@@ -90,13 +90,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #hat{position:absolute;width:34px;height:42px;margin:-40px 0 0 -17px;overflow:visible;pointer-events:none}#hat g{animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3px)}}
 #chart .seal{right:-14px;top:-17px}
 @media(orientation:landscape) and (max-height:600px){#chart .seal{top:-7px}}
-/* her things, top right: the grimoire, the map with the name of the place under it, and the jar of wisps */
+/* her things, top right: the grimoire, and the map with the name of the place under it */
 #kit{--w:clamp(44px,13.4vw,56px);position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 11px);display:flex;align-items:flex-start;gap:8px;pointer-events:none;filter:drop-shadow(0 3px 4px #2a143a66)}
 #kit button{display:block;width:var(--w);margin:0;padding:0;border:0;background:none;pointer-events:auto;transition:transform .12s}#kit button:active{transform:scale(.92)}
 #kit svg{display:block;width:100%;height:auto;overflow:visible}
-#mapw{position:relative;display:block}#jar{width:calc(var(--w)*.84)}
-/* the name is a drawing too, so its dark edge is round and even */
-#kit #wherew{position:absolute;top:calc(var(--w)*1.1 - 1px);left:50%;width:100px;height:24px;margin-left:-50px}#where{font:700 18px var(--title);fill:var(--ink);stroke:var(--edge);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#mapw{position:relative;display:block}
+/* the name is a drawing too, so its dark edge is round and even. It ends where the map does, so a long one doesn't run off the screen */
+#kit #wherew{position:absolute;top:calc(var(--w)*1.1 - 1px);right:0;width:100px;height:24px}#where{font:700 18px var(--title);fill:var(--ink);stroke:var(--edge);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
 </style>
 <button id="gear" class="plate" aria-expanded="false" aria-controls="panel" hidden>Tune</button>
 <div id="dim"></div>
@@ -106,9 +106,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 </div>
 <div id="kit">
   <button id="bookb" aria-label="Grimoire" aria-expanded="false" aria-controls="book"><svg viewBox="0 0 64 68" aria-hidden="true"><g stroke="#251b38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#cf4a72" d="M25.500 55 24 67l5.200-3 4.300 3.600L34.500 54Z"/><path fill="#3d2a5f" d="M14 7 7.500 11.500 11 59.500 15 63 59.500 57.300 57 49Z"/><path fill="#f3e2b9" d="M14.500 55 57 48.500 57.900 54 15.500 60Z"/><path fill="#7150a3" d="M14 7 53 3.500 57 48.500 17.500 54.500Z"/><path fill="#4b3474" d="M14 7 7.500 11.500 11 59.500 17.500 54.500Z"/></g><path fill="#fff" opacity=".13" d="M15.600 8.600 51.600 5.300 52.300 13 24 53 19 53.700Z"/><path fill="none" stroke="#3a2759" stroke-width="1" opacity=".55" d="M17 57.200 57.200 51.400"/><g fill="#eeb062"><path d="M15.300 8.500 25.500 7.500 16.100 17.600ZM51.700 5.100 52.700 15.300 42 6ZM55.300 47.100 45.200 48.600 54.300 37ZM18.800 52.700 28.900 51.100 18 42.600Z"/><path d="M36.500 18.300a10.300 10.300 0 1 0 6.700 14.300 8.600 8.600 0 1 1-6.700-14.300Z"/><path d="M43.300 15.800l1.300 4 4 1.300-4 1.300-1.300 4-1.300-4-4-1.300 4-1.300Z"/></g><g stroke="#eeb062" stroke-width="1.800" stroke-linecap="round"><path d="M9.700 21.800 13.500 19.100M11.600 47.600 15.500 44.700"/></g></svg></button>
-  <span id="mapw"><button id="mapb" aria-label="Map" aria-expanded="false" aria-controls="chart"><svg viewBox="0 0 68 64" aria-hidden="true"><g stroke="#251b38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#f4e3b8" d="M11 13C25 9.500 41 13.500 56 8.500L58 50C43 54.500 28 49.500 13 54Z"/><path fill="#dcbc82" d="M8 10C23 5.500 43 10 58.500 4.500a4 4 0 0 1 1.900 8C45 17.500 25 13 10 18a4.100 4.100 0 0 1-2-8Z"/><path fill="#dcbc82" d="M9.500 49.500C25 45 44 49.800 59.500 45a4 4 0 0 1 1.900 7.900C46 58 27 53 11.500 57.600a4.100 4.100 0 0 1-2-8.100Z"/></g><path fill="none" stroke="#fff6dc" stroke-width="1.600" stroke-linecap="round" d="M10.500 12.300C24 8.600 43 12.600 58 7.500M12 51.800C27 47.600 44 52.300 59.500 47.700"/><g fill="none" stroke="#54344a" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><path d="M17 30l4.600-8 3.400 5.200 3.300-6L33.500 30M21.600 22l1.600 5M28.300 21.200l1.800 5"/><path stroke-width="2.500" stroke-dasharray=".1 4.700" d="M20.500 40.500c5.500 4 10-4.500 16-3.500 4 .7 6 2 9-1.500"/></g><path fill="none" stroke="#cf3f68" stroke-width="3.300" stroke-linecap="round" d="M44.500 26l7 7M51.500 26l-7 7"/></svg></button><svg id="wherew" viewBox="0 0 100 24" aria-hidden="true"><text id="where" x="50" y="17" text-anchor="middle">The coven</text></svg></span>
-  <div id="jar" role="img" aria-label="Wisps"><svg viewBox="0 0 52 64" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="1" x2="1" y2="0"><stop offset=".12" stop-color="#6a4bb8"/><stop offset=".55" stop-color="#8f74d6"/><stop offset="1" stop-color="#c9b8f5"/></linearGradient><symbol id="wisp" viewBox="0 0 24 24"><path fill="url(#wg)" d="M2.500 17c0 2.900 2.300 5 5.300 5 4 0 5.900-2.300 7.500-5 1.300-2.200 2.700-3.500 5.700-3.400-1.300-1.500-3.300-1.900-5.400-1 2.700-1.900 2.600-5 6-7-3.900-.6-6.700 1.200-8.300 4.100C13.600 7 13.200 4.400 15.700 2c-4.600.7-6.800 3.800-7.300 7.300C7.900 12.900 2.500 12.700 2.500 17Z"/><path fill="#1b1128" d="M4.500 17c0 1.900 1.500 3.200 3.300 3.200 2.800 0 4.200-1.500 5.700-4 .9-1.600 1.500-2.600 2.300-3.300-1.500.2-2.800.9-3.900 2-.300-2 .5-3.700 1.900-5.600-1.900 1-3.200 2.500-3.700 4.300-.7-1.200-.7-2.700-.3-4.400-.4 1.100-.6 2.200-1.200 3.200-1.300 2-4.100 2.100-4.100 4.600Z"/></symbol></defs><path fill="#54437f" fill-opacity=".94" stroke="#251b38" stroke-width="3" stroke-linejoin="round" d="M15.500 17C9 20.500 5 25 5 31.500V52a9 9 0 0 0 9 9h24a9 9 0 0 0 9-9V31.500C47 25 43 20.500 36.500 17Z"/><g id="puffs"><use href="#wisp" x="6" y="14.500" width="31" height="31" transform="rotate(-6 21 30)"/><use href="#wisp" x="24.500" y="20" width="20" height="20" transform="rotate(24 34 30)"/><use href="#wisp" x="24" y="10.500" width="15" height="15" transform="rotate(58 31 18)"/></g><path fill="#fff" opacity=".20" d="M15.900 18.700C10 22 6.700 26 6.700 31.500V52c0 2 .7 3.800 1.900 5.100L11 56V33c0-6 3-10.500 7.500-14.300Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" d="M41.500 27c1.300 1.700 2 3.400 2 5.500"/><g stroke="#251b38" stroke-width="3" stroke-linejoin="round"><path fill="#c98f56" d="M16.500 3.500h19L34 12.500H18Z"/><rect x="12.500" y="11.500" width="27" height="6.500" rx="3.200" fill="#cfc4f0"/><rect x="8.500" y="38.500" width="35" height="17" rx="4.500" fill="#f8ebd0" stroke-width="2.400"/></g><text id="soot" x="26" y="52.200" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="600" font-size="15.500" fill="#43283f">0</text></svg></div>
+  <span id="mapw"><button id="mapb" aria-label="Map" aria-expanded="false" aria-controls="chart"><svg viewBox="0 0 68 64" aria-hidden="true"><g stroke="#251b38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#f4e3b8" d="M11 13C25 9.500 41 13.500 56 8.500L58 50C43 54.500 28 49.500 13 54Z"/><path fill="#dcbc82" d="M8 10C23 5.500 43 10 58.500 4.500a4 4 0 0 1 1.900 8C45 17.500 25 13 10 18a4.100 4.100 0 0 1-2-8Z"/><path fill="#dcbc82" d="M9.500 49.500C25 45 44 49.800 59.500 45a4 4 0 0 1 1.900 7.900C46 58 27 53 11.500 57.600a4.100 4.100 0 0 1-2-8.100Z"/></g><path fill="none" stroke="#fff6dc" stroke-width="1.600" stroke-linecap="round" d="M10.500 12.300C24 8.600 43 12.600 58 7.500M12 51.800C27 47.600 44 52.300 59.500 47.700"/><g fill="none" stroke="#54344a" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><path d="M17 30l4.600-8 3.400 5.200 3.300-6L33.500 30M21.600 22l1.600 5M28.300 21.200l1.800 5"/><path stroke-width="2.500" stroke-dasharray=".1 4.700" d="M20.500 40.500c5.500 4 10-4.500 16-3.500 4 .7 6 2 9-1.500"/></g><path fill="none" stroke="#cf3f68" stroke-width="3.300" stroke-linecap="round" d="M44.500 26l7 7M51.500 26l-7 7"/></svg></button><svg id="wherew" viewBox="0 0 100 24" aria-hidden="true"><text id="where" x="98" y="17" text-anchor="end">The coven</text></svg></span>
 </div>
+<!-- the shape of the smoke on the map -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="1" x2="1" y2="0"><stop offset=".12" stop-color="#6a4bb8"/><stop offset=".55" stop-color="#8f74d6"/><stop offset="1" stop-color="#c9b8f5"/></linearGradient><symbol id="wisp" viewBox="0 0 24 24"><path fill="url(#wg)" d="M2.500 17c0 2.900 2.300 5 5.300 5 4 0 5.900-2.300 7.500-5 1.300-2.200 2.700-3.500 5.700-3.400-1.300-1.500-3.300-1.900-5.400-1 2.700-1.900 2.600-5 6-7-3.900-.6-6.700 1.200-8.300 4.100C13.600 7 13.200 4.400 15.700 2c-4.600.7-6.800 3.800-7.300 7.300C7.900 12.900 2.500 12.700 2.500 17Z"/><path fill="#1b1128" d="M4.500 17c0 1.900 1.500 3.200 3.300 3.200 2.800 0 4.200-1.500 5.700-4 .9-1.600 1.500-2.600 2.300-3.300-1.500.2-2.800.9-3.900 2-.300-2 .5-3.700 1.900-5.600-1.900 1-3.200 2.500-3.700 4.300-.7-1.200-.7-2.700-.3-4.400-.4 1.100-.6 2.200-1.200 3.200-1.300 2-4.100 2.100-4.100 4.600Z"/></symbol></defs></svg>
 <style>
 /* somebody talks: a piece of the map's paper at the bottom of the screen, with their name on a plum ribbon */
 #talk{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);width:min(calc(100vw - 24px),430px);margin:0;translate:-50% 0;color:var(--bark);filter:drop-shadow(0 10px 14px #1a0d2a80);transition:opacity .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}#talk[hidden]{display:none}#talk.off{opacity:0;transform:translateY(26px)}
@@ -164,10 +165,10 @@ const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
-/* what the player owns. Wisps are saved under their first name, soot */
-const sv={soot:0,bound:[],active:null,mark:null,mill:0,scarf:null};
+/* what the player owns */
+const sv={bound:[],active:null,mark:null,mill:0,scarf:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -2839,7 +2840,7 @@ const LADDERS=[{foot:[-.32,-2.12],top:[-.32,-2.98],land:[-.32,-3.45],y:coven.TOP
 function travel(f){if(trip)return;trip={t:0,f}}
 function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=null;f();rearm()}const o=trip.t<.26?trip.t/.26:trip.t<.36?1:1-(trip.t-.36)/.32;veil.style.opacity=Math.max(0,o).toFixed(3);if(o<=0)trip=null}
 /* everything that belongs to a fight stops */
-function calm(){HUG.stop();MILL.finish();TALK.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
+function calm(){HUG.stop();MILL.finish();TALK.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o);wisps.length=0}
 function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
 function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
 function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();MILL.build();
@@ -4589,7 +4590,7 @@ const TOWN=(()=>{
     tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run&&unrest())return false;if(b.run){if(pet&&pet.kind===b.w.fear&&!LINES.brave(b)){say(TALK.NAME[b.kind]+' is too scared of '+pet.k.n.replace(/^The /,'the ')+'. Send it home first.',4);return true}b.run=null;b.scare=0}if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;if(TALK.ask(b))return true;b.hi=rnd(24,36);b.wave=1.5;return true}}})();
 
 /* ================= what people say =================
-   Every talk is a list of lines: [what they say, how they look while they say it, what she can answer, what happens when they say it]. Short ones, they have to fit on a phone */
+   Every talk is a list of lines: [what they say, how they look while they say it, what she can answer]. Short ones, they have to fit on a phone */
 const LINES=(()=>{
   const SMALL={
     baker:[[['Morning, apothecary! Mind the oven. I always do. From over here.','happy']],
@@ -4610,12 +4611,7 @@ const LINES=(()=>{
   const said={},mill=()=>MILL.state(),withIt=()=>pet&&pet.kind==='spider'&&pet.g.visible&&dist2(pet.g.position,P.position)<9;
   const YES='I’ll have a look',NO='Not today';
   const show=()=>TRAIL.set(-43.6,80,'the mill');
-  function dress(){owed=[TOWN.folk.find(p=>p.kind==='seamstress'),6,'She isn’t scared of spiders any more. Her fear is in your jar now.'];MILL.set(4);sv.scarf='silk';keep();hero.wear('silk');const p=P.position;for(const[c,n]of[[0xe6dcff,9],[0xffd98a,5]])art.spark(p.x,p.y+.95,p.z,c,n,1.9,.055)}
-  /* wisps are fear. When somebody isn't scared any more, theirs comes off them like the smoke off a devil: who, how much, and what it says afterwards.
-     It happens at the right line. If the talk ends before that, it happens then */
-  let owed=null,told=null;
-  function settle(end){if(owed){const[p,n,t]=owed;owed=null;told=t;for(let i=0;i<n;i++){const o=art.wisp();o.position.set(p.x,p.o.tall*.62,p.z);wisps.push({o,t:-i*.24,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}float(p.x,p.z,p.o.tall+.15,'+'+n+' wisps','#d8c6ff')}
-    if(end&&told){say(told,6);told=null}}
+  function dress(){MILL.set(4);sv.scarf='silk';keep();hero.wear('silk');const p=P.position;for(const[c,n]of[[0xe6dcff,9],[0xffd98a,5]])art.spark(p.x,p.y+.95,p.z,c,n,1.9,.055)}
   /* the seamstress and the mill, see MILL */
   const QUEST={
     0:()=>[['Oh, the apothecary! Good. You’re not afraid of spiders, are you?','scared'],['The mill has stopped. I went to get the flour sacks I mend, and there were webs all over it. Webs like bedsheets.'],['And something sat in the middle of them. It looked at me. With all of its eyes.','scared'],
@@ -4623,7 +4619,7 @@ const LINES=(()=>{
     1:()=>{show();return[['The mill is up the road, over the bridge. You can’t miss the webs.','scared']]},
     3:()=>[['The wheel is turning, I can hear it from here! Are you all right?','happy'],...(withIt()?[['Is that it? Behind you?','scared'],['It’s looking at my buttons.','scared']]:[]),
       ['Oh. This is silk. I’ve never seen any this fine. Who made it?',null,[[withIt()?'It did':'The one at the mill',()=>[...(withIt()?[]:[['The one with all the legs?','scared']]),['It sews better than I do.'],
-        ['Give me your scarf. This is much too good for a drawer.','happy',[['Here you are',()=>{dress();return[['There. It suits you.','happy'],...(withIt()?[['And you. Thank you. Please stay over there.','scared']]:[]),['I touched spider silk. With my bare hands!','happy',null,settle],['Wait until I tell the others.','happy']]}]]]]]]]]};
+        ['Give me your scarf. This is much too good for a drawer.','happy',[['Here you are',()=>{dress();return[['There. It suits you.','happy'],...(withIt()?[['And you. Thank you. Please stay over there.','scared']]:[]),['I touched spider silk. With my bare hands!','happy'],['Wait until I tell the others.','happy']]}]]]]]]]]};
   const fits={0:1,1:1,3:1},heard={};
   function of(p){if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
     /* news once, then something else */
@@ -4635,7 +4631,7 @@ const LINES=(()=>{
   const waits=p=>p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
   /* it took her a spider's silk to get used to spiders. A bit */
   const brave=p=>p.kind==='seamstress'&&mill()>=3&&!!pet&&pet.kind==='spider';
-  return{of,about,waits,brave,settle}})();
+  return{of,about,waits,brave}})();
 /* ================= talking =================
    Tap somebody. She walks up to them, they turn to each other, the camera comes closer, and they talk. Every tap goes on to the next line.
    The seal ends it, and so does walking there before it has begun */
@@ -4652,13 +4648,13 @@ const TALK=(()=>{
   function place(p){const h=P.position,side=(h.x-p.x)*RT.x+(h.z-p.z)*RT.z<0?-1:1;let spare=null;for(const[a,b]of[[side,-.16],[-side,-.16],[side,-.7],[-side,-.7],[side,.4],[-side,.4],[side*.3,-1],[-side*.3,-1]]){const l=1.34/Math.hypot(a,b),q={x:p.x+(RT.x*a+F.x*b)*l,z:p.z+(RT.z*a+F.z*b)*l};if(!free(q.x,q.z,.3)||!clear(q,p,.2,.5))continue;if(clear(h,q,.29))return q;spare=spare||q}return spare||{x:p.x+(h.x-p.x)*.45,z:p.z+(h.z-p.z)*.45}}
   function ask(p){if(e||emb||me.down||trip||climb||dg||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
   function open(){const l=LINES.of(e.p);e.ph='talk';e.t=0;vel.set(0,0,0);e.l=l;e.i=-1;who.textContent=NAME[e.p.kind];box.hidden=false;void box.offsetWidth;box.classList.remove('off');document.body.classList.add('talks');next()}
-  function line(q){const[t,mood,choices,act]=q;if(act)act();e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
+  function line(q){const[t,mood,choices]=q;e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
   /* the next line, or all of this one if it's still being said */
   function next(){if(!e||e.ph!=='talk')return;if(e.i>=0&&e.n<e.text.length){e.n=e.text.length;write();return}if(e.i>=0&&e.pick)return;
     if(++e.i>=e.l.length){stop();return}line(e.l[e.i])}
   function write(){const n=Math.floor(e.n),[a,b]=say_.children;if(a.textContent.length===n)return;a.textContent=e.text.slice(0,n);b.textContent=e.text.slice(n);
     if(n>=e.text.length){if(e.pick)for(const[t,f]of e.pick){const o=document.createElement('button');o.className='call';o.textContent=t;o.addEventListener('click',v=>{v.stopPropagation();const l=f();e.pick=null;if(l){e.l=l;e.i=-1;next()}else stop()});pick.append(o)}else more.removeAttribute('hidden')}}
-  function stop(){if(!e)return;const p=e.p,was=e.ph;LINES.settle(true);e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
+  function stop(){if(!e)return;const p=e.p,was=e.ph;e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
   const rnd_=(a,b)=>a+dice()*(b-a);
   /* does the thumb end it now. Once they talk, the controls are gone anyway */
   const enough=v=>{if(e.ph==='talk')return false;if(!(v>0)){e.hold=false;return false}return!e.hold};
@@ -4924,9 +4920,9 @@ function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&owns(d.kind)))re
   if(bind&&!d.mind){d.bye=.8;return}
   const n=PERK[d.kind].soot,fog=d.fog||[];d.fog=null;
   /* the ones that went round and round it let go and fly on from where they are */
-  for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z,s:1});continue}
-    const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
-  float(p.x,p.z,d.k.h+.25,'+'+n+' wisps','#d8c6ff');freed(d,bind)}
+  for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z});continue}
+    const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z})}
+  freed(d,bind)}
 /* ================= taking one home =================
    A worn-out devil shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off, and it pours into her as wisps.
    After the circle they walk up to each other and she hugs it. Then it takes a step back, the binding lights up under it, and it goes along with her,
@@ -5007,14 +5003,14 @@ function wispStep(dt){
     /* they swirl up around the spot where the devil stood, wider and wider, then bend over and pour into her */
     if(w.t<.7){const u=w.t/.7,r=u*(2-u),dr=(2-2*u)/.7,a=w.a+w.t*5,S=Math.sin(a),C=Math.cos(a);p.x=w.x+S*r;p.z=w.z+C*r;w.vx=C*r*5+S*dr;w.vz=C*dr-S*r*5;w.vy=1.6*(1-u);p.y+=w.vy*dt}
     else{const dx=P.position.x-p.x,dy=.9-p.y,dz=P.position.z-p.z,q=Math.hypot(dx,dy,dz),m=w.t-.7,v=3+m*16,f=share(Math.min(1,(5+m*60)/60),dt);
-      if(q<v*dt+.2){art.wispIn(w.o);wisps.splice(i,1);sv.soot+=w.s;keep();paintBook();nudge('jar');continue}
+      if(q<v*dt+.2){art.wispIn(w.o);wisps.splice(i,1);continue}
       w.vx+=(dx/q*v-w.vx)*f;w.vy+=(dy/q*v-w.vy)*f;w.vz+=(dz/q*v-w.vz)*f;p.x+=w.vx*dt;p.y+=w.vy*dt;p.z+=w.vz*dt}}}
 /* a stunned devil slumps and waits for your choice; walk far away and it recovers */
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
   if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)}}
-/* ================= her things: the grimoire, the map and the jar of wisps ================= */
+/* ================= her things: the grimoire and the map ================= */
 const book=$('book'),chart=$('chart'),busy=()=>!panel.hidden||!book.hidden||!chart.hidden||TALK.talks();
 /* each devil's face, for the companion's bar and the tabs of the grimoire */
 const FACE={imp:'<path fill="#c72d63" d="M13.300 10.800 9.200 3.900 5.300.7 2 2.300 4.400 5.200 5.500 10.200 8.200 13.600ZM18.700 10.800l4.100-6.900L26.700.7 30 2.300 27.600 5.200l-1.100 5L23.800 13.600Z"/><path fill="#ea4b83" d="M11.900 10.900 8.400 5.200 6.200 6.300 7 10.300 9 12.600ZM20.100 10.900l3.500-5.700 2.200 1.100-.8 4L23 12.600Z"/><path fill="#2c1220" d="M7.900 2.800 5.300.7 2 2.300 4 4.700ZM24.100 2.800 26.700.7 30 2.300 28 4.700Z"/><path fill="#691031" d="M6 14.500C5.200 18.600 4.300 22 2.200 25.700l3.400-1.500-.3 3.300 3.200-2.800V14ZM26 14.500c.8 4.100 1.700 7.500 3.800 11.200l-3.400-1.500.3 3.300-3.200-2.800V14Z"/><path fill="#3d1d2f" d="M7.200 13h17.600c1.300 4 1.500 8 .3 11.700-1 3.100-3 5.300-5.100 6-2.600.5-5.400.5-8 0-2.100-.7-4.100-2.900-5.100-6C5.700 21 5.900 17 7.200 13Z"/><g fill="#fff3d6"><ellipse cx="7.900" cy="16.600" rx="1.500" ry="1.500"/><ellipse cx="24.100" cy="16.600" rx="1.500" ry="1.500"/></g><g fill="#f0962c"><circle cx="7.900" cy="16.800" r=".95"/><circle cx="24.100" cy="16.800" r=".95"/></g><g fill="#160910"><ellipse cx="7.900" cy="16.800" rx=".36" ry=".7"/><ellipse cx="24.100" cy="16.800" rx=".36" ry=".7"/></g><path fill="#d93a72" d="M16 9.300C10.300 9.300 6.600 11 5.500 14.900L5 18.300 8.400 15.200l2.500 1.500 2.500-1.900L16 16.700l2.600-1.900 2.500 1.900 2.500-1.500L27 18.300l-.5-3.400C25.400 11 21.700 9.300 16 9.300Z"/><path fill="#f0608f" d="M16 9.300c-4.300 0-7.400 1-9.200 3.100 2.800-1.100 5.900-1.600 9.200-1.600s6.400.5 9.200 1.600C23.400 10.300 20.300 9.300 16 9.300Z"/><g fill="#fff3d6"><ellipse cx="11.600" cy="20.500" rx="3.150" ry="3"/><ellipse cx="20.400" cy="20.500" rx="3.150" ry="3"/></g><g fill="#e4532b"><ellipse cx="11.800" cy="20.500" rx="2.050" ry="2.600"/><ellipse cx="20.200" cy="20.500" rx="2.050" ry="2.600"/></g><g fill="#f59a34"><ellipse cx="11.800" cy="21.500" rx="1.800" ry="1.550"/><ellipse cx="20.200" cy="21.500" rx="1.800" ry="1.550"/></g><g fill="#ffd047"><ellipse cx="11.800" cy="22.100" rx="1.350" ry=".9"/><ellipse cx="20.200" cy="22.100" rx="1.350" ry=".9"/></g><g fill="#160910"><ellipse cx="11.800" cy="20.500" rx=".85" ry="1.450"/><ellipse cx="20.200" cy="20.500" rx=".85" ry="1.450"/></g><g fill="#fff"><circle cx="11" cy="19.500" r=".62"/><circle cx="19.400" cy="19.500" r=".62"/></g><path fill="none" stroke="#160910" stroke-width="1.150" stroke-linecap="round" d="M8.200 18.100c2.100-1 4.500-1.100 6.700-.3M23.800 18.100c-2.100-1-4.500-1.100-6.700-.3"/><path fill="#ff8fb0" d="M13.500 25.200h5c.1 1.700-.6 3.700-2.500 4.300-1.900-.6-2.600-2.600-2.500-4.300Z"/><path fill="#fff6e4" d="M6.600 24.700l1.200 2.200 1-2.100ZM8.900 24.800l1.700 4.500 1.500-4.400ZM12.400 24.900l1.100 2.300 1.100-2.200ZM14.900 25l1.100 1.700 1.100-1.700ZM17.400 25l1.100 2.200 1.100-2.300ZM19.900 24.900l1.500 4.400 1.700-4.500ZM23.200 24.800l1 2.100 1.200-2.200Z"/>',
@@ -5254,7 +5250,7 @@ $('dim').addEventListener('click',()=>openWin(null));for(const b of document.que
 addEventListener('keydown',e=>{if(e.code==='Escape')openWin(null)});
 addEventListener('resize',()=>{if(!book.hidden)openBook(true);if(!chart.hidden)openMap(true)});
 
-/* a small hop when something lands in the jar or in the book */
+/* a small hop when something lands in the book */
 const nudge=i=>{const e=$(i);if(lazy.matches)return;if(e.hop)e.hop.cancel();e.hop=e.animate([{transform:'none'},{transform:'translateY(-4px) scale(1.12) rotate(-4deg)',offset:.35},{transform:'none'}],{duration:320,easing:'ease-out'})};
 
 /* the picture on a devil's page is the devil itself. It holds still for a moment in good light and gets a contour in ink */
@@ -5290,7 +5286,6 @@ function pagesOf(k){if(!k)return['<svg class="pic" viewBox="0 0 150 170" fill="n
   const on=sv.active===k,p=PERK[k];return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}">${on?'Send away':'Summon'}</button>`]}
 const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k),0,0)};
 function paintBook(){
-  $('soot').textContent=sv.soot;$('jar').setAttribute('aria-label',sv.soot+' wisps');[...$('puffs').children].forEach((q,i)=>q.style.display=sv.soot>[0,9,24][i]?'':'none');
   $('pet').hidden=!pet;if(pet&&$('petf').dataset.k!==pet.kind){$('petf').dataset.k=pet.kind;$('petf').innerHTML=badge(pet.kind);$('pet').setAttribute('aria-label',pet.k.n)}
   if(book.hidden)return;if(!sv.bound.includes(leaf))leaf=sv.active||sv.bound[0]||null;
   $('freeall').hidden=!sv.bound.length;$('tabs').classList.toggle('many',sv.bound.length>6);$('tabs').innerHTML=sv.bound.map(k=>`<button class="tab${k===sv.active?' out':''}" role="tab" data-k="${k}" aria-selected="${k===leaf}" aria-label="${KINDS[k].n}">${badge(k)}${k===sv.active?'<svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffc46b" stroke="#251b38" stroke-width="2" stroke-linejoin="round" d="M10 2l2.100 5.900L18 10l-5.900 2.100L10 18l-2.100-5.900L2 10l5.900-2.100Z"/></svg>':''}</button>`).join('');
