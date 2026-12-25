@@ -38,18 +38,21 @@ const TRAIL=(()=>{
     fragmentShader:`varying vec2 q;varying vec3 k;void main(){float d=length(q);if(d>1.||k.x<.004)discard;vec2 a=abs(q);float core=1.-smoothstep(.10,.26,d),ray=smoothstep(0.,.20,1.-(pow(a.x,.60)+pow(a.y,.60))/.90)*k.z,glow=pow(1.-d,2.2),b=clamp(max(core,ray),0.,1.);
       vec3 c=mix(vec3(1.,.72,.26),vec3(.72,.58,1.),k.y),c1=mix(c,vec3(1.,.985,.93),smoothstep(.35,1.,b));float al=max(b,glow*.66);vec3 col=mix(mix(vec3(.34,.16,.36),c,smoothstep(.06,.46,glow)),c1,b)*al+c*glow*.22;gl_FragColor=vec4(col*k.x,al*k.x);}`}));
   dust.frustumCulled=false;dust.renderOrder=7;dust.visible=false;scene.add(dust);
-  const lights=[],leads=[];let free_=[...Array(M).keys()],due=0,mark=null,had=0;
+  const lights=[],leads=[],ways_=[];let free_=[...Array(M).keys()],due=0,mark=null,had=0;
   const light=o=>{if(free_.length){o.i=free_.pop();o.t=-(o.wait||0);lights.push(o)}};
-  /* one breath of it: it gathers around her, then streams away along the path and comes apart at the end */
-  function breathe(){const p=P.position;let q,len,gap;
-    if(room){rooms();const L=up?LADDERS[p.z<-1.3?0:1].top:null;gap=.16;len=5;q=L?[[p.x,p.z],L]:pieces(indoors.g,indoors.D,IW,IH,(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],p.x,p.z,90,[HALL.x,HALL.z])}
-    else{gap=.5;len=12;q=pieces(land,steps,NR,NF,cellOf,spot,p.x,p.z,40,goal)}
-    if(!q||q.length<2)return;q=soften(q,len,gap);const l=(q.length-1)*gap;if(l<gap*2)return;
-    const n=room?16:26,k0=Math.random()*6.283,T1=(room?1.5:1.15)+l*(room?.22:.135);
-    for(let i=0;i<2;i++){const w=art.wisp(0,1);w.position.set(p.x,p.y+.8,p.z);leads.push({m:w,t:-i*.16,q,l,gap,T:T1*(.98+i*.1),a:k0+i*3.1,w:k0*2+i*2.6,side:i?.34:-.30,high:.78+i*.22,in:room})}
-for(let i=0;i<n;i++){const big=i%7===0;light({q,l,gap,wait:i*.045+Math.random()*.10,T:T1*(.92+Math.random()*.2),a:k0+i*2.4,w:Math.random()*6.283,s:(big?.25:.09+Math.random()*.10)*(room?.78:1),hue:Math.random()<.36?1:0,star:big||i%5===2?1:0,side:(Math.random()-.5)*(big?.16:.62)*(room?.5:1),high:.62+Math.random()*(big?.25:.62),in:room})}}
+  /* the lights keep their lead on her, not on the place they set out from: whatever she covers of the path herself is added to them. So when she runs, they run ahead */
+  function keepUp(w,dt){const p=P.position,k=w.q.length-1,i0=Math.round(w.s/w.gap);let b=i0,bd=FAR;for(let i=Math.max(0,i0-4);i<=Math.min(k,i0+6);i++){const d=(w.q[i][0]-p.x)**2+(w.q[i][1]-p.z)**2;if(d<bd){bd=d;b=i}}
+    const A=w.q[Math.max(0,b-1)],B=w.q[Math.min(k,b+1)],h=Math.hypot(B[0]-A[0],B[1]-A[1])||1,on=((p.x-w.q[b][0])*(B[0]-A[0])+(p.z-w.q[b][1])*(B[1]-A[1]))/h,to=Math.max(0,Math.min(w.full,b*w.gap+Math.max(-w.gap,Math.min(w.gap,on))));w.s+=(to-w.s)*(1-Math.exp(-9*dt))}
+  /* one breath of it: it gathers around her, then streams away along the path and comes apart at the end. When she runs it stays a little closer, so it doesn't leave the screen */
+  function breathe(){const p=P.position;let q,len,gap,more;const fast=Math.min(1,Math.hypot(vel.x,vel.z)/6);
+    if(room){rooms();const L=up?LADDERS[p.z<-1.3?0:1].top:null;gap=.16;len=5;more=9;q=L?[[p.x,p.z],L]:pieces(indoors.g,indoors.D,IW,IH,(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],p.x,p.z,90,[HALL.x,HALL.z])}
+    else{gap=.5;len=12-4.5*fast;more=30;q=pieces(land,steps,NR,NF,cellOf,spot,p.x,p.z,40,goal)}
+    if(!q||q.length<2)return;q=soften(q,len+more,gap);const full=(q.length-1)*gap,l=Math.min(len,full),way={q,l,full,gap,s:0,in:room};if(l<gap*2)return;ways_.push(way);
+    const n=room?16:26,k0=Math.random()*6.283,T1=(room?1.5:1.15+fast*.45)+l*(room?.22:.135);
+    for(let i=0;i<2;i++){const w=art.wisp(0,1);w.position.set(p.x,p.y+.8,p.z);leads.push({m:w,t:-i*.16,way,T:T1*(.98+i*.1),a:k0+i*3.1,w:k0*2+i*2.6,side:i?.34:-.30,high:.78+i*.22,in:room})}
+for(let i=0;i<n;i++){const big=i%7===0;light({way,wait:i*.045+Math.random()*.10,T:T1*(.92+Math.random()*.2),a:k0+i*2.4,w:Math.random()*6.283,s:(big?.25:.09+Math.random()*.10)*(room?.78:1),hue:Math.random()<.36?1:0,star:big||i%5===2?1:0,side:(Math.random()-.5)*(big?.16:.62)*(room?.5:1),high:.62+Math.random()*(big?.25:.62),in:room})}}
   /* where something on its way is by now: around her first, then along the path. It sways as it goes, and drifts apart towards the end */
-  function along(o,u){const e=u*u*(3-2*u)*.75+u*.25,m=e*(o.q.length-1),i=Math.min(o.q.length-2,m|0),f=m-i,A=o.q[i],B=o.q[i+1],dx=B[0]-A[0],dz=B[1]-A[1],h=Math.hypot(dx,dz)||1,d=m*o.gap,k=o.in?.45:1,g=smooth3(u/.24),
+  function along(o,u){const {q,l,full,gap,s}=o.way,d=(u*u*(3-2*u)*.75+u*.25)*l,m=Math.min(full,s+d)/gap,i=Math.min(q.length-2,m|0),f=m-i,A=q[i],B=q[i+1],dx=B[0]-A[0],dz=B[1]-A[1],h=Math.hypot(dx,dz)||1,k=o.in?.45:1,g=smooth3(u/.24),
       w=(Math.sin(d*(o.in?2.4:1.05)+o.w)*.24+o.side*(1+u*u*1.3))*k,rx=P.position.x+Math.cos(o.a+o.t*4)*.62,rz=P.position.z+Math.sin(o.a+o.t*4)*.62,
       X=A[0]+dx*f-dz/h*w,Z=A[1]+dz*f+dx/h*w,x=rx+(X-rx)*g,z=rz+(Z-rz)*g;return[x,ground(x,z)+(o.high+Math.sin(d*(o.in?3:1.4)+o.w*2)*.13)*(o.in?.85:1)+(1-g)*.25+u*u*.35,z]}
   /* the spot itself: when she gets close, a little dust turns above it */
@@ -58,8 +61,9 @@ for(let i=0;i<n;i++){const big=i%7===0;light({q,l,gap,wait:i*.045+Math.random()*
     if(mark){const p=P.position,fight=demons.some(d=>d.mad&&!d.dead&&!d.stun);due-=dt;
       if(!room){const[i,j]=cellOf(p.x,p.z),c=near(land,NR,NF,i,j,4),far=c<0?FAR:steps[c]/5;
         if(Math.hypot(p.x-goal[0],p.z-goal[1])<2.4||far<1.6)arrived();
-        else{if(far<18&&(had-=dt)<0){had=.12;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){due=3.3;breathe()}}}
+        else{if(far<18&&(had-=dt)<0){had=.12;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){due=3.3-Math.min(.9,Math.hypot(vel.x,vel.z)*.15);breathe()}}}
       else if(due<=0&&!trip&&!climb){due=3.3;breathe()}}
+    for(let n=ways_.length;n--;){const w=ways_[n];if(w.in!==room||!leads.some(o=>o.way===w)&&!lights.some(o=>o.way===w))ways_.splice(n,1);else keepUp(w,dt)}
     for(let n=leads.length;n--;){const o=leads[n];o.t+=dt;const u=Math.max(0,o.t/o.T);if(u>=1||o.in!==room){o.m.userData.fade=.001;leads.splice(n,1);continue}const[x,y,z]=along(o,u);o.m.position.set(x,y,z)}
     if(!lights.length){if(dust.visible)dust.visible=false;return}
     dust.visible=true;let live=0;
@@ -78,4 +82,4 @@ for(let i=0;i<n;i++){const big=i%7===0;light({q,l,gap,wait:i*.045+Math.random()*
     /* r right, f up from the village square. It lands on the closest place you can walk to */
     set(r,f,n){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);steps=count(land,NR,c);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
     /* for testing */
-    dbg:()=>({land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
+    dbg:()=>({leads,ways_,land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
