@@ -1,0 +1,13 @@
+/* somebody talks: a piece of the map's paper at the bottom of the screen, with their name on a plum ribbon */
+#talk{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);width:min(calc(100vw - 24px),430px);margin:0;translate:-50% 0;color:var(--bark);filter:drop-shadow(0 10px 14px #1a0d2a80);transition:opacity .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}#talk[hidden]{display:none}#talk.off{opacity:0;transform:translateY(26px)}
+#tpaper{position:relative;min-height:132px;padding:30px 20px 20px;border:2px solid var(--edge);border-radius:19px 24px 17px 23px/21px 17px 24px 18px;background:radial-gradient(130% 120% at 50% 30%,#fff6de 30%,#f3e2b6 86%,#e6cd95);box-shadow:inset 0 0 0 3px #fff7e066}
+/* the tip points at whoever is talking */
+#tpaper::before{content:"";position:absolute;left:var(--at,34%);top:-15px;width:26px;height:16px;margin-left:-13px;background:var(--edge);clip-path:polygon(0 100%,42% 0,100% 100%)}#tpaper::after{content:"";position:absolute;left:var(--at,34%);top:-10.500px;width:21px;height:13px;margin-left:-10.500px;background:#fff3d4;clip-path:polygon(0 100%,42% 0,100% 100%)}
+#twho{position:absolute;left:16px;top:-17px;margin:0;padding:3px 15px 5px;border:2px solid var(--edge);border-radius:12px 15px 11px 14px;background:var(--plate);box-shadow:inset 0 1.5px 0 #ffffff33;color:#ffe2a8;font:700 21px/1.1 var(--title);rotate:-1.6deg;z-index:1}
+#tsay{margin:0;font-size:17.5px;line-height:1.36;text-wrap:pretty}#tsay i{font-style:normal;opacity:0}
+#tmore{position:absolute;right:16px;bottom:11px;width:15px;height:12px;animation:nudge .7s ease-in-out infinite alternate}#tmore[hidden]{display:none}@keyframes nudge{to{translate:0 4px}}
+#tpick{display:grid;gap:8px;margin-top:14px}#tpick:empty{display:none}#tpick .call{margin:0;min-height:46px;padding:8px 14px;font-size:16px}#tpick .call+.call{background:#e4cc97;color:#5a3f4c;border-color:#7a5a55}
+#talk .seal{right:-9px;top:-22px}
+/* everything else steps aside meanwhile */
+body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;pointer-events:none}#pad,#kit,#bars{transition:opacity .25s}body.talks #kit button{pointer-events:none}
+@media(orientation:landscape) and (max-height:600px){#talk{bottom:calc(env(safe-area-inset-bottom) + 14px)}#tpaper{min-height:96px;padding:24px 20px 14px}#tpick{grid-template-columns:1fr 1fr}}

@@ -110,6 +110,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
   <div id="jar" role="img" aria-label="Wisps"><svg viewBox="0 0 52 64" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="1" x2="1" y2="0"><stop offset=".12" stop-color="#6a4bb8"/><stop offset=".55" stop-color="#8f74d6"/><stop offset="1" stop-color="#c9b8f5"/></linearGradient><symbol id="wisp" viewBox="0 0 24 24"><path fill="url(#wg)" d="M2.500 17c0 2.900 2.300 5 5.300 5 4 0 5.900-2.300 7.500-5 1.300-2.200 2.700-3.500 5.700-3.400-1.300-1.500-3.300-1.900-5.400-1 2.700-1.900 2.600-5 6-7-3.900-.6-6.700 1.200-8.300 4.100C13.600 7 13.200 4.400 15.700 2c-4.600.7-6.800 3.800-7.300 7.300C7.900 12.900 2.500 12.700 2.500 17Z"/><path fill="#1b1128" d="M4.500 17c0 1.900 1.500 3.200 3.300 3.200 2.800 0 4.200-1.500 5.700-4 .9-1.600 1.500-2.600 2.300-3.300-1.500.2-2.800.9-3.900 2-.300-2 .5-3.700 1.900-5.600-1.900 1-3.200 2.500-3.700 4.300-.7-1.200-.7-2.700-.3-4.400-.4 1.100-.6 2.200-1.200 3.200-1.300 2-4.100 2.100-4.100 4.600Z"/></symbol></defs><path fill="#54437f" fill-opacity=".94" stroke="#251b38" stroke-width="3" stroke-linejoin="round" d="M15.500 17C9 20.500 5 25 5 31.500V52a9 9 0 0 0 9 9h24a9 9 0 0 0 9-9V31.500C47 25 43 20.500 36.500 17Z"/><g id="puffs"><use href="#wisp" x="6" y="14.500" width="31" height="31" transform="rotate(-6 21 30)"/><use href="#wisp" x="24.500" y="20" width="20" height="20" transform="rotate(24 34 30)"/><use href="#wisp" x="24" y="10.500" width="15" height="15" transform="rotate(58 31 18)"/></g><path fill="#fff" opacity=".20" d="M15.900 18.700C10 22 6.700 26 6.700 31.500V52c0 2 .7 3.800 1.900 5.100L11 56V33c0-6 3-10.500 7.500-14.300Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" d="M41.500 27c1.300 1.700 2 3.400 2 5.500"/><g stroke="#251b38" stroke-width="3" stroke-linejoin="round"><path fill="#c98f56" d="M16.500 3.500h19L34 12.500H18Z"/><rect x="12.500" y="11.500" width="27" height="6.500" rx="3.200" fill="#cfc4f0"/><rect x="8.500" y="38.500" width="35" height="17" rx="4.500" fill="#f8ebd0" stroke-width="2.400"/></g><text id="soot" x="26" y="52.200" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="600" font-size="15.500" fill="#43283f">0</text></svg></div>
 </div>
 <style>
+/* somebody talks: a piece of the map's paper at the bottom of the screen, with their name on a plum ribbon */
+#talk{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);width:min(calc(100vw - 24px),430px);margin:0;translate:-50% 0;color:var(--bark);filter:drop-shadow(0 10px 14px #1a0d2a80);transition:opacity .2s,transform .26s cubic-bezier(.2,1.2,.4,1)}#talk[hidden]{display:none}#talk.off{opacity:0;transform:translateY(26px)}
+#tpaper{position:relative;min-height:132px;padding:30px 20px 20px;border:2px solid var(--edge);border-radius:19px 24px 17px 23px/21px 17px 24px 18px;background:radial-gradient(130% 120% at 50% 30%,#fff6de 30%,#f3e2b6 86%,#e6cd95);box-shadow:inset 0 0 0 3px #fff7e066}
+/* the tip points at whoever is talking */
+#tpaper::before{content:"";position:absolute;left:var(--at,34%);top:-15px;width:26px;height:16px;margin-left:-13px;background:var(--edge);clip-path:polygon(0 100%,42% 0,100% 100%)}#tpaper::after{content:"";position:absolute;left:var(--at,34%);top:-10.500px;width:21px;height:13px;margin-left:-10.500px;background:#fff3d4;clip-path:polygon(0 100%,42% 0,100% 100%)}
+#twho{position:absolute;left:16px;top:-17px;margin:0;padding:3px 15px 5px;border:2px solid var(--edge);border-radius:12px 15px 11px 14px;background:var(--plate);box-shadow:inset 0 1.5px 0 #ffffff33;color:#ffe2a8;font:700 21px/1.1 var(--title);rotate:-1.6deg;z-index:1}
+#tsay{margin:0;font-size:17.5px;line-height:1.36;text-wrap:pretty}#tsay i{font-style:normal;opacity:0}
+#tmore{position:absolute;right:16px;bottom:11px;width:15px;height:12px;animation:nudge .7s ease-in-out infinite alternate}#tmore[hidden]{display:none}@keyframes nudge{to{translate:0 4px}}
+#tpick{display:grid;gap:8px;margin-top:14px}#tpick:empty{display:none}#tpick .call{margin:0;min-height:46px;padding:8px 14px;font-size:16px}#tpick .call+.call{background:#e4cc97;color:#5a3f4c;border-color:#7a5a55}
+#talk .seal{right:-9px;top:-22px}
+/* everything else steps aside meanwhile */
+body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;pointer-events:none}#pad,#kit,#bars{transition:opacity .25s}body.talks #kit button{pointer-events:none}
+@media(orientation:landscape) and (max-height:600px){#talk{bottom:calc(env(safe-area-inset-bottom) + 14px)}#tpaper{min-height:96px;padding:24px 20px 14px}#tpick{grid-template-columns:1fr 1fr}}
+</style>
+<div id="talk" class="off" role="dialog" aria-live="polite" aria-labelledby="twho" hidden><p id="twho"></p><div id="tpaper"><p id="tsay"></p><div id="tpick"></div><svg id="tmore" viewBox="0 0 15 12" aria-hidden="true"><path d="M1.500 2h12L7.500 10.500Z" fill="#8a4a63" stroke="#251b38" stroke-width="1.600" stroke-linejoin="round"/></svg></div><button class="seal" aria-label="Leave"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
+<style>
 #panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);--top:calc(env(safe-area-inset-top) + 106px);top:var(--top);width:min(330px,calc(100vw - 24px));max-height:calc(100% - var(--top) - env(safe-area-inset-bottom) - 24px);display:flex;flex-direction:column;overflow:hidden;background:var(--plate);border:2px solid var(--edge);border-radius:20px;padding:0 20px 20px;box-shadow:inset 0 1.5px 0 #ffffff26,0 12px 40px #2a143a8c}#panel[hidden]{display:none}#tunes{margin:0 -20px;padding:17px 20px 14px}
 #panel h2{margin:0 0 4px;font:700 27px/1.15 var(--title);color:var(--gold)}
 #panel p{margin:0 0 10px;font-size:13px;opacity:.8}
@@ -149,9 +165,9 @@ const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns. Wisps are saved under their first name, soot */
-const sv={soot:0,bound:[],active:null,mark:null};
+const sv={soot:0,bound:[],active:null,mark:null,mill:0,scarf:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.soot=Math.max(0,+o.soot||0);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -1179,7 +1195,7 @@ kitBuild('church',B=>{const N=vol(B,{x:1.2,z:-.8,w:6.2,l:11.4,h:4.0,stone:1.35,r
 kitBuild('farmhome',B=>{const M=vol(B,{z:-.9,w:7.8,l:5.0,h:2.7,stone:.75,ridge:'x',rise:3.0,tf:0,ts:1,moss:3,kick:.36});leanTo(B,'f',-3.9,1.2,1.6,3.6,2.75,2.2,{posts:[-3.7,-1.35,1.0],moss:1});box(B.o,-3.95,1.25,0,.16,1.6,3.7,0x9a6a4a,{top:0xc99166});door(B,M.F,-1.6,{c:TEAL,lamp:1,step:0});win(B,M.F,.3,.95,1.0,1.05,{gnd:2.8});win(B,M.F,2.6,.95,1.0,1.05,{gnd:2.8,shut:TEAL,pot:1});win(B,M.S,0,.95,1.0,1.05,{gnd:2.4,shut:TEAL});roundW(B,M.S,0,3.7,.36);dormer(B,M,2.3,.56);dormer(B,M,-1.2,.50);stack(B,-2.4,-1.2,4.6,7.4,.52,.2);M.gF=[[-3.9,1.2]];return done(B,[4.4,3.9],[M],{w:.9})});
 kitBuild('barnK',B=>{const M=vol(B,{w:6.0,l:7.4,h:2.7,stone:.55,ridge:'z',rise:3.9,roof:'gambrel',tf:0,ts:0,moss:3,kick:.3,ov:.5});const pl=(W,n,top)=>{for(let i=0;i<n;i++){const a=-W.len/2+.12+(W.len-.24)*i/n,b=-W.len/2+.12+(W.len-.24)*(i+1)/n-.03,c=TONE(TIM_H,.08);near3(skin(B),[W.f(a,.56,.03),W.f(b,.56,.03),W.f(b,top,.03),W.f(a,top,.03)],[mixc(c,0x4a3a3a,.4),mixc(c,0x4a3a3a,.4),c,c],W.n)}};pl(M.F,14,2.62);pl(M.S,17,2.62);gate(B,M.F,0,{w:2.7,h:2.5,c:0x8a5a43});box(B.o,-.8,.8,3.5,4.8,3.68,3.76,0x3b2633);box(B.o,-.66,.66,3.52,4.15,3.7,4.1,0xe3b963,{top:0xf2d183});for(const[a,b]of[[[-.85,3.45],[.85,3.45]],[[-.85,4.85],[.85,4.85]],[[-.85,3.4],[-.85,4.9]],[[.85,3.4],[.85,4.9]]])bar(B.o,[a[0],a[1],3.78],[b[0],b[1],3.78],.10,.16,TIM_H);win(B,M.S,-1.9,1.1,.8,.85,{lit:0});win(B,M.S,1.9,1.1,.8,.85,{lit:0});M.gF=[[-1.5,1.5]];return done(B,[3.5,4.1],[M],{w:.8})});
 /* the mill: tall, with its wheel in the river */
-kitBuild('millK',B=>{const M=vol(B,{z:-.6,w:4.8,l:4.8,h:4.3,stone:2.2,ridge:'x',rise:2.6,tf:1,ts:1,moss:2,noF:()=>0,noS:(x,y)=>Math.abs(x-1)<.8});door(B,M.S,1.0,{c:OLIVE,lamp:-1});win(B,M.S,-1.1,2.9,.85,1.0,{shut:OLIVE,pot:1});win(B,M.F,1.4,2.9,.8,1.0,{shut:0});roundW(B,M.S,0,5.1,.32);const W1=clay(),N=12,z=2.75;for(const q of[-.42,.42])for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU;bar(W1,[Math.cos(a)*2.05,Math.sin(a)*2.05,q],[Math.cos(b)*2.05,Math.sin(b)*2.05,q],.12,.26,TIM);if(i%2===0)bar(W1,[0,0,q],[Math.cos(a)*2,Math.sin(a)*2,q],.10,.14,TIM)}for(let i=0;i<N;i++){const a=i/N*TAU;bar(W1,[Math.cos(a)*1.75,Math.sin(a)*1.75,0],[Math.cos(a)*2.4,Math.sin(a)*2.4,0],.9,.08,TIM_H)}pole(W1,[0,0,-.9],[0,0,.7],.18,.18,6,BARK_D,TIM_E);B.o.add(W1,mat4(-.4,1.75,z));stack(B,1.2,-1.6,5.2,7.6,.4,.16);B.col.push([-.4,z,.9],[-1.8,z,.6],[1,z,.6]);M.gF=null;return done(B,[2.9,3.4],[M],{w:.7})});
+kitBuild('millK',B=>{const M=vol(B,{z:-.6,w:4.8,l:4.8,h:4.3,stone:2.2,ridge:'x',rise:2.6,tf:1,ts:1,moss:2,noF:()=>0,noS:(x,y)=>Math.abs(x-1)<.8});door(B,M.S,1.0,{c:OLIVE,lamp:-1});win(B,M.S,-1.1,2.9,.85,1.0,{shut:OLIVE,pot:1});win(B,M.F,1.4,2.9,.8,1.0,{shut:0});roundW(B,M.S,0,5.1,.32);const W1=clay(),N=12,z=2.75;for(const q of[-.42,.42])for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU;bar(W1,[Math.cos(a)*2.05,Math.sin(a)*2.05,q],[Math.cos(b)*2.05,Math.sin(b)*2.05,q],.12,.26,TIM);if(i%2===0)bar(W1,[0,0,q],[Math.cos(a)*2,Math.sin(a)*2,q],.10,.14,TIM)}for(let i=0;i<N;i++){const a=i/N*TAU;bar(W1,[Math.cos(a)*1.75,Math.sin(a)*1.75,0],[Math.cos(a)*2.4,Math.sin(a)*2.4,0],.9,.08,TIM_H)}pole(W1,[0,0,-.9],[0,0,.7],.18,.18,6,BARK_D,TIM_E);B.wheel=W1;stack(B,1.2,-1.6,5.2,7.6,.4,.16);B.col.push([-.4,z,.9],[-1.8,z,.6],[1,z,.6]);M.gF=null;return done(B,[2.9,3.4],[M],{w:.7})});
 
 /* a round house under a pointed hat */
 kitBuild('roundhome',B=>{const p={x:0,z:0,w:5.2,l:5.2,h:2.4};turret(B,0,0,2.75,2.45,4.6,{stone:.8,wins:[[1.75,.95,.8,1.0],[-.15,.95,.8,1.0]],tip:[.9,.6],size:.86});const W={yaw:.8,n:[Math.sin(.8),0,Math.cos(.8)],len:2,f:(u,y,e=0)=>[Math.sin(.8)*(2.75+e)+Math.cos(.8)*u,y,Math.cos(.8)*(2.75+e)-Math.sin(.8)*u]};door(B,W,0,{c:TEAL,lamp:-1,main:0});{const o=skin(B),d=2.8;for(const s of[-1,1])slope(B,(u,v)=>{const q=W.f(s*v*.95,2.85-.75*v,lerp(-.7,.95+.08*(1-v),u));return q},{size:.6,drop:.45,moss:0,leaves:.6,edge:.08});const a=W.f(0,2.96,-.7),b=W.f(0,3.0,1.05);bar(o,a,b,.24,.13,SHING[1]);for(const s of[-1,1]){const a=W.f(s*.78,0,.78),b=W.f(s*.78,2.2,.78);bar(B.o,a,b,.15,.15,TIM)}}B.door=[2.5,2.5,1];for(let i=0;i<26;i++){const a=-.9+i/26*3.4;if(Math.abs(a-.8)<.36)continue;const c=pick(FLOWERS),k=R();B.leaf.push([Math.sin(a)*3.0,.14+R()*.1,Math.cos(a)*3.0,[Math.sin(a)*.6,.8,Math.cos(a)*.6],.42+R()*.2,1,...pick([[0xa9b254,0x5b7340],[0x8fae5a,0x47683c]])]);if(k<.45)B.leaf.push([Math.sin(a)*3.05,.32+R()*.25,Math.cos(a)*3.05,[Math.sin(a)*.6,.8,Math.cos(a)*.6],.26+R()*.08,3,...c])}stack(B,-1.3,-.6,2.6,6.0,.38,.2);for(let i=0;i<8;i++){const a=i/8*TAU;B.col.push([Math.sin(a)*2.1,Math.cos(a)*2.1,.8])}B.foot=[3.0,3.0];return wonk(B,.8)});
@@ -1558,7 +1574,12 @@ function witch(){
   w.arms=SD.map(s=>{const droop=(a,i)=>[1,-.075*Math.max(0,Math.sin(a)*s)+.02],o=clay().loft(5,[{y:-.575,r:0,c:C.skin},{y:-.520,r:.064,c:C.skin},{y:-.360,r:.050,c:0xe8b28c}]).loft(7,[{y:-.425,r:.158,rz:.146,k:droop,c:C.trim},{y:-.382,r:.150,rz:.139,k:droop,c:C.trim},{y:-.382,r:.150,rz:.139,k:droop,cut:1,c:C.coatD},{y:-.190,r:.104,rz:.098,c:C.coat},{y:.030,r:.066,c:C.coatL}]);const g=group(s*.135,.875,0,M(blank(o)));g.rotation.z=s*.56;return g});
   /* boots with a turned-up toe */
   w.legs=SD.map(s=>group(s*.138,.30,0,M(blank(clay().tube(5,[[0,-.100,-.005,.098],[0,-.225,.005,.094],[0,-.262,.095,.070],[0,-.212,.205,0]],[C.bootL,C.boot,C.boot,C.bootL],{up:[1,0,0]})))));
-  w.up=group(0,0,0,M(join(coat,cape,scarf,blank(bag))),...w.arms,w.head);w.root=group(0,0,0,w.up,...w.legs);
+  const body=M(join(coat,cape,scarf,blank(bag)));w.up=group(0,0,0,body,...w.arms,w.head);
+  /* her scarf in another color. null: the one she came with. Its folds are painted on the sheet, in the strip that belongs to it */
+  {const A=body.geometry.attributes.tint,from=coat.g.length+cape.g.length,n=scarf.g.length,D=hex(C.scarfD),dark=Array.from({length:n},(_,i)=>Math.abs(A.getX(from+i)-D[0])+Math.abs(A.getY(from+i)-D[1])+Math.abs(A.getZ(from+i)-D[2])<.03),sheet=map.image.data,N=map.image.width,LOOK={silk:[0xc3b0f7,0x8a6fd0,0x6a4fae]};let worn=null;
+    w.wear=k=>{k=LOOK[k]?k:null;if(k===worn)return;worn=k;const[p,q,f]=(LOOK[k]||[C.scarf,C.scarfD,C.fold]).map(hex);for(let i=0;i<n;i++)A.setXYZ(from+i,...(dark[i]?q:p));A.needsUpdate=true;
+      for(let y=478;y<511;y++)for(let x=0;x<960;x++){const o=(y*N+x)*4,e=sheet[o+3];if(e)for(let j=0;j<3;j++)sheet[o+j]=f[j]*e}map.needsUpdate=true}}
+w.root=group(0,0,0,w.up,...w.legs);
   /* ---- faces: calm, blink, set on something, hurt, happy ---- */
   const NAMES={calm:0,blink:1,focus:2,hurt:3,happy:4};let next=2,shut=0;w.mood='calm';w.show=m=>w.faces.forEach((f,i)=>f.visible=i===(NAMES[m]===undefined?0:NAMES[m]));
   w.blink=dt=>{next-=dt;if(next<0){shut=.13;next=1.6+Math.random()*3.4}shut-=dt;w.show(shut>0&&w.mood!=='happy'?'blink':w.mood)};
@@ -2069,6 +2090,37 @@ const FOLK=(()=>{
     const NAMES={calm:0,blink:1,scared:2,happy:3};let on=-1;q.show=m=>{const k=NAMES[m]||0;if(k!==on){on=k;faces.forEach((f,i)=>f.visible=i===k)}};q.show('calm');return q};
   return{make,kinds:Object.keys(WHO)}})();
 
+/* ---- the mill: its wheel, which can turn, the Spider's webs all over it, the flour sacks that got caught in them, and a ball of silk ---- */
+/* everything is placed as seen from the middle of the mill */
+const MILLK=()=>{const q=LIST.raised.find(q=>LIST.builds[q[0]][0]==='millK'),g=group(q[1],q[2],q[3]),SILKY=paint({...SOFT,px:1.1,lift:1.15}),L=[0xe9dcf2,0xfff6e6],V=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+  g.rotation.y=q[4];const wheel=mesh(STAND.millK.wheel,paint(Object.assign({side:THREE.DoubleSide},LOOKS.trim)));wheel.position.set(-.4,1.75,2.75);g.add(wheel);
+  let k=77;const rn=()=>(k=k*16807%2147483647)/2147483647;
+  /* one web. at: the point it is pulled in from */
+  const piece=(at,make)=>{const o=clay(),line=(p,w=.024)=>o.tube(3,p.map(q=>[q[0]-at[0],q[1]-at[1],q[2]-at[2],w]),L);
+    /* c: its middle. ends: what the long threads hold on to. The others sag between them */
+    const web=(c,ends,rows,{sag=.13,close=true,w=.024,r0=.16}={})=>{ends.forEach(e=>line([c,e],w));const n=ends.length;for(let j=1;j<=rows;j++){const t=r0+(1-r0)*Math.pow(j/rows,1.12)*.93;for(let i=0;i<(close?n:n-1);i++){const a=V(c,ends[i],t*(1+(rn()-.5)*.05)),b=V(c,ends[(i+1)%n],t*(1+(rn()-.5)*.05)),m=V(V(a,b,.5),c,sag);line([a,m,b],w*.78)}}};
+    /* a sack that was in the way, wrapped up and hung on a thread */
+    const sack=(X,Y,Z,s,top)=>{const x=X-at[0],y=Y-at[1],z=Z-at[2];o.loft(8,[{y:y-.30*s,r:0,x,z,c:0xe6d8ea},{y:y-.24*s,r:.17*s,x,z},{y:y-.02*s,r:.23*s,x,z,c:0xfaf0e6},{y:y+.18*s,r:.16*s,x,z},{y:y+.27*s,r:.06*s,x,z,c:0xe6d8ea},{y:y+.36*s,r:.09*s,x,z},{y:y+.38*s,r:0,x,z}]);for(let i=0;i<4;i++){const h=Y-.18*s+i*.11*s,r=(.215-.02*Math.abs(i-1.3))*s;line(Array.from({length:7},(_,j)=>{const a=j/6*Math.PI*1.25-.9+i;return[X+Math.sin(a)*r*1.05,h+Math.sin(j*1.3+i)*.05*s,Z+Math.cos(a)*r*1.05]}),.016)}line([[X,Y+.36*s,Z],top],.026)};
+    make(web,line,sack);const m=mesh(o,SILKY);m.position.set(...at);m.userData.at=at;m.tris=o.tris;g.add(m);return m};
+  const round=(c,R,n,a0=.2)=>Array.from({length:n},(_,i)=>{const a=a0+i/n*TAU+(rn()-.5)*.16,r=R*(.93+rn()*.16);return[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,c[2]]});
+  const webs=[
+    /* over the wheel, with threads up to the roof and across to the wall */
+    piece([-.25,1.95,3.34],(web,line,sack)=>{web([-.25,1.95,3.34],round([-.40,1.78,3.30],2.34,11),7);
+      for(const[a,b]of[[[1.7,2.9,3.3],[2.42,4.0,2.1]],[[.6,3.95,3.3],[1.0,4.18,2.62]],[[-1.4,3.85,3.3],[-1.9,4.18,2.62]],[[1.9,.9,3.3],[3.7,.55,2.75]],[[-2.6,2.3,3.3],[-2.45,3.9,2.0]]])line([a,V(V(a,b,.5),[a[0],a[1]-.2,a[2]],.1),b],.028);
+      sack(1.35,1.15,3.62,1.15,[1.05,3.05,3.36]);sack(-1.55,1.5,3.62,.95,[-1.45,3.3,3.36])}),
+    /* in the corner beside it */
+    piece([2.46,2.0,2.4],(web,line,sack)=>{web([2.46,2.5,2.0],[[2.42,4.25,1.85],[1.75,3.35,3.2],[1.95,2.0,3.3],[2.3,.75,3.2],[3.4,.03,3.3],[3.1,.03,2.2],[2.46,.2,1.85]],5,{close:false,sag:.10});sack(3.02,.42,2.75,1.0,[2.55,2.35,2.15])}),
+    /* across the door, on the side */
+    piece([2.70,1.20,-1.62],web=>web([2.70,1.20,-1.62],[[2.60,2.25,-1.95],[2.60,2.30,-1.15],[2.60,1.55,-.85],[2.62,.45,-.80],[2.95,.12,-1.35],[2.95,.12,-2.05],[2.62,.55,-2.45],[2.60,1.65,-2.40]],4))];
+  /* three flour sacks, once they are out of there. from: where they hung, to: beside the door */
+  const CLOTH=paint({...SOFT,px:1.3}),sacks=[[[1.35,.85,3.62],[3.62,0,-.62],.2],[[-1.55,1.2,3.62],[3.98,0,-.12],1.3],[[3.02,.1,2.75],[3.66,0,.34],2.2]].map(([from,to,a],i)=>{const s=[1.1,.95,1.02][i],o=clay().loft(7,[{y:0,r:.20*s,c:0xb98f5e},{y:.06*s,r:.245*s},{y:.26*s,r:.235*s,c:0xe2c490},{y:.40*s,r:.15*s},{y:.455*s,r:.075*s,c:0xb98f5e},{y:.50*s,r:.075*s,c:0x9a4a48},{y:.60*s,r:.135*s,c:0xeed6a6},{y:.605*s,r:.06*s,c:0xfff8ea},{y:.60*s,r:0,c:0xfff8ea}]),m=mesh(o,CLOTH);m.position.set(...to);m.rotation.y=a;Object.assign(m.userData,{from,to});m.visible=false;g.add(m);return m});
+  g.visible=false;country.add(g);return{g,wheel,webs,sacks}};
+/* a ball of its silk */
+const SILK=()=>{const o=clay().loft(9,[{y:0,r:0,c:0x9a86cf},{y:.03,r:.10},{y:.13,r:.165,c:0xc9b8f5},{y:.23,r:.10},{y:.265,r:0,c:0xe9defc}]);for(let i=0;i<4;i++){const t=i*.8;o.tube(3,Array.from({length:9},(_,j)=>{const a=j/8*TAU,x=Math.cos(a)*.168,y=Math.sin(a)*.140;return[x*Math.cos(t),.133+y*Math.cos(.5)+x*Math.sin(t)*.3,Math.sin(t)*x*.9+y*.45*(i%2?1:-1),.013]}),[0xf4ecff,0xffffff])}o.tube(3,[[.12,.05,.08,.013],[.24,.012,.16,.012],[.36,.012,.10,.012],[.46,.012,.20,.008]],0xf4ecff);
+  return group(0,0,0,mesh(o,paint({...SOFT,px:1.3,lift:1.25})))};
+/* one thread, a metre long, from here straight ahead */
+const STRAND=()=>group(0,0,0,mesh(clay().tube(3,[[0,0,0,.016],[0,-.02,.5,.013],[0,0,1,.016]],[0xe9dcf2,0xfff6e6]),paint({...SOFT,px:.9,lift:1.15})));
+
 /* FANGS. A round, eager little thing until it opens its mouth, and then it is mostly mouth */
 DEMON.imp=(M,S)=>{const FU=0xa32056,FL=0xd94079,FD=0x5e123a,SK=0x3a1c2d,SL=0x5a3247,HOT=0xff2f6e,TO=0xfff3dc,TD=0xe9c9b0,INK=0x160910,GU=0xd93a68;
   /* the top of the head starts at the mouth. Everything above it swings back when it bites */
@@ -2555,7 +2607,7 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
 const bitStep=dt=>{moteStep(dt);warmStep();wispAir(dt);smokeStep(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,folk:FOLK.make,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,smoke,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep,face:swapFace}}
+return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,folk:FOLK.make,millk:MILLK,silk:SILK,strand:STRAND,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,smoke,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep,face:swapFace}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -2583,7 +2635,7 @@ const art=makeArt(scene,renderer,cam,F,RT,YAW),solid=art.bump,coven=art.coven;
 /* the witch: P is where she stands, rig turns and leans, bob lifts her through a roll, roll tumbles, hero holds the model */
 const P=new THREE.Group(),rig=new THREE.Group(),bob=new THREE.Group(),roll=new THREE.Group();
 rig.rotation.order='YXZ';P.add(rig);rig.add(bob);bob.add(roll);roll.position.y=.6;scene.add(P);
-const hero=art.witch(),tip=hero.tip;hero.root.position.y=-.6;roll.add(hero.root);P.add(art.spot(.56,.5));
+const hero=art.witch(),tip=hero.tip;hero.wear(sv.scarf);hero.root.position.y=-.6;roll.add(hero.root);P.add(art.spot(.56,.5));
 
 /* smoke puffs */
 const puffs=[];for(let i=0;i<30;i++)puffs.push({o:art.puffMesh(),life:0,vx:0,vz:0,s:.2});
@@ -2629,7 +2681,7 @@ function feed(x,y,t){
   pad.x=x-cx;pad.y=y-cy;evalPad();
 }
 const gEl=$('game');
-gEl.addEventListener('pointerdown',e=>{
+gEl.addEventListener('pointerdown',e=>{if(TALK.talks())return;
   if(pad.id!==null)return;
   if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
   pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];
@@ -2667,12 +2719,12 @@ const LADDERS=[{foot:[-.32,-2.12],top:[-.32,-2.98],land:[-.32,-3.45],y:coven.TOP
 function travel(f){if(trip)return;trip={t:0,f}}
 function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=null;f();rearm()}const o=trip.t<.26?trip.t/.26:trip.t<.36?1:1-(trip.t-.36)/.32;veil.style.opacity=Math.max(0,o).toFixed(3);if(o<=0)trip=null}
 /* everything that belongs to a fight stops */
-function calm(){HUG.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
+function calm(){HUG.stop();MILL.finish();TALK.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
 function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
 function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
-function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();
+function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();MILL.build();
   if(!(told&1)){told|=1;say('The calm devils like a hug. Just tap one.',5)}}
-/* a hint the first time only. 1: outside, 2: near a berserk one, 4: next to one at home */
+/* a hint the first time only. 1: outside, 2: near a berserk one, 4: next to one at home, 8: near somebody with a bubble */
 let told=0;
 /* walking up to a door or a ladder and pushing on uses it. (wx, wz) is which way you push */
 function wayOn(wx,wz){const p=P.position,push=(x,z)=>wx*x+wz*z;
@@ -2795,7 +2847,7 @@ const HUG=(()=>{
   function hopStep_(o,dt){const h=o.hop,p=o.g.position;if(!h)return;if(!h.a)h.a=[p.x,p.y,p.z];const b=h.to||o.spot;h.t+=dt;const u=Math.min(1,h.t/.34);p.set(h.a[0]+(b[0]-h.a[0])*u,h.a[1]+(b[1]-h.a[1])*u+S(u*Math.PI)*.30,h.a[2]+(b[2]-h.a[2])*u);if(u>=1)o.hop=null}
   /* whoever she tapped on, if it is calm: out there, at home, or the one that comes along */
   function tap(x,y){let b=null,w='',bd=1e9;const see=(o,who)=>{const q=tapOn(o,x,y);if(q<bd){bd=q;b=o;w=who}};
-    if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
+    if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow&&!d.chore)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
     if(w==='wild'&&gone_(b)>11||w!=='wild'&&(gone_(b)>5||Math.abs(b.g.position.y-P.position.y)>1.3)){say('Go a little closer to hug it.');return}ask(b,w)}
   return{s,ask,from,stop,enough,steer,step,tap,hop:hopStep_,with:o=>!!emb&&emb.o===o,on:()=>!!emb&&emb.ph==='hug'}})();
 /* how far off a tap is from somebody, if it counts at all */
@@ -2822,6 +2874,8 @@ function update(dt,whole=dt){
   else{const k=kbVec();if(k){ix=k[0];iy=k[1];const sh=keys.ShiftLeft||keys.ShiftRight;spd=sh?T.sprint:T.walk;mode=sh?'sprint':'walk'}}
   /* hugging somebody. The thumb ends it */
   if(emb){if(dg||me.down||trip||climb||me.cast>0||HUG.enough(spd))HUG.stop();else[ix,iy,spd,mode]=HUG.steer()}
+  if(MILL.looks){if(dg||me.cast>0||MILL.enough(spd))MILL.skip();else{spd=0;mode='idle'}}
+  if(TALK.on()){if(dg||me.down||trip||climb||me.cast>0||TALK.enough(spd))TALK.stop();else[ix,iy,spd,mode]=TALK.steer()}
   if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}
   /* feet in a web. Rolling out still works */
   if(me.web>0){me.web-=dt;spd*=.4}
@@ -2840,7 +2894,7 @@ function update(dt,whole=dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  HUG.step(dt);if(room){guestStep(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);flowStep(dt)}
+  HUG.step(dt);TALK.step(dt);if(room){guestStep(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);flowStep(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
@@ -2864,10 +2918,11 @@ function update(dt,whole=dt){
   /* in a fight, lean the camera toward the target and pull back a little */
   const inF=target&&target.mad?1:0;zoom+=(inF-zoom)*(1-Math.exp(-3*dt));
   const tx2=target?(target.g.position.x-P.position.x)*.35*zoom:0,tz2=target?(target.g.position.z-P.position.z)*.35*zoom:0;
-  camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22+tx2,P.position.y,P.position.z+vel.z*.22+tz2),1-Math.exp(-6*dt));
-  cam.position.copy(camT).addScaledVector(camDir,DIST*(1+.14*zoom));cam.lookAt(camT.x,camT.y+.6,camT.z);
+  const tk=TALK.s.k,tm=tk*(TALK.on()?1:0),FAR=DIST*(1+.14*zoom)*(1-.47*tk)*(1+.24*MILL.s.k);
+  camT.lerp(new THREE.Vector3(lerp(P.position.x+vel.x*.22+tx2+MILL.s.x,TALK.s.x-F.x*.95,tm),P.position.y,lerp(P.position.z+vel.z*.22+tz2+MILL.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt));
+  cam.position.copy(camT).addScaledVector(camDir,FAR);cam.lookAt(camT.x,camT.y+.6,camT.z);
   if(whole===null)return;
-  art.frame(whole,camT,P.position,target?target.g.position:pet&&!room?pet.g.position:null,DIST*(1+.14*zoom),zoom);
+  art.frame(whole,camT,P.position,target?target.g.position:pet&&!room?pet.g.position:null,FAR,zoom);
   /* while she is inside, the ground in front of the house gets ready */
   if(room)art.near(PORCH.x,PORCH.z,2);
 }
@@ -3090,7 +3145,7 @@ function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp*T.ehp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;d.vow=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;d.vow=d.chore=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 /* ================= devils in the wild =================
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
@@ -3128,7 +3183,7 @@ const haunts=packs.flatMap(g=>g.kinds.map((kind,j)=>({kind,pack:g.i+1,g,j,x:g.x,
 const out=h=>h.back>now2||h.kind==='boss'&&sv.bound.includes('boss');
 /* bodies are used again by whoever lives where she is */
 const spare={};
-function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.fear=0;d.caught=false;d.dark.value=0;fogOff(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
+function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;d.chore=0;WILD.leave(d);d.fear=0;d.caught=false;d.dark.value=0;fogOff(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 function newBody(h){spawn(h.kind,h.pack,h.x,h.z);const d=demons.pop();d.g.visible=false;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 /* a home comes to life well before she can see it. Bodies that are missing are made one at a time, so nothing stutters. now: all at once, while the screen is dark */
 let stirT=0;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
@@ -3150,10 +3205,10 @@ const DENS={0:[-87.7,32.5], 1:[-107.2,51.2], 2:[-124.3,76.9], 3:[-111.3,-19.7], 
 /* how near she can come before it goes for her */
 const GOES=8;
 const berserk={},quiet={},lastDen={};let fearT=0;
-function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}
+function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}
 /* another one has had too much: somewhere she isn't, and not where the last one was. The first Fire is an easy walk from home */
-function darken(kind){if(kind==='boss'&&sv.bound.includes(kind))return;let best=null,bs=-1;for(const g of packs){if(!DENS[g.i]||g.on||g.kinds[0]!==kind||g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=DENS[g.i],x=RT.x*r+F.x*f,z=RT.z*r+F.z*f;let far=90;for(const k in berserk)if(berserk[k])far=Math.min(far,Math.hypot(berserk[k].x-x,berserk[k].z-z));
-    const s=(far<40?-2:0)+far/90+dice()*.8+(g.i===16&&!sv.bound.length&&lastDen.fire===undefined?3:0);if(s>bs){bs=s;best={g,x,z,r,f,kind}}}
+function darken(kind){if(kind==='boss'&&sv.bound.includes(kind))return;let best=null,bs=-1;for(const g of packs){const den=MILL.den(g,kind);if(!den||g.on||g.kinds[0]!==kind||den===DENS[g.i]&&g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=den,x=RT.x*r+F.x*f,z=RT.z*r+F.z*f;let far=90;for(const k in berserk)if(berserk[k])far=Math.min(far,Math.hypot(berserk[k].x-x,berserk[k].z-z));
+    const s=(den!==DENS[g.i]?9:0)+(far<40?-2:0)+far/90+dice()*.8+(g.i===16&&!sv.bound.length&&lastDen.fire===undefined?3:0);if(s>bs){bs=s;best={g,x,z,r,f,kind}}}
   if(!best)return;const who=haunts.filter(h=>h.g===best.g);best.h=who[Math.floor(dice()*who.length)];best.h.back=0;berserk[kind]=best.g.fear=best;lastDen[kind]=best.g.i;chartFear()}
 /* that one is over it. It takes a while until the next one has had too much. There is only one Death, and it needs a good while longer */
 function eased(kind){const b=berserk[kind];if(!b)return;b.g.fear=null;berserk[kind]=null;quiet[kind]=now2+(kind==='boss'?420:60)+dice()*50;chartFear()}
@@ -3174,7 +3229,7 @@ function fogStep(dt){for(const d of demons){const on=d.fear>0&&!d.dead;d.dark.va
 function knock(d,n){const p=d.g.position,a=Math.atan2(p.x-P.position.x,p.z-P.position.z);for(let i=0,k=Math.min(8,3+n/8|0);i<k;i++){const b=a+(dice()-.5)*2.1,v=1.5+dice()*2.3;art.smoke(p.x+Math.sin(b)*d.r*.7,p.y+d.k.h*(.35+dice()*.5),p.z+Math.cos(b)*d.r*.7,Math.sin(b)*v,.5+dice()*1.1,Math.cos(b)*v,.32+dice()*.26,.7+dice()*.5,.95)}}
 /* the last of it comes off. The devil is still there, and it is itself again */
 function freed(d,bind){const p=d.g.position,a=d.yaw,q=d.sq;for(let i=0;i<12;i++){const b=i/12*6.283,v=1.4+dice()*1.6;art.smoke(p.x+Math.sin(b)*d.r*.6,p.y+d.k.h*(.2+dice()*.6),p.z+Math.cos(b)*d.r*.6,Math.sin(b)*v,.7+dice()*1.2,Math.cos(b)*v,.40+dice()*.3,.8+dice()*.6,.95)}
-  d.home={x:p.x,z:p.z};reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;if(bind){d.vow=1;WILD.vow(d)}else WILD.freed(d)}
+  d.home={x:p.x,z:p.z};reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;MILL.calmed(d);if(bind){d.vow=1;WILD.vow(d)}else WILD.freed(d)}
 /* people's fear on its way to the one that can't take any more of it: dark wisps that fly past her now and then, always towards it. Whoever follows them finds it */
 const flow=[];let flowT=1;
 function flowStep(dt){for(let i=flow.length;i--;){const w=flow[i];w.t+=dt;const u=w.t/w.T;if(u>=1||room){if(room)w.o.userData.fade=.55;flow.splice(i,1);continue}if(!w.f&&w.T-w.t<.5){w.f=1;w.o.userData.fade=.001}
@@ -3183,6 +3238,67 @@ function flowStep(dt){for(let i=flow.length;i--;){const w=flow[i];w.t+=dt;const 
   if(room||trip||(flowT-=dt)>0)return;let b=null,q=46;for(const k in berserk){const e=berserk[k];if(!e)continue;const d=e.h.d,p=d?d.g.position:e,l=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(d&&(d.mad||d.stun)){flowT=1;return}if(l<q){q=l;b=p}}
   if(!b||q<11){flowT=.5;return}const u=(q-11)/35,x=(b.x-P.position.x)/q,z=(b.z-P.position.z)/q,v=6+dice()*1.6,l=Math.min(16,q+5.5);flowT=.55+.95*u+dice()*.3;
   flow.push({o:art.wisp(),t:0,T:l/v,v,dx:x,dz:z,x:P.position.x+vel.x*.9-x*6.5,z:P.position.z+vel.z*.9-z*6.5,s:(dice()<.5?-1:1)*(1.1+dice()*2.6),h:.95+dice()*.9,p:0})}
+
+/* ================= the mill =================
+   One Spider has had too much of other people's fear and wrapped up the whole mill. The seamstress saw it, what she says about it is in LINES.
+   sv.mill: 0 she hasn't asked for help yet, 1 she has, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf.
+   Below 2 the wheel stands still, and the Spider that is berserk is always this one, told or not. From 2 on nothing can go wrong any more:
+   if she walks off in the middle of it, she still gets the silk */
+const MILL=(()=>{
+  const S=Math.sin,C=Math.cos,lim=(v,a,b)=>v<a?a:v>b?b:v,ease=u=>{u=lim(u,0,1);return u*u*(3-2*u)},xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],spot=(r,f)=>{const[x,z]=xz(r,f);return{x,z}};
+  /* where it rages, where it stands to clean up, what the camera shows meanwhile, and the Spider's own home, a little further on */
+  const DEN=[-48.2,82],LAIR=spot(-48.2,82),CORNER=spot(-49.5,81.2),SHOW=spot(-51.6,81.2),hub=spot(-54.4,82.6),YARD=spot(-46,81),home=packs.find(g=>g.kinds[0]==='spider'&&Math.hypot(g.x-YARD.x,g.z-YARD.z)<26);
+  /* k: how far the camera has moved over, x, z: by how much */
+  const s={k:0,x:0,z:0},V=new THREE.Vector3(),Q=new THREE.Vector3();
+  let M=null,who=null,ball=null,strand=null,size=0,v=0,pull=null,hops=[],fly=null,note=0,watch=0,reach=3.6,left=false,seen=false,look=null;
+  const state=()=>sv.mill||0,set=n=>{sv.mill=n;keep()};
+  const den=(g,kind)=>kind==='spider'&&state()<2?g===home?DEN:null:DENS[g.i];
+  function build(){if(M)return;M=art.millk();ball=art.silk();strand=art.strand();scene.add(ball,strand);ball.visible=strand.visible=false}
+  /* is it this one */
+  const mine=d=>d===who;
+  function calmed(d){if(d.kind==='spider'&&state()<2&&d.mind&&d.mind.h.g===home){who=d;d.chore=1;set(2)}}
+  /* its hands, above its head */
+  const hands=d=>{const p=d.g.position,y=d.g.rotation.y;return V.set(p.x+S(y)*.52,p.y+d.k.h*.95+d.b.position.y,p.z+C(y)*.52)};
+  function reel(i){const m=M.webs[i];pull={m,t:0,T:i?.62:.95,a:(i%2?-1:1)*(i?1.6:2.6)};for(const j of i===0?[0,1]:i===1?[2]:[])hops.push({m:M.sacks[j],t:-.12-j*.16})}
+  function give(){if(!ball.visible)return;fly={t:0,x:ball.position.x,y:ball.position.y,z:ball.position.z}}
+  /* the silk is hers. later: a moment afterwards it's said where to take it */
+  function got(){fly=null;ball.visible=false;if(state()===2){set(3);note=5;left=false;call_();say('The Spider gives you a ball of silk.',3);const p=P.position;art.spark(p.x,p.y+.9,p.z,0xd9c8ff,9,2.2,.06)}}
+  /* she's gone, or it is: everything is the way it would have been in the end */
+  function finish(){who=null;watch=0;pull=null;hops.length=0;fly=null;if(ball)ball.visible=strand.visible=false;if(state()===2){set(3);note=5;left=true;call_()}}
+  /* the seamstress goes to where you'll find her */
+  const call_=()=>{for(const p of TOWN.folk)if(LINES.waits(p))p.t=0};
+  function step(dt){
+    if(who&&(!who.chore||who.dead||!who.mind))finish();
+    if(note>0&&!room&&!trip&&!me.down&&!unrest()&&(note-=dt)<=0){note=0;if(state()===3){say(left?'The Spider left you a ball of silk. The seamstress should see it.':'The seamstress should see this silk.',4.5);left=false;TRAIL.set(-.6,-10,'the seamstress')}}
+    if(!M)return;const p=P.position,near=!room&&Math.hypot(p.x-YARD.x,p.z-YARD.z)<46;M.g.visible=near;
+    /* the first time she comes into the yard she stops, and the camera shows what has happened to the mill */
+    if(!seen&&state()<2&&near&&!unrest()&&!target&&!emb&&!dg&&!me.down&&!trip&&Math.hypot(p.x-LAIR.x,p.z-LAIR.z)<12.5){seen=true;look={t:0,hold:true};say('Webs everywhere. No wonder it stopped.',3.4)}
+    if(look&&((look.t+=dt)>3||unrest()||me.down||trip||room))look=null;
+    /* the camera: while the Spider cleans up it goes over there, too, unless she walks around, then she stays in the picture. And it comes back together with the Spider */
+    const at=watch===2&&who?who.g.position:null,x=at?(at.x-p.x)*.6:SHOW.x-p.x,z=at?(at.z-p.z)*.6:SHOW.z-p.z,l=Math.hypot(x,z)||1,k=room||target||unrest()?0:look||who&&watch&&l<17?1:0;s.k+=(k-s.k)*(1-Math.exp(-2.6*dt));if(s.k<.002)s.k=0;reach+=((look||who&&Math.hypot(vel.x,vel.z)<.5?18:3.6)-reach)*(1-Math.exp(-3*dt));const w=Math.min(1,reach/l)*s.k;s.x=x*w;s.z=z*w;
+    /* she watches it */
+    {const o=look?hub:who&&watch&&!emb&&!dg&&Math.hypot(vel.x,vel.z)<.3?who.g.position:null;if(o)yaw=turn(yaw,Math.atan2(o.x-p.x,o.z-p.z),1-Math.exp(-5*dt))}
+    if(!near){if(who)finish();ball.visible=strand.visible=false;return}
+    const done=state()>=2;if(!who||!done){M.webs.forEach(m=>{m.visible=!done;m.scale.setScalar(1);m.rotation.z=0;m.position.set(...m.userData.at)});M.sacks.forEach(m=>{m.visible=done;m.position.set(...m.userData.to)})}
+    /* the wheel gets going slowly, with the water */
+    v+=((done&&!M.webs[0].visible?.46:0)-v)*(1-Math.exp(-.65*dt));M.wheel.rotation.z=(M.wheel.rotation.z+v*dt)%6.2832;
+    /* a web comes off and flies into its hands, and the ball gets bigger */
+    if(who&&size>0){hands(who);if(!fly){ball.visible=true;ball.position.copy(V);ball.rotation.y+=dt*(pull?7:.8);const c=ball.scale.x;ball.scale.setScalar(c+(size-c)*(1-Math.exp(-8*dt)))}}
+    strand.visible=false;
+    if(pull){const q=pull,m=q.m,A=m.userData.at;q.t+=dt;const u=Math.min(1,q.t/q.T),e=u*u*(1.6-.6*u);Q.copy(V);M.g.worldToLocal(Q);m.position.set(lerp(A[0],Q.x,e),lerp(A[1],Q.y,e)+S(e*Math.PI)*.5,lerp(A[2],Q.z,e));m.scale.setScalar(1-.95*e);m.rotation.z=q.a*e*e;
+      const o=m.position.clone();M.g.localToWorld(o);strand.visible=true;strand.position.copy(V);strand.lookAt(o);strand.scale.set(1,1,Math.max(.01,V.distanceTo(o)));
+      if(dice()<34*dt)art.spark(o.x+(dice()-.5)*m.scale.x*2.4,o.y+(dice()-.5)*m.scale.x*2.4,o.z,0xe6dcff,1,.7,.05);
+      if(u>=1){m.visible=false;pull=null;size+=.44;who.sq=.7;art.spark(V.x,V.y,V.z,0xe6dcff,6,2,.055)}}
+    /* the sacks hop down next to the door */
+    for(let i=hops.length;i--;){const h=hops[i],a=h.m.userData.from,b=h.m.userData.to;h.t+=dt;if(h.t<0)continue;const u=Math.min(1,h.t/.62);h.m.visible=true;h.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u)+S(u*Math.PI)*1.0,lerp(a[2],b[2],u));if(u>=1){hops.splice(i,1);const o=h.m.position.clone();M.g.localToWorld(o);for(let j=0;j<4;j++)puff(o.x,o.z,S(j*1.6)*1.1,C(j*1.6)*1.1)}}
+    if(fly){fly.t+=dt;const u=Math.min(1,fly.t/.6),h=P.position;ball.visible=true;ball.position.set(lerp(fly.x,h.x,u),lerp(fly.y,h.y+.75,u)+S(u*Math.PI)*.6,lerp(fly.z,h.z,u));ball.scale.setScalar(1.5*(1-.55*u*u));ball.rotation.y+=dt*9;if(u>=1)got()}}
+  /* for testing: all over again */
+  function again(){finish();note=0;left=seen=false;look=null;sv.mill=0;sv.scarf=null;hero.wear(null);if(berserk.spider){berserk.spider.g.fear=null;berserk.spider=null}quiet.spider=0;keep()}
+  /* it's busy with its webs, so you get to see them before it sees you */
+  const wakes=d=>state()<2&&d.kind==='spider'&&d.mind.h.g===home?look?0:6.4:GOES;
+  /* does the thumb end the look at the mill. One that was already down doesn't */
+  const enough=v=>{if(!(v>0)){look.hold=false;return false}return!look.hold};
+  return{s,state,set,den,wakes,enough,skip(){look=null},get looks(){return!!look},build,step,mine,calmed,reel,give,finish,again,hub,CORNER,start(){size=.5;ball.scale.setScalar(.05)},show(v){watch=v},stop(d){if(d===who){who=null;d.chore=0;if(state()===2)finish()}size=watch=0},busy:()=>!!pull||hops.length>0,get flying(){return!!fly},get wheel(){return M&&M.wheel}}})();
 
 const WILD=(()=>{
   const rnd=(a,b)=>a+dice()*(b-a),any=l=>l[Math.floor(dice()*l.length)],wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},lim=(v,a,b)=>v<a?a:v>b?b:v,SN=Math.sin,CS=Math.cos,AB=Math.abs;
@@ -3787,7 +3903,7 @@ const WILD=(()=>{
   /* ================= every step ================= */
   function glance(d){const m=d.mind,r=dice(),l=others(d);m.eyeT=rnd(.9,3.2);m.eye=r<.34?null:r<.6&&l.length?at(any(l)):r<.74&&gapTo(at(d),her())<11?her():fly(d,rnd(-1.1,1.1),5)}
   function live(d,dt){const m=d.mind;m.dt=dt;if(m.was){m.was=false;start(d,comeDown(d),1)}
-    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!d.caught&&!me.down&&!trip&&!room&&gapTo(at(d),her())<GOES&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
+    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!d.caught&&!me.down&&!trip&&!room&&gapTo(at(d),her())<MILL.wakes(d)&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
     m.meet-=dt;m.cur-=dt;if((m.eyeT-=dt)<0&&!d.fear)glance(d);if(target===d&&!m.busy&&m.deaf<1){m.eye=her();m.eyeT=.5}
     if(!d.fear)react(d);
     if(!m.play){m.wait-=dt;if(!m.run&&d.fear){m.run=fury(d,m,m.g);m.wait=0}else if(!m.run&&m.g.fear&&m.g.fear.h.d&&dice()<.45){pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=worry(d,m,m.g)}
@@ -3832,10 +3948,21 @@ const WILD=(()=>{
     let near=false;for(let t=0;t<3.4&&!me.down&&!trip&&!trouble(at(d),14);t+=m.dt){const q=gapTo(at(d),H);if(q>9)break;if(q<d.r+.95){near=true;break}send(d,H.x,H.z,m.N.walk*1.9,d.r+.7);yield 0}m.go=null;m.aim=way(at(d),H);
     /* the ones that are like that hug her right away. The others say it in their own way */
     if(near&&HUGGERS[d.kind]&&HUG.from(d)){while(HUG.with(d))yield 0}else yield*hold(d,K.thanks,1.9);
-    yield .3;yield*goBack(d)}
+    yield .3;if(MILL.mine(d))yield*tidy(d);yield*goBack(d)}
   const HUGGERS={fire:1,imp:1,hexer:1,brute:1};
   /* home, to its friends. They have been worried */
   function*goBack(d){const m=d.mind,g=m.g;pose(d,null);m.aim=null;if(gapTo(at(d),g)>g.R*.6)yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),m.N.walk*1.5,1,24);const o=others(d).filter(e=>!e.mind.busy&&!e.fear).sort((a,b)=>gapTo(at(a),at(d))-gapTo(at(b),at(d)))[0];if(!o)return;if(gapTo(at(o),at(d))>2.4)yield*go(d,at(o).x,at(o).z,m.N.walk*1.5,o.r+d.r+.5,8);m.aim=way(at(d),at(o));peek(d,at(o),2);peek(o,at(d),2);mark(o,'heart');yield .7;mark(d,'heart');yield .8}
+  /* the mill's Spider sees what it has done. In it all comes, web by web, until it's a ball of silk. The sacks go next to the door, the wheel turns again, and the silk is for her */
+  function*tidy(d){const m=d.mind,p=at(d),H=her(),K=POSE.spider,hub=MILL.hub,Q=MILL.CORNER;
+    peek(d,{x:hub.x,z:hub.z,tip:-.2},20);pose(d,null,.2);yield*face_(d,way(p,hub),.7);mark(d,'!');yield .55;MILL.show(1);
+    const off=()=>!MILL.mine(d);if(off())return;
+    if(gapTo(p,Q)>.5)yield*go(d,Q.x,Q.z,gapTo(p,Q)>4?m.N.run*1.2:2.9,.4,8);
+    yield*face_(d,way(p,hub),.6);if(off())return;MILL.start();
+    for(const i of[1,2,0]){m.aim=way(p,i===2?{x:p.x+RT.x*2+F.x*1.5,z:p.z+RT.z*2+F.z*1.5}:hub);pose(d,K.mend,.16);yield .2;if(off())return;MILL.reel(i);while(MILL.busy()&&!off())yield 0;yield .1}
+    /* and there it goes */
+    m.aim=way(p,hub);pose(d,K.show,.3);yield 1.7;MILL.show(2);peek(d,H,20);
+    for(let t=0;t<7&&!off();t+=m.dt){const q=gapTo(p,H);m.aim=way(p,H);if(q<d.r+1.15||q>16||me.down||trip||room)break;send(d,H.x,H.z,q>3?m.N.run*1.15:m.N.walk*2.2,d.r+.95);yield 0}
+    m.go=null;m.aim=way(p,H);if(off()){pose(d,null);return}yield .55;mark(d,'heart');MILL.give();for(let t=0;t<1.5&&MILL.flying;t+=m.dt)yield 0;pose(d,null,.3);MILL.stop(d);yield .5}
   /* the circle is closed and the smoke is off */
   function*vow(d){const m=d.mind,H=her(),p=at(d);peek(d,H,30);m.aim=way(p,H);yield*hold(d,POSE[d.kind].shake||shudder,.5,.1);pose(d,null,.25);mark(d,'heart');
     /* she may still be in the middle of a roll or a spell */
@@ -3845,7 +3972,7 @@ const WILD=(()=>{
     /* a step back, facing her */
     pose(d,null,.25);yield .1;const w=way(H,p),b=[0,.45,-.45,.9,-.9,1.4,-1.4].map(o=>w+o).find(b=>free(p.x+SN(b)*.5,p.z+CS(b)*.5,d.r)&&free(p.x+SN(b),p.z+CS(b),d.r));
     if(b!==undefined)for(let t=0;t<.55;t+=m.dt){const v=SN(Math.min(1,t/.55)*Math.PI)*2.7;m.slip=[SN(b)*v,CS(b)*v];m.aim=way(p,H);yield 0}
-    m.slip=null;m.aim=way(p,H);yield .3;
+    m.slip=null;m.aim=way(p,H);yield .3;if(MILL.mine(d))yield*tidy(d);
     pose(d,POSE[d.kind].thanks,.3);d.bye=.8;yield 9}
   function vow_(d){const h=d.mind.h;h.friend=true;if(berserk[d.kind]&&berserk[d.kind].h===h)eased(d.kind);d.mind.was=false;start(d,vow(d),4)}
   function freed_(d){const h=d.mind.h;h.friend=true;if(berserk[d.kind]&&berserk[d.kind].h===h)eased(d.kind);d.mind.was=false;start(d,thanks(d),3)}
@@ -4086,12 +4213,12 @@ const TOWN=(()=>{
     /* they cut a corner when it only takes them back the way they came */
     while(q.length>1&&sight(p.x,p.z,q[1].x,q[1].z,.32))q.shift();p.path=q;p.k=0;p.n=n;p.stuck=0;p.since=0}
   /* mostly somewhere close by */
-  function next_(p){const l=p.day.map((s,i)=>i===p.n?0:1/(6+Math.hypot(s.x-p.x,s.z-p.z)));let u=die()*l.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((u-=l[i])<0)return i;return(p.n+1)%l.length}
+  function next_(p){const stay=LINES.waits(p);if(stay&&stay.length<2)return stay[0];const l=p.day.map((s,i)=>i===p.n||stay&&!stay.includes(i)?0:1/(6+Math.hypot(s.x-p.x,s.z-p.z)));let u=die()*l.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((u-=l[i])<0)return i;return(p.n+1)%l.length}
   const others=(p,f)=>{for(const o of folk)if(o!==p)f(o)};
 
   /* ---- what scares them: the devil that goes along with her, and any that has gone berserk ---- */
   function threat(p){let b=null,bd=1e9;const see=(d,mad)=>{const x=d.g.position.x-p.x,z=d.g.position.z-p.z,q=Math.hypot(x,z),own=d.kind===p.w.fear,big=(BESIDE.WIDE[d.kind]||.6)-.5,r=mad?8:big+(own?lerp(5.0,2.2,p.used):lerp(2.3,1.1,p.used));if(q-r<bd){bd=q-r;b={x,z,q,own,mad,r}}};
-    if(pet&&pet.g.visible&&pet.mode==='follow')see(pet,false);for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
+    if(pet&&pet.g.visible&&pet.mode==='follow'&&!p.talk&&!LINES.brave(p))see(pet,false);for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
   /* the best way to get away from it */
   function away(p,d){const a=Math.atan2(-d.x,-d.z);let best=null,bl=0;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){let l=0;while(l<2.4&&free(p.x+S(a+o)*(l+.4),p.z+C(a+o)*(l+.4),.3))l+=.4;const v=l*(1-A(o)*.2);if(v>bl){bl=v;best=a+o}}return bl>.5?best:null}
 
@@ -4120,6 +4247,7 @@ const TOWN=(()=>{
       /* from their own fear they run. From the others they back off, with their eyes on it */
       turnTo(p,r.own&&want?go:face,8,dt);p.look+=(lim(wrap(face-p.yaw),-1.1,1.1)*(r.own&&want?.9:1)-p.look)*(1-Math.exp(-9*dt))}
     else if(p.run){/* gone. A moment to catch their breath, then back to what they were doing */p.scare=Math.max(0,p.scare-dt*.8);p.run.t=Math.min(0,p.run.t)-dt;p.look*=Math.exp(-3*dt);if(p.scare<=0){p.run=null;const k=nearest(p);if(k)setOff(p,p.n,k);else p.path=[{x:p.day[p.n].x,z:p.day[p.n].z,end:true}],p.k=0}}
+    else if(p.talk){const a=toHer+lim(wrap(YAW-toHer),-.80,.80);turnTo(p,a,7,dt);p.look+=(lim(wrap(toHer-p.yaw),-.5,.5)*.6-p.look)*(1-Math.exp(-6*dt))}
     else if(p.path){const e=p.path[p.k],x=e.x-p.x,z=e.z-p.z,l=Math.hypot(x,z);go=Math.atan2(x,z);want=p.w.walk;
       if(e.end){if(l<.5)want*=.35+l;if(l<.09||p.since>120){p.path=null;const s=p.day[p.n];p.t=rnd(s.t0,s.t1);p.act=s.act;p.since=0;want=0}}
       else if(l<.55)p.k++;
@@ -4138,12 +4266,12 @@ const TOWN=(()=>{
       const bx=s.x-p.x,bz=s.z-p.z,bl=Math.hypot(bx,bz);if(bl>(p.v>.05?.05:.18)&&!p.dodge&&p.start<=0&&q>1.05){go=Math.atan2(bx,bz);want=Math.min(p.w.walk*.7,bl*2.4)}
       /* they were taught manners: nobody walks off while she stands in front of them */
       if(!(close&&p.t<1.5&&p.since<60))p.t-=dt;
-      if(p.t<=0)setOff(p,next_(p))}
+      if(p.t<=0){const n=next_(p);if(n===p.n)p.t=9;else setOff(p,n)}}
     /* a hello, once in a while. The priest doesn't wave */
     if(!d&&q<2.5&&p.hi<=0&&hv<3.4&&!p.run&&!me.down){p.hi=rnd(24,36);p.wave=p.kind==='priest'?0:1.5}
     p.v+=(want-p.v)*(1-Math.exp(-8*dt));if(p.v>.02&&go!==null)move(p,go,p.v,dt);
     /* somebody comes through: they step aside in time */
-    const k=aside(p),sx=k?k[0]:0,sz=k?k[1]:0;if(k&&hv>4.4&&!p.run)p.start=.5;
+    const k=p.talk?null:aside(p),sx=k?k[0]:0,sz=k?k[1]:0;if(k&&hv>4.4&&!p.run)p.start=.5;
     p.start=Math.max(0,p.start-dt);const e=1-Math.exp(-16*dt);p.sx+=(sx-p.sx)*e;p.sz+=(sz-p.sz)*e;p.sv=Math.hypot(p.sx,p.sz);
     if(p.sv>.02){T.x=p.x+p.sx*dt;T.z=p.z+p.sz*dt;solid(T,.26);p.x=T.x;p.z=T.z}
     else if(q<.7&&q>.001&&!p.run){const k=Math.min(.7-q,1.6*dt);T.x=p.x-hx/q*k;T.z=p.z-hz/q*k;solid(T,.24);p.x=T.x;p.z=T.z}
@@ -4171,13 +4299,15 @@ const TOWN=(()=>{
     pray(t,o){const u=t%8.6,k=beat(u,6.2,7.7);o.hx=.30*(1-k)-.42*k;o.hy=.35*k*S(t*2.1);if(k>.4)o.mood='scared';else if(u<5.8)o.mood='blink'},
     preach(t,o){o.hy=.6*S(t*.8);o.hx=-.06+.09*A(S(t*2.6));o.y=.02*A(S(t*2.6));o.ux=.07*S(t*1.3);if(t%9>7.6){o.hx=-.4;o.mood='scared'}}};
   function pose(p,dt){const o=p.o,W={ux:0,hx:0,hy:0,rx:0,lx:0,lz:0,y:0,mood:'calm'},v=Math.max(p.v,p.sv),k=Math.min(v/p.w.walk,1.5),g=o.g,q=Math.hypot(P.position.x-p.x,P.position.z-p.z);
-    if(p.run){/* shaking all over */W.mood='scared';W.ux=-.10;W.y=p.v<.3?.012*A(S(now2*38)):0;W.rx=-.30*p.scare;W.lx=-.45*p.scare}
+    if(p.talk){const t=TALK.s,w=TALK.talks()?t.speaks:0;W.mood=TALK.talks()?t.mood:'calm';W.hx=(.02+.07*A(S(now2*4.6)))*w;W.hy=.10*S(now2*1.7)*w;W.rx=-.34*A(S(now2*1.9))*w;W.ux=t.mood==='scared'?-.05*w:.03*w}
+    else if(p.run){/* shaking all over */W.mood='scared';W.ux=-.10;W.y=p.v<.3?.012*A(S(now2*38)):0;W.rx=-.30*p.scare;W.lx=-.45*p.scare}
     else if(p.start>0){/* she nearly ran into them */W.mood='scared';W.ux=-.12;W.lx=o.arms[0]?-.7:0}
     else if(p.wave>0&&p.kind==='priest'){/* a slow nod is all he has for a witch */W.hx=.26*beat(1.5-p.wave,.1,.7)}
     else if(p.wave>0){W.mood='happy';const u=1.5-p.wave;W.lx=o.arms[0]?-2.3*beat(u,0,1.15):0;W.lz=o.arms[0]?-(.42+.32*S(u*13))*beat(u,.05,1.1):0;W.hx=-.06+.14*A(S(u*4.2));W.y=p.kind==='girl'||!o.arms[0]?.10*A(S(u*7)):0}
-    else if(!p.path&&p.v<.25){ACT[p.act](p.since,W);/* when she's right there they stop and look at her, and only now and then go on */if(q<2.5&&p.act!=='bake'){const c=.35;W.ux*=c;W.hy*=c*.4;W.hx*=c;W.rx*=c;if(W.mood==='blink')W.mood='calm'}}
+    else if(!p.path&&p.v<.25&&!p.talk){ACT[p.act](p.since,W);/* when she's right there they stop and look at her, and only now and then go on */if(q<2.5&&p.act!=='bake'){const c=.35;W.ux*=c;W.hy*=c*.4;W.hx*=c;W.rx*=c;if(W.mood==='blink')W.mood='calm'}}
     /* two of them side by side: they talk, one after the other */
     if(!p.run&&!p.path&&p.mate&&p.wave<=0&&p.v<.25&&q>2.5&&!/bake|dig|hang|pick/.test(p.act)){const T=3.2,n=Math.floor(now2/T),u=now2-n*T;W.hy*=.3;W.ux*=.4;if((n+(p.i<p.mate.i?1:0))%2){W.hx=.04+.10*A(S(u*4.5));W.rx=-.32*beat(u,.3,2.2);W.mood=u>2.2?'happy':'calm'}else{W.hx=.13*beat(u,1.2,1.6);W.rx=0;W.mood='calm'}}
+    if(LINES.brave(p)&&!p.talk&&!p.run){const l=Math.hypot(pet.g.position.x-p.x,pet.g.position.z-p.z);if(l<4.2){W.mood='scared';W.ux-=.07;W.y+=.008*A(S(now2*34));W.hy=0}}
     if(pet&&!p.run&&p.used>.05&&p.used<1&&W.mood==='happy'&&Math.hypot(pet.g.position.x-p.x,pet.g.position.z-p.z)<4)W.mood='calm';
     const e=1-Math.exp(-11*dt),a=p.a;for(const n of['ux','hx','hy','rx','lx','lz','y'])a[n]+=(W[n]-a[n])*(n==='y'?1-Math.exp(-30*dt):e);
     const[bob,sway,step]=p.w.gait;p.phase+=v*dt*step;const s=S(p.phase),c=C(p.phase),b=S(now2*2.1+p.i*1.7);
@@ -4192,11 +4322,97 @@ const TOWN=(()=>{
     g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
 
   return{folk,ACT,NODES,N,route,setOff,
-    step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+    step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say('She has something on her mind. Tap her to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* she goes outside */
-    arrive(){for(const p of folk)if(!p.o)body(p)},
+    arrive(){for(const p of folk){if(!p.o)body(p);const stay=LINES.waits(p);if(stay&&!stay.includes(p.n)&&!p.run){const n=stay[0],s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:rnd(s.t0,s.t1),since:0,stuck:0})}}},
     /* a tap on somebody: they say hello */
-    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run)return false;if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;b.hi=rnd(24,36);b.wave=1.5;return true}}})();
+    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run&&unrest())return false;if(b.run){if(pet&&pet.kind===b.w.fear&&!LINES.brave(b)){say(TALK.NAME[b.kind]+' is too scared of '+pet.k.n.replace(/^The /,'the ')+'. Send it home first.',4);return true}b.run=null;b.scare=0}if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;if(TALK.ask(b))return true;b.hi=rnd(24,36);b.wave=1.5;return true}}})();
+
+/* ================= what people say =================
+   Every talk is a list of lines: [what they say, how they look while they say it, what she can answer]. Short ones, they have to fit on a phone */
+const LINES=(()=>{
+  const SMALL={
+    baker:[[['Morning, herbalist! Mind the oven. I always do. From over here.','happy']],
+      [['That cream you made for my mustache works wonders.','happy'],['Well. For half of it.']]],
+    seamstress:[[['I left a button at the mill. Just one. To be polite.']],[['Careful with the pins, dear.','happy']],[['Is there something on my back?','scared'],['No? Good. Good.']]],
+    shepherd:[[['Is that a cloud?','scared'],['That is a cloud, isn’t it.','scared']],[['My sheep ran when the first bolt came down.'],['I was right behind them. In front of them, actually.']]],
+    farmer:[[['Fresh carrots! Don’t ask for the ones from the far field.','happy'],['Something with a lot of teeth lives there now.','scared']],[['See this apron? It used to be a whole apron.']]],
+    girl:[[['My lantern never goes out. I checked. All night.']],[['Something took my blanket.'],['I’m not even mad. I think it was cold.','happy']]],
+    digger:[[['Forty years I’ve been digging these, and not one of them is mine.'],['I’d like to keep it that way.','scared']],[['I always bring them flowers. You never know who’s looking.']]],
+    woodcutter:[[['Something lives in the berry woods. Huge. Hairy. Big beard.','scared'],['Why are you looking at me like that?']],[['People run when I come out of the trees. I don’t get it.']]],
+    innkeeper:[[['Sit down, love! This one’s on the house.','happy'],['Just don’t bring up the travelling show.','scared']],[['Why does everybody laugh when I say I’m scared of clowns?']]],
+    priest:[[['You must be the herbalist. People speak well of you.']],[['Do you feel it too?','scared'],['As if somebody was watching. All the time.','scared']],[['It’s their own fear that brings the devils.'],['They should fear God, and nothing else.']]]};
+  /* these come first, as long as they are true */
+  const NEWS={
+    baker:()=>mill()<3?[['Two more days of flour, and then no bread. No bread, no baker.'],['The seamstress went up to the mill, and now she won’t talk about it.']]:[['The mill is running! Fresh flour!','happy'],['The oven and I are still not speaking.']],
+    priest:()=>mill()<3?null:[['A devil sat on the mill, I hear. And then it was gone.'],['God looks after us.','happy'],['He does. Doesn’t He?','scared']]};
+  const said={},mill=()=>MILL.state(),withIt=()=>pet&&pet.kind==='spider'&&pet.g.visible&&dist2(pet.g.position,P.position)<9;
+  const YES='I’ll have a look',NO='Not today';
+  const show=()=>TRAIL.set(-43.6,80,'the mill');
+  function dress(){MILL.set(4);sv.scarf='silk';keep();hero.wear('silk');const p=P.position;for(const[c,n]of[[0xe6dcff,9],[0xffd98a,5]])art.spark(p.x,p.y+.95,p.z,c,n,1.9,.055)}
+  /* the seamstress and the mill, see MILL */
+  const QUEST={
+    0:()=>[['Oh, the herbalist! Good. You’re not afraid of spiders, are you?','scared'],['The mill has stopped. I went to get the flour sacks I mend, and there were webs all over it. Webs like bedsheets.'],['And something sat in the middle of them. It looked at me. With all of its eyes.','scared'],
+      ['The baker has flour for two more days. Could you go and see?',null,[[YES,()=>{MILL.set(1);show();return[['Thank you. It’s up the road, over the bridge.','happy'],['And if one of them sits on you when you come back, please don’t tell me.','scared']]}],[NO,()=>[['I understand. I wouldn’t go either.']]]]]],
+    1:()=>{show();return[['The mill is up the road, over the bridge. You can’t miss the webs.','scared']]},
+    3:()=>[['The wheel is turning, I can hear it from here! Are you all right?','happy'],...(withIt()?[['Is that it? Behind you?','scared'],['It’s looking at my buttons.','scared']]:[]),
+      ['Oh. This is silk. I’ve never seen any this fine. Who made it?',null,[[withIt()?'It did':'The one at the mill',()=>[...(withIt()?[]:[['The one with all the legs?','scared']]),['It sews better than I do.'],
+        ['Give me your scarf. This is much too good for a drawer.','happy',[['Here you are',()=>{dress();return[['There. It suits you.','happy'],...(withIt()?[['And you. Thank you. Please stay over there.','scared']]:[]),['Don’t tell the priest where I got it.']]}]]]]]]]]};
+  const fits={0:1,1:1,3:1},heard={};
+  function of(p){if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
+    /* news once, then something else */
+    const n=NEWS[p.kind],k=mill()<3?0:1,t=n&&heard[p.kind]!==k?n():null;if(t){heard[p.kind]=k;return t}
+    const l=SMALL[p.kind],i=said[p.kind]=(said[p.kind]===undefined?-1:said[p.kind])+1;return l[i%l.length]}
+  /* what the bubble over their head shows */
+  const about=p=>p.kind!=='seamstress'?null:mill()===0?'web':mill()===3?'silk':null;
+  /* she has something on her mind: she stays around the square, where you'll find her. Once you have the silk she waits in one place */
+  const waits=p=>p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
+  /* it took her a spider's silk to get used to spiders. A bit */
+  const brave=p=>p.kind==='seamstress'&&mill()>=3&&!!pet&&pet.kind==='spider';
+  return{of,about,waits,brave}})();
+/* ================= talking =================
+   Tap somebody. She walks up to them, they turn to each other, the camera comes closer, and they talk. Every tap goes on to the next line.
+   The seal ends it, and so does walking there before it has begun */
+const TALK=(()=>{
+  const S=Math.sin,C=Math.cos,wrap=a=>Math.atan2(S(a),C(a)),lim=(v,a,b)=>v<a?a:v>b?b:v;
+  const box=$('talk'),who=$('twho'),say_=$('tsay'),pick=$('tpick'),more=$('tmore');
+  /* k: how close the camera is. x, z: what it looks at */
+  const s={k:0,x:0,z:0,mood:'calm',speaks:0};let e=null;
+  const NAME={baker:'The baker',seamstress:'The seamstress',shepherd:'The shepherd',farmer:'The farmer',girl:'The little girl',digger:'The gravedigger',woodcutter:'The woodcutter',priest:'The priest',innkeeper:'The innkeeper'};
+  const free=(x,z,r)=>{const t={x,y:0,z};solid(t,r);return Math.hypot(t.x-x,t.z-z)<.04};
+  /* a straight way there */
+  const clear=(a,b,r,end=0)=>{const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.25);for(let i=1;i<=n;i++)if(l*(1-i/n)>=end&&!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r))return false;return true};
+  /* where she stands: beside them on the screen, so you can see both faces. Best is a place she can walk to right away */
+  function place(p){const h=P.position,side=(h.x-p.x)*RT.x+(h.z-p.z)*RT.z<0?-1:1;let spare=null;for(const[a,b]of[[side,-.16],[-side,-.16],[side,-.7],[-side,-.7],[side,.4],[-side,.4],[side*.3,-1],[-side*.3,-1]]){const l=1.34/Math.hypot(a,b),q={x:p.x+(RT.x*a+F.x*b)*l,z:p.z+(RT.z*a+F.z*b)*l};if(!free(q.x,q.z,.3)||!clear(q,p,.2,.5))continue;if(clear(h,q,.29))return q;spare=spare||q}return spare||{x:p.x+(h.x-p.x)*.45,z:p.z+(h.z-p.z)*.45}}
+  function ask(p){if(e||emb||me.down||trip||climb||dg||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
+  function open(){const l=LINES.of(e.p);e.ph='talk';e.t=0;vel.set(0,0,0);e.l=l;e.i=-1;who.textContent=NAME[e.p.kind];box.hidden=false;void box.offsetWidth;box.classList.remove('off');document.body.classList.add('talks');next()}
+  function line(q){const[t,mood,choices]=q;e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
+  /* the next line, or all of this one if it's still being said */
+  function next(){if(!e||e.ph!=='talk')return;if(e.i>=0&&e.n<e.text.length){e.n=e.text.length;write();return}if(e.i>=0&&e.pick)return;
+    if(++e.i>=e.l.length){stop();return}line(e.l[e.i])}
+  function write(){const n=Math.floor(e.n),[a,b]=say_.children;if(a.textContent.length===n)return;a.textContent=e.text.slice(0,n);b.textContent=e.text.slice(n);
+    if(n>=e.text.length){if(e.pick)for(const[t,f]of e.pick){const o=document.createElement('button');o.className='call';o.textContent=t;o.addEventListener('click',v=>{v.stopPropagation();const l=f();e.pick=null;if(l){e.l=l;e.i=-1;next()}else stop()});pick.append(o)}else more.removeAttribute('hidden')}}
+  function stop(){if(!e)return;const p=e.p,was=e.ph;e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
+  const rnd_=(a,b)=>a+dice()*(b-a);
+  /* does the thumb end it now. Once they talk, the controls are gone anyway */
+  const enough=v=>{if(e.ph==='talk')return false;if(!(v>0)){e.hold=false;return false}return!e.hold};
+  function steer(){const p=P.position,x=e.q.x-p.x,z=e.q.z-p.z,l=Math.hypot(x,z)||1;if(e.ph!=='go'||l<.09)return[0,0,0,'idle'];return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,Math.min(T.walk,.5+l*2.2),'walk']}
+  /* face each other, but turned a little to the camera */
+  const face=(x,z)=>{const a=Math.atan2(x,z);return a+lim(wrap(YAW-a),-.88,.88)};
+  function step(dt){const on=!!e&&e.ph==='talk';s.k+=((on?1:0)-s.k)*(1-Math.exp(-(on?4.2:5.5)*dt));if(!on&&s.k<.002)s.k=0;if(!e)return;const p=e.p,h=P.position,x=p.x-h.x,z=p.z-h.z,l=Math.hypot(x,z);e.t+=dt;
+    s.x=(h.x+p.x)/2;s.z=(h.z+p.z)/2;if(p.run||demons.some(d=>d.mad&&!d.dead&&!d.stun)){stop();return}
+    if(e.ph==='go'){const q=Math.hypot(e.q.x-h.x,e.q.z-h.z);if(q<e.best-.02){e.best=q;e.stuck=0}else e.stuck+=dt;if(q<.12||e.stuck>.45&&l<2.1)open();else if(e.stuck>.6||e.t>9){/* something is in between: they can talk across a fence, too */if(l<3.4)open();else{stop();say('Go a little closer to talk.')}}return}
+    yaw=turn(yaw,face(x,z),1-Math.exp(-9*dt));
+    const w=e.n<e.text.length;s.speaks+=((w?1:0)-s.speaks)*(1-Math.exp(-10*dt));if(w){const c=e.text[Math.floor(e.n)];e.n=Math.min(e.text.length,e.n+dt*(/[.!?…]/.test(c)?9:/,/.test(c)?16:46));write()}
+    const[u]=onScreen(p.x,p.o.tall*.6,p.z),r=box.getBoundingClientRect();if(r.width)box.style.setProperty('--at',lim((u-r.left)/r.width*100,14,86)+'%')}
+  box.addEventListener('click',next);box.querySelector('.seal').addEventListener('click',v=>{v.stopPropagation();stop()});
+  /* a small bubble over somebody who has something on their mind, with a picture of what it is about */
+  const PIC={
+    web(c){c.lineWidth=1.500;c.strokeStyle='#5d3a5c';for(let i=0;i<4;i++){const a=i*.785+.2;c.beginPath();c.moveTo(Math.cos(a)*10.5,Math.sin(a)*10.5);c.lineTo(-Math.cos(a)*10.5,-Math.sin(a)*10.5);c.stroke()}c.lineWidth=1.4;for(const r of[4.6,8.7]){c.beginPath();for(let i=0;i<=8;i++){const a=i*.785+.2,b=a-.39;if(i)c.quadraticCurveTo(Math.cos(b)*r*.74,Math.sin(b)*r*.74,Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}},
+    silk(c){c.translate(-1.5,-.5);c.fillStyle='#cbbaf7';c.strokeStyle='#5d3a5c';c.lineWidth=1.9;c.beginPath();c.moveTo(6,6);c.quadraticCurveTo(10,9.5,13,5.500);c.stroke();c.beginPath();c.arc(0,0,8.6,0,6.3);c.fill();c.save();c.clip();c.lineWidth=1.5;for(const[x,y,r]of[[-9,-7,9],[-9,-7,12.5],[-9,-7,16],[11,-5,8],[11,-5,11.5]]){c.beginPath();c.arc(x,y,r,0,6.3);c.stroke()}c.restore();c.beginPath();c.arc(0,0,8.6,0,6.3);c.stroke()}};
+  function draw(dt){if(s.k>.4)return;for(const p of TOWN.folk){const k=LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
+    ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-s.k*2.5;ctx.lineJoin='round';const g=()=>{ctx.beginPath();ctx.ellipse(0,-4,18,15.500,0,0,6.3);ctx.moveTo(6,8.500);ctx.lineTo(-1.500,18);ctx.lineTo(-5,9);ctx.closePath()};g();ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();g();ctx.fillStyle='#fff4d8';ctx.fill();ctx.translate(0,-4);PIC[k](ctx);ctx.restore()}}
+  return{s,NAME,ask,stop,enough,steer,step,next,draw,on:()=>!!e,talks:()=>!!e&&e.ph==='talk',with:p=>!!e&&e.p===p,get partner(){return e&&e.p}}})();
 
 /* right-hand gestures: tap a devil to lock on, swipe to cast */
 const V=new THREE.Vector3();
@@ -4205,7 +4421,7 @@ const wheel=()=>{const s=getComputedStyle($('safe'));return[cw-(parseFloat(s.pad
 let wh=[0,0];const placeWheel=()=>{wh=wheel()};placeWheel();addEventListener('resize',placeWheel);
 const inWheel=(x,y)=>Math.hypot(x-wh[0],y-wh[1])<74;
 const gest=new Map();
-gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:when(e),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
+gEl.addEventListener('pointerdown',e=>{if(TALK.talks()){TALK.next();return}if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:when(e),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.rite){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);return}
   g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
@@ -4237,7 +4453,7 @@ function drawCombat(dt){
   for(const d of demons){if(d.dead||d.stun||(!d.mad&&d!==target))continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h+.35,p.z),w=d.kind==='boss'?78:52;
     gauge(x,y,w,Math.max(0,d.hp/d.max),d.rage?d===target?'#ff7d9a':'#d85a7c':d===target?'#b99bff':'#8d6bd0');if(!d.rage&&d.fear&&!d.caught&&T.rage>0){ctx.fillStyle=INK;ctx.fillRect(x-w/2+w*T.rage-1,y-3,2,6)}if(d===target)words(d.k.n,x,y-18,'700 19px '+TITLE,'#fff1d9')}
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,(1-f.t/.9)*1.6);words(f.txt,x,y-f.t*34,'600 18px Fredoka,sans-serif',f.c)}
-  ctx.globalAlpha=1;WILD.draw(dt);
+  ctx.globalAlpha=1;WILD.draw(dt);TALK.draw(dt);
   const[wx,wy]=wh;
   /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
   const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172);
@@ -4342,7 +4558,8 @@ const BESIDE=(()=>{
 
   /* ---- outside ---- */
   /* how well a spot suits it. a: which way from her, l: how far, back: the way behind her. Less is better */
-  function rate(o,h,a,l,back){const p=o.g.position,f=A(wrap(a-back)),v=hides(o,S(a)*l,C(a)*l);
+  const chat=(o,h,x,z,p)=>{const u=h.x+x-p.x,w=h.z+z-p.z,v=hides(o,u,w),m=hides(o,x,z),up=x*F.x+z*F.z,q=o.g.position;return 5*Math.max(0,v)+4*Math.max(0,m)-.5*Math.min(0,v)-.5*Math.min(0,m)+Math.max(0,.4-up)*1.1+Math.max(0,WIDE[o.kind]+1.1-Math.hypot(u,w))*3+.12*Math.hypot(h.x+x-q.x,h.z+z-q.z)};
+  function rate(o,h,a,l,back){if(TALK.partner)return chat(o,h,S(a)*l,C(a)*l,TALK.partner);const p=o.g.position,f=A(wrap(a-back)),v=hides(o,S(a)*l,C(a)*l);
     /* beside her and a little behind is best. Ahead of her it would be in the way */
     return(f>1.7?.55+(f-1.7)*1.6:A(f-1.05)*.8)+(v>0?2.6*v:-1.1*v)+.22*Math.hypot(h.x+S(a)*l-p.x,h.z+C(a)*l-p.z)}
   /* is she standing in the way, it walks around her: a point beside her, seen from her. false: there is no way past her, it's too narrow */
@@ -4363,6 +4580,7 @@ const BESIDE=(()=>{
   function outside(o,dt,gap,go,walks){const p=o.g.position,h=P.position,b=o.by,mx=walks?b.vx/go:0,mz=walks?b.vz/go:0;
     if(target)b.dir=yaw;else if(walks)b.dir=Math.atan2(mx,mz);
     if(walks||gap<o.k.r*.8+.24||gap>b.L+(target?.5:1.1)||hides(o,p.x-h.x,p.z-h.z)>.45)b.rest=false;
+    if(!b.chat!==!TALK.partner){b.chat=!!TALK.partner;b.rest=false;b.L=0}
     if(!b.rest&&(b.t-=dt)<=0){b.t=.12;pick(o,h,b.dir+Math.PI);b.side=round(o,h,h.x+S(b.A)*b.L,h.z+C(b.A)*b.L)}
     b.a+=lim(wrap(b.A-b.a),-3.6*dt,3.6*dt);b.l+=(b.L-b.l)*(1-Math.exp(-6*dt));
     let ux=h.x+S(b.a)*b.l-p.x,uz=h.z+C(b.a)*b.l-p.z,k=3.4;const q=Math.hypot(ux,uz);
@@ -4531,7 +4749,7 @@ function stunStep(d,dt){
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
   if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)}}
 /* ================= her things: the grimoire, the map and the jar of wisps ================= */
-const book=$('book'),chart=$('chart'),busy=()=>!panel.hidden||!book.hidden||!chart.hidden;
+const book=$('book'),chart=$('chart'),busy=()=>!panel.hidden||!book.hidden||!chart.hidden||TALK.talks();
 /* each devil's face, for the companion's bar and the tabs of the grimoire */
 const FACE={imp:'<path fill="#c72d63" d="M13.300 10.800 9.200 3.900 5.300.7 2 2.300 4.400 5.200 5.500 10.200 8.200 13.600ZM18.700 10.800l4.100-6.900L26.700.7 30 2.300 27.600 5.200l-1.100 5L23.800 13.600Z"/><path fill="#ea4b83" d="M11.900 10.900 8.400 5.200 6.200 6.300 7 10.300 9 12.600ZM20.100 10.900l3.500-5.700 2.200 1.100-.8 4L23 12.600Z"/><path fill="#2c1220" d="M7.900 2.800 5.300.7 2 2.300 4 4.700ZM24.100 2.800 26.700.7 30 2.300 28 4.700Z"/><path fill="#691031" d="M6 14.500C5.200 18.600 4.300 22 2.200 25.700l3.400-1.500-.3 3.300 3.200-2.800V14ZM26 14.500c.8 4.100 1.700 7.500 3.800 11.200l-3.400-1.500.3 3.300-3.200-2.800V14Z"/><path fill="#3d1d2f" d="M7.200 13h17.600c1.300 4 1.500 8 .3 11.700-1 3.100-3 5.300-5.100 6-2.600.5-5.400.5-8 0-2.100-.7-4.100-2.900-5.100-6C5.700 21 5.900 17 7.200 13Z"/><g fill="#fff3d6"><ellipse cx="7.900" cy="16.600" rx="1.500" ry="1.500"/><ellipse cx="24.100" cy="16.600" rx="1.500" ry="1.500"/></g><g fill="#f0962c"><circle cx="7.900" cy="16.800" r=".95"/><circle cx="24.100" cy="16.800" r=".95"/></g><g fill="#160910"><ellipse cx="7.900" cy="16.800" rx=".36" ry=".7"/><ellipse cx="24.100" cy="16.800" rx=".36" ry=".7"/></g><path fill="#d93a72" d="M16 9.300C10.300 9.300 6.600 11 5.500 14.900L5 18.300 8.400 15.200l2.500 1.500 2.500-1.900L16 16.700l2.600-1.900 2.500 1.900 2.500-1.500L27 18.300l-.5-3.400C25.400 11 21.700 9.300 16 9.300Z"/><path fill="#f0608f" d="M16 9.300c-4.300 0-7.400 1-9.200 3.100 2.800-1.100 5.900-1.600 9.200-1.600s6.400.5 9.200 1.600C23.400 10.300 20.300 9.300 16 9.300Z"/><g fill="#fff3d6"><ellipse cx="11.600" cy="20.500" rx="3.150" ry="3"/><ellipse cx="20.400" cy="20.500" rx="3.150" ry="3"/></g><g fill="#e4532b"><ellipse cx="11.800" cy="20.500" rx="2.050" ry="2.600"/><ellipse cx="20.200" cy="20.500" rx="2.050" ry="2.600"/></g><g fill="#f59a34"><ellipse cx="11.800" cy="21.500" rx="1.800" ry="1.550"/><ellipse cx="20.200" cy="21.500" rx="1.800" ry="1.550"/></g><g fill="#ffd047"><ellipse cx="11.800" cy="22.100" rx="1.350" ry=".9"/><ellipse cx="20.200" cy="22.100" rx="1.350" ry=".9"/></g><g fill="#160910"><ellipse cx="11.800" cy="20.500" rx=".85" ry="1.450"/><ellipse cx="20.200" cy="20.500" rx=".85" ry="1.450"/></g><g fill="#fff"><circle cx="11" cy="19.500" r=".62"/><circle cx="19.400" cy="19.500" r=".62"/></g><path fill="none" stroke="#160910" stroke-width="1.150" stroke-linecap="round" d="M8.200 18.100c2.100-1 4.500-1.100 6.700-.3M23.800 18.100c-2.100-1-4.500-1.100-6.700-.3"/><path fill="#ff8fb0" d="M13.500 25.200h5c.1 1.700-.6 3.700-2.500 4.300-1.900-.6-2.600-2.600-2.500-4.300Z"/><path fill="#fff6e4" d="M6.600 24.700l1.200 2.200 1-2.100ZM8.900 24.800l1.700 4.500 1.500-4.400ZM12.400 24.900l1.100 2.300 1.100-2.200ZM14.900 25l1.100 1.700 1.100-1.700ZM17.400 25l1.100 2.200 1.100-2.300ZM19.900 24.900l1.500 4.400 1.700-4.500ZM23.200 24.800l1 2.100 1.200-2.200Z"/>',
 brute:'<g fill="#a8492c"><circle cx="6.300" cy="8" r="4.200"/><circle cx="25.700" cy="8" r="4.200"/></g><g fill="#7c2f3a"><circle cx="6.300" cy="8" r="2.200"/><circle cx="25.700" cy="8" r="2.200"/></g><path fill="#b4522f" d="M16 4.300C8.900 4.300 4.500 8.600 4.100 14.400L.6 17.800l3.900 1.500c.2 4.500 1.300 7.500 3.300 10.700h16.400c2-3.200 3.100-6.200 3.300-10.700l3.900-1.500-3.500-3.400C27.500 8.600 23.100 4.300 16 4.300Z"/><path fill="#cd7440" d="M16 4.300c-5 0-8.700 2.100-10.500 5.500C9 8 12.300 7.200 16 7.200s7 .8 10.500 2.600C24.700 6.400 21 4.300 16 4.300Z"/><path fill="#f8e4bf" d="M10.200 8.200 11.800 2l2.200 5.600ZM21.800 8.200 20.200 2 18 7.600Z"/><path fill="#2d191e" d="M5.800 21.200 8.500 15.800l2.900 2.500 2.300-3.100 2.300 2.700 2.300-2.700 2.300 3.100 2.900-2.500 2.700 5.400c0 5.600-4.300 9-10.200 9s-10.200-3.400-10.200-9Z"/><ellipse cx="16" cy="26.600" rx="4.300" ry="3.200" fill="#c08a66"/><path fill="#150a0f" d="M13.900 23.900c.8-1.100 3.400-1.100 4.200 0 .1 1-1.200 1.900-2.100 1.900s-2.200-.9-2.100-1.900Z"/><path fill="none" stroke="#150a0f" stroke-width=".95" stroke-linecap="round" d="M13.500 28.600c1.500-1.100 3.500-1.100 5 0"/><path fill="#f8e4bf" d="m14.200 28.300.6-1.500.6 1.300ZM17.800 28.300l-.6-1.500-.6 1.300Z"/><path fill="#fff4dc" d="M7.200 20.900 13.400 22.100c-.2 2-1.400 3-3 3s-3.200-1.600-3.200-4.200ZM24.800 20.900 18.600 22.100c.2 2 1.400 3 3 3s3.200-1.600 3.200-4.200Z"/><path fill="#f0a930" d="M8.900 21.200l3.600.7c-.1 1.900-.8 2.900-1.900 2.900s-1.800-1.500-1.700-3.600ZM23.100 21.200l-3.600.7c.1 1.900.8 2.900 1.900 2.900s1.800-1.500 1.700-3.600Z"/><g fill="#150a0f"><ellipse cx="10.700" cy="22.800" rx=".62" ry="1.300"/><ellipse cx="21.300" cy="22.800" rx=".62" ry="1.300"/></g><path fill="none" stroke="#150a0f" stroke-width="1.350" stroke-linecap="round" d="m6.900 20.600 6.800 1.400M25.100 20.600l-6.800 1.400"/>',
@@ -4853,9 +5071,9 @@ if(sv.active)summon(sv.active);paintBook();
 /* one of every kind is painted while the game loads, so the first meeting never stutters */
 for(const kind in NATURE)newBody({kind,pack:0,x:0,z:0})
 /* testing: jump straight to a place */
-const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
+const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
 $('go').innerHTML=JUMPS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
-$('go').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||me.down)return;const[,r,f]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(r===undefined)goHome();else goOut(RT.x*r+F.x*f,RT.z*r+F.z*f,Math.PI/4)})});
+$('go').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(first)first();if(r===undefined)goHome();else goOut(RT.x*r+F.x*f,RT.z*r+F.z*f,Math.PI/4)})});
 
 /* ---------- loop ---------- */
 /* if a phone can't keep up, draw at a lower resolution, one step at a time. If a step doesn't help, undo it and leave things alone */

@@ -24,7 +24,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, and at the end `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash, `page/talk.py` with talking to people, and at the end `page/mill.py` with the first quest.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -67,6 +67,26 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The devil at her side scares them, the one made of their own fear from further off (`threat`). They get used to it while it's around (`used`), and slowly forget again when it's gone.
 - Two who stand side by side talk to each other (`mate`).
 - Their bodies are made the first time she goes outside, while the screen is dark (`arrive`). They have their own dice, so a fight never depends on what goes on in the village.
+
+## Talking to people
+
+`page/wild/talk.js` has how it works, `page/wild/lines.js` what they say, `page/ui/talk.css` and `talk.html` the speech box.
+
+- A tap on somebody (`TALK.ask`): she walks to a spot next to them where you can see both faces (`place`), they turn to each other, the camera comes closer, and the box opens. If something is in between, like a fence, they talk across it. The thumb stops it before it has begun, the seal at any time, and so does a berserk devil.
+- A talk is a list of lines: what they say, how they look while they say it (`happy`, `scared`), and, if she can answer, the answers with what each one leads to. Keep them short, they have to fit on a small phone. `tests/talk_test.py` checks that.
+- `LINES.of` picks the talk: a quest first, then news (`NEWS`, each heard once), then small talk in turn (`SMALL`).
+- `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them.
+- The devil at her side stands further back while they talk (`chat` in `beside.js`). Somebody who is afraid of exactly that devil won't talk, and a message says why.
+
+## The first quest: the mill
+
+`page/wild/mill.js` has what happens there, `page/wild/web.js` the wheel, the webs, the sacks and the silk, `page/wild/scarf.js` the scarf in another color.
+
+- `sv.mill` is where it stands: 0 the seamstress hasn't asked yet, 1 she has, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
+- Below 2, the Spider that is berserk is always the one that lives near the mill, and it rages in front of the mill (`den`), whether she has been asked for help or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
+- Once it's calm again, after a slash or after the hug, it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel turns, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
+- `LINES.brave`: from then on the seamstress doesn't run from the Spider any more.
+- To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
 
 ## Berserk devils and hugs
 
@@ -113,6 +133,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
+- `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` plays the first quest from the first word to the scarf, and with `edge` at the end everything that can interrupt it
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone

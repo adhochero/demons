@@ -1,0 +1,4 @@
+  /* her scarf in another color. null: the one she came with. Its folds are painted on the sheet, in the strip that belongs to it */
+  {const A=body.geometry.attributes.tint,from=coat.g.length+cape.g.length,n=scarf.g.length,D=hex(C.scarfD),dark=Array.from({length:n},(_,i)=>Math.abs(A.getX(from+i)-D[0])+Math.abs(A.getY(from+i)-D[1])+Math.abs(A.getZ(from+i)-D[2])<.03),sheet=map.image.data,N=map.image.width,LOOK={silk:[0xc3b0f7,0x8a6fd0,0x6a4fae]};let worn=null;
+    w.wear=k=>{k=LOOK[k]?k:null;if(k===worn)return;worn=k;const[p,q,f]=(LOOK[k]||[C.scarf,C.scarfD,C.fold]).map(hex);for(let i=0;i<n;i++)A.setXYZ(from+i,...(dark[i]?q:p));A.needsUpdate=true;
+      for(let y=478;y<511;y++)for(let x=0;x<960;x++){const o=(y*N+x)*4,e=sheet[o+3];if(e)for(let j=0;j<3;j++)sheet[o+j]=f[j]*e}map.needsUpdate=true}}
