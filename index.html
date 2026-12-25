@@ -2901,6 +2901,8 @@ function sweep(h,front){const dx=P.position.x-h.x,dz=P.position.z-h.z;let f,q=0;
    Worn down to half, a berserk one goes wild. It shakes itself, smoke bursts out of it, and from then on it rests less, is a little quicker, likes to start
    another attack right away, and has one more trick (wild, in KINDS) */
 const haste=d=>T.tele*(d.rage?.88:1);
+/* how much it can take, with the slider in the Tune panel */
+const tough=d=>d.k.hp*T.ehp;
 /* how long a mark stays put before the hit. One that lies on her: enough to walk on and be out of it. One ahead of her: enough to see it and stop, so the quick ones never do that */
 const LOCK=(w,far)=>far?Math.min(.6,w*.8):Math.max(.38,Math.min(.5,w*.45)),SLOW=.6;
 /* how she walks, read a little late. Rolls don't count */
@@ -3771,7 +3773,7 @@ const WILD=(()=>{
     for(const o of others(d).filter(o=>!o.mad&&!o.fear&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,/* nobody touches the Bear's little one */mine=o.kind==='brute'&&d.kind==='imp',k=near&&n<GANG?mine?1:o.kind===d.kind&&help.length?help.shift():0:0;if(dice()<k){n++;start(o,charge(o,d),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
     for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
   function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
-  function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;d.hp=d.max=d.k.hp*T.ehp*.5;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false;d.hp=d.max=d.k.hp*T.ehp}}
+  function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;d.hp=d.max=tough(d)*.5;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false;d.hp=d.max=tough(d)}}
   const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare',boss:'stand'};
   function*bolt(d,from,l){const m=d.mind,N=m.N,f={x:from.x,z:from.z};mark(d,'!');peek(d,her(),2);yield rnd(.02,.22);yield*leap(d,at(d).x,at(d).z,.3,.24,{face:way(at(d),f)});const e=exit_(d,f,l);pose(d,d.kind==='imp'?POSE.imp.scoot:null);yield*go(d,e.x,e.z,N.run*1.15,.6,5);m.aim=way(at(d),f);
     for(let t=0;t<45;t+=.5){m.aim=way(at(d),her());peek(d,her(),2);const c=COWER[d.kind];pose(d,d.kind==='hexer'?POSE.hexer.off:own(d,c));if(gapTo(at(d),her())<3.4&&!m.leap){const q=exit_(d,her(),5);pose(d,null);yield*go(d,q.x,q.z,N.run,.6,3)}if(!trouble(at(d),30)&&t>1.5)break;yield .5}
@@ -3779,7 +3781,7 @@ const WILD=(()=>{
     /* and comes back to see what happened */
     pose(d,d.kind==='imp'?POSE.imp.nose:null);const q=gapTo(f,m.g)<m.g.R+4?f:m.g;yield*go(d,q.x+rnd(-1,1),q.z+rnd(-1,1),N.walk*1.1,.8,16);if(haunts.some(h=>h.g===m.g&&h.back>now2)){pose(d,null);for(let i=0;i<3;i++){peek(d,fly(d,rnd(-1.4,1.4),5),1.5);yield .7}mark(d,'?');yield 1.2;const s=own(d,SULK[d.kind]);yield*hold(d,s,1.6)}}
   /* she got away, or let it be: it looks after her, and trots home */
-  function calmed(d){if(!d.mind)return;d.mind.was=true;if(d.caught){d.caught=false;d.fear=0;d.hp=d.max=d.k.hp*T.ehp}}
+  function calmed(d){if(!d.mind)return;d.mind.was=true;if(d.caught){d.caught=false;d.fear=0;d.hp=d.max=tough(d)}}
   function*comeDown(d){const m=d.mind;if(d.fear){m.rest=2.5;yield .3;const q=m.g.fear||m.g;yield*go(d,q.x,q.z,m.N.run*.8,1,14);return}m.aim=way(at(d),her());peek(d,her(),3);yield .5;yield*hold(d,own(d,SULK[d.kind]),1.4);const q=gapTo(at(d),m.g);if(q>m.g.R)yield*go(d,m.g.x+rnd(-2,2),m.g.z+rnd(-2,2),m.N.walk*1.5,1,24)}
 
   /* ================= every step ================= */

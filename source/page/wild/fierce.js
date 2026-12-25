@@ -4,6 +4,8 @@
    Worn down to half, a berserk one goes wild. It shakes itself, smoke bursts out of it, and from then on it rests less, is a little quicker, likes to start
    another attack right away, and has one more trick (wild, in KINDS) */
 const haste=d=>T.tele*(d.rage?.88:1);
+/* how much it can take, with the slider in the Tune panel */
+const tough=d=>d.k.hp*T.ehp;
 /* how long a mark stays put before the hit. One that lies on her: enough to walk on and be out of it. One ahead of her: enough to see it and stop, so the quick ones never do that */
 const LOCK=(w,far)=>far?Math.min(.6,w*.8):Math.max(.38,Math.min(.5,w*.45)),SLOW=.6;
 /* how she walks, read a little late. Rolls don't count */

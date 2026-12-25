@@ -12,12 +12,13 @@ HOOK="""window.G={CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL
 import base64
 FD=ROOT+'/node_modules/@fontsource/'
 FONTS=''.join("@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode(open(FD+p+'/files/%s-latin-%d-normal.woff2'%(p,w),'rb').read()).decode()) for n,p,w in(('Fredoka','fredoka',400),('Fredoka','fredoka',600),('Almendra','almendra',700)))
-async def session(html,fn,w=414,h=896,dpr=2,touch=True):
+async def session(html,fn,w=414,h=896,dpr=2,touch=True,init=None):
     s=open(html).read();three=open(ROOT+'/node_modules/three/build/three.min.js').read()
     a="goHome();requestAnimationFrame(frame);\n}";assert a in s;s=s.replace(a,"goHome();"+HOOK)
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         c=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch);pg=await c.new_page()
+        if init:await pg.add_init_script(init)
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text[:1500]) if m.type in('error','warning') else None)
         async def h_(r):
             u=r.request.url
