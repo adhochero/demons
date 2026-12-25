@@ -32,7 +32,7 @@ r("  art.airStep(dt);art.bitStep(dt);\n","  art.airStep(dt);art.bitStep(dt);TRAI
 r("goHome();requestAnimationFrame(frame);\n}","if(sv.mark)TRAIL.set(...sv.mark);cross();goHome();requestAnimationFrame(frame);\n}")
 # a lighter kind of wisp: gold with a violet edge. The same loose smoke, but made of light
 r("const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o;","const WISP_F=`varying vec3 q;varying float go;uniform float uTime,seed,o,lit;")
-r("smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));gl_FragColor=vec4(c,al);}`;","smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));if(lit>.5){c=mix(vec3(.55,.36,.80),vec3(1.,.74,.36),smoothstep(.10,.50,b));c=mix(c,vec3(1.,.97,.84),smoothstep(.42,.90,b));al=min(1.,al*1.35);}gl_FragColor=vec4(c,al);}`;")
+r("smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));gl_FragColor=vec4(c,al);}`;","smoothstep(.60,1.10,b)*(q.z>8.?.46:.26));if(lit>.5){c=mix(vec3(.55,.36,.80),vec3(1.,.74,.36),smoothstep(.10,.50,b));c=mix(c,vec3(1.,.97,.84),smoothstep(.42,.90,b)*lit);al=min(1.,al*1.35)*lit;}gl_FragColor=vec4(c,al);}`;")
 r("const wisp=quiet=>{const o=take('wisp',","const wisp=(quiet,lit=0)=>{const o=take(lit?'wisplit':'wisp',")
 r("seed:{value:0},o:{value:0},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V","seed:{value:0},o:{value:0},lit:{value:lit},uTime:U.uTime,tNoise:U.tNoise},vertexShader:WISP_V")
 r("d.h=[];d.age=d.gone=0;d.quiet=quiet;","d.h=[];d.age=d.gone=d.fade=0;d.quiet=quiet;")
