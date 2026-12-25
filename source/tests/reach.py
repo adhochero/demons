@@ -16,7 +16,7 @@ def ground(rad):
     return q
 if __name__=='__main__':
     q=ground(.34);n,l=cv2.connectedComponents(q,connectivity=4);at=lambda a,b:(int((b-F0)*S),int((a-R0)*S));home=l[at(-89.7,-87.9)];print('home label',home,'share of free ground %.3f'%((l==home).sum()/(q>0).sum()))
-    s=open(ROOT+'/page/game.py').read();h=re.search(r"const haunts=\[(.*?)\]\.map",s,re.S).group(1);pts=[(a,float(b),float(c)) for a,b,c in re.findall(r"\['(\w+)',(-?[\d.]+),(-?[\d.]+)\]",h)]
+    s=open(ROOT+'/page/game.py').read();h=re.search(r"const HOMES=\[(.*?)\];",open(ROOT+'/page/wild/main.js').read(),re.S).group(1);pts=[(a,float(b),float(c)) for a,b,c in re.findall(r"\['([\w+]+)',\d+,(-?[\d.]+),(-?[\d.]+)\]",h)]
     J=re.search(r"const JUMPS=\[(.*?)\];",s,re.S).group(1);pts+=[('go: '+a,float(b),float(c)) for a,b,c in re.findall(r"\['([^']+)',(-?[\d.]+),(-?[\d.]+)\]",J)]
     d=cv2.distanceTransform(q,cv2.DIST_L2,5)/S
     for a,b,c in pts:

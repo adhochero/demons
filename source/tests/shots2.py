@@ -2,7 +2,7 @@ import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
 from playwright.async_api import async_playwright
-HOOK="""window.G={CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL==='undefined'?null:TRAIL,spawn,goHome,goOut,haunts,guests,coven,travel,ground,NOOK,wayOn,KINDS,PERK,cols:null,get room(){return room},get up(){return up},set up(v){up=v},get climb(){return climb},get trip(){return trip},get yaw(){return yaw},set yaw(v){yaw=v},keys,startDodge,choose,stun,harm,settle,placeAt,resize,me,demons,P,T,THREE,scene,renderer,cam,art,camT,sv,summon,cast,hits,shots,teles,st,get target(){return target},set target(v){target=v},get pet(){return pet},pad,vel,strike,
+HOOK="""window.G={CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL==='undefined'?null:TRAIL,WILD:typeof WILD==='undefined'?null:WILD,packs:typeof packs==='undefined'?null:packs,spare:typeof spare==='undefined'?null:spare,spawn,goHome,goOut,haunts,guests,coven,travel,ground,NOOK,wayOn,KINDS,PERK,cols:null,get room(){return room},get up(){return up},set up(v){up=v},get climb(){return climb},get trip(){return trip},get yaw(){return yaw},set yaw(v){yaw=v},keys,startDodge,choose,stun,harm,settle,placeAt,resize,me,demons,P,T,THREE,scene,renderer,cam,art,camT,sv,summon,cast,hits,shots,teles,st,get target(){return target},set target(v){target=v},get pet(){return pet},pad,vel,strike,
  at:(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],
  run(n,f){for(let i=0;i<n;i++){update(1/60);f&&f(i)}},
  draw(){drawPad(1/60);drawCombat(1/60);renderer.render(scene,cam)},

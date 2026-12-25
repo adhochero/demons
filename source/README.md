@@ -12,7 +12,8 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 | What changed | Files | Then run |
 | --- | --- | --- |
-| Rules, movement, fights, places, where devils live | `page/game.py`, `base.html` | `./build.sh` |
+| Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
+| Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | Bars, grimoire, map and jar | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
 | The world outside | `world/core.js` (ground, roads, water), `world/fill.js` (what stands where), `world/town.js`, `world/kit.js`, `world/houses.js`, `world/props*.js` (models) | `./rebuild-world.sh` |
@@ -27,7 +28,19 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
 - Small things are only there to look at, she walks straight over them. Outside they are named in `SMALL` in `page/cook2.py`, inside the coven they are the ones made inside `soft()` in `world/room2.js`.
-- If a place moves, also change its name spot in `page/game.py` (`PLACES`), its devils (`haunts`) and its drawing on the map in `page/ui/map.js`. Rivers, roads and trees on the map follow by themselves.
+- If a place moves, also change its name spot in `page/game.py` (`PLACES`), its devils (`HOMES` in `page/wild/main.js`) and its drawing on the map in `page/ui/map.js`. Rivers, roads and trees on the map follow by themselves.
+
+## Devils in the wild
+
+Every group has a home, a piece of country it keeps to. They only exist while she is within about 50 metres, otherwise their bodies are used by others.
+
+- `main.js` has the homes (`HOMES`), how each kind walks, runs and helps its friends (`NATURE`), and the words the habits are written in (`go`, `face_`, `leap`, `hold`, `stroll`, `sleep`).
+- `poses.js` has the poses. A pose is a few extra turns on top of what the body in `base.html` does anyway.
+- `habits.js` has what each kind does by itself. A habit is a short script: walk there, take this pose, wait, take that one. The number in front says how often it comes up.
+- `together.js` has what a group does together: roaming, tag, a quarrel, sleeping in a heap, a show, a fencing match.
+- `live.js` has how they take to her: from far off (`CURIOUS`), close by (`MEET`), and when she attacks one (`hit`: who joins, who runs, three at most).
+
+Out of places that are equally good they mostly take one she can see (`shown`), so there is something to watch on a small screen too. They have their own dice, so a fight never depends on what goes on around it.
 
 ## Checks
 
@@ -35,6 +48,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 
 - `fight.py` every devil fights exactly as in `base.html`
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
+- `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures

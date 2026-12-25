@@ -1530,11 +1530,18 @@ function act(o,dt,t,{wind=0,dash=false,stun=false,calm=false,dim=0,low=false,run
   /* the light inside: calm, flaring as it winds up, nearly out when beaten */
   const h=(stun?.60+.16*Math.sin(t*9):(calm?.86:1.05)*(1-dim*.45)+on*.95+(m.hit>0?.6:0)+Math.sin(t*7+m.seed)*.05)+(o.w.lit||0);o.heat.value+=(h-o.heat.value)*(1-Math.exp(-dt*14))}
 
-function demon(kind){
+function sculpt(kind){
   let skin=null,tris=0;const M=o=>{tris+=o.tris;return mesh(o,skin)},key='sheet-'+kind;
-  const S=(light,lining,draw)=>{const map=DEMON[key]||(DEMON[key]=fineSheet(draw)),big={brute:1.6,boss:2.2}[kind];skin=paint({...SOFT,velvet:1,px:big?1.5:1.4,map,light,lining,lift:big||1.2})};
-  const w=DEMON[kind](M,S),b=group(0,0,0,...w.all);skin.userData.e=0;
-  return{g:group(0,0,0,b,spot(...w.spot)),b,ms:[skin],tris,w,kind,heat:skin.uniforms.uHeat}}
+  const S=(light,lining,draw)=>{const map=DEMON[key]||(DEMON[key]=fineSheet(draw)),big={brute:1.6,boss:2.2}[kind];skin=paint({...SOFT,velvet:1,px:big?1.5:1.4,map,light,lining,lift:big||1.2});dye=()=>{const s=paint({...SOFT,velvet:1,px:big?1.5:1.4,map,light,lining,lift:big||1.2});s.userData.e=0;return s}};
+  let dye;const w=DEMON[kind](M,S),b=group(0,0,0,...w.all);return{g:group(0,0,0,b,spot(...w.spot)),b,skin,dye,tris,w}}
+/* the first of a kind is sculpted once and kept as a pattern. Everybody you meet is a copy of it, with a paint of its own: ten times quicker, and they share their shapes */
+const PATTERN={};
+function demon(kind){const p=PATTERN[kind]||(PATTERN[kind]=sculpt(kind)),skin=p.dye(),g=p.g.clone(true),a=[],c=[],same=new Map();p.g.traverse(o=>a.push(o));g.traverse(o=>c.push(o));
+  a.forEach((o,i)=>{same.set(o,c[i]);if(o.isMesh)c[i].material=o.material===p.skin?skin:o.material===p.skin.userData.edge?skin.userData.edge:o.material});
+  const mine=v=>Array.isArray(v)?v.map(mine):v&&v.isObject3D?same.get(v)||v:v,w={};for(const k in p.w)w[k]=mine(p.w[k]);
+  /* the Clown's face is in two halves */
+  if(w.halves){w.halves.forEach((h,i)=>{h.f=mine(p.w.halves[i].f)});w.faces=[0,1,2,3].map(m=>({set visible(v){for(const h of w.halves)h.f[m].visible=v}}))}
+  return{g,b:same.get(p.b),ms:[skin],tris:p.tris,w,kind,heat:skin.uniforms.uHeat}}
 /* ---- devils: each one is something people fear. Round and quiet when calm, all points when it attacks.
    Built to numbers measured on the style references: the head a quarter to half of the height, each eye about .3 of the face,
    a small chest, two solid colors and one accent ---- */
@@ -2212,7 +2219,7 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
 const bitStep=dt=>{moteStep(dt);warmStep();wispAir(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep}}
+return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep,face:swapFace}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -2326,8 +2333,8 @@ function calm(){target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(
 function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;besideHer(pet)}}
 /* the companion comes along: through doors, up ladders */
 function besideHer(o){const p=o.g.position,s=Math.sin(yaw),c=Math.cos(yaw);p.set(P.position.x-s*.6+c*.6,0,P.position.z-c*.6-s*.6);block(p,.2);p.y=ground(p.x,p.z);if(Math.abs(p.y-P.position.y)>.5)p.copy(P.position)}
-function goHome(x=.95,z=1.75,u=0,a=.75){calm();for(const h of haunts)if(h.on)hush(h);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
-function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();for(const h of haunts)if(h.on)hush(h);room=false;up=0;for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);
+function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
+function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);
   if(!told){told=1;say('Tap a devil to lock on, then swipe to cast. Dodge out of the red.',5)}}
 let told=0;
 /* walking up to a door or a ladder and pushing on uses it. (wx, wz) is which way you push */
@@ -2398,7 +2405,7 @@ function update(dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     for(let n=Math.max(1,Math.ceil(vel.length()*dt/.16)),i=0;i<n;i++){P.position.x+=vel.x*dt/n;P.position.z+=vel.z*dt/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  if(room)guestStep(dt);else stir(dt);
+  if(room){guestStep(dt);stock(dt)}else{stir(dt);WILD.step(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
@@ -2602,16 +2609,632 @@ function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp,later:[]}));reset(demons[demons.length-1])}
 function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
-/* where they live: which devil, then right and up from the village square. Each one is on its own.
-   Death isn't out here: it waits for the dungeon */
-const haunts=[['fire',19,234],['fire',44,212],['imp',176,7],['imp',122,-31],['imp',26,-81],['imp',-5,-65],['imp',-88,35],['imp',5,121],['brute',-119,-8],['brute',-105,119],['dark',-186,199],['dark',-149,119],['storm',84,82],['storm',138,99],['storm',130,32],['knife',144,252],['knife',33,171],['knife',136,155],['spider',-27,82],['spider',-88,226],['snake',-184,-60],['snake',-131,-73],['snake',-145,-41],['hexer',99,-113],['hexer',48,-116],['hexer',92,227]].map(([kind,r,f],i)=>({kind,pack:i+1,x:RT.x*r+F.x*f,z:RT.z*r+F.z*f,d:null,on:false}));
-function hush(h){h.on=false;h.d.g.visible=false;clearOf(h.d);const i=demons.indexOf(h.d);if(i>=0)demons.splice(i,1);if(target===h.d)target=null}
-/* the first time you come near one it gets its body, at most one at a time */
-let stirT=0;function stir(dt){stirT-=dt;if(stirT>0)return;stirT=.1;for(const h of haunts){const q=Math.hypot(P.position.x-h.x,P.position.z-h.z);
-  if(!h.on&&q<44){if(!h.d){spawn(h.kind,h.pack,h.x,h.z);h.d=demons.pop();demons.push(h.d);h.on=true;return}h.on=true;reset(h.d);demons.push(h.d)}
-  else if(h.on&&q>58&&!h.d.mad)hush(h)}}
+/* ================= devils in the wild =================
+   Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
+   Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
+   They look up when she comes near, each in its own way, but none of them ever starts a fight. */
+/* where they live: which devil, how many, then right and up from the village square. Death isn't out here: it waits for the dungeon */
+const HOMES=[
+  /* the west and the marsh */ ['imp',3,-92,21],['spider',1,-119,45],['imp',3,-130,72],['brute',1,-118,-8],['snake',2,-151,-38],['snake',1,-141,-75],['hexer',1,-113,-85],['fire',2,-70,-99],['snake',1,-184,-60],['spider',1,-180,8],['dark',1,-76,-50],['hexer',1,-98,62],['dark',1,-172,48],['hexer',2,-197,89],['snake',1,-71,101],
+  /* south, by the lake */ ['storm',2,-25,-92],['fire',2,-31,-60],['imp',3,22,-82],['storm',3,13,-61],['hexer',1,48,-117],
+  /* the far farm and the travelling show */ ['hexer',3,99,-112],['brute',1,141,-74],['imp',2,122,-31],['knife',1,94,-16],['imp',3,165,10],['snake',1,85,-57],['knife',2,186,-60],
+  /* the meadow and the east */ ['storm',2,140,36],['fire',2,92,25],['storm',5,127,78],['imp',2,154,86],['imp',3,170,133],['spider',1,190,112],['brute',1,169,184],['hexer',2,135,206],['knife',2,144,252],['hexer',2,94,232],['spider',1,100,275],['dark',1,164,235],['spider',1,96,148],['knife',1,136,155],['storm',2,189,56],['imp',2,60,75],
+  /* the north */ ['fire',2,59,217],['fire',3,12,229],['storm',3,-12,184],['knife',2,19,171],['imp',4,10,132],['brute',1,8,95],['spider',1,-27,82],['snake',1,-53,212],['brute',1,-52,283],['imp',3,54,122],['storm',2,62,178],['hexer',1,-35,135],['imp',3,27,274],['fire',2,-23,249],
+  /* the deep forest */ ['spider',1,-90,227],['imp',3,-125,227],['spider',1,-140,182],['knife',1,-118,157],['brute+imp',2,-110,122],['dark',2,-164,122],['imp',2,-175,156],['dark',2,-186,197],['hexer',1,-135,270],['snake',1,-95,154],['dark',1,-187,248],['imp',2,-99,288]];
+/* walk, run: metres a second. turn: how fast it can turn. roam: how far from home it goes. see: how near she has to be before it looks up.
+   help: when she hits one, how likely the closest friend joins in, and then the next. Whoever doesn't, runs. Tough ones and loners get no help */
+const NATURE={
+  imp:{walk:1.3,run:3.9,turn:7,roam:9,see:8.5,help:[.55,.4]},
+  brute:{walk:.85,run:2.8,turn:2.6,roam:10,see:7,help:[]},
+  hexer:{walk:1.1,run:2.9,turn:6,roam:8,see:9,help:[.35]},
+  fire:{walk:1.2,run:3.4,turn:7,roam:8.5,see:8.5,help:[.45]},
+  dark:{walk:.8,run:2.7,turn:4,roam:8,see:9,help:[]},
+  snake:{walk:.85,run:2.2,turn:3,roam:8,see:6.5,help:[]},
+  spider:{walk:.9,run:3.2,turn:4,roam:8.5,see:7.5,help:[]},
+  knife:{walk:1.2,run:3.6,turn:6,roam:8,see:8,help:[.6]},
+  storm:{walk:.9,run:3.6,turn:4.5,roam:11,see:8,help:[.3]}};
+/* never more than this many at her at once, unless she hits yet another one herself */
+const GANG=3;
+/* the wild has its own dice, so a fight never depends on what goes on around it */
+let luck=1+Math.floor(performance.now()*997)%2147483645;const dice=()=>(luck=luck*16807%2147483647)/2147483647;
+const packs=HOMES.map(([kinds,n,r,f],i)=>{const k=kinds.split('+');return{i,n,kinds:Array.from({length:n},(_,j)=>k[Math.min(j,k.length-1)]),x:RT.x*r+F.x*f,z:RT.z*r+F.z*f,R:NATURE[k[0]].roam,on:false,spots:null,play:null,t:0,meet:0}});
+/* one entry for each devil: whose home, and its body while she is near. back: when the next one moves in, after she took one away */
+const haunts=packs.flatMap(g=>g.kinds.map((kind,j)=>({kind,pack:g.i+1,g,j,x:g.x,z:g.z,d:null,on:false,back:0})));
+/* bodies are used again by whoever lives where she is */
+const spare={};
+function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
+function newBody(h){spawn(h.kind,h.pack,h.x,h.z);const d=demons.pop();d.g.visible=false;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
+/* a home comes to life well before she can see it. Bodies that are missing are made one at a time, so nothing stutters. now: all at once, while the screen is dark */
+let stirT=0;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
+  for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(!g.on&&q>62)continue;const who=haunts.filter(h=>h.g===g);
+    if(!g.on){const here=who.filter(h=>h.back<=now2);for(const h of here){const n=here.filter(o=>o.kind===h.kind).length;while((spare[h.kind]||[]).length<n){newBody(h);if(!now)return}}if(q<48&&here.length)WILD.settle(g,here)}
+    else if(q>64&&!who.some(h=>h.d&&h.d.mad))WILD.away(g,who);
+    else for(const h of who){if(h.on&&h.d.dead)hush(h);if(!h.on&&h.back<=now2){if(!(spare[h.kind]||[]).length){newBody(h);return}WILD.moveIn(h)}}}}
+/* everybody off, when she goes through a door */
+function empty(){for(const g of packs)if(g.on)WILD.away(g,haunts.filter(h=>h.g===g))}
+/* while she is at home, bodies for the biggest groups are made ahead */
+const STOCK={imp:5,storm:5,hexer:3,fire:3,knife:2,dark:2,snake:2};let stockT=2;function stock(dt){if((stockT-=dt)>0)return;stockT=.7;for(const kind in STOCK)if((spare[kind]||[]).length<STOCK[kind])return newBody({kind,pack:0,x:0,z:0})}
 
-function wake(d){for(const o of demons)if(o.pack===d.pack&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}}
+const WILD=(()=>{
+  const rnd=(a,b)=>a+dice()*(b-a),any=l=>l[Math.floor(dice()*l.length)],wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},lim=(v,a,b)=>v<a?a:v>b?b:v,SN=Math.sin,CS=Math.cos,AB=Math.abs;
+  const gapTo=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),way=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),at=d=>d.g.position,her=()=>P.position;
+
+  /* ---- what stands around ---- */
+  const T={x:0,z:0},free=(x,z,r)=>{T.x=x;T.z=z;solid(T,r);return Math.hypot(T.x-x,T.z-z)<.03};
+  const open_=(p,x,z,r)=>{const l=Math.hypot(x-p.x,z-p.z),n=Math.ceil(l/.7);for(let i=1;i<=n;i++)if(!free(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n,r))return false;return true};
+  const SORT=[['tree',/^(trunk|pine|bare)/],['grave',/^grave/],['rock',/^(rock|menhir)/],['low',/^(stump|log)/],['shroom',/^shroom/],['pump',/^(pumpkin|jack)/],['bush',/^bush/],['light',/^(lantern|lamp|candle)/]];
+  function lookAround(g){const s=g.spots={tree:[],rock:[],grave:[],low:[],shroom:[],pump:[],bush:[],light:[],water:[]};g.cover=[];
+    for(const[n,x,z,,size]of art.things(g.x,g.z,g.R+8)){if(n==='trunk'||n==='pine')g.cover.push({x,z,w:n==='pine'?1.15:1.9});if(Math.hypot(x-g.x,z-g.z)>g.R+1.5)continue;const k=SORT.find(q=>q[1].test(n));if(k)s[k[0]].push({x,z,soft:k[0]==='bush'?size*.85:k[0]==='shroom'?.28*size+.12:k[0]==='pump'?.34*size+.14:0})}
+    /* the water's edge, if there is any */
+    for(let i=0;i<28;i++){const a=i/28*6.283;for(let q=1.5;q<g.R+3;q+=.4){const x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(art.waterAt(x,z)<1.15){if(q>2&&free(x,z,.6))s.water.push({x,z,a});break}}}}
+  /* the crown of a tree hides what goes on behind it. Mostly they keep to where she can see them */
+  const hidden=(g,x,z)=>dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
+  /* a screen shows little to the sides of her and a lot ahead. Out of places that are equally good they mostly take one she can see, or is about to */
+  const shown=(x,z,T=2.2)=>{const[a,b]=onScreen(x-vel.x*T,.4,z-vel.z*T);return a>30&&a<cw-30&&b>76&&b<ch-150};
+  const watched=d=>gapTo(at(d),her())<30&&dice()<.8;
+  const oneOf=(d,l)=>{const v=watched(d)?l.filter(s=>shown(s.x,s.z)):[];return any(v.length?v:l)};
+  /* right beside something, on one side of it. Out in the open that is the side the camera sees */
+  function beside(d,s,a){if(s.soft){const k=s.soft+d.r*.75;return{x:s.x+SN(a)*k,z:s.z+CS(a)*k,s,a}}let k=3.3;for(;k>.3;k-=.12)if(!free(s.x+SN(a)*k,s.z+CS(a)*k,d.r))break;k+=.14;return{x:s.x+SN(a)*k,z:s.z+CS(a)*k,s,a}}
+  function by(d,...kinds){const l=kinds.flatMap(k=>d.mind.g.spots[k]),p=at(d);if(!l.length)return null;for(let i=0;i<9;i++){const s=oneOf(d,l),q=beside(d,s,.785+rnd(-1.25,1.25));if(gapTo(q,s)<3&&gapTo(q,d.mind.g)<d.mind.g.R+1.5&&!hidden(d.mind.g,q.x,q.z)&&free(q.x,q.z,d.r)&&open_(p,q.x,q.z,d.r*.8)&&!others(d).some(o=>gapTo(at(o),q)<o.r+d.r))return q}return null}
+  /* somewhere free in its own country, in a straight line from here */
+  function place(d,min=2,max=7){const g=d.mind.g,p=at(d),look=watched(d);let other=null;for(let i=0;i<(look?28:16);i++){const a=dice()*6.283,q=rnd(min,max),x=p.x+SN(a)*q,z=p.z+CS(a)*q,h=Math.hypot(x-g.x,z-g.z),s=!look||shown(x,z);if(!s&&other)continue;if(h>g.R&&h>gapTo(p,g)-1||hidden(g,x,z)||!free(x,z,d.r+.15)||!open_(p,x,z,d.r))continue;if(others(d).some(o=>gapTo(at(o),{x,z})<o.r+d.r+.3))continue;if(s)return{x,z};other={x,z}}return other||{x:g.x+rnd(-1,1),z:g.z+rnd(-1,1)}}
+  /* a way out: as far as it can get from there without running into anything */
+  function exit_(d,from,want){const p=at(d),a=way(from,p);let best=null,bl=0;for(const o of[0,.35,-.35,.75,-.75,1.2,-1.2,1.7,-1.7]){let l=0;while(l<want&&free(p.x+SN(a+o)*(l+.7),p.z+CS(a+o)*(l+.7),d.r))l+=.7;const v=l*(1-AB(o)*.16);if(v>bl){bl=v;best={x:p.x+SN(a+o)*l,z:p.z+CS(a+o)*l}}}return best||{x:p.x+SN(a),z:p.z+CS(a)}}
+  const mates=g=>haunts.filter(h=>h.g===g&&h.on&&h.d&&!h.d.dead&&!h.d.stun).map(h=>h.d),others=d=>mates(d.mind.g).filter(o=>o!==d);
+
+  /* ---- limbs and poses. A pose is a few extra turns on top of what the devil's body does anyway, so it still breathes, blinks and walks ---- */
+  const LIMBS={
+    imp:w=>({up:w.up,head:w.head,top:w.top,jaw:w.jaw,fore:w.fore,hind:w.hind,tail:w.tail}),
+    brute:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1],tail:w.tail}),
+    hexer:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1]}),
+    fire:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1],tail:w.tail}),
+    dark:w=>({up:w.up,head:w.head,ll:w.legs[0],lr:w.legs[1]}),
+    snake:w=>({up:w.up,rise:w.rise,head:w.head,al:w.arms[0],ar:w.arms[1],coil:w.coil}),
+    spider:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],rump:w.rump,r0:w.ribs[0],r1:w.ribs[1],r2:w.ribs[2],r3:w.ribs[3],r4:w.ribs[4],r5:w.ribs[5]}),
+    knife:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1],tl:w.tails[0],tr:w.tails[1],b0:w.blades[0],b1:w.blades[1]}),
+    storm:w=>({up:w.body,head:w.head,fl:w.fore[0],fr:w.fore[1],hl:w.hind[0],hr:w.hind[1],tail:w.tail,el:w.ears[0],er:w.ears[1]})};
+  function limbsOf(d){if(d.limbs)return d.limbs;const L=LIMBS[d.kind](d.w),by_={},all=[];for(const k in L)if(L[k]){const j={o:L[k],a:[0,0,0,0],f:[0,0,0,0],n:[0,0,0,0]};by_[k]=j;all.push(j)}
+    /* the whole body: turns, height, and how high up the point is it turns around */
+    const b=by_.b={a:[0,0,0,0,0],f:[0,0,0,0,0],n:[0,0,0,0,0]};
+    return d.limbs={all,b,head:by_.head,up:0,gx:0,gy:0,set(k,x=0,y=0,z=0,h=0,c=0){const j=by_[k];if(!j)return;j.n[0]=x;j.n[1]=y;j.n[2]=z;j.n[3]=h;if(k==='b')j.n[4]=c}}}
+  function pose(d,f,dur=.3){const m=d.mind;if(m.pose===f)return;const L=d.limbs;for(const j of L.all)for(let i=0;i<4;i++)j.f[i]=j.a[i];for(let i=0;i<5;i++)L.b.f[i]=i<3?wrap(L.b.a[i]):L.b.a[i];m.pose=f;m.pt=0;m.pd=dur;m.idle=false}
+  /* takes the pose off again before the body moves by itself */
+  function undress(d){const L=d.limbs;if(!L||!L.worn)return;L.worn=false;for(const j of L.all){const a=j.a,o=j.o;o.rotation.x-=a[0];o.rotation.y-=a[1];o.rotation.z-=a[2];o.position.y-=a[3]}L.head.o.rotation.x-=L.gx;L.head.o.rotation.y-=L.gy;L.gx=L.gy=0;const b=d.b;b.position.x=b.position.z=0;b.position.y-=L.up;b.rotation.y=b.rotation.z=0;L.up=0}
+  const V1=new THREE.Vector3();
+  function dress(d,dt){const m=d.mind,L=d.limbs;if(!m)return;m.pt+=dt;if(m.idle&&d.mad)return;m.idle=false;const w=ease(m.pt/m.pd);
+    for(const j of L.all)j.n[0]=j.n[1]=j.n[2]=j.n[3]=0;const B=L.b;B.n.fill(0);let face;if(m.pose)face=m.pose(L.set,m.pt,m,d);
+    /* the head follows what it looks at */
+    let look=0,tip=0;if(m.eye&&!d.mad&&m.deaf<1){const e=m.eye,p=at(d),a=wrap(Math.atan2(e.x-p.x,e.z-p.z)-d.yaw);if(AB(a)<2.3)look=lim(a,-.95,.95);tip=e.tip||0}
+    const q=1-Math.exp(-7*dt);m.ey+=(look-m.ey)*q;m.ex+=(tip-m.ex)*q;
+    let any_=m.air>0||AB(m.ey)>.002;const H=L.head;
+    for(const j of L.all){const a=j.a,o=j.o;for(let i=0;i<4;i++){a[i]=j.f[i]*(1-w)+j.n[i]*w;if(a[i]!==0)any_=true}o.rotation.x+=a[0];o.rotation.y+=a[1];o.rotation.z+=a[2];o.position.y+=a[3]}
+    H.o.rotation.x+=L.gx=m.ex;H.o.rotation.y+=L.gy=m.ey;
+    const a=B.a,b=d.b;for(let i=0;i<5;i++){a[i]=B.f[i]*(1-w)+B.n[i]*w;if(a[i]!==0)any_=true}b.rotation.x+=a[0];b.rotation.y=a[1];b.rotation.z=a[2];V1.set(0,a[4],0).applyEuler(b.rotation);b.position.x=-V1.x;b.position.z=-V1.z;L.up=a[4]-V1.y+a[3]+m.air;b.position.y+=L.up;
+    L.worn=true;if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:m.flame;if(!d.mad&&face!==undefined)art.face(d.w,face);
+    /* nothing left to hold: leave the body alone until the next pose */
+    if(!any_&&w>=1&&d.mad)m.idle=true}
+
+  /* ---- a mind ---- */
+  function think(d,h){limbsOf(d);d.mind={h,g:h.g,N:NATURE[d.kind],run:null,wait:0,dt:0,go:null,aim:null,spin:0,v:0,slip:null,leap:null,air:0,weave:0,pose:null,pt:9,pd:.3,idle:false,eye:null,eyeT:rnd(.5,3),ey:0,ex:0,deaf:0,flame:0,busy:0,seen:0,meet:rnd(1,5),cur:rnd(0,1),askT:0,was:false,last:-1,last2:-1,props:[],play:null,feet:0,side:dice()<.5?1:-1,bump:0,id:dice()*50}}
+  /* whatever it was doing, it stops */
+  function quit(d){const m=d.mind;m.run=null;m.wait=0;m.go=null;m.aim=null;m.spin=0;m.slip=null;m.weave=0;m.busy=0;m.deaf=0;m.flame=0;m.mood=null;for(const o of m.props)art.give(o);m.props.length=0;pose(d,null)}
+  function start(d,gen,busy=0){quit(d);d.mind.run=gen;d.mind.busy=busy}
+  function leave(d){const m=d.mind;if(!m)return;undress(d);quit(d);if(m.play)stop(m.g);d.limbs.all.forEach(j=>{j.a.fill(0);j.f.fill(0)});d.limbs.b.a.fill(0);d.limbs.b.f.fill(0);d.mind=null}
+
+  /* ---- moving: it turns as it goes, slows down for corners and bends around things in its way ---- */
+  const T2={x:0,z:0};
+  function move(d,dt){const m=d.mind,p=at(d),N=m.N;let want=0,a=null;
+    if(m.leap){const l=m.leap,h=Math.min(dt,l.T-l.t);p.x+=l.vx*h;p.z+=l.vz*h;l.t+=dt;const u=Math.min(1,l.t/l.T);m.air=l.h*4*u*(1-u);if(u>=1){m.leap=null;m.air=0;if(l.dust)for(let i=0;i<3;i++)puff(p.x,p.z,rnd(-1,1),rnd(-1,1))}if(l.face!==undefined)d.yaw+=wrap(l.face-d.yaw)*(1-Math.exp(-12*dt));return}
+    if(m.go){const g=m.go,dx=g.x-p.x,dz=g.z-p.z,q=Math.hypot(dx,dz);if(q<g.near)m.go=null;
+      else{let ux=dx/q,uz=dz/q;const l=Math.min(q,.75+m.v*.3);T2.x=p.x+SN(d.yaw)*l;T2.z=p.z+CS(d.yaw)*l;const x0=T2.x,z0=T2.z;solid(T2,d.r+.06);const ox=T2.x-x0,oz=T2.z-z0;
+        if(AB(ox)+AB(oz)>.01){const k=2.2/Math.max(.4,l);ux+=ox*k;uz+=oz*k;/* straight at it: pick a side */const s=ox*SN(d.yaw)+oz*CS(d.yaw),t=ox*CS(d.yaw)-oz*SN(d.yaw);if(AB(t)<.1&&s<0){ux+=CS(d.yaw)*.7*m.side;uz-=SN(d.yaw)*.7*m.side}}else if(dice()<.02)m.side=dice()<.5?1:-1;
+        a=Math.atan2(ux,uz);if(m.weave)a+=SN(now2*3+m.id)*m.weave;const off=AB(wrap(a-d.yaw));want=g.v*(q<.8&&!g.run?.4+.6*q/.8:1)*(off>1.9?.10:off>1?.45:1)}}
+    else if(m.aim!==null)a=m.aim;
+    if(m.spin)d.yaw+=m.spin*dt;else if(a!==null){const off=wrap(a-d.yaw);d.yaw+=lim(off*(1-Math.exp(-8*dt)),-N.turn*dt,N.turn*dt)}
+    m.v+=(want-m.v)*(1-Math.exp(-(want>m.v?5:9)*dt));if(m.v<.01&&!want)m.v=0;
+    p.x+=SN(d.yaw)*m.v*dt;p.z+=CS(d.yaw)*m.v*dt;if(m.slip){p.x+=m.slip[0]*dt;p.z+=m.slip[1]*dt}
+    /* running kicks up a little dust */
+    if(m.v>2.4&&(m.feet-=dt)<0){m.feet=.16;puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
+
+  /* ---- the words habits are written in ---- */
+  /* walks there. Gives up when it gets no closer */
+  function*go(d,x,z,v,near=.28,max=14){const m=d.mind,p=at(d);m.go={x,z,v:v||m.N.walk,near,run:v>2};let t=0,best=1e9,since=0;while(m.go){yield 0;const q=Math.hypot(x-p.x,z-p.z);t+=m.dt;if(q<best-.05){best=q;since=0}else if((since+=m.dt)>1.2)break;if(t>max)break}const ok=!m.go;m.go=null;return ok}
+  function*face_(d,a,max=1.4){const m=d.mind;m.aim=a;let t=0;while(AB(wrap(a-d.yaw))>.12&&t<max){yield 0;t+=m.dt}}
+  function*leap(d,x,z,h=.5,T=.42,o={}){const m=d.mind,p=at(d);m.go=null;m.v=0;m.leap={vx:(x-p.x)/T,vz:(z-p.z)/T,t:0,T,h,dust:1,...o};while(m.leap)yield 0}
+  function*hold(d,f,s,dur){pose(d,f,dur);yield s}
+  function*stroll(d,v,min,max){const q=place(d,min,max);return yield*go(d,q.x,q.z,v)}
+  const peek=(d,e,s=1.5)=>{d.mind.eye=e;d.mind.eyeT=s};
+  const mark=(d,k,s=1)=>{if(marks.length<24)marks.push({d,k,t:0,s,x:rnd(-.12,.12)})},marks=[];
+  /* snores while it sleeps. She can come quite close before it wakes */
+  function*sleep(d,f,s,dur=.6){const m=d.mind;pose(d,f,dur);m.deaf=1;yield 1.2;for(let t=0;t<s;t+=1.5){mark(d,'z',.8);yield .5;mark(d,'z',1.1);yield 1}m.deaf=0}
+
+  /* set(limb, tilt, turn, lean, height). For the whole body ('b') there is one more: how high up the point is it turns around. t: seconds since the pose began.
+     A pose may return a face: 0 calm, 1 eyes shut, 2 fierce, 3 dizzy */
+  /* goes from -1 to 1 and back every T seconds, and rests at both ends */
+  const turns=(t,T,soft=.12)=>{const u=(t/T)%1;return u<.5?1-2*ease(u/soft):2*ease((u-.5)/soft)-1};
+  const POSE={
+    /* FANGS: all dog */
+    imp:{
+      nose(s,t){s('up',.13);s('head',.40+SN(t*13)*.05,SN(t*2.1)*.28);s('tail',.2,SN(t*7)*.35)},
+      sit(s,t){s('up',-.44,0,0,-.03);s('hind',-1.15,0,0,-.04);s('fore',.16);s('head',.30);s('tail',.55,SN(t*6)*.45)},
+      beg(s,t){s('up',-.46,0,SN(t*9)*.03,-.03);s('hind',-1.15,0,0,-.04);s('fore',.16);s('head',.10+SN(t*4.5)*.05,0,SN(t*2)*.14);s('top',-.12);s('tail',.55,SN(t*17)*.6)},
+      lie(s,t){s('up',.02,0,0,-.17);s('fore',-1.3);s('hind',1.25);s('head',.16);s('tail',.5,SN(t*3)*.3)},
+      nap(s,t){s('up',.02,.10,.05,-.175+SN(t*1.7)*.012);s('fore',-1.3);s('hind',1.25);s('head',.42,.38,.10);s('tail',.6,.7);return 1},
+      bow(s,t){s('up',.40);s('fore',-1.0);s('head',-.52,0,SN(t*3)*.12);s('tail',-.5,SN(t*18)*.65);s('top',-.16)},
+      dig(s,t){s('up',.28,SN(t*11)*.05);s('head',.34);s('fore',-.55+SN(t*24)*.75);s('tail',-.35,SN(t*12)*.4)},
+      shake(s,t){const k=Math.max(0,1-t/.9);s('up',0,0,SN(t*46)*.17*k);s('head',0,SN(t*46+1)*.2*k,-SN(t*46+.7)*.30*k);s('tail',0,SN(t*46)*.5*k);return 1},
+      roll(s,t){s('b',0,0,Math.PI*ease(t/.35)+SN(t*6)*.28,0,.34);s('fore',SN(t*10)*.5);s('hind',SN(t*10+1.7)*.5);s('head',-.25,SN(t*5)*.3);s('top',-.42);s('tail',0,SN(t*9)*.6);return 1},
+      chase(s){s('up',0,.12,.14);s('head',.1,.85);s('tail',.1,-1.0)},
+      dizzy(s,t){s('up',-.40,0,SN(t*3.4)*.12,-.03);s('hind',-1.15,0,0,-.04);s('fore',.16);s('head',.22,CS(t*4.2)*.22,SN(t*4.2)*.34);return 3},
+      crouch(s,t){s('up',.20,SN(t*15)*.13,0,-.06);s('head',-.24);s('tail',-.25,SN(t*15)*.5)},
+      snap(s,t){const k=SN(Math.min(1,t/.22)*Math.PI);s('up',.18*k);s('head',.22*k);s('top',-.9*k);s('jaw',.3*k);return 2},
+      gnaw(s,t){s('up',.20);s('head',.30+SN(t*9)*.10,0,SN(t*4.5)*.25);s('top',-.35-.25*SN(t*9));s('tail',-.2,SN(t*10)*.45)},
+      lick(s,t){s('up',.16);s('head',.28-.20*AB(SN(t*4)));s('top',-.2);s('tail',-.2,SN(t*8)*.4)},
+      howl(s,t){const k=ease(t/.5);s('up',-.44,0,0,-.03);s('hind',-1.15,0,0,-.04);s('fore',.16);s('head',-.62*k,SN(t*1.4)*.08);s('top',-.48*k+SN(t*22)*.03);s('tail',.5);return 1},
+      yawn(s,t){const k=SN(Math.min(1,t/1.5)*Math.PI);s('up',.22*k);s('fore',-.65*k);s('head',-.35*k);s('top',-1.0*k);s('jaw',.3*k);s('tail',-.4*k);return 1},
+      wag(s,t){s('up',0,SN(t*14)*.05);s('head',-.05,0,SN(t*2.4)*.16);s('top',-.08);s('tail',-.1,SN(t*14)*.6)},
+      scoot(s,t){s('up',.08,0,0,-.03);s('head',-.10);s('tail',.75)}},
+    /* THE BEAR: heavy, sleepy, set in its ways */
+    brute:{
+      four(s){s('up',.40,0,0,-.15);s('head',-.38);s('al',-.62,0,-.08);s('ar',-.62,0,.08)},
+      sniff(s,t){s('up',.46,0,0,-.17);s('head',-.18+SN(t*9)*.05,SN(t*1.5)*.25);s('al',-.70,0,-.1);s('ar',-.70,0,.1)},
+      sit(s,t){s('up',-.07,0,SN(t*1.1)*.02,-.17);s('ll',-1.25,0,-.22);s('lr',-1.25,0,.22);s('al',-.30,0,.10);s('ar',-.30,0,-.10)},
+      belly(s,t){s('up',-.10,0,0,-.17);s('ll',-1.25,0,-.22);s('lr',-1.25,0,.22);s('al',-.25,0,.10);s('ar',-.95+SN(t*8)*.16,0,-.42);s('head',.08,0,.08);return 1},
+      eat(s,t){const c=t%1.7,k=ease(c/.35)*(1-ease((c-1.1)/.4));s('up',-.04,0,0,-.17);s('ll',-1.25,0,-.22);s('lr',-1.25,0,.22);s('al',-.70,0,.22);s('ar',-.55-1.10*k,0,-.46*k);s('head',.12*k+(k>.5?SN(t*15)*.05:0))},
+      nap(s,t){s('up',.16,0,.05,-.18+SN(t*1.1)*.012);s('ll',-1.25,0,-.22);s('lr',-1.25,0,.22);s('al',-.35,0,.12);s('ar',-.35,0,-.12);s('head',.40+SN(t*1.1)*.03,0,.16);return 1},
+      rub(s,t){s('up',-.10,0,SN(t*3.1)*.07,SN(t*6.2)*.07-.04);s('head',-.24,0,SN(t*3.1)*.10);s('al',-.30,0,.1);s('ar',-.30,0,-.1);return 1},
+      claw(s,t){const f=u=>{u%=1;return u<.3?ease(u/.3):1-(u-.3)/.7},a=f(t*1.1),b=f(t*1.1+.5);s('up',.05,0,(a-b)*.05);s('head',-.18);s('al',-1.2-1.5*a,0,.10);s('ar',-1.2-1.5*b,0,-.10)},
+      yawn(s,t){const k=SN(Math.min(1,t/2)*Math.PI);s('up',-.20*k);s('head',-.40*k);s('al',-2.3*k,0,-.45*k);s('ar',-2.3*k,0,.45*k);return 1},
+      warn(s,t){const k=ease(t/.25);s('up',-.18*k,0,0,.02*k);s('head',-.04);s('al',-2.35*k+SN(t*19)*.05,0,-.30*k);s('ar',-2.35*k-SN(t*19)*.05,0,.30*k);return 2},
+      swat(s,t){const k=t<.22?ease(t/.22):1-ease((t-.22)/.16);s('up',-.05+.12*(1-k),0,-.06);s('ar',-2.0*k,0,.25*k);s('head',-.14);return t>.2&&t<.6?2:0},
+      watch(s,t){s('up',.24);s('head',.02);s('al',-.75);s('ar',-.95)},
+      splash(s,t){const k=t<.16?ease(t/.16):1-ease((t-.16)/.35);s('up',.24+.24*k);s('head',-.05);s('al',-.75);s('ar',-.95-.9*k+.8*(t<.1?1:0));return 2},
+      paw(s,t){s('up',.12);s('head',.20,.22);s('ar',-1.35+SN(t*3)*.06,0,-.25)},
+      huff(s,t){s('up',.06*SN(t*7),0,0,-.02);s('head',.10+SN(t*7)*.05)}},
+    /* THE CLOWN: always on stage */
+    hexer:{
+      bow(s,t){const k=SN(Math.min(1,t/1.5)*Math.PI);s('up',.64*k);s('head',.20*k);s('al',.9*k,0,-.5*k);s('ar',-1.0*k,0,-.7*k);s('ll',-.25*k)},
+      juggle(s,t){const a=t*7;s('up',-.05,0,SN(a*.5)*.05);s('head',-.34,SN(a*.5)*.18);s('al',-1.15+SN(a)*.28,0,-.12);s('ar',-1.15-SN(a)*.28,0,.12)},
+      jig(s,t){const a=t*6.5,k=AB(SN(a));s('b',0,0,0,k*.10);s('up',0,SN(a)*.12,SN(a)*.15);s('head',-.05,0,-SN(a)*.20);s('ll',-.95*Math.max(0,SN(a)),0,-.1);s('lr',-.95*Math.max(0,-SN(a)),0,.1);s('al',-.4,0,-1.0-SN(a)*.35);s('ar',-.4,0,1.0-SN(a)*.35)},
+      wall(s,t){const u=t*1.3,i=Math.floor(u),k=ease((u-i)/.35),x=(i%2?1-k:k)*2-1;s('up',.08,x*.10,0);s('head',.02,x*.22);s('al',-1.50-.22*Math.max(0,x),0,.10+x*.22);s('ar',-1.50-.22*Math.max(0,-x),0,-.10+x*.22)},
+      off(s,t){const k=ease(t/.3);s('up',.62*k,0,SN(t*1.6)*.05*k,-.03*k);s('head',.58*k,0,SN(t*1.6+.6)*.10*k);s('al',-.62*k+SN(t*2)*.10*Math.exp(-t*.8),0,.05);s('ar',-.62*k-SN(t*2)*.10*Math.exp(-t*.8),0,-.05);return 1},
+      snapUp(s,t){const k=Math.exp(-t*5)*SN(t*26),a=ease(t/.14)*Math.exp(-t*3.6)*1.3;s('up',-.10*k);s('head',-.16*k,0,.16*k);s('al',0,0,-a);s('ar',0,0,a)},
+      wave(s,t){s('up',0,0,-.06);s('head',-.05,0,.12);s('ar',-2.55,0,.30+SN(t*11)*.38);s('al',.1,0,-.35)},
+      sneak(s,t){s('up',.30,0,SN(t*4)*.05);s('head',-.20,SN(t*1.8)*.5);s('al',-1.05+SN(t*4)*.2,0,.15);s('ar',-1.05-SN(t*4)*.2,0,-.15)},
+      sit(s,t){s('up',.02,0,SN(t*1.3)*.04,-.25);s('ll',-1.4,0,.25,-.12);s('lr',-1.4,0,-.25,-.12);s('al',-.45,0,.05);s('ar',-.45,0,-.05);s('head',.05,0,SN(t*.9)*.12)},
+      clap(s,t){const k=AB(SN(t*8));s('up',0,0,SN(t*4)*.05);s('head',-.10);s('al',-1.35,0,.42-.50*k);s('ar',-1.35,0,-.42+.50*k)},
+      wheel(s,t,m){const k=m.leap?ease(m.leap.t/m.leap.T):1;s('b',0,0,-6.283*k*(m.turnWay||1),0,.78);s('al',-.2,0,-1.9);s('ar',-.2,0,1.9);s('ll',0,0,-.5);s('lr',0,0,.5)},
+      ta(s,t){const k=ease(t/.16);s('up',-.12*k);s('head',-.12*k);s('al',-1.1*k,0,-1.25*k);s('ar',-1.1*k,0,1.25*k);s('ll',0,0,-.12*k);s('lr',0,0,.22*k)},
+      bonk(s,t){const k=t<.18?ease(t/.18):1-ease((t-.18)/.1);s('up',.16*(1-k));s('ar',-2.4*k-.6*(1-k),0,.1);return 2},
+      laugh(s,t){s('up',-.18,0,0,SN(t*22)*.02);s('head',-.30+SN(t*22)*.05,0,.08);s('al',-.75,0,.35);s('ar',-.75,0,-.35);return 1}},
+    /* FIRE: a toddler made of flames */
+    fire:{
+      stomp(s,t){const a=t*11,l=Math.max(0,SN(a)),r=Math.max(0,-SN(a));s('b',0,0,SN(a)*.06,.03*AB(SN(a)));s('ll',-.95*l);s('lr',-.95*r);s('al',-.3,0,-.75);s('ar',-.3,0,.75);s('head',.30)},
+      open(s,t){s('up',.05,0,SN(t*9)*.05);s('head',-.12);s('al',-.95,0,-1.05);s('ar',-.95,0,1.05)},
+      hug(s,t){s('up',.10,0,SN(t*1.8)*.05);s('head',.06,.10,.16);s('al',-1.50,0,.14);s('ar',-1.50,0,-.14);return 1},
+      sneeze(s,t,m){if(t<.85){const k=ease(t/.8);s('up',-.16*k);s('head',-.42*k,0,SN(t*30)*.03*k);s('al',-.5*k,0,-.3*k);s('ar',-.5*k,0,.3*k);m.flame=-.6*k;return 1}const q=ease((t-.85)/.09),k=q*Math.exp(-(t-.94)*3)-(1-q)*.45;s('up',.50*k);s('head',.35*k);s('al',.7*k,0,-.5*k);s('ar',.7*k,0,.5*k);m.flame=1.7*Math.max(0,k);return t<1.15?1:0},
+      sit(s,t){s('up',-.12,0,0,-.10);s('ll',-1.35+SN(t*5)*.20,0,-.12);s('lr',-1.35-SN(t*5)*.20,0,.12);s('al',.55,0,-.10);s('ar',.55,0,.10);s('head',-.05,0,SN(t*1.2)*.10)},
+      nap(s,t,m){m.flame=-1.5;s('up',.06,0,.10,-.11+SN(t*1.8)*.01);s('ll',-1.35,0,-.1);s('lr',-1.35,0,.1);s('al',-.5,0,.12);s('ar',-.5,0,-.12);s('head',.36,0,.20);return 1},
+      twirl(s,t){s('up',0,0,.08);s('head',-.14);s('al',-.5,0,-1.25);s('ar',-.5,0,1.25)},
+      cheer(s,t){const k=AB(SN(t*8));s('b',0,0,0,k*.14);s('al',-.35,0,-1.75-SN(t*8)*.2);s('ar',-.35,0,1.75+SN(t*8)*.2);s('head',-.16);return 1},
+      pat(s,t){s('up',.22);s('head',.28);s('al',-.95+SN(t*16)*.25,0,.2);s('ar',-.95-SN(t*16)*.25,0,-.2)},
+      sad(s,t){const k=ease(t/.6);s('up',.20*k);s('head',.50*k,0,SN(t*1.5)*.05);s('al',.05,0,.05);s('ar',.05,0,-.05)},
+      puff(s,t){const k=SN(Math.min(1,t/.35)*Math.PI);s('up',.22*k);s('head',-.2*k);s('al',.4*k,0,-.4*k);s('ar',.4*k,0,.4*k);return 2},
+      wave(s,t){s('up',0,0,SN(t*9)*.05);s('ar',-.35,0,1.65+SN(t*11)*.42);s('head',-.10,0,-.10)}},
+    /* THE DARK: shy. It looks after things that ought to be asleep */
+    dark:{
+      lump(s,t){s('up',.10,0,0,-.13);s('head',.34,0,0,-.03);s('ll',-.9);s('lr',-.9);return t%4>3.2?0:1},
+      nap(s,t){s('up',.08,0,.06,-.12+SN(t*1.3)*.01);s('head',.42,0,.18);s('ll',-.9);s('lr',-.9);return 1},
+      peekL(s,t){const k=ease(t/.5);s('b',0,0,.34*k);s('head',-.05,0,.10*k)},
+      peekR(s,t){const k=ease(t/.5);s('b',0,0,-.34*k);s('head',-.05,0,-.10*k)},
+      hide(s,t){s('up',.05,0,SN(t*44)*.012,-.05);s('head',.22);return 1},
+      stars(s,t){s('up',-.14,0,0,-.10);s('ll',-1.0);s('lr',-1.0);s('head',-.46,SN(t*.5)*.25,SN(t*.7)*.06)},
+      tuck(s,t){s('up',.52+SN(t*3.2)*.05);s('head',.06,0,SN(t*1.6)*.08);return t%2.6<.5?1:0},
+      sway(s,t){s('up',0,0,SN(t*1.9)*.13);s('head',0,0,SN(t*1.9-.5)*.14);return 1},
+      creep(s,t){s('up',.14,0,SN(t*3)*.03);s('head',-.10)},
+      lean(s,t,m){s('up',.02,0,.17*(m.turnWay||1),-.12);s('ll',-.9);s('lr',-.9);s('head',.16,0,.22*(m.turnWay||1));return t%5>4.4?0:1},
+      boo(s,t){s('up',-.06)}},
+    /* THE SNAKE: slow, warm and a bit vain */
+    snake:{
+      bask(s,t){s('rise',1.02+SN(t*1.2)*.02,0,SN(t*.6)*.04);s('head',-.62,.15,.06);return 1},
+      nap(s,t){s('rise',1.10+SN(t*1.1)*.02,0,.18);s('head',-.55,.5,.12);return 1},
+      sway(s,t){s('rise',-.06,0,SN(t*1.9)*.30);s('head',.02,0,-SN(t*1.9-.35)*.34);s('coil',0,SN(t*1.9)*.12);s('al',-.3,0,-.3);s('ar',-.3,0,.3);return t%5<2.4?1:0},
+      tall(s,t){s('rise',-.16,0,0,.05);s('head',.10)},
+      hiss(s,t){s('rise',.16+SN(t*30)*.012);s('head',-.10);s('al',-.5,0,-.7);s('ar',-.5,0,.7);return 2},
+      snap(s,t){const k=SN(Math.min(1,t/.24)*Math.PI);s('rise',.62*k);s('head',-.40*k);return 2},
+      yawn(s,t){const k=SN(Math.min(1,t/1.8)*Math.PI);s('rise',-.30*k);s('head',-.45*k);s('al',-1.2*k,0,-.8*k);s('ar',-1.2*k,0,.8*k);return 1},
+      low(s,t){s('rise',.55);s('head',-.45+SN(t*2)*.03)}},
+    /* THE SPIDER: busy with her hands */
+    spider:{
+      knit(s,t){s('up',0,0,0,-.10);for(let i=0;i<6;i++)s('r'+i,.05,0,0,-.10);s('head',.30,SN(t*.9)*.06);s('al',-1.15+SN(t*13)*.20,0,.30);s('ar',-1.15-SN(t*13)*.20,0,-.30);s('rump',SN(t*13)*.02)},
+      show(s,t){s('up',-.06,0,0,-.10);for(let i=0;i<6;i++)s('r'+i,.05,0,0,-.10);s('head',-.04,0,turns(t,2.2)*.20);s('al',-1.95,0,.16);s('ar',-1.95,0,-.16)},
+      rest(s,t){s('up',.05,0,0,-.24+SN(t*1.2)*.012);for(let i=0;i<6;i++)s('r'+i,-.24,0,0,-.18);s('head',.26,0,.10);s('al',-.35,0,.2);s('ar',-.35,0,-.2);return 1},
+      wait(s,t){s('up',.05,0,0,-.22);for(let i=0;i<6;i++)s('r'+i,-.22,0,0,-.17);s('head',-.06);s('al',-.5,0,.2);s('ar',-.5,0,-.2)},
+      preen(s,t){const u=turns(t+.36,3),a=Math.max(0,-u),b=Math.max(0,u);s('head',.10,0,-u*.26);s('ar',-.3-(1.9-SN(t*9)*.28)*a,0,.20*a);s('al',-.3-(1.9-SN(t*9)*.28)*b,0,-.20*b);return 1},
+      spin(s,t){s('up',-.10,0,0,-.04);s('rump',.62+SN(t*9)*.06,SN(t*4.5)*.22);s('head',-.05,.5);s('al',-.4,0,-.3);s('ar',-.4,0,.3)},
+      mend(s,t){s('up',-.10);s('head',-.24);s('al',-2.1+SN(t*8)*.22,0,.10);s('ar',-2.1-SN(t*8)*.22,0,-.10)},
+      crouch(s,t){s('up',.14,0,0,-.16);for(let i=0;i<6;i++)s('r'+i,-.16,0,0,-.13);s('rump',.30+SN(t*17)*.03,SN(t*17)*.12);s('head',-.18)},
+      fold(s){for(let i=0;i<6;i++)s('r'+i,.42);s('up',.20);s('al',.4);s('ar',.4)},
+      tiptoe(s,t,m){const k=Math.min(1,m.v/.6);s('up',.10,0,0,.03);for(let i=0;i<6;i++)s('r'+i,-.42*k*Math.max(0,SN(now2*7+i*2.1)));s('head',-.08,SN(t*1.3)*.4);s('al',-.8,0,.25);s('ar',-.8,0,-.25)},
+      threat(s,t){s('up',-.18);s('r1',-.85+SN(t*17)*.04,.30);s('r4',-.85-SN(t*17)*.04,-.30);s('al',-1.0,0,-.7);s('ar',-1.0,0,.7);return 2},
+      dance(s,t){s('up',0,SN(t*5)*.14,SN(t*5)*.06);s('rump',SN(t*10)*.10,SN(t*5)*.35);s('al',-1.9,0,-.3+SN(t*5)*.3);s('ar',-1.9,0,.3+SN(t*5)*.3);for(let i=0;i<6;i++)s('r'+i,-.18*Math.max(0,SN(t*10+i*3.14)));return 1}},
+    /* KNIVES: spotless manners, spotless hedges */
+    knife:{
+      bow(s,t){const k=SN(Math.min(1,t/1.7)*Math.PI),h=Math.min(1,k*1.5);s('up',.50*h);s('head',.12*h);s('ar',-.95*h,0,-.62*h);s('al',.75*h,0,-.1*h)},
+      stand(s){s('up',-.03);s('head',.10);s('al',.06,0,.20);s('ar',.06,0,-.20)},
+      dust(s,t){const u=turns(t,2.4),a=(1-u)/2,b=1-a,k=SN(t*10)*.18;s('head',.18,-u*.5);s('al',-1.0*a+(-1.15+k)*b,0,.05*a+.55*b);s('ar',-1.0*b+(-1.15+k)*a,0,-.05*b-.55*a)},
+      snip(s,t){const k=AB(SN(t*8));s('up',.16);s('head',.10);s('al',-1.52,0,.30-.34*k);s('ar',-1.52,0,-.30+.34*k);s('b0',0,0,0,-.30);s('b1',0,0,0,-.30)},
+      judge(s,t){s('up',-.10);s('head',-.04,0,turns(t,1.8)*.24);s('ar',-1.9,0,-.55);s('al',.2)},
+      whet(s,t){const k=SN(t*7.5);s('up',.10);s('head',.24);s('al',-1.15,0,.30);s('ar',-1.15+k*.28,0,-.42-k*.10);s('b0',0,0,0,-.30);s('b1',0,0,0,-.30)},
+      crane(s,t){s('up',0,0,SN(t*1.7)*.04);s('ll',-1.45,0,0,.04);s('al',-.2,0,-1.25);s('ar',-.2,0,1.25);s('head',-.05);return t%4<1.6?1:0},
+      guard(s,t){s('up',.04,-.45,0,-.04);s('head',0,.42);s('ar',-1.50,0,.05);s('al',-.5,0,-1.35);s('ll',-.32);s('lr',.32);s('b1',0,0,0,-.30)},
+      cut(s,t){const k=t<.14?ease(t/.14):1;s('up',.22*k,-.5+1.0*k,0,-.05);s('head',-.05,.4-.7*k);s('ar',-2.5+2.1*k,0,.35-.7*k);s('al',.5*k,0,-.5);s('lr',.45*k);s('ll',-.45*k);s('b0',0,0,0,-.30);s('b1',0,0,0,-.30);return 2},
+      thrust(s,t){const k=SN(Math.min(1,t/.34)*Math.PI);s('up',.28*k,-.45,0,-.06*k);s('head',-.1*k,.42);s('ar',-1.55,0,.02);s('al',-.5,0,-1.35);s('ll',-.7*k-.2);s('lr',.7*k+.2);s('b1',0,0,0,-.30);return 2},
+      block(s,t){const k=Math.exp(-t*6);s('up',-.10*k,-.45);s('head',0,.42);s('ar',-1.9,0,-.45);s('al',-.5,0,-1.35);s('lr',.3);s('ll',-.3);s('b1',0,0,0,-.30)},
+      sweep(s,t){const k=SN(t*3.4);s('up',.34,k*.35);s('head',.05,-k*.2);s('al',-1.0,0,.35);s('ar',-1.0,0,-.35)},
+      nod(s,t){const k=SN(Math.min(1,t/.9)*Math.PI);s('head',.34*k);s('up',.10*k)},
+      nap(s,t){const c=t%3.4,k=c<2.7?ease(c/2.7):1-ease((c-2.7)/.22);s('up',.16*k);s('head',.42*k,0,.10*k);s('al',.05,0,.2);s('ar',.05,0,-.2);return 1},
+      usher(s,t){const k=ease(t/.35);s('up',.20*k,.12*k);s('head',.05*k,-.1*k);s('ar',-.95*k,0,.95*k);s('al',-.8*k,0,.55*k)}},
+    /* LIGHTNING: sheep, with static */
+    storm:{
+      graze(s,t){const k=ease(t/.6);s('up',.12*k);s('head',.92*k+SN(t*8)*.05,SN(t*.9)*.28);s('el',0,0,-Math.max(0,SN(t*2.3)-.8)*2);s('er',0,0,Math.max(0,SN(t*1.9+2)-.8)*2)},
+      chew(s,t){s('head',.04+SN(t*7)*.035,0,SN(t*7)*.05);s('el',0,0,-Math.max(0,SN(t*2.1)-.7)*1.6)},
+      loaf(s,t){s('up',.03,0,0,-.235);s('fl',-1.35);s('fr',-1.35);s('hl',1.25,0,0,-.20);s('hr',1.25,0,0,-.20);s('head',.02+SN(t*5)*.03,0,SN(t*5)*.03);return t%6>4?1:0},
+      nap(s,t){s('up',.05,0,.03,-.24+SN(t*1.4)*.01);s('fl',-1.35);s('fr',-1.35);s('hl',1.25,0,0,-.20);s('hr',1.25,0,0,-.20);s('head',.62,.30,.10);return 1},
+      shake(s,t){const k=Math.max(0,1-t/1.1);s('up',0,0,SN(t*44)*.13*k);s('head',0,SN(t*44+1)*.2*k,-SN(t*44+.6)*.22*k);s('tail',0,0,SN(t*44)*.6*k);return 1},
+      rub(s,t){s('b',0,0,.10+SN(t*5)*.05);s('up',0,SN(t*5)*.07,0);s('head',-.10,-.3);return 1},
+      butt(s,t){s('up',.10);s('head',.52)},
+      stare(s){s('up',-.05);s('head',-.10);s('el',0,0,-.35);s('er',0,0,.35)},
+      spring(s,t,m){s('fl',-.45);s('fr',-.45);s('hl',.45);s('hr',.45);s('head',-.2);s('tail',0,0,.5)},
+      paw(s,t){s('up',.05);s('head',.42);s('fr',-.5+Math.max(0,SN(t*9))*.9)},
+      nibble(s,t){s('up',.02);s('head',.30+SN(t*9)*.06,SN(t*3)*.12)}}};
+  /* ---- small tools ---- */
+  function*keep_(secs,every,f){for(let t=0;t<secs;t+=every){f(t);yield every}}
+  const back=(d,k)=>{const p=at(d);return[p.x-SN(d.yaw)*k,p.z-CS(d.yaw)*k]},ahead=(d,k)=>back(d,-k);
+  const LEAF=[0xe8953a,0xf2b84a,0xc65a34,0xb9b04a],GRASS=[0x9db04c,0xc9b34a,0x7f9a48];
+  const drop=(x,y,z,n,c,v=1.2,s=.07)=>{for(let i=0;i<n;i++)art.spark(x+rnd(-.4,.4),y,z+rnd(-.4,.4),any(c),1,v,s)};
+  /* a point in the air it can follow with its eyes */
+  const fly=(d,a,q=3)=>{const p=at(d);return{x:p.x+SN(d.yaw+a)*q,z:p.z+CS(d.yaw+a)*q,tip:rnd(-.35,.1)}};
+  /* lets go of something it was holding */
+  const give=(m,o)=>{const i=m.props.indexOf(o);if(i>=0)m.props.splice(i,1);art.give(o)};
+
+  /* ---- habits: how often, and what it does. Each is over after a few seconds, then another one comes along ---- */
+  const HABIT={
+    imp:[
+      /* follows its nose */
+      [3.2,function*(d,m){for(let i=0,n=1+(dice()*2.6|0);i<n;i++){const q=place(d,1.6,5);pose(d,POSE.imp.nose);yield*go(d,q.x,q.z,1.05);yield rnd(.5,1.5)}pose(d,null);yield rnd(.3,1.1)}],
+      /* digs. Now and then there is something down there */
+      [1.7,function*(d,m){const q=place(d,1,4);yield*go(d,q.x,q.z,1.6);pose(d,POSE.imp.nose);yield .8;pose(d,POSE.imp.dig);yield*keep_(rnd(1.6,2.8),.1,()=>{const[x,z]=back(d,.3);puff(x,z,-SN(d.yaw)*rnd(1,2),-CS(d.yaw)*rnd(1,2))});pose(d,POSE.imp.nose);yield .9;if(dice()<.4){mark(d,'!');const[x,z]=ahead(d,.6);art.spark(x,.2,z,0xffd35a,7,1.8,.05);yield*hold(d,POSE.imp.wag,1.6)}else yield*hold(d,POSE.imp.shake,1)}],
+      [2,function*(d,m){yield*hold(d,POSE.imp.sit,rnd(2.5,6))}],
+      [1.3,function*(d,m){yield*stroll(d,.9,1,4);yield*hold(d,POSE.imp.yawn,1.6);yield*hold(d,POSE.imp.lie,rnd(1,2.5));yield*sleep(d,POSE.imp.nap,rnd(6,13));yield*hold(d,POSE.imp.yawn,1.5);yield*hold(d,POSE.imp.shake,1)}],
+      [1,function*(d,m){pose(d,POSE.imp.roll,.2);yield*keep_(rnd(2.4,4),.35,()=>puff(at(d).x+rnd(-.3,.3),at(d).z+rnd(-.3,.3),rnd(-.6,.6),rnd(-.6,.6)));pose(d,null);yield .35;yield*hold(d,POSE.imp.shake,1.1)}],
+      /* after its own tail, round and round. Then the world keeps turning */
+      [.9,function*(d,m){pose(d,POSE.imp.chase);const w=dice()<.5?1:-1;for(let t=0;t<1.7;t+=.12){m.spin=w*Math.min(11,4+t*9);if(dice()<.4)puff(at(d).x,at(d).z,rnd(-1,1),rnd(-1,1));yield .12}m.spin=0;mark(d,'star');yield*hold(d,POSE.imp.dizzy,2.2);yield*hold(d,POSE.imp.shake,.9)}],
+      /* stalks a leaf */
+      [1.6,function*(d,m){const q=place(d,2.2,3.4);yield*face_(d,way(at(d),q));pose(d,POSE.imp.scoot);yield*go(d,at(d).x+(q.x-at(d).x)*.3,at(d).z+(q.z-at(d).z)*.3,.5);yield*hold(d,POSE.imp.crouch,rnd(.8,1.5));pose(d,null,.12);yield*leap(d,q.x,q.z,.55,.42);pose(d,POSE.imp.gnaw,.15);drop(q.x,.2,q.z,4,LEAF);yield rnd(1,1.8);if(dice()<.5)yield*hold(d,POSE.imp.shake,.9)}],
+      /* is it food? */
+      [1.6,function*(d,m){const q=by(d,'pump','shroom','shroom','bush');if(!q)return;pose(d,POSE.imp.nose);yield*go(d,q.x,q.z,1.2);yield*face_(d,way(q,q.s));yield 1;pose(d,dice()<.5?POSE.imp.lick:POSE.imp.gnaw);yield rnd(1.4,2.6);if(dice()<.5){mark(d,'!');yield*hold(d,POSE.imp.shake,1.1);const b=back(d,1.2);yield*leap(d,b[0],b[1],.3,.3,{face:way(at(d),q.s)})}else yield*hold(d,POSE.imp.wag,1.2)}],
+      /* zoomies */
+      [.9,function*(d,m){pose(d,POSE.imp.scoot);for(let i=0;i<4;i++){const q=place(d,3,6);yield*go(d,q.x,q.z,3.8,.7,2.6)}pose(d,POSE.imp.bow);yield 1.2;yield*hold(d,POSE.imp.beg,1.6)}],
+      [.8,function*(d,m){yield*hold(d,POSE.imp.yawn,1.6);yield*hold(d,POSE.imp.shake,1)}]],
+
+    brute:[
+      /* looks for something to eat, and sits down with it */
+      [3,function*(d,m){const q=by(d,'bush','pump','shroom')||place(d,2,6);pose(d,POSE.brute.four,.5);yield*go(d,q.x,q.z,.95);if(q.s)yield*face_(d,way(q,q.s));pose(d,POSE.brute.sniff);yield rnd(1.4,2.4);if(q.s){pose(d,POSE.brute.paw);yield 1.2;if(q.s.soft)drop(q.s.x,.7,q.s.z,3,LEAF);pose(d,POSE.brute.eat,.6);yield rnd(5,9)}}],
+      /* that spot on its back */
+      [2.6,function*(d,m){const q=by(d,'tree');if(!q)return;yield*go(d,q.x,q.z,.9);yield*face_(d,q.a,2.4);pose(d,POSE.brute.rub,.5);yield*keep_(rnd(4,6.5),.55,()=>drop(q.s.x+rnd(-1,1),rnd(2.2,2.9),q.s.z+rnd(-1,1),1,LEAF,.4,.085));yield*hold(d,POSE.brute.huff,1.2)}],
+      /* whose tree this is */
+      [1.6,function*(d,m){const q=by(d,'tree');if(!q)return;yield*go(d,q.x,q.z,.9);yield*face_(d,way(q,q.s),2.2);pose(d,POSE.brute.sniff);yield 1.1;pose(d,POSE.brute.claw,.4);yield*keep_(rnd(2.4,4),.45,()=>{const[x,z]=ahead(d,.75);art.spark(x,1.25,z,0xc08a5a,3,1.3,.05)});yield*hold(d,POSE.brute.huff,1)}],
+      [1.8,function*(d,m){yield*hold(d,POSE.brute.sit,rnd(2,4),.5);yield*hold(d,POSE.brute.belly,rnd(1.6,2.8));yield*hold(d,POSE.brute.sit,rnd(1.5,3))}],
+      [1.9,function*(d,m){yield*hold(d,POSE.brute.yawn,2);yield*sleep(d,POSE.brute.nap,rnd(9,17),.8);yield*hold(d,POSE.brute.yawn,2)}],
+      [1.6,function*(d,m){yield*stroll(d,.85,3,7);yield rnd(.6,1.6)}],
+      /* fishing */
+      [4,function*(d,m){const l=m.g.spots.water;if(!l.length)return;const s=oneOf(d,l);if(!open_(at(d),s.x,s.z,d.r*.8))return;pose(d,POSE.brute.four,.5);yield*go(d,s.x,s.z,.95,.35);yield*face_(d,s.a,2);for(let i=0;i<4;i++){pose(d,POSE.brute.watch,.4);yield rnd(1.4,3.2);pose(d,POSE.brute.splash,.08);yield .1;const[x,z]=ahead(d,1.15);for(const c of[0x9fdcff,0xd8f3ff,0x6fb8e8])art.spark(x,.1,z,c,5,2.6,.065);yield .55;if(dice()<.42){mark(d,'fish');yield*hold(d,POSE.brute.eat,rnd(4,6),.5);return}if(i===3||dice()<.3){yield*hold(d,POSE.brute.huff,1.2);return}}}],
+      [.8,function*(d,m){yield*hold(d,POSE.brute.yawn,2)}],
+      /* a fly */
+      [1.3,function*(d,m){pose(d,POSE.brute.sit,.5);for(let i=0;i<3;i++){peek(d,fly(d,rnd(-1,1)),2);yield rnd(.5,1);}for(let i=0;i<2;i++){peek(d,fly(d,.3),1);yield*hold(d,POSE.brute.swat,.7,.06);pose(d,POSE.brute.sit,.2);yield rnd(.3,.9)}yield*hold(d,POSE.brute.paw,1.5)}]],
+
+    hexer:[
+      /* juggles will-o'-wisps */
+      [2.6,function*(d,m){const N_=3,o=[];for(let i=0;i<N_;i++){const q=art.orb([0x2fd0b4,0xffc46b,0x9d7bf5][i],.30,.42);q.visible=true;m.props.push(q);o.push(q)}pose(d,POSE.hexer.juggle);const T0=rnd(5,9);for(let t=0;t<T0;t+=m.dt||.016){const p=at(d),s=SN(d.yaw),c=CS(d.yaw);o.forEach((q,i)=>{const u=(t*.95+i/N_)%1,k=u<.5?u*2:(u-.5)*2,w=u<.5?1:-1,x=w*(.30-.60*k),y=.86+4*k*(1-k)*.92;q.position.set(p.x+c*x+s*.34,p.y+y,p.z-s*x+c*.34)});yield 0}while(m.props.length)give(m,m.props[0]);yield*hold(d,POSE.hexer.ta,1);yield*hold(d,POSE.hexer.bow,1.5)}],
+      [2,function*(d,m){pose(d,POSE.hexer.jig);yield*keep_(rnd(3,5),.8,()=>{if(dice()<.5)mark(d,'note')});yield*hold(d,POSE.hexer.ta,.9)}],
+      /* there is a wall there. Can't you see it? */
+      [1.8,function*(d,m){pose(d,POSE.hexer.wall);yield rnd(2.4,3.6);m.slip=[CS(d.yaw)*.35,-SN(d.yaw)*.35];yield rnd(1.5,2.5);m.slip=null;if(dice()<.4){mark(d,'!');const b=back(d,1);yield*leap(d,b[0],b[1],.25,.3,{face:d.yaw});yield*hold(d,POSE.hexer.off,1)}yield*hold(d,POSE.hexer.bow,1.5)}],
+      [1.7,function*(d,m){m.turnWay=dice()<.5?1:-1;for(let i=0,n=1+(dice()*2.4|0);i<n;i++){const p=at(d),x=p.x+CS(d.yaw)*1.9*m.turnWay,z=p.z-SN(d.yaw)*1.9*m.turnWay;if(!open_(p,x,z,d.r))break;pose(d,POSE.hexer.wheel,.16);yield*leap(d,x,z,.12,.62);pose(d,POSE.hexer.ta,.05);yield .5}yield .5}],
+      /* somebody lets go of the strings */
+      [1.5,function*(d,m){yield*hold(d,POSE.hexer.off,rnd(2,4.5),.1);yield*hold(d,POSE.hexer.snapUp,1.2,.12)}],
+      [2.2,function*(d,m){pose(d,POSE.hexer.sneak);yield*stroll(d,.7,3,6);yield*hold(d,null,rnd(.4,1.2))}],
+      /* a mushroom is an audience too */
+      [1.6,function*(d,m){const q=by(d,'shroom','pump');if(!q)return;yield*go(d,q.x,q.z,1.2);yield*face_(d,way(q,q.s));yield*hold(d,POSE.hexer.bow,1.5);yield*hold(d,POSE.hexer.jig,rnd(2,3));yield*hold(d,POSE.hexer.ta,.9);yield 1;yield*hold(d,POSE.hexer.laugh,1.4)}],
+      [1.2,function*(d,m){yield*hold(d,POSE.hexer.sit,rnd(3,6),.4)}],
+      [.8,function*(d,m){const o=others(d);if(o.length){const e=at(any(o));peek(d,e,2);yield*face_(d,way(at(d),e))}yield*hold(d,POSE.hexer.wave,1.6)}]],
+
+    fire:[
+      [2.6,function*(d,m){for(let i=0,n=1+(dice()*2.5|0);i<n;i++){yield*stroll(d,1.25,1.5,5);yield rnd(.3,1)}}],
+      /* oh no, the grass */
+      [2.4,function*(d,m){yield*stroll(d,1.25,1.5,4);const[x,z]=ahead(d,.45),o=art.orb(0xff8a2a,.5,.4);o.visible=true;o.position.set(x,.16,z);m.props.push(o);mark(d,'!');peek(d,{x,z,tip:.3},2);const b=back(d,.35);yield*leap(d,b[0],b[1],.18,.26,{face:d.yaw});yield .3;yield*go(d,x,z,1.6,.2,1);pose(d,POSE.fire.stomp,.1);const T0=rnd(1.6,2.4);for(let t=0;t<T0;t+=m.dt||.016){o.scale.setScalar(Math.max(.01,.5*(1-t/T0)*(1+SN(t*22)*.2)));if(dice()<.09)art.spark(x,.12,z,0xffa53a,2,1.5,.05);yield 0}give(m,o);puff(x,z,.2,.2);puff(x,z,-.2,.1);if(dice()<.6)yield*hold(d,POSE.fire.cheer,1.2);else yield*hold(d,null,.8)}],
+      [1.6,function*(d,m){pose(d,POSE.fire.sneeze,.05);yield .85;const[x,z]=ahead(d,.5);for(let i=0;i<9;i++)art.spark(x,.65,z,any([0xffc04a,0xff8a2a,0xfff0b0]),1,3,.07);puff(x,z,SN(d.yaw)*1.4,CS(d.yaw)*1.4);const b=back(d,.4);yield*leap(d,b[0],b[1],.1,.2,{face:d.yaw});yield .7;m.flame=0;pose(d,null);if(dice()<.4){mark(d,'?');yield .8}}],
+      /* it only ever wants a hug */
+      [2.2,function*(d,m){const q=by(d,'tree','rock','pump','bush','shroom','low');if(!q)return;pose(d,POSE.fire.open);yield*go(d,q.x,q.z,1.7);yield*face_(d,way(q,q.s));pose(d,POSE.fire.hug);yield 1;mark(d,'heart');yield rnd(1.2,2.4);if(dice()<.65){mark(d,'!');for(let i=0;i<3;i++)puff(q.s.x+(q.x-q.s.x)*.6,q.s.z+(q.z-q.s.z)*.6,rnd(-.4,.4),rnd(-.4,.4));const b=back(d,.5);yield*leap(d,b[0],b[1],.15,.24,{face:way(at(d),q.s)});yield*go(d,q.x,q.z,1.4,.3,1);yield*face_(d,way(at(d),q.s));yield*hold(d,POSE.fire.pat,1.6);yield*hold(d,POSE.fire.sad,1.3)}else yield*hold(d,POSE.fire.cheer,1.1)}],
+      [1.6,function*(d,m){yield*hold(d,POSE.fire.sit,rnd(3,6),.4)}],
+      [1.2,function*(d,m){yield*sleep(d,POSE.fire.nap,rnd(6,12));m.flame=0;yield*hold(d,POSE.fire.sneeze,1.6)}],
+      [1,function*(d,m){pose(d,POSE.fire.twirl);for(let t=0;t<1.6;t+=.1){m.spin=9;if(dice()<.6)art.spark(at(d).x,.75,at(d).z,0xffb04a,1,2.4,.055);yield .1}m.spin=0;mark(d,'star');yield*hold(d,POSE.fire.sad,.9)}],
+      [.8,function*(d,m){yield*hold(d,POSE.fire.cheer,1.3)}]],
+
+    dark:[
+      /* behind a tree, and round the side of it */
+      [3,function*(d,m){const l=m.g.spots.tree.filter(s=>gapTo(s,at(d))<8);if(!l.length)return;const s=oneOf(d,l),H=her(),e=gapTo(H,at(d))<24?H:{x:s.x+9,z:s.z+9},q=beside(d,s,way(e,s));if(!open_(at(d),q.x,q.z,d.r*.7))return;yield*go(d,q.x,q.z,1.1);yield*face_(d,way(at(d),e));peek(d,e,8);pose(d,POSE.dark.hide);yield 1;for(let i=0;i<3;i++){pose(d,dice()<.5?POSE.dark.peekL:POSE.dark.peekR);yield rnd(1,2);pose(d,POSE.dark.hide);yield rnd(.4,1)}}],
+      [2.2,function*(d,m){yield*stroll(d,.7,3,6);yield rnd(.8,2)}],
+      [1.8,function*(d,m){yield*hold(d,POSE.dark.lump,rnd(4,8),.5)}],
+      [1.6,function*(d,m){yield*hold(d,POSE.dark.stars,rnd(4,7),.7)}],
+      /* everything ought to be asleep by now. It tucks in the mushrooms, and whoever lies under the stones */
+      [2.8,function*(d,m){const q=by(d,'grave','grave','shroom','pump');if(!q)return;yield*go(d,q.x,q.z,.9);yield*face_(d,way(q,q.s));pose(d,POSE.dark.tuck,.6);yield 1.6;mark(q.s,'z',.7);yield .8;mark(q.s,'z',.9);yield 1;pose(d,null,.6);yield .8}],
+      [1.5,function*(d,m){yield*sleep(d,POSE.dark.nap,rnd(7,14))}],
+      [1,function*(d,m){pose(d,POSE.dark.sway);yield rnd(3,5)}]],
+
+    snake:[
+      [3,function*(d,m){const q=by(d,'rock','grave','low')||place(d,1,3);yield*go(d,q.x,q.z,.8);yield*face_(d,.785+rnd(-.8,.8));yield*hold(d,POSE.snake.yawn,1.8);pose(d,POSE.snake.bask,.9);m.deaf=.5;yield rnd(7,13);m.deaf=0}],
+      [2,function*(d,m){pose(d,POSE.snake.sway,.5);yield*keep_(rnd(4,7),1.3,()=>{if(dice()<.4)mark(d,'note')})}],
+      [2.6,function*(d,m){m.weave=.55;for(let i=0,n=1+(dice()*2|0);i<n;i++)yield*stroll(d,.9,2.5,6);m.weave=0;yield rnd(.5,1.2)}],
+      /* up like a periscope */
+      [1.6,function*(d,m){pose(d,POSE.snake.tall,.4);for(let i=0;i<4;i++){peek(d,fly(d,rnd(-1.3,1.3),5),3);yield rnd(.6,1.3)}}],
+      [1.6,function*(d,m){pose(d,POSE.snake.tall,.4);for(let i=0,n=1+(dice()*3|0);i<n;i++){const e=fly(d,rnd(-.8,.8));peek(d,e,2);yield rnd(.6,1.2);yield*face_(d,way(at(d),e),.5);yield*hold(d,POSE.snake.snap,.32,.03);pose(d,POSE.snake.tall,.2);yield .5}}],
+      /* once around it, then down */
+      [1.4,function*(d,m){const q=by(d,'low','rock','shroom');if(!q)return;yield*go(d,q.x,q.z,.9);const k=gapTo(q,q.s)+.25;m.weave=.3;for(let i=1;i<=6;i++){const a=q.a+i*1.047,x=q.s.x+SN(a)*k,z=q.s.z+CS(a)*k;if(!free(x,z,d.r))break;yield*go(d,x,z,.95,.4,2)}m.weave=0;pose(d,POSE.snake.low);yield rnd(2,4)}],
+      [1.2,function*(d,m){yield*sleep(d,POSE.snake.nap,rnd(7,13),.8)}]],
+
+    spider:[
+      /* knits, holds it up, has another look */
+      [3,function*(d,m){for(let i=0;i<2;i++){pose(d,POSE.spider.knit,.4);yield rnd(3,5.5);pose(d,POSE.spider.show,.3);yield 2}if(dice()<.4)yield*hold(d,POSE.spider.dance,1.8)}],
+      /* spins a web on the grass and sits in the middle, waiting */
+      [2,function*(d,m){const q=place(d,1.5,4);yield*go(d,q.x,q.z);const c={x:at(d).x,z:at(d).z};pose(d,POSE.spider.spin,.4);for(let i=0;i<=6;i++){const a=d.yaw+i*1.047,x=c.x+SN(a)*.85,z=c.z+CS(a)*.85;if(!free(x,z,d.r))break;yield*go(d,x,z,1.3,.3,1.4)}yield*go(d,c.x,c.z,1.2,.2,1);show('web','c',c.x,c.z,0,1.5,1.5,.12);pose(d,POSE.spider.wait,.4);yield 1.2;yield*hold(d,POSE.spider.wait,rnd(2.5,4))}],
+      [2.4,function*(d,m){pose(d,POSE.spider.tiptoe,.4);yield*stroll(d,.75,2.5,6);pose(d,null);yield rnd(.5,1.4)}],
+      [1.6,function*(d,m){const q=place(d,2,3.2);yield*face_(d,way(at(d),q));yield*hold(d,POSE.spider.crouch,rnd(.7,1.3));pose(d,POSE.spider.fold,.1);yield*leap(d,q.x,q.z,.85,.5);pose(d,POSE.spider.show,.2);yield 1.6}],
+      [1.6,function*(d,m){yield*hold(d,POSE.spider.preen,rnd(2.5,4.5))}],
+      [1.3,function*(d,m){yield*sleep(d,POSE.spider.rest,rnd(7,13),.7)}],
+      [1.6,function*(d,m){const q=by(d,'tree','bush');if(!q)return;yield*go(d,q.x,q.z,.95);yield*face_(d,way(q,q.s));pose(d,POSE.spider.mend);yield*keep_(rnd(3,5),.6,()=>{const[x,z]=ahead(d,.7);art.spark(x,1.3,z,0xf3e2c8,1,.7,.05)});yield*hold(d,POSE.spider.show,1.1)}],
+      [1,function*(d,m){yield*hold(d,POSE.spider.dance,rnd(2,3.5))}]],
+
+    knife:[
+      /* somebody has to keep the bushes tidy */
+      [3.6,function*(d,m){const q=by(d,'bush');if(!q)return;yield*go(d,q.x,q.z);yield*face_(d,way(q,q.s));for(let i=0;i<2;i++){pose(d,POSE.knife.snip,.2);yield*keep_(rnd(1.6,2.8),.2,()=>{const[x,z]=ahead(d,.7);art.spark(x+rnd(-.3,.3),rnd(.5,.95),z+rnd(-.3,.3),any(GRASS),2,1.4,.06)});pose(d,null,.2);const b=back(d,.5);yield*leap(d,b[0],b[1],.05,.3,{face:way(at(d),q.s),dust:0});yield*hold(d,POSE.knife.judge,1.8);if(!i)yield*go(d,q.x,q.z,1,.25,1)}yield*hold(d,POSE.knife.nod,1)}],
+      [2,function*(d,m){const q=by(d,'rock','low');if(q){yield*go(d,q.x,q.z);yield*face_(d,way(q,q.s))}pose(d,POSE.knife.whet,.3);yield*keep_(rnd(2.5,4.5),.42,()=>{const[x,z]=ahead(d,.42);art.spark(x,.95,z,0xfff0c0,3,2,.04)});yield*hold(d,POSE.knife.judge,1.5)}],
+      /* the same six moves, every day */
+      [2.2,function*(d,m){const a=d.yaw;yield*hold(d,POSE.knife.guard,.9);for(let i=0;i<4;i++){pose(d,null,.1);const f=ahead(d,.55);pose(d,i%2?POSE.knife.thrust:POSE.knife.cut,.05);if(free(f[0],f[1],d.r))yield*leap(d,f[0],f[1],.03,.16,{dust:0});yield .4;pose(d,POSE.knife.guard,.15);yield*face_(d,a+(i+1)*1.571,.5);yield .3}yield*hold(d,POSE.knife.bow,1.7)}],
+      [1.8,function*(d,m){yield*hold(d,POSE.knife.stand,rnd(1.5,3));yield*hold(d,POSE.knife.dust,2.4);yield*hold(d,POSE.knife.stand,1)}],
+      [1.2,function*(d,m){yield*hold(d,POSE.knife.crane,rnd(3.5,6),.5)}],
+      /* only ever straight lines, and square corners */
+      [2,function*(d,m){pose(d,POSE.knife.stand);for(let i=0,n=2+(dice()*2|0);i<n;i++){const p=at(d),a=Math.round(d.yaw/1.571)*1.571+any([-1.571,0,1.571]),l=rnd(1.6,3.6),x=p.x+SN(a)*l,z=p.z+CS(a)*l;if(Math.hypot(x-m.g.x,z-m.g.z)>m.g.R||!open_(p,x,z,d.r)){d.yaw+=0;continue}yield*face_(d,a,.8);yield .15;yield*go(d,x,z,1.25);yield .25}}],
+      [1.6,function*(d,m){pose(d,POSE.knife.sweep,.3);const q=place(d,2,4);m.go={x:q.x,z:q.z,v:.6,near:.3};for(let t=0;t<5&&m.go;t+=.23){const[x,z]=ahead(d,.6);if(dice()<.7)art.spark(x,.12,z,any(LEAF),2,1.6,.07);yield .23}m.go=null;yield*hold(d,POSE.knife.nod,1)}],
+      [1,function*(d,m){m.deaf=.6;yield*sleep(d,POSE.knife.nap,rnd(6,11));yield*hold(d,POSE.knife.stand,1.2)}]],
+
+    storm:[
+      [4.6,function*(d,m){for(let i=0,n=2+(dice()*3|0);i<n;i++){pose(d,POSE.storm.graze);yield rnd(1.8,3.6);const a=d.yaw+rnd(-.8,.8),p=at(d),l=rnd(.5,1.2),x=p.x+SN(a)*l,z=p.z+CS(a)*l;if(free(x,z,d.r)&&Math.hypot(x-m.g.x,z-m.g.z)<m.g.R)yield*go(d,x,z,.45,.15,3)}pose(d,POSE.storm.chew);yield rnd(1,2.5)}],
+      [2,function*(d,m){pose(d,POSE.storm.loaf,.7);yield rnd(6,12);pose(d,null,.5);yield .5;yield*zap(d)}],
+      [1.4,function*(d,m){yield*zap(d);yield .5}],
+      /* for no reason at all */
+      [1,function*(d,m){for(let i=0,n=2+(dice()*3|0);i<n;i++){const p=at(d),a=d.yaw+rnd(-.7,.7),x=p.x+SN(a)*.9,z=p.z+CS(a)*.9;if(!free(x,z,d.r))break;pose(d,POSE.storm.spring,.06);yield*leap(d,x,z,.42,.36,{face:a});yield .1}pose(d,null);yield .6}],
+      [1.4,function*(d,m){const q=by(d,'tree','rock');if(!q)return;yield*go(d,q.x,q.z,1);yield*face_(d,q.a+1.571);pose(d,POSE.storm.rub,.3);yield*keep_(rnd(2.5,4.5),.3,()=>{if(dice()<.5)art.spark(at(d).x+rnd(-.4,.4),rnd(.6,1),at(d).z+rnd(-.4,.4),0xffe25a,1,1.8,.05)});yield*zap(d)}],
+      [1.6,function*(d,m){yield*stroll(d,1.5,3,8);yield rnd(.4,1.2)}],
+      [1.3,function*(d,m){const q=by(d,'bush','shroom');if(!q)return;yield*go(d,q.x,q.z,.9);yield*face_(d,way(q,q.s));pose(d,POSE.storm.nibble);yield rnd(2,4);pose(d,POSE.storm.chew);yield 1.5}],
+      [1.2,function*(d,m){yield*sleep(d,POSE.storm.nap,rnd(7,14),.7)}]]};
+  /* shakes itself, and its wool lets off steam */
+  function*zap(d){pose(d,POSE.storm.shake,.05);for(let i=0;i<7;i++){const p=at(d);art.spark(p.x+rnd(-.5,.5),rnd(.5,1.1),p.z+rnd(-.5,.5),0xffe25a,2,2.6,.055);yield .13}pose(d,null)}
+  /* ================= together ================= */
+  const send=(d,x,z,v,near=.35)=>{d.mind.go={x,z,v:v||d.mind.N.walk,near,run:v>2}};
+  function*until(g,f,max){let t=0;while(t<max&&!f()){yield 0;t+=g.dt}}
+  const there=(...who)=>()=>who.every(d=>!d.mind.go&&!d.mind.leap),turnTo=(d,e)=>{d.mind.aim=way(at(d),e)};
+  const jump=(d,x,z,h=.3,T=.32,o={})=>{const m=d.mind,p=at(d);m.go=null;m.v=0;m.leap={vx:(x-p.x)/T,vz:(z-p.z)/T,t:0,T,h,dust:1,...o}};
+  /* somewhere the whole group fits */
+  function room_(g,who,R=1.2){const look=watched(who[0]);let other=null;for(let i=0;i<(look?30:20);i++){const a=dice()*6.283,q=dice()*g.R*.75,x=g.x+SN(a)*q,z=g.z+CS(a)*q,s=!look||shown(x,z);if(!s&&other)continue;if(hidden(g,x,z)||!free(x,z,R)||who.some(d=>!open_(at(d),x,z,d.r*.7)))continue;if(s)return{x,z};other={x,z}}return other}
+  /* how each of them tells another one off, and how that one takes it */
+  const SNAP={imp:'snap',brute:'swat',hexer:'bonk',fire:'puff',snake:'snap',spider:'threat',knife:'cut',storm:'butt',dark:'boo'},SULK={imp:'shake',brute:'huff',hexer:'off',fire:'sad',snake:'low',spider:'preen',knife:'dust',storm:'shake',dark:'lump'};
+  const own=(d,k)=>POSE[d.kind][k];
+
+  /* moving on to another spot. One goes, the others notice and come after it: in a bunch, one behind the other, or side by side */
+  function*roam(g,who,style){const[lead,...rest]=who,q=place(lead,4.5,9);if(gapTo(at(lead),q)<2.5)return;for(const d of rest)peek(d,at(lead),2);pose(lead,null);peek(lead,q,1);turnTo(lead,q);yield .7;
+    const v=lead.mind.N.walk*(style==='file'?1.1:1.2),trail=[{...at(lead)}];send(lead,q.x,q.z,v);if(style==='pair')for(const d of who)pose(d,own(d,d.kind==='knife'?'stand':'creep'));if(lead.kind==='hexer')for(const d of who)pose(d,POSE.hexer.sneak);
+    let t=0;const off=rest.map((d,i)=>[rnd(-1.1,1.1),1+i*.55+rnd(0,.5)]);
+    while(lead.mind.go&&t<16){const p=at(lead),l=trail[trail.length-1];if(Math.hypot(p.x-l.x,p.z-l.z)>.18)trail.push({x:p.x,z:p.z});
+      rest.forEach((d,i)=>{if(t<.3+i*.4)return;let e;if(style==='file'){const k=trail.length-1-Math.round((i+1)*(d.r*2+.25)/.18);if(k<0)return;e=trail[k]}else{const s=SN(lead.yaw),c=CS(lead.yaw),[a,b]=style==='pair'?[(i%2?1:-1)*(d.r*2+.2),.05]:off[i];e={x:p.x+c*a-s*b,z:p.z-s*a-c*b}}
+        const q=gapTo(at(d),e);if(q>.3)send(d,e.x,e.z,Math.min(d.mind.N.run*.7,v*(q>1.6?1.7:q>.6?1.15:.85)),.22);else d.mind.go=null});yield 0;t+=g.dt}
+    yield rnd(.2,.8)}
+  /* tag. The one that gets nipped is it */
+  function*tag(g,who){let[a,b]=who;const N=a.mind.N;pose(a,own(a,a.kind==='imp'?'crouch':'open'));turnTo(a,at(b));peek(a,at(b),2);yield .9;mark(b,'!');jump(b,...exitOf(b,a,.7),.3,.26);pose(a,null,.1);pose(b,null,.1);yield .25;
+    for(let r=0;r<2+(dice()*2|0);r++){let t=0,near=0;while(t<4.5){if(!b.mind.go||gapTo(at(b),b.mind.go)<.8){const q=place(b,3,6);send(b,q.x,q.z,N.run,.5)}if(!b.mind.leap)b.mind.go.v=N.run*(gapTo(at(a),at(b))<1.6?1.02:.8);send(a,at(b).x,at(b).z,N.run*1.04,.1);if(a.kind==='fire'&&dice()<.15)art.spark(at(a).x,.8,at(a).z,0xffb04a,1,1.6,.05);if(t>1.1&&gapTo(at(a),at(b))<a.r+b.r+.22){near=1;break}yield 0;t+=g.dt}
+      a.mind.go=b.mind.go=null;if(!near)break;pose(a,own(a,SNAP[a.kind]),.04);mark(b,'!');jump(b,...exitOf(b,a,.9),.42,.3);yield .35;pose(a,null,.1);[a,b]=[b,a];turnTo(a,at(b));yield .3}
+    turnTo(a,at(b));turnTo(b,at(a));yield .3;pose(a,own(a,a.kind==='imp'?'bow':'cheer'));pose(b,own(b,a.kind==='imp'?'beg':'cheer'));yield 1.6}
+  const exitOf=(d,from,l)=>{const p=at(d),a=way(at(from),p)+rnd(-.5,.5),x=p.x+SN(a)*l,z=p.z+CS(a)*l;return free(x,z,d.r)?[x,z]:[p.x,p.z]};
+  /* one minds its own business, another one comes too close, and gets told off */
+  const BUSY={imp:'gnaw',storm:'graze',hexer:'jig',fire:'sit',knife:'whet',snake:'bask',dark:'lump'},NOSY={imp:'nose',storm:'graze',hexer:'sneak',fire:'open',knife:'judge',snake:'low',dark:'creep'};
+  function*spat(g,who){const[a,b]=who,A=a.mind,B=b.mind;pose(a,own(a,BUSY[a.kind]));yield rnd(1,2);const s=.785+rnd(-1,1),p=at(a),k=a.r+b.r+.12;pose(b,own(b,NOSY[b.kind]));send(b,p.x+SN(s)*k,p.z+CS(s)*k,B.N.walk,.3);yield*until(g,()=>!B.go||gapTo(at(b),p)<k+.25,7);B.go=null;turnTo(b,p);yield rnd(.7,1.4);
+    peek(a,at(b),2);turnTo(a,at(b));yield .45;pose(a,own(a,SNAP[a.kind]),.05);if(a.kind==='storm'||a.kind==='fire')art.spark((p.x+at(b).x)/2,.7,(p.z+at(b).z)/2,a.kind==='fire'?0xffa53a:0xffe25a,7,2.6,.06);mark(b,'!');jump(b,...exitOf(b,a,.8),.36,.3);yield .32;
+    /* off it goes, chased for a few steps */
+    pose(b,null,.1);const q=exit_(b,p,rnd(3,4.5));send(b,q.x,q.z,B.N.run);pose(a,null,.1);if(dice()<.7){const x=p.x+(q.x-p.x)*.45,z=p.z+(q.z-p.z)*.45,h={x:p.x,z:p.z};send(a,x,z,A.N.run*.8,.4);yield*until(g,()=>!A.go,1.6);A.go=null;turnTo(a,at(b));yield .7;send(a,h.x,h.z,A.N.walk)}
+    yield*until(g,there(b),4);B.go=null;turnTo(b,at(a));yield .3;if(dice()<.5)B.aim=b.yaw+3;pose(b,own(b,SULK[b.kind]));yield*until(g,there(a),4);pose(a,own(a,BUSY[a.kind]));yield rnd(1.5,2.6)}
+  /* everybody in one pile */
+  function*heap(g,who){const c=room_(g,who,.9);if(!c)return;const n=who.length,k=who[0].kind,r=who[0].r,R=n<2?0:Math.max(r*1.02/SN(Math.PI/Math.max(2,n)),r*1.02),P0=dice()*6.283,lie=k==='imp'?'nap':k==='storm'?'loaf':k==='brute'?'nap':'nap';
+    who.forEach((d,i)=>{const a=P0+i/n*6.283;const K=R*(k==='storm'?rnd(1,1.35):1),b=a+(k==='storm'?rnd(-.25,.25):0);d.mind.spot={x:c.x+SN(b)*K,z:c.z+CS(b)*K}});for(const d of who){send(d,d.mind.spot.x,d.mind.spot.z,d.mind.N.walk*1.1,.2);yield rnd(.1,.6)}yield*until(g,there(...who),9);
+    for(const d of who){d.mind.go=null;if(k==='storm')d.mind.aim=P0+rnd(-1.3,1.3);else turnTo(d,c);if(k==='imp'&&dice()<.6)pose(d,POSE.imp.yawn);if(k==='storm')pose(d,null);yield rnd(.2,.7)}yield .8;for(const d of who){pose(d,own(d,lie),.6);d.mind.deaf=1;yield rnd(.2,.8)}
+    for(let t=0;t<rnd(8,15);t+=.7){mark(any(who),'z',rnd(.8,1.1));yield .7}
+    for(const d of who){d.mind.deaf=0;pose(d,own(d,k==='storm'?'shake':k==='imp'?'yawn':SULK[k]));yield rnd(.3,.8)}yield 1}
+  /* one starts, and nobody can keep quiet */
+  function*howl(g,who){const[a,...rest]=who;pose(a,POSE.imp.sit);yield .8;pose(a,POSE.imp.howl);mark(a,'note');for(const d of rest){yield rnd(.5,1.1);turnTo(d,at(a));pose(d,POSE.imp.howl);mark(d,'note')}for(let i=0;i<4;i++){yield .6;mark(any(who),'note')}yield .5;for(const d of who)pose(d,dice()<.5?POSE.imp.beg:POSE.imp.wag);yield 1.6}
+  /* a scuffle, for fun */
+  function*tussle(g,who){const[a,b]=who,p=at(a),q=at(b);if(!open_(p,q.x,q.z,a.r*.8))return;const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,s=way(p,q);send(a,mx-SN(s)*.75,mz-CS(s)*.75,2);send(b,mx+SN(s)*.75,mz+CS(s)*.75,2);yield*until(g,there(a,b),4);a.mind.go=b.mind.go=null;turnTo(a,q);turnTo(b,p);pose(a,POSE.imp.bow);yield .7;pose(b,POSE.imp.bow);yield .8;
+    for(let i=0;i<3;i++){const[x,y]=i%2?[b,a]:[a,b],P0=at(x),Q=at(y),w=way(P0,Q);pose(x,POSE.imp.snap,.05);const f=[Q.x+SN(w)*.72,Q.z+CS(w)*.72];if(free(...f,x.r))jump(x,...f,.6,.42,{face:w+3.14});pose(y,POSE.imp.roll,.15);for(let k=0;k<3;k++)puff(Q.x,Q.z,rnd(-1,1),rnd(-1,1));yield .9;turnTo(x,Q);pose(x,dice()<.5?POSE.imp.bow:POSE.imp.wag,.15);pose(y,null,.2);yield .45;turnTo(y,P0);yield .35}
+    pose(a,POSE.imp.shake);pose(b,POSE.imp.shake);yield 1;pose(a,POSE.imp.beg);pose(b,POSE.imp.wag);yield 1.2}
+  /* hand in hand, round and round */
+  function*ring_(g,who){const c=room_(g,who,1.5);if(!c)return;const n=who.length,R=n<3?.62:.85,k=who[0].kind;let a=dice()*6.283;who.forEach((d,i)=>{const b=a+i/n*6.283;send(d,c.x+SN(b)*R,c.z+CS(b)*R,d.mind.N.walk*1.3,.2)});yield*until(g,there(...who),8);for(const d of who){d.mind.go=null;turnTo(d,c);pose(d,own(d,k==='fire'?'cheer':'jig'))}yield .6;
+    const T0=rnd(4,6.5),dir=dice()<.5?1:-1;let sp=0;for(let t=0;t<T0;){sp+=(1.5*dir-sp)*(1-Math.exp(-2*g.dt));a+=sp*g.dt;who.forEach((d,i)=>{const b=a+i/n*6.283,p=at(d),x=c.x+SN(b)*R,z=c.z+CS(b)*R;const l=Math.hypot(x-p.x,z-p.z),q=Math.min(1-Math.exp(-9*g.dt),3.2*g.dt/Math.max(l,.01));p.x+=(x-p.x)*q;p.z+=(z-p.z)*q;d.mind.aim=way(p,c)});if(dice()<.02)mark(any(who),'note');if(k==='fire'&&dice()<.12){const d=any(who);art.spark(at(d).x,.9,at(d).z,0xffb04a,1,1.8,.05)}yield 0;t+=g.dt}
+    /* and all fall down */
+    for(const d of who){const b=way(c,at(d)),p=at(d),x=p.x+SN(b)*.5,z=p.z+CS(b)*.5;pose(d,own(d,k==='fire'?'sit':'off'),.15);if(free(x,z,d.r))jump(d,x,z,.2,.26,{face:d.yaw});mark(d,'star')}yield 2}
+  /* one performs, the others are very polite about it */
+  function*show_(g,who){const c=room_(g,who,1.6);if(!c)return;const[a,...rest]=who,s=.785+rnd(-.4,.4);send(a,c.x,c.z,1.3,.2);rest.forEach((d,i)=>{const b=s+(i-(rest.length-1)/2)*.75;send(d,c.x+SN(b)*2.1,c.z+CS(b)*2.1,1.3,.25)});yield*until(g,there(...who),9);for(const d of who)d.mind.go=null;a.mind.aim=s;for(const d of rest){turnTo(d,c);peek(d,at(a),20);pose(d,POSE.hexer.sit,.4)}yield .7;
+    pose(a,POSE.hexer.bow);yield 1.6;for(let i=0;i<2;i++){pose(a,any([POSE.hexer.jig,POSE.hexer.wall,POSE.hexer.wave]));yield rnd(2,3)}a.mind.turnWay=1;pose(a,POSE.hexer.wheel,.16);jump(a,at(a).x+CS(a.yaw)*1.2,at(a).z-SN(a.yaw)*1.2,.12,.62);yield .65;pose(a,POSE.hexer.ta,.05);yield .4;for(const d of rest){pose(d,POSE.hexer.clap,.2);if(dice()<.6)mark(d,'heart')}yield 1.8;pose(a,POSE.hexer.bow);yield 1.5;for(const d of rest)pose(d,POSE.hexer.laugh);yield .8}
+  /* fencing. Very polite fencing */
+  function*duel(g,who){const c=room_(g,who,1.4);if(!c)return;const[a,b]=who,s=rnd(-.3,.3)+2.356;send(a,c.x-SN(s)*.95,c.z-CS(s)*.95,1.3,.18);send(b,c.x+SN(s)*.95,c.z+CS(s)*.95,1.3,.18);yield*until(g,there(a,b),9);a.mind.go=b.mind.go=null;turnTo(a,at(b));turnTo(b,at(a));yield .7;pose(a,POSE.knife.bow);pose(b,POSE.knife.bow);yield 1.8;pose(a,POSE.knife.guard);pose(b,POSE.knife.guard);yield .8;
+    for(let i=0,n=4+(dice()*4|0);i<n;i++){const[x,y]=dice()<.5?[a,b]:[b,a],P0=at(x),Q=at(y),w=way(P0,Q);pose(x,null,.01);pose(x,dice()<.6?POSE.knife.thrust:POSE.knife.cut,.06);jump(x,P0.x+SN(w)*.3,P0.z+CS(w)*.3,0,.12,{dust:0,face:w});yield .12;pose(y,null,.01);pose(y,POSE.knife.block,.04);art.spark((P0.x+Q.x)/2,1.05,(P0.z+Q.z)/2,0xfff0c0,6,2.6,.05);yield .3;jump(x,P0.x-SN(w)*.3,P0.z-CS(w)*.3,.03,.2,{dust:0,face:w});pose(x,POSE.knife.guard,.12);yield .22;pose(y,POSE.knife.guard,.12);/* they circle */const z=rnd(-.5,.5);for(const d of who)d.mind.slip=[CS(d.yaw)*z,-SN(d.yaw)*z];for(let t=0;t<rnd(.4,1);t+=g.dt){turnTo(a,at(b));turnTo(b,at(a));yield 0}for(const d of who)d.mind.slip=null}
+    pose(a,POSE.knife.stand);pose(b,POSE.knife.stand);yield .5;pose(a,POSE.knife.bow);pose(b,POSE.knife.bow);yield 1.8}
+  /* the same moves at the same time */
+  function*drill(g,who){const c=room_(g,who,1.4);if(!c)return;const[a,b]=who,s=.785+rnd(-.4,.4);send(a,c.x+CS(s)*.6,c.z-SN(s)*.6,1.3,.18);send(b,c.x-CS(s)*.6,c.z+SN(s)*.6,1.3,.18);yield*until(g,there(a,b),9);for(const d of who){d.mind.go=null;d.mind.aim=s}yield .8;for(const k of['guard','cut','guard','thrust','crane','cut','guard'])for(const d of who){pose(d,POSE.knife[k],.08);yield d===a?.07:k==='crane'?1.8:.62}for(const d of who)pose(d,POSE.knife.bow);yield 1.8}
+  /* heads down, and run */
+  function*butt(g,who){const c=room_(g,who,1.6);if(!c)return;const[a,b]=who,s=rnd(-.3,.3)+2.356,K=1.75;send(a,c.x-SN(s)*K,c.z-CS(s)*K,1.5,.2);send(b,c.x+SN(s)*K,c.z+CS(s)*K,1.5,.2);yield*until(g,there(a,b),9);a.mind.go=b.mind.go=null;
+    for(let i=0,n=1+(dice()*3|0);i<n;i++){turnTo(a,at(b));turnTo(b,at(a));pose(a,POSE.storm.paw);yield .4;pose(b,POSE.storm.paw);yield .9;const mx=(at(a).x+at(b).x)/2,mz=(at(a).z+at(b).z)/2;for(const d of who){pose(d,POSE.storm.butt,.12);send(d,mx,mz,3.6,.1)}yield*until(g,()=>gapTo(at(a),at(b))<1.62,1.6);
+      art.spark(mx,.75,mz,0xffe25a,12,3.4,.075);puff(mx,mz,.8,0);puff(mx,mz,-.8,0);for(const d of who){const w=way({x:mx,z:mz},at(d));mark(d,'star');jump(d,at(d).x+SN(w)*.8,at(d).z+CS(w)*.8,.16,.24,{face:d.yaw})}pose(a,null,.1);pose(b,null,.1);yield .4;pose(a,POSE.storm.shake,.05);pose(b,POSE.storm.shake,.05);yield 1;if(i<n-1){for(const d of who){const w=way({x:mx,z:mz},at(d));if(free(mx+SN(w)*K,mz+CS(w)*K,d.r)){d.mind.slip=[SN(w)*.9,CS(w)*.9]}}pose(a,null);pose(b,null);yield .8;for(const d of who)d.mind.slip=null}}
+    pose(a,POSE.storm.chew);pose(b,POSE.storm.graze);yield 1.4}
+  /* one jumps, so they all have to */
+  function*springs(g,who){for(let r=0;r<2;r++)for(const d of who){if(d.mind.leap)continue;const p=at(d),a=d.yaw+rnd(-.8,.8),x=p.x+SN(a)*.85,z=p.z+CS(a)*.85;pose(d,POSE.storm.spring,.06);jump(d,...(free(x,z,d.r)?[x,z]:[p.x,p.z]),.44,.38,{face:a});yield rnd(.12,.4)}yield .5;for(const d of who)pose(d,POSE.storm.chew);yield 1}
+  /* side by side: snakes sway, the dark leans on the dark */
+  function*duet(g,who){const[a,b]=who,k=a.kind,c=room_(g,who,1);if(!c)return;const s=.785+rnd(-.5,.5),K=(a.r+b.r)*(k==='dark'?.46:.56);send(a,c.x+CS(s)*K,c.z-SN(s)*K,a.mind.N.walk*1.2,.15);send(b,c.x-CS(s)*K,c.z+SN(s)*K,b.mind.N.walk*1.2,.15);yield*until(g,there(a,b),12);for(const d of who){d.mind.go=null;d.mind.aim=s}yield .9;
+    if(k==='dark'){a.mind.turnWay=1;b.mind.turnWay=-1;pose(a,POSE.dark.stars,.6);pose(b,POSE.dark.stars,.6);yield rnd(2,4);pose(a,POSE.dark.lean,.8);yield .6;pose(b,POSE.dark.lean,.8);yield .7;mark(b,'heart');for(let t=0;t<rnd(5,9);t+=1.2){mark(any(who),'z',.8);yield 1.2}}
+    else{for(const d of who)pose(d,POSE.snake.sway,.5);yield rnd(4,7);mark(a,'note');yield .4;for(const d of who)d.mind.aim=way(at(d),at(d===a?b:a));yield .6;pose(a,POSE.snake.tall);pose(b,POSE.snake.tall);yield .7;if(dice()<.4){pose(b,POSE.snake.snap,.04);mark(a,'!');yield .5;const q=exit_(a,at(b),2.6);send(a,q.x,q.z,1.6);yield*until(g,there(a),4)}else{mark(b,'heart');yield 1}}}
+  /* hide and seek. It counts with its eyes shut, honestly */
+  function*seek(g,who){const[a,b]=who,l=g.spots.tree.filter(s=>gapTo(s,at(b))<9&&gapTo(s,at(a))>2);if(!l.length)return;const s=oneOf(b,l),q=beside(b,s,way(at(a),s));if(!open_(at(b),q.x,q.z,b.r*.7))return;turnTo(a,{x:at(a).x*2-s.x,z:at(a).z*2-s.z});pose(a,POSE.dark.lump);yield .8;send(b,q.x,q.z,2.2);yield*until(g,there(b),7);b.mind.go=null;turnTo(b,s);pose(b,POSE.dark.hide);yield .8;pose(a,null);mark(a,'?');for(let i=0;i<3;i++){peek(a,fly(a,rnd(-1.4,1.4),5),2);yield .7}
+    pose(b,POSE.dark.peekL);yield .8;pose(b,POSE.dark.hide);pose(a,POSE.dark.creep);const p=at(b),w=way(p,at(a));send(a,p.x+SN(w)*1.5,p.z+CS(w)*1.5,1,.3);yield*until(g,()=>!a.mind.go||gapTo(at(a),p)<1.9,8);a.mind.go=null;turnTo(a,p);turnTo(b,at(a));yield .4;b.mind.mood='wind';pose(b,POSE.dark.boo,.1);mark(a,'!');jump(a,...exitOf(a,b,.7),.3,.28,{face:way(at(a),p)});yield .9;b.mind.mood=null;pose(b,POSE.dark.sway);pose(a,POSE.dark.sway);mark(b,'heart');yield 2.4}
+  /* the bear and the little one that won't leave it alone */
+  function*pester(g,who){const a=who.find(d=>d.kind==='brute'),b=who.find(d=>d.kind==='imp');if(!a||!b)return;const p=at(a);pose(a,POSE.brute.sit,.5);send(b,...ringAt(a,b,.785,2),2.4);yield*until(g,there(b),5);turnTo(b,p);peek(b,p,4);pose(b,POSE.imp.bow);yield 1.1;mark(b,'heart');
+    for(let i=0;i<2;i++){const s=way(p,at(b))+rnd(-1.4,1.4);pose(b,POSE.imp.scoot);send(b,...ringAt(a,b,s,a.r+b.r+.1),2.6,.2);yield*until(g,there(b),3);turnTo(b,p);yield .3;pose(b,POSE.imp.snap,.05);yield .3;peek(a,at(b),2);turnTo(a,at(b));if(!i){pose(a,POSE.brute.swat,.08);mark(b,'!');jump(b,...exitOf(b,a,1.3),.5,.38);yield .7;pose(a,POSE.brute.sit,.4);pose(b,POSE.imp.wag);yield 1.2}}
+    mark(a,'!');pose(a,POSE.brute.warn,.15);yield .5;const q=exit_(b,p,5);pose(b,POSE.imp.scoot);send(b,q.x,q.z,3.9);yield .35;const h={x:p.x,z:p.z};pose(a,null,.2);send(a,p.x+(q.x-p.x)*.45,p.z+(q.z-p.z)*.45,2.4,.5);yield*until(g,()=>!a.mind.go,1.7);a.mind.go=null;pose(a,POSE.brute.huff);yield 1.3;pose(a,null);send(a,h.x,h.z,.9);turnTo(b,at(a));pose(b,POSE.imp.sit);yield*until(g,there(a),5);pose(a,POSE.brute.sit,.5);yield 1}
+  const ringAt=(a,b,s,k)=>[at(a).x+SN(s)*k,at(a).z+CS(s)*k];
+  /* it warms its back on the bear, and the bear lets it */
+  function*warm(g,who){const a=who.find(d=>d.kind==='brute'),b=who.find(d=>d.kind==='imp');if(!a||!b)return;pose(a,POSE.brute.sit,.5);yield .8;a.mind.deaf=1;pose(a,POSE.brute.nap,.8);const s=a.yaw+1.35,q=ringAt(a,b,s,a.r+b.r-.02);pose(b,POSE.imp.nose);send(b,...q,1.2,.15);yield*until(g,there(b),7);b.mind.go=null;b.mind.aim=s+2.6;yield .8;pose(b,POSE.imp.yawn);yield 1.5;b.mind.deaf=1;pose(b,POSE.imp.nap,.6);mark(b,'heart');for(let t=0;t<rnd(9,15);t+=.9){mark(dice()<.6?a:b,'z',dice()<.5?1.1:.8);yield .9}b.mind.deaf=a.mind.deaf=0;pose(b,POSE.imp.shake);yield .8;pose(a,POSE.brute.yawn);yield 2}
+
+  /* how often, how many take part (0: everybody), and what */
+  const PLAY={
+    imp:[[2.4,0,(g,w)=>roam(g,w,'herd')],[2.6,2,tag],[1.5,0,heap],[1.1,0,howl],[2.2,2,spat],[1.7,2,tussle]],
+    storm:[[2.6,0,(g,w)=>roam(g,w,'herd')],[2.4,2,butt],[1.2,0,heap],[1.4,0,springs],[1.8,2,spat]],
+    hexer:[[1.8,0,(g,w)=>roam(g,w,'file')],[2.6,0,show_],[2,0,ring_],[1.6,2,spat]],
+    fire:[[1.8,0,(g,w)=>roam(g,w,'file')],[2.2,0,ring_],[2.2,2,tag],[1.6,2,spat],[1,0,heap]],
+    knife:[[1.6,2,(g,w)=>roam(g,w,'pair')],[2.8,2,duel],[1.8,2,drill],[1.2,2,spat]],
+    snake:[[2.6,2,duet],[1.2,2,spat]],
+    dark:[[1.6,2,(g,w)=>roam(g,w,'pair')],[2.4,2,duet],[2.4,2,seek],[.9,2,spat]],
+    'brute+imp':[[3,2,pester],[2,2,warm]]};
+  const pickOf=(l,no,no2)=>{let s=0;for(let i=0;i<l.length;i++)if(i!==no&&i!==no2)s+=l[i][0];let r=dice()*s;for(let i=0;i<l.length;i++){if(i===no||i===no2)continue;if((r-=l[i][0])<=0)return i}return l.length-1};
+  /* ends whatever they were doing together */
+  function stop(g){const y=g.play;if(!y)return;g.play=null;for(const d of y.who)if(d.mind&&d.mind.play===y){d.mind.play=null;if(!d.mad)quit(d)}}
+  function begin(g,f,who){stop(g);const y={who,wait:0,gen:null};g.play=y;for(const d of who){quit(d);d.mind.play=y}g.dt=.016;y.gen=f(g,who)}
+  /* a mistake in a habit ends that habit, not the game */
+  const oops=[],next=q=>{try{return q.next()}catch(e){if(oops.length<20)oops.push(String(e.stack||e).slice(0,400));return{done:true}}};
+  const trouble=(p,R=14)=>demons.some(d=>d.mad&&!d.dead&&!d.stun&&gapTo(at(d),p)<R);
+  function step(dt){for(const g of packs){if(!g.on)continue;g.dt=dt;g.meet-=dt;const y=g.play;
+    if(y){if(y.who.some(d=>!d.mind||d.mad||d.dead||d.stun||d.mind.play!==y)){stop(g);continue}y.wait-=dt;for(let i=0;i<5&&y.wait<=0&&g.play===y;i++){const r=next(y.gen);if(r.done){stop(g);g.t=rnd(6,16);break}if(!r.value){y.wait=0;break}y.wait+=r.value}}
+    else if((g.t-=dt)<0){g.t=rnd(2.5,6);const kinds=[...new Set(g.kinds)].join('+'),l=PLAY[kinds],who=mates(g).filter(d=>!d.mad&&!d.mind.busy&&d.mind.deaf<1&&d.mind.air===0&&!d.mind.leap);if(!l||who.length<2||trouble(g,20))continue;
+      const i=pickOf(l,g.last),[,n,f]=l[i];g.last=i;for(let k=who.length;k-->1;){const j=dice()*(k+1)|0;[who[k],who[j]]=[who[j],who[k]]}begin(g,f,n?who.slice(0,n):who)}}}
+  /* ================= when she comes near ================= */
+  /* they look up, each in its own way, and after a while they go back to what they were doing. m: its mind, q: how far away she is, v: how fast she goes */
+  const MEET={
+    /* a new friend! Runs along if she runs */
+    *imp(d,m){const H=her(),side=dice()<.5?1:-1,T0=rnd(3,6);peek(d,H,12);if(dice()<.4)mark(d,'!');m.aim=way(at(d),H);pose(d,POSE.imp.wag);yield rnd(.2,.7);let ran=0;
+      for(let t=0;t<T0;t+=m.dt){const v=Math.hypot(vel.x,vel.z),q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+5)break;if(v>3.2){const a=Math.atan2(vel.x,vel.z);ran=1;pose(d,null);m.go={x:H.x+SN(a)*1.5+CS(a)*1.4*side,z:H.z+CS(a)*1.5-SN(a)*1.4*side,v:Math.min(5.4,v+(q>2.4?1:0)),near:.3,run:1};if(!m.leap&&dice()<.012){const p=at(d);jump(d,p.x+SN(d.yaw)*1.5,p.z+CS(d.yaw)*1.5,.4,.3)}}
+        else if(q>2){const a=way(H,at(d));pose(d,null);m.go={x:H.x+SN(a)*1.5,z:H.z+CS(a)*1.5,v:q>4?2.8:1.6,near:.3,run:q>4}}else{m.go=null;m.aim=way(at(d),H);pose(d,ran?POSE.imp.wag:(t%3<1.6?POSE.imp.nose:POSE.imp.wag))}yield 0}
+      m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE.imp.bow,1.1);if(dice()<.6){const q=exit_(d,H,1.3);yield*leap(d,q.x,q.z,.35,.3,{face:way(at(d),H)});yield*hold(d,POSE.imp.bow,.8)}yield*hold(d,POSE.imp.beg,rnd(1.2,2.4))},
+    /* looks. Decides it can't be bothered. Come too close and it makes itself big */
+    *brute(d,m){const H=her();peek(d,H,8);m.aim=way(at(d),H);pose(d,POSE.brute.watch,.5);yield rnd(1,1.8);if(gapTo(at(d),H)<3.6){mark(d,'!');m.aim=way(at(d),H);pose(d,POSE.brute.warn,.15);yield 1.3}yield*hold(d,POSE.brute.huff,1.2);const q=exit_(d,H,rnd(3.5,5.5));pose(d,POSE.brute.four,.5);yield*go(d,q.x,q.z,1.25,.4,6)},
+    /* does everything she does */
+    *hexer(d,m){const H=her();peek(d,H,14);m.aim=way(at(d),H);yield .4;pose(d,POSE.hexer.bow);yield 1.6;const T0=rnd(5,8.5);let still=0,was=null;for(let t=0;t<T0;t+=m.dt){const p=at(d),q=gapTo(p,H),v=Math.hypot(vel.x,vel.z);m.aim=way(p,H);if(q>9||q<1.5)break;
+        if(dg&&was!==dg&&!m.leap){was=dg;const w=dg.x*CS(d.yaw)-dg.z*SN(d.yaw)>0?1:-1,x=p.x+dg.x*1.9,z=p.z+dg.z*1.9;m.turnWay=w;pose(d,POSE.hexer.wheel,.16);if(free(x,z,d.r))jump(d,x,z,.12,.5)}
+        else if(!m.leap){const x=p.x+vel.x*.35,z=p.z+vel.z*.35,ok=v>.4&&free(x,z,d.r)&&Math.hypot(x-m.g.x,z-m.g.z)<m.g.R+2,k=Math.min(1,3.2/Math.max(.1,v));m.slip=ok?[vel.x*k,vel.z*k]:null;if(ok){still=0;pose(d,null)}else if((still+=m.dt)>.7)pose(d,still%3<1.5?POSE.hexer.wave:POSE.hexer.ta)}yield 0}
+      m.slip=null;yield*hold(d,POSE.hexer.bow,1.6);if(dice()<.5)yield*hold(d,POSE.hexer.laugh,1.3)},
+    /* a hug! */
+    *fire(d,m){const H=her(),T0=rnd(4,7);peek(d,H,12);m.aim=way(at(d),H);pose(d,POSE.fire.wave);yield rnd(.5,1);mark(d,'heart');for(let t=0,held=0;t<T0;t+=m.dt){const q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+3)break;if(q<d.r+.62){m.go=null;m.aim=way(at(d),H);pose(d,POSE.fire.hug,.15);if((held+=m.dt)>1.5){mark(d,'heart');yield*hold(d,POSE.fire.cheer,1.3);return}}else{pose(d,POSE.fire.open,.2);send(d,H.x,H.z,q>3?2.9:2,.3)}yield 0}m.go=null;yield*hold(d,POSE.fire.sad,2)},
+    /* hides, and peeks. When she looks away it comes a little closer. When she looks back, it was never there */
+    *dark(d,m){const H=her();peek(d,H,20);mark(d,'!');const l=m.g.spots.tree.filter(s=>gapTo(s,at(d))<9&&gapTo(s,H)>1.5).sort((a,b)=>gapTo(a,at(d))-gapTo(b,at(d)));let hid=false;for(const s of l.slice(0,3)){const q=beside(d,s,way(H,s));if(gapTo(q,H)<gapTo(at(d),H)*.6||!open_(at(d),q.x,q.z,d.r*.7))continue;yield*go(d,q.x,q.z,2.3,.35,5);m.aim=way(at(d),H);hid=true;break}
+      if(hid){pose(d,POSE.dark.hide);yield rnd(.6,1.2);for(let i=0;i<4&&gapTo(at(d),H)>2;i++){m.aim=way(at(d),H);pose(d,dice()<.5?POSE.dark.peekL:POSE.dark.peekR);yield rnd(.8,1.6);pose(d,POSE.dark.hide);yield rnd(.4,.9)}}
+      const T0=rnd(4,7);for(let t=0;t<T0;t+=m.dt){const p=at(d),q=gapTo(p,H),seen=AB(wrap(way(H,p)-yaw))<1.15;m.aim=way(p,H);if(q>10||gapTo(p,m.g)>m.g.R+3)break;if(q<1.7&&seen){const e=exit_(d,H,4);mark(d,'!');yield*go(d,e.x,e.z,2.5,.4,3);break}if(seen){m.go=null;pose(d,POSE.dark.hide,.1)}else if(q>1.9){pose(d,POSE.dark.creep);send(d,H.x,H.z,1.5,1.7)}else{m.go=null;pose(d,POSE.dark.sway)}yield 0}m.go=null;yield*hold(d,POSE.dark.lump,1.4)},
+    *snake(d,m){const H=her();peek(d,H,12);m.aim=way(at(d),H);pose(d,POSE.snake.tall,.3);const T0=rnd(3,5.5);for(let t=0;t<T0;t+=m.dt){const q=gapTo(at(d),H);m.aim=way(at(d),H);if(q>8)break;if(q<2.6){pose(d,POSE.snake.hiss,.12);const a=way(H,at(d)),x=at(d).x+SN(a)*.7,z=at(d).z+CS(a)*.7;m.slip=free(x,z,d.r)?[SN(a)*.8,CS(a)*.8]:null}else{m.slip=null;pose(d,t>1.2?POSE.snake.sway:POSE.snake.tall,.4)}yield 0}m.slip=null;yield*hold(d,POSE.snake.low,1)},
+    /* keeps a few steps between them, and never turns her back */
+    *spider(d,m){const H=her();peek(d,H,14);m.aim=way(at(d),H);yield .3;const T0=rnd(4,7);for(let t=0;t<T0;t+=m.dt){const p=at(d),q=gapTo(p,H);m.aim=way(p,H);if(q>9.5)break;const a=way(H,p);if(q<2.4){pose(d,POSE.spider.threat,.12);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)?[SN(a)*1.6,CS(a)*1.6]:null}else if(q<4.2){pose(d,POSE.spider.tiptoe,.25);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)&&Math.hypot(p.x+SN(a)-m.g.x,p.z+CS(a)-m.g.z)<m.g.R+2?[SN(a)*.8,CS(a)*.8]:null}else{m.slip=null;pose(d,POSE.spider.preen)}yield 0}m.slip=null;pose(d,null);yield .5},
+    /* after you, ma'am */
+    *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);for(let t=0;t<rnd(2.4,4);t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
+    /* sheep stare. Then the first one goes, and they all go */
+    *storm(d,m){const H=her();peek(d,H,10);m.aim=way(at(d),H);pose(d,POSE.storm.stare,.2);yield rnd(.9,2);const v=Math.hypot(vel.x,vel.z);if(gapTo(at(d),H)<4.4||v>4){mark(d,'!');yield rnd(.05,.3);const q=exit_(d,H,rnd(4.5,7));pose(d,null);yield*go(d,q.x,q.z,3.4,.6,3.5);yield*face_(d,way(at(d),H));yield*hold(d,POSE.storm.stare,1.4);if(dice()<.5)yield*zap(d)}else{yield*hold(d,POSE.storm.chew,1.5)}}};
+  /* ---- from further off ---- the curious ones come to have a look. Not all the way: a few steps from her they stop, and watch */
+  const CURIOUS={imp:.85,fire:.75,hexer:.7,knife:.45,storm:.35,dark:.5,spider:.25,snake:.15,brute:.15},TROT={imp:3.2,fire:2.5,hexer:1.9,knife:1.9,storm:1.7,dark:1.5,spider:1.6,snake:1.3,brute:1.2},
+    COMES={imp:'nose',hexer:'sneak',dark:'creep',spider:'tiptoe',brute:'four'},STAYS={imp:['sit','wag','beg'],fire:['wave','open'],hexer:['wave','ta','bow'],knife:['stand','judge'],storm:['stare','chew'],dark:['sway','hide'],spider:['preen','crouch'],snake:['tall'],brute:['sniff','huff']};
+  const dry=(p,x,z)=>{const l=Math.hypot(x-p.x,z-p.z);for(let k=1;k<l;k++){const u=p.x+(x-p.x)*k/l,v=p.z+(z-p.z)*k/l;if(art.waterAt(u,v)<.5&&art.lift(u,v)<=.01)return false}return true};
+  /* it heads her off: a spot a few steps beside the way she's going, that it can reach before she gets there */
+  function ahead_(d,late=0){const m=d.mind,H=her(),p=at(d),v=TROT[d.kind],still=Math.hypot(vel.x,vel.z)<.5;for(const T of still?[0,0,0]:[1.5,2.5,3.5,5,6.5])for(let i=0;i<7;i++){const X=H.x+vel.x*T,Z=H.z+vel.z*T,a=dice()*6.283,l=rnd(3.4,8),x=X+SN(a)*l,z=Z+CS(a)*l,q=Math.hypot(x-p.x,z-p.z);
+      if((!still&&q>v*(T+.8-late))||q>17||Math.hypot(x-m.g.x,z-m.g.z)>m.g.R+8||!shown(x,z,T)||hidden(m.g,x,z)||!free(x,z,d.r+.1)||!dry(p,x,z))continue;return{x,z}}return null}
+  function*comeLook(d,q){const m=d.mind,H=her(),p=at(d);peek(d,H,5);m.aim=way(p,H);yield rnd(.15,.5);const c=COMES[d.kind];pose(d,c&&!(d.kind==='imp'&&gapTo(p,q)>4)?own(d,c):null);yield*go(d,q.x,q.z,TROT[d.kind],.6,8);
+    for(let i=0;i<2;i++){m.aim=way(p,H);peek(d,H,3);yield*hold(d,own(d,any(STAYS[d.kind])),rnd(1.2,2.4))}}
+  /* the others don't come to her. They just happen to wander across, on business of their own, and don't look twice */
+  function*passBy(d,q){const m=d.mind,c=COMES[d.kind];pose(d,c&&dice()<.7?own(d,c):null,.4);if(d.kind==='snake')m.weave=.5;yield*go(d,q.x,q.z,TROT[d.kind]*.9,.6,12);m.weave=0;yield rnd(.2,.9)}
+  /* friends don't want to miss it either */
+  function wonder(d){const m=d.mind,g=m.g,y=g.play;m.cur=rnd(.8,1.8);if(shown(at(d).x,at(d).z,.8)||m.askT>now2||trouble(at(d),20)||m.play&&dice()<.6)return;const q=ahead_(d);if(!q)return;m.askT=now2+rnd(14,28);if(y)stop(g);if(dice()>CURIOUS[d.kind]){start(d,passBy(d,q));return}start(d,comeLook(d,q));
+    for(const o of others(d))if(o.kind===d.kind&&!o.mind.busy&&o.mind.deaf<.5&&!o.mind.leap&&gapTo(at(o),her())<26&&dice()<.8){const e=ahead_(o,.4);if(e){o.mind.askT=now2+rnd(14,28);start(o,comeLook(o,e));o.mind.wait=rnd(.1,.7)}}}
+  /* the whole herd notices at once */
+  const HERD={storm:1};
+
+  /* what it does when she walks right into it */
+  const GRUMP={imp:'shake',brute:'warn',hexer:'ta',fire:'wave',dark:'lump',snake:'hiss',spider:'threat',knife:'bow',storm:'shake'};
+  function*makeWay(d){const m=d.mind,H=her(),big=d.kind==='brute';const q=exit_(d,H,big?1.1:1.5);yield*leap(d,q.x,q.z,big?.05:.24,big?.42:.28,{face:way(at(d),H)});m.aim=way(at(d),H);peek(d,H,3);yield*hold(d,own(d,GRUMP[d.kind]),1.3,.15)}
+  function nudge(d){const m=d.mind;if(!m||m.busy>1||m.leap||m.bump>now2)return;m.bump=now2+2.4;if(m.play){if(d.kind==='fire')return;stop(m.g)}if(m.busy&&(d.kind==='fire'||d.kind==='imp'))return;if(m.deaf>=1)mark(d,'!');start(d,makeWay(d),1)}
+
+  function react(d){const m=d.mind,g=m.g,N=m.N,H=her();if(me.down||trip||room||m.busy>1)return;const q=gapTo(at(d),H),v=Math.hypot(vel.x,vel.z);if(q>3.5&&q<26&&!m.busy&&!m.leap&&m.deaf<.5&&m.cur<0)wonder(d);if(q>N.see*1.7){m.seen=0;return}
+    if(q>N.see*(m.deaf>=1?(v>4?.5:.24):m.deaf?.6:v>4?1.2:1))return;
+    if(!m.seen){m.seen=1;if(!m.busy&&m.deaf<1)peek(d,H,rnd(1,2.6))}
+    if(m.busy||m.meet>0||m.leap)return;
+    if(m.play){if(q>2.7)return;stop(g)}
+    if(g.meet>0||trouble(at(d),16)){m.meet=1;return}
+    if(m.deaf>=1)mark(d,'!');
+    if(HERD[d.kind]){for(const o of mates(g))if(o!==d&&o.mind.deaf<1&&!o.mind.busy&&!o.mad&&gapTo(at(o),H)<N.see*1.7){if(o.mind.play)stop(g);o.mind.meet=rnd(12,24);start(o,MEET[o.kind](o,o.mind),1);o.mind.wait=rnd(.05,.5)}}
+    m.meet=rnd(14,30);g.meet=HERD[d.kind]?rnd(5,9):rnd(1.5,5);start(d,MEET[d.kind](d,m),1)}
+
+  /* ================= when she attacks one ================= */
+  /* its friends make up their minds right then: help or run. Nobody changes it later, and strangers only watch from a safe distance */
+  function hit(d){const m=d.mind,g=m.g,p=at(d);if(g.play)stop(g);quit(d);m.was=true;d.home={x:p.x,z:p.z};let n=demons.filter(o=>o.mad&&!o.dead&&!o.stun).length;const help=m.N.help.slice();
+    for(const o of others(d).filter(o=>!o.mad&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,k=near&&help.length&&n<GANG&&o.kind===d.kind?help.shift():0;if(dice()<k){n++;start(o,charge(o),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
+    for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
+  function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
+  function*charge(d){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d)}
+  const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare'};
+  function*bolt(d,from,l){const m=d.mind,N=m.N,f={x:from.x,z:from.z};mark(d,'!');peek(d,her(),2);yield rnd(.02,.22);yield*leap(d,at(d).x,at(d).z,.3,.24,{face:way(at(d),f)});const e=exit_(d,f,l);pose(d,d.kind==='imp'?POSE.imp.scoot:null);yield*go(d,e.x,e.z,N.run*1.15,.6,5);m.aim=way(at(d),f);
+    for(let t=0;t<45;t+=.5){m.aim=way(at(d),her());peek(d,her(),2);const c=COWER[d.kind];pose(d,d.kind==='hexer'?POSE.hexer.off:own(d,c));if(gapTo(at(d),her())<3.4&&!m.leap){const q=exit_(d,her(),5);pose(d,null);yield*go(d,q.x,q.z,N.run,.6,3)}if(!trouble(at(d),30)&&t>1.5)break;yield .5}
+    yield rnd(.5,2);
+    /* and comes back to see what happened */
+    pose(d,d.kind==='imp'?POSE.imp.nose:null);const q=gapTo(f,m.g)<m.g.R+4?f:m.g;yield*go(d,q.x+rnd(-1,1),q.z+rnd(-1,1),N.walk*1.1,.8,16);if(haunts.some(h=>h.g===m.g&&h.back>now2)){pose(d,null);for(let i=0;i<3;i++){peek(d,fly(d,rnd(-1.4,1.4),5),1.5);yield .7}mark(d,'?');yield 1.2;const s=own(d,SULK[d.kind]);yield*hold(d,s,1.6)}}
+  /* she got away, or let it be: it looks after her, and trots home */
+  function calmed(d){if(!d.mind)return;d.mind.was=true}
+  function*comeDown(d){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),3);yield .5;yield*hold(d,own(d,SULK[d.kind]),1.4);const q=gapTo(at(d),m.g);if(q>m.g.R)yield*go(d,m.g.x+rnd(-2,2),m.g.z+rnd(-2,2),m.N.walk*1.5,1,24)}
+
+  /* ================= every step ================= */
+  function glance(d){const m=d.mind,r=dice(),l=others(d);m.eyeT=rnd(.9,3.2);m.eye=r<.34?null:r<.6&&l.length?at(any(l)):r<.74&&gapTo(at(d),her())<11?her():fly(d,rnd(-1.1,1.1),5)}
+  function live(d,dt){const m=d.mind;m.dt=dt;if(m.was){m.was=false;start(d,comeDown(d),1)}m.meet-=dt;m.cur-=dt;if((m.eyeT-=dt)<0)glance(d);if(target===d&&!m.busy&&m.deaf<1){m.eye=her();m.eyeT=.5}
+    react(d);
+    if(!m.play){m.wait-=dt;if(!m.run){const l=HABIT[d.kind],i=pickOf(l,m.last,m.last2);m.last2=m.last;m.last=i;pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=l[i][1](d,m,m.g)}
+      for(let i=0;i<5&&m.run&&m.wait<=0;i++){const r=next(m.run);if(d.mad)return;if(r.done){quit(d);break}if(!r.value){m.wait=0;break}m.wait+=r.value}}
+    move(d,dt)}
+
+  /* ================= coming and going ================= */
+  const takeBody=h=>{const l=spare[h.kind]||(spare[h.kind]=[]);if(!l.length)newBody(h);return l.pop()};
+  function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);return d}
+  /* she comes into the neighborhood: they are already there, in the middle of something */
+  function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,dice()*6.283)}
+    /* sometimes she finds them fast asleep in a heap */
+    if(who.length>2&&dice()<.2){const l=PLAY[g.kinds[0]],f=l&&l.find(q=>q[2]===heap);if(f)begin(g,heap,mates(g))}}
+  function away(g,who){stop(g);g.on=false;for(const h of who)if(h.on)hush(h)}
+  /* she took one: a while later another one wanders in from somewhere she can't see */
+  function gone_(d){const h=d.mind.h;d.dead=1e9;h.back=now2+rnd(45,85);stop(h.g)}
+  const unseen=(x,z)=>{const[a,b]=onScreen(x,.8,z);return a<-50||b<-60||a>cw+50||b>ch+90};
+  function moveIn(h){const g=h.g;for(let i=0;i<14;i++){const a=dice()*6.283,q=g.R*rnd(.7,1.7),x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(!free(x,z,.7)||!unseen(x,z)||gapTo({x,z},her())<9)continue;const d=place_(h,x,z,way({x,z},g));start(d,(function*(){yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),d.mind.N.walk*1.2,1,26);const o=others(d);if(o.length){peek(d,at(o[0]),2);yield .8;mark(d,'heart')}})(),1);return}h.back=now2+4}
+
+  /* ================= what floats over their heads ================= */
+  const INKED='#251b38';
+  function draw(dt){for(let i=marks.length;i--;){const q=marks[i],T0=q.k==='z'?1.9:1.25;q.t+=dt;const d=q.d,p=d.g?d.g.position:d;if(q.t>T0||d.g&&(!d.mind||d.mad&&q.k!=='!')){marks.splice(i,1);continue}
+      const u=q.t/T0,h=d.g?(d.k.h*(d.mind.deaf>=1?.72:1.02)):.75,[X,Y]=onScreen(p.x,ground(p.x,p.z)+h,p.z);if(X<-30||Y<-30||X>cw+30||Y>ch+30)continue;const s=q.s*(q.k==='z'?.7+.5*u:Math.min(1,.4+q.t*6)),x=X+q.x*60+(q.k==='z'||q.k==='note'?SN(q.t*3+q.x*20)*5+u*9:0),y=Y-6-u*(q.k==='z'?32:q.k==='!'||q.k==='?'?9:20);
+      ctx.save();ctx.globalAlpha=Math.min(1,q.t*8)*Math.min(1,(1-u)*3);ctx.translate(x,y);ctx.scale(s,s);ctx.lineJoin=ctx.lineCap='round';
+      if(q.k==='z'||q.k==='!'||q.k==='?')words(q.k,0,0,'700 21px '+TITLE,q.k==='z'?'#dcd2ff':'#fff1d9');
+      else{const go_=(c)=>{ctx.lineWidth=5;ctx.strokeStyle=INKED;ctx.stroke();ctx.fillStyle=c;ctx.fill()};ctx.beginPath();
+        if(q.k==='heart'){ctx.moveTo(0,7);ctx.bezierCurveTo(-12,-1,-7,-10,0,-4);ctx.bezierCurveTo(7,-10,12,-1,0,7);go_('#ff7f9d')}
+        else if(q.k==='note'){ctx.ellipse(-3,6,4.2,3.2,-.4,0,6.283);ctx.moveTo(.8,5);ctx.lineTo(.8,-8);ctx.quadraticCurveTo(6,-6,7,-1);ctx.quadraticCurveTo(4,-4,2.6,-4);ctx.lineTo(2.6,5);ctx.closePath();go_('#ffe0a0')}
+        else if(q.k==='star'){for(let k=0;k<10;k++){const a=k*.6283+q.t*3,r=k%2?3.6:8.4;ctx.lineTo(SN(a)*r,-CS(a)*r)}ctx.closePath();go_('#ffe08a')}
+        else if(q.k==='fish'){ctx.moveTo(-9,0);ctx.quadraticCurveTo(-2,-7.5,5,0);ctx.lineTo(10,-4.5);ctx.lineTo(10,4.5);ctx.lineTo(5,0);ctx.quadraticCurveTo(-2,7.5,-9,0);ctx.closePath();go_('#8fd0f0');ctx.beginPath();ctx.arc(-4.5,-1,1.1,0,6.283);ctx.fillStyle=INKED;ctx.fill()}}
+      ctx.restore()}}
+
+  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin}})();
+/* hit one and it fights back. Its friends decide for themselves, see hit() above */
+function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');wake(d);
   if(d.hp<=0)stun(d)}
 function nearest(r){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad)continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
@@ -2658,7 +3281,7 @@ function combat(dt){
   me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);if(me.web<=0)me.web=0;me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
   me.mp=Math.min(100,me.mp+T.regen*dt);
   if(me.down>0){me.down=Math.max(.01,me.down-dt);if(me.down<.3)travel(()=>{me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;st.v=100;goHome()})}
-  const fighting=demons.some(d=>d.mad&&!d.dead&&!d.stun);
+  const foes=demons.reduce((n,d)=>n+(d.mad&&!d.dead&&!d.stun?1:0),0),fighting=foes>0;
   if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+12*dt);
   if(target&&(target.dead||dist2(target.g.position,P.position)>LEASH))target=null;
   if(me.cast>0){me.cast-=dt;me.face=.2;
@@ -2671,6 +3294,7 @@ function combat(dt){
   charge.visible=me.cast>0;charge.scale.setScalar(.2+(1-me.cast/.7)*.62);if(me.cast>0&&Math.random()<.5)art.spark(P.position.x+Math.sin(yaw)*.62,P.position.y+1.02,P.position.z+Math.cos(yaw)*.62,SPELL.blast,1,1.4,.05);
 
   for(const d of demons){
+    if(d.mind)WILD.undress(d);
     if(d.dead>0){d.dead-=dt;if(d.dead<=0){d.dead=0;reset(d)}continue}
     if(d.stun){stunStep(d,dt);continue}
     const p=d.g.position,gap=dist2(p,P.position);d.slow=Math.max(0,d.slow-dt);d.flash=Math.max(0,d.flash-dt);
@@ -2678,12 +3302,12 @@ function combat(dt){
     if(d.hop)hopStep(d,q);else if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-9*dt);
     if(d.held>0)d.held-=dt;
     if(d.mad&&!me.down){
-      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d)}
+      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);WILD.calmed(d)}
       for(let i=d.later.length;i--;){const l=d.later[i];l.t-=q;if(l.t<=0){d.later.splice(i,1);l.f()}}
       if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;if(s.t<=1e-4)d.dash=null}
       if(d.rush)rushStep(d,q);
       d.wait-=q;
-      if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)}else d.wait+=r.value}}
+      if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)*(foes>1?.6+.4*foes:1)}else d.wait+=r.value}}
       /* webbed to the spot: it can only glare at you */
       else if(d.held>0){d.yaw=turn(d.yaw,toMe(d),1-Math.exp(-7*q));d.wait=Math.max(d.wait,.2)}
       else{
@@ -2696,12 +3320,15 @@ function combat(dt){
         if(top)v*=1-.4*Math.abs(side)/top;
         p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
         const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L){let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
-    }else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(stuck(d));else if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,.1);p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.006}
+    }else if(!d.mad&&d.mind){if(!stuck(d))WILD.live(d,q)}
+    else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(stuck(d));else if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,.1);p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.006}
     for(const o of demons)if(o!==d&&!o.dead&&!d.dash&&!d.hop&&!stuck(d)){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){p.x+=(p.x-o.g.position.x)/s*(R-s)*.5;p.z+=(p.z-o.g.position.z)/s*(R-s)*.5}}
     solid(p,d.r);
+    /* a calm one steps aside when she walks into it */
+    if(d.mind&&!d.mad&&!me.down){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){const k=(R-s)*.8/s;p.x+=(p.x-P.position.x)*k;p.z+=(p.z-P.position.z)*k;solid(p,d.r);WILD.nudge(d)}}
     if(!d.dash&&!d.hop&&!dg&&!me.down){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){P.position.x=p.x+(P.position.x-p.x)/s*R;P.position.z=p.z+(P.position.z-p.z)/s*R}}
     p.y=ground(p.x,p.z);d.g.rotation.y=d.yaw;d.sq+=((d.wind?1:0)-d.sq)*(1-Math.exp(-12*q));
-    const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
+    const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.mind&&d.mind.mood==='wind'?1:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.mind)WILD.dress(d,q);else if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?0x1c4a14:x.userData.e);
   }
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
@@ -2804,7 +3431,7 @@ function drawCombat(dt){
   for(const d of demons){if(d.dead||d.stun||(!d.mad&&d!==target))continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h+.35,p.z),w=d.kind==='boss'?96:52;
     gauge(x,y,w,Math.max(0,d.hp/d.max),d===target?'#ffb655':'#e4546a');if(d===target)words(d.k.n,x,y-18,'700 19px '+TITLE,'#fff1d9')}
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,(1-f.t/.9)*1.6);words(f.txt,x,y-f.t*34,'600 18px Fredoka,sans-serif',f.c)}
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1;if(!room)WILD.draw(dt);
   const[wx,wy]=wh;
   /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
   const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172);
@@ -2896,7 +3523,7 @@ function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&sv.bound.include
   const n=PERK[d.kind].soot;for(let i=0;i<n;i++){const o=art.wisp();o.position.set(p.x,d.k.h*.5,p.z);
     wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
   for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2,Math.cos(i*.785)*2);gone(d)}
-function gone(d){d.stun=false;d.bye=0;d.dead=7;d.g.visible=false}
+function gone(d){d.stun=false;d.bye=0;d.dead=7;d.g.visible=false;if(d.mind)WILD.gone(d)}
 function stunned(){let b=null,bd=8;for(const d of demons)if(d.stun&&!d.bye){const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 function summon(kind){
   if(pet){pet.g.visible=false;puff(pet.g.position.x,pet.g.position.z,0,0)}
@@ -2970,7 +3597,7 @@ function stunStep(d,dt){
   if(d.bye>0){if(Math.random()<.5)art.spark(p.x,.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
     rune.visible=true;rune.position.x=p.x;rune.position.z=p.z;rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;
     if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k)){sv.bound.push(k);fresh=k;nudge('bookb')}if(pet){keep();paintBook();say(d.k.n+' added to your grimoire.')}else{summon(k);say(d.k.n+' is bound! '+PERK[k].d+'.')}}}
-  else if(dist2(p,P.position)>LEASH)reset(d)}
+  else if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is */d.home={x:p.x,z:p.z};const a=d.yaw;reset(d);d.yaw=a;WILD.calmed(d)}else reset(d)}}
 /* ================= her things: the grimoire, the map and the jar of wisps ================= */
 const book=$('book'),chart=$('chart'),busy=()=>!panel.hidden||!book.hidden||!chart.hidden;
 /* each devil's face, for the companion's bar and the tabs of the grimoire */
@@ -3285,7 +3912,7 @@ function petHud(dt){
   const full=pet?PERK[pet.kind].cd*T.ccd:1;$('petb').style.width=(pet?100*(1-Math.min(1,pet.cd/full)):0)+'%';$('pet').classList.toggle('ready',!!pet&&pet.cd<=0)}
 if(sv.active)summon(sv.active);paintBook();
 /* one of every kind is painted while the game loads, so the first meeting never stutters */
-for(const h of haunts)if(!haunts.some(o=>o.d&&o.kind===h.kind)){spawn(h.kind,h.pack,h.x,h.z);h.d=demons.pop();h.d.g.visible=false}
+for(const kind in NATURE)newBody({kind,pack:0,x:0,z:0})
 /* testing: jump straight to a place */
 const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
 $('go').innerHTML=JUMPS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');

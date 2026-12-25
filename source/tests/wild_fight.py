@@ -1,0 +1,19 @@
+# hits one devil in every home, many times over, and counts who joins, who runs and who couldn't care less. python3 wild_fight.py page.html
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import asyncio,sys,json
+sys.path.insert(0,ROOT+'/tests')
+from shots2 import session
+JS="""([kind,times])=>{const o={kind,tries:0,friends:0,join:[0,0,0,0,0],ran:0,most:0,late:0,strangers:0,err:0,back:0,far:0};const W=G.WILD;W.oops.length=0;
+ for(const g of G.packs){if(g.kinds[0]!==kind)continue;for(let t=0;t<times;t++){G.goHome();G.sv.bound=[];G.me.hp=100;G.goOut(g.x+5,g.z+5,.8);G.run(60+t*20);const l=G.haunts.filter(h=>h.g===g&&h.d).map(h=>h.d);if(!l.length)continue;const d=l[t%l.length],p=d.g.position;G.P.position.set(p.x+3,0,p.z+3);const was=new Map(l.map(q=>[q,Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)]));G.run(1);
+   G.harm(d,1);o.tries++;o.friends+=l.length-1;let at1=0,mx=0;const mad=()=>G.demons.filter(q=>q.mad&&!q.dead&&!q.stun).length;
+   for(let k=0;k<60*9;k++){G.me.hp=100;G.run(1);const n=mad();mx=Math.max(mx,n);if(k===75)at1=n;if(k>75&&n>at1)o.late++}
+   o.most=Math.max(o.most,mx);o.join[Math.min(4,mx-1)]++;for(const q of l)if(q!==d&&!q.mad&&q.mind){const r=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(q.mind.busy===2)o.ran++;}
+   o.strangers+=G.demons.filter(q=>q.mad&&q.mind&&q.mind.g!==g).length;
+   /* she runs: they let her go, calm down and go home */
+   G.P.position.x+=40;G.P.position.z+=40;let k=0;while(mad()&&k++<600)G.run(1);if(!mad())o.back++;}}
+ o.err=W.oops.slice(0,3);return o}"""
+async def f(pg):
+    for k in('imp','storm','hexer','fire','knife','dark','snake','brute','spider'):
+        o=await pg.evaluate(JS,[k,14]);n=o['tries'];print('%-7s hit %3d times, friends around %.1f | alone %3d%%, one joins %3d%%, two join %3d%%, more %d | most at once %d, joined late %d, strangers %d | ran away %d%% of friends | calmed down %d%% %s'%(k,n,o['friends']/n,100*o['join'][0]/n,100*o['join'][1]/n,100*o['join'][2]/n,o['join'][3]+o['join'][4],o['most'],o['late'],o['strangers'],100*o['ran']/max(1,o['friends']),100*o['back']/n,o['err'] or ''))
+asyncio.run(session(sys.argv[1],f,300,300,1))
