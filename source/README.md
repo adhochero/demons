@@ -24,7 +24,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, and at the end `page/folk.py` with the people of the village.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, and at the end `page/fierce.py`, which makes the fights last and hit back.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -77,6 +77,18 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The smoke on the map is `chartFear` in `page/fear.py`. The dark wisps that fly past her towards the nearest one are `flowStep`.
 - A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that goes along with her turns round to her. `WAY` has how long it lasts and how she holds it, the `hug` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.
 
+## What makes a fight hard
+
+`page/fierce.py` has how much each devil can take and the trick it only does once it has gone wild (`wild`). `page/wild/fierce.js` has the rest.
+
+- While a devil winds up, its mark follows her, and then it stays put (`LOCK`). From there on nothing about it changes any more, and there is always enough time to get out.
+- Now and then it aims at where she'll be if she keeps walking like that (`ahead`, `whereTo`). So going round and round isn't enough, she has to stop or turn. Quick attacks never do that, nobody could react to it.
+- Its slam comes closer while it winds up (`walk`).
+- Worn down to half, a berserk one goes wild (`enrage`): it roars, more smoke comes off it, and its bar turns red. From then on it rests less, is a little quicker, sometimes attacks again right away, and uses its trick.
+- A friend that only caught the fear can take half as much and doesn't go wild.
+- All of it is on three sliders in the Tune panel: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
+- `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute.
+
 ## The one that goes along with her
 
 - It is as big as it is in the wild (`WIDE` is half as wide as it looks), so it must never be in the way. Outside it picks the best place around her a few times a second (`pick`): beside her and a little behind, not between her and the camera (`hides`), with room for it (`crowd`), and without walking through her (`round`). Where it's narrow it goes behind her in single file.
@@ -96,7 +108,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 Run these from `tests/`, with the page as the first argument, for example `python3 fight.py ../../index.html`.
 
-- `fight.py` every devil fights exactly as in `base.html`
+- `fight.py` every devil fights exactly as in `base.html` when the two sliders that make it harder are at 0, `duel.py` how long the fights last and what they cost her
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her

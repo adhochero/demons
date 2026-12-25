@@ -144,7 +144,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 const $=i=>document.getElementById(i);
 const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:13,rest:23,rwait:2,dcost:20,tired:4.4,
-  swipe:28,tele:1,edmg:1,cut:1,ccd:1,regen:9,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
@@ -1581,7 +1581,7 @@ function act(o,dt,t,{wind=0,dash=false,stun=false,calm=false,dim=0,low=false,run
   const k=dash||stun||run?0:clamp(m.go/2.4);m.ph+=dt*(k*4+m.go*(o.kind==='imp'?4.2:o.kind==='brute'?3.1:2.6));
   ACT[o.kind](o.w,{t,dt,k,ph:m.ph,wind:on,dash,hit:m.hit>0,stun,calm,low,run,seed:m.seed,e:1-Math.exp(-dt*(dash||m.hit>0?34:run?26:on?13:10))});if(FX[o.kind])FX[o.kind](o,on&&!stun,dt);
   /* the light inside: calm, flaring as it winds up, nearly out when beaten */
-  const h=(stun?.60+.16*Math.sin(t*9):(calm?.86:1.05)*(1-dim*.45)+on*.95+(m.hit>0?.6:0)+Math.sin(t*7+m.seed)*.05)+(o.w.lit||0)+(o.fear&&!stun?.7:0);o.heat.value+=(h-o.heat.value)*(1-Math.exp(-dt*14))}
+  const h=(stun?.60+.16*Math.sin(t*9):(calm?.86:1.05)*(1-dim*.45)+on*.95+(m.hit>0?.6:0)+Math.sin(t*7+m.seed)*.05)+(o.w.lit||0)+(o.fear&&!stun?.7:0)+(o.rage&&!stun?.9:0);o.heat.value+=(h-o.heat.value)*(1-Math.exp(-dt*14))}
 
 function sculpt(kind){
   let skin=null,tris=0;const M=o=>{tris+=o.tris;return mesh(o,skin)},key='sheet-'+kind;
@@ -2884,9 +2884,9 @@ function float(x,z,y,txt,c){floats.push({x,y:y+ground(x,z),z,txt,c,t:0})}
 let sayT=0;function say(t,s=2.2){tipEl.textContent=t;tipEl.classList.remove('gone');sayT=s}
 
 /* telegraphs: the shape shows at once, the bright fill reaches the edge when the hit lands */
-function tele(d,kind,x,z,a,w,l,dur,hold){const o=art.warn(kind,w,l);o.position.set(x,.035,z);o.rotation.y=a;teles.push({d,kind,o,w,l,t:0,dur,hold})}
+function tele(d,kind,x,z,a,w,l,dur,hold){const o=art.warn(kind,w,l);o.position.set(x,.035,z);o.rotation.y=a;const t={d,kind,o,w,l,t:0,dur,hold};teles.push(t);return t}
 function dropTele(t){art.give(t.o)}
-function clearOf(d){for(let i=teles.length;i--;)if(teles[i].d===d){dropTele(teles[i]);teles.splice(i,1)}}
+function clearOf(d){d.aim=null;for(let i=teles.length;i--;)if(teles[i].d===d){dropTele(teles[i]);teles.splice(i,1)}}
 /* the hit: starts at the devil and whips outward in go seconds; it hurts as its front passes over you */
 function strike(by,kind,x,z,a,w,l,go,dmg,hole=0){const o=art.blow(by,kind,w,l,hole,go);
   o.position.set(x,.05,z);o.rotation.y=a;hits.push({o,kind,x,z,a,w,l,go,dmg,hole,t:0,front:0})}
@@ -2895,6 +2895,35 @@ function sweep(h,front){const dx=P.position.x-h.x,dz=P.position.z-h.z;let f,q=0;
   if(f<=front+.15&&f>=h.front-.25)hurt(h.dmg,h.quick)}
 
 /* attack pieces, combined into patterns below. A yield waits that many seconds */
+/* ================= what makes a fight hard =================
+   They don't only aim at the spot she stands on. Now and then they aim at where she'll be if she keeps walking like that, so going round and round is not enough.
+   While it winds up, the mark follows her. Then it stays put, and from there on nothing about it changes any more: that is the moment to get out.
+   Worn down to half, a berserk one goes wild. It shakes itself, smoke bursts out of it, and from then on it rests less, is a little quicker, likes to start
+   another attack right away, and has one more trick (wild, in KINDS) */
+const haste=d=>T.tele*(d.rage?.88:1);
+/* how long a mark stays put before the hit. One that lies on her: enough to walk on and be out of it. One ahead of her: enough to see it and stop, so the quick ones never do that */
+const LOCK=(w,far)=>far?Math.min(.6,w*.8):Math.max(.38,Math.min(.5,w*.45)),SLOW=.6;
+/* how she walks, read a little late. Rolls don't count */
+const going={x:0,z:0};
+function readHer(dt){if(dg)return;const k=1-Math.exp(-9*dt);going.x+=(vel.x-going.x)*k;going.z+=(vel.z-going.z)*k}
+/* where she'll be t seconds from now. They don't reckon with her running */
+function whereTo(t){const k=t*Math.min(1,3.2/(Math.hypot(going.x,going.z)||1));return{x:P.position.x+going.x*k,z:P.position.z+going.z*k}}
+const ahead=w=>w>=SLOW&&T.aim>0&&dice()<T.aim;
+/* where the next of a few lands */
+const drop=t=>ahead(t)?whereTo(t):{x:P.position.x,z:P.position.z};
+/* ms: its marks. off: how far each of them is turned away from where it looks. spot: a round mark it is going to land on. walk: it comes closer meanwhile */
+function follow(d,ms,w,o={}){if(!(T.aim>0))return;const far=!o.walk&&ahead(w);d.aim=Object.assign({ms,t:w-(o.spot?Math.max(.72,LOCK(w,far)):LOCK(w,far)),hit:w,ahead:far},o)}
+function aimStep(d,q){const m=d.aim,p=d.g.position;m.t-=q;m.hit-=q;
+  const s=m.ahead?whereTo(Math.max(0,m.hit)):P.position,x=s.x-p.x,z=s.z-p.z,l=Math.hypot(x,z)||1,k=1-Math.exp(-14*q);
+  if(m.walk){if(!stuck(d)){const v=Math.min(m.walk*q,Math.max(0,l-m.near));p.x+=x/l*v;p.z+=z/l*v;solid(p,d.r)}d.yaw=turn(d.yaw,Math.atan2(x,z),k);const o=m.ms[0].o.position;o.x=p.x;o.z=p.z}
+  else if(m.spot){const o=m.ms[0].o.position,u=Math.min(1,7.5/l);o.x+=(p.x+x*u-o.x)*k;o.z+=(p.z+z*u-o.z)*k;d.yaw=turn(d.yaw,Math.atan2(o.x-p.x,o.z-p.z),k)}
+  else{d.yaw=turn(d.yaw,Math.atan2(x,z),k);m.ms.forEach((t,i)=>t.o.rotation.y=d.yaw+(m.off?m.off[i]:0))}
+  if(m.t<=0)d.aim=null}
+/* it goes wild. Whatever it was up to stops, and there is a moment to get away */
+function enrage(d){d.rage=1;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.later.length=0;clearOf(d);d.wait=0;d.more=0;d.trick=2;d.run=roar(d);
+  float(d.g.position.x,d.g.position.z,d.k.h+.45,'!!','#ff7d9a')}
+function* roar(d){const burst=(n,v)=>{const p=d.g.position;for(let i=0;i<n;i++){const b=i/n*6.283+dice()*.3,u=v*(.8+dice()*.4);art.smoke(p.x+Math.sin(b)*d.r*.7,p.y+d.k.h*(.15+dice()*.6),p.z+Math.cos(b)*d.r*.7,Math.sin(b)*u,.4+dice()*.8,Math.cos(b)*u,.44+d.r*.3+dice()*.25,.9+dice()*.5,.95)}};
+  d.wind=1;yield .3;burst(12,3.4);d.sq=-.5;yield .28;burst(10,2.4);yield .32;d.wind=0;yield .1}
 const lerp=(a,b,t)=>a+(b-a)*t;
 const toMe=d=>Math.atan2(P.position.x-d.g.position.x,P.position.z-d.g.position.z);
 /* webbed: anything that would carry it somewhere stops right there, mark and all. What it can do on the spot goes on */
@@ -2902,14 +2931,14 @@ const stuck=d=>d.held>0;
 function snag(d){if(!d.run||!d.run.go)return;d.run.go=0;d.wind=0;d.dash=d.rush=null;unhop(d);clearOf(d);d.wait=0}
 function* lunge(d,len,wind,dmg){
   if(stuck(d)){yield .3;return}
-  const w=wind*T.tele,a=d.yaw=toMe(d),x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;tele(d,'r',x,z,a,W,len+d.r,w,.09);d.wind=d.run.go=1;yield w;if(stuck(d)){yield .3;return}
-  d.wind=0;d.dash={a,spd:len/.09,t:.09};strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);hits[hits.length-1].quick=1;yield .2;d.run.go=0}
+  const w=wind*haste(d),x=d.g.position.x,z=d.g.position.z,W=d.r*2+.3;d.yaw=toMe(d);follow(d,[tele(d,'r',x,z,d.yaw,W,len+d.r,w,.09)],w);d.wind=d.run.go=1;yield w;if(stuck(d)){yield .3;return}
+  const a=d.yaw;d.wind=0;d.dash={a,spd:len/.09,t:.09};strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);hits[hits.length-1].quick=1;yield .2;d.run.go=0}
 /* the Bear's charge: a heavy run that bends after you but can only turn so fast. Roll through it, or break to the side late.
    Its mark on the ground rides along in front of it, so you always see where it's heading. The far end fades out, because it isn't going to stop there */
 const RUN=10.5,BEND=.9;
 function* rush(d,wind,dmg){
   if(stuck(d)){yield .3;return}
-  const w=wind*T.tele,p=d.g.position;d.yaw=toMe(d);d.rush={t:w,v:0,ran:0,dmg,past:0,done:0,foot:.6,x:p.x,z:p.z,stuck:0};
+  const w=wind*haste(d),p=d.g.position;d.yaw=toMe(d);d.rush={t:w,v:0,ran:0,dmg,past:0,done:0,foot:.6,x:p.x,z:p.z,stuck:0};
   tele(d,'open',p.x,p.z,d.yaw,d.r*2+.3,6.8,w,9);teles[teles.length-1].ride=1;d.wind=d.run.go=1;
   while(d.rush)yield .02;
   d.run.go=0;yield stuck(d)?.3:.08}
@@ -2926,40 +2955,40 @@ function rushStep(d,q){const r=d.rush,p=d.g.position,a=toMe(d),f=Math.atan2(Math
 /* something to look at only: it can't hurt anybody */
 function show(...a){strike(...a,0);hits[hits.length-1].own=1}
 function* slam(d,r,wind,dmg){
-  const w=wind*T.tele;tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w,.1);d.wind=1;yield w;d.wind=0;
+  const w=wind*haste(d),m=tele(d,'c',d.g.position.x,d.g.position.z,0,r,0,w,.1);follow(d,[m],w,{walk:d.k.spd*1.1,near:r*.35});d.wind=1;yield w;d.wind=0;
   strike(d.kind,'c',d.g.position.x,d.g.position.z,0,r,r,.1,dmg);
   for(let i=0;i<9;i++){const a=i/9*6.283,x=d.g.position.x+Math.sin(a)*r*.6,z=d.g.position.z+Math.cos(a)*r*.6;if(d.kind==='boss')art.spark(x,.5,z,i%2?0xa56bff:0xe3c8ff,2,3,.085);else puff(x,z,Math.sin(a)*2,Math.cos(a)*2)}
   yield .15}
-function* rays(d,as,wind,dmg){
-  const w=wind*T.tele,x=d.g.position.x,z=d.g.position.z;for(const a of as)tele(d,'r',x,z,a,.5,RAY,w,.2);d.wind=1;yield w;d.wind=0;
-  for(const a of as)strike(d.kind,'r',x,z,a,.5,RAY,.2,dmg);yield .3}
-function* fan(d,n,gap,wind,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,dmg)}
+function* rays(d,as,wind,dmg,aim){
+  const w=wind*haste(d),x=d.g.position.x,z=d.g.position.z,y=d.yaw,ms=as.map(a=>tele(d,'r',x,z,a,.5,RAY,w,.2));if(aim)follow(d,ms,w,{off:as.map(a=>a-y)});d.wind=1;yield w;d.wind=0;const k=d.yaw-y;
+  for(const a of as)strike(d.kind,'r',x,z,a+k,.5,RAY,.2,dmg);yield .3}
+function* fan(d,n,gap,wind,dmg){const a=d.yaw=toMe(d);yield* rays(d,[...Array(n)].map((_,i)=>a+(i-(n-1)/2)*gap),wind,dmg,1)}
 function* burst(d,n,off,wind,dmg){yield* rays(d,[...Array(n)].map((_,i)=>d.yaw+(i+off)/n*6.283),wind,dmg)}
 function* rain(d,n,r,wind,gap,dmg){
-  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.1);
+  for(let i=0;i<n;i++){const w=wind*haste(d),{x,z}=drop(w);tele(d,'c',x,z,0,r,0,w,.1);
     d.later.push({t:w,f:()=>{strike(d.kind,'c',x,z,0,r,r,.1,dmg);if(d.kind!=='imp')for(const c of d.kind==='boss'?[0xa56bff,0xe3c8ff]:[0x5df0cf,0xf6d17c])art.spark(x,.3,z,c,6,3.4,.075);else for(let k=0;k<5;k++)puff(x,z,Math.sin(k*1.26)*2,Math.cos(k*1.26)*2)}});
-    d.wind=1;yield gap*T.tele}
-  yield Math.max(0,wind-gap)*T.tele;d.wind=0}
+    d.wind=1;yield gap*haste(d)}
+  yield Math.max(0,wind-gap)*haste(d);d.wind=0}
 
 /* the Snake: it stays on its coil, and its neck does the rest. Out along a line and straight back */
 function* bite(d,len,wind,dmg){
-  const w=wind*T.tele,a=d.yaw=toMe(d),x=d.g.position.x,z=d.g.position.z;tele(d,'r',x,z,a,1.1,len,w,.1);d.wind=1;yield w;
-  d.wind=0;d.w.ext=len-1.3;strike(d.kind,'r',x,z,a,1.1,len,.1,dmg);yield .22;d.w.ext=0;yield .26}
+  const w=wind*haste(d),x=d.g.position.x,z=d.g.position.z;d.yaw=toMe(d);follow(d,[tele(d,'r',x,z,d.yaw,1.1,len,w,.1)],w);d.wind=1;yield w;
+  const a=d.yaw;d.wind=0;d.w.ext=len-1.3;strike(d.kind,'r',x,z,a,1.1,len,.1,dmg);yield .22;d.w.ext=0;yield .26}
 /* things that land where you stood and stay there for a while: venom that burns, webs that hold your feet */
 function* sow(d,what,n,r,wind,gap,dmg){
-  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.1);
+  for(let i=0;i<n;i++){const w=wind*haste(d),{x,z}=drop(w);tele(d,'c',x,z,0,r,0,w,.1);
     d.later.push({t:w,f:()=>{strike(what,'c',x,z,0,r,r,.1,dmg);hits[hits.length-1].from=d}});
-    d.wind=1;yield gap*T.tele}
-  yield Math.max(0,wind-gap)*T.tele;d.wind=0}
+    d.wind=1;yield gap*haste(d)}
+  yield Math.max(0,wind-gap)*haste(d);d.wind=0}
 /* Lightning: a bolt where you stand, then the next */
 function boom(d,x,z,r,dmg,i){strike(i%2?'zap':'storm','c',x,z,0,r,r,.06,dmg);art.spark(x,.3,z,0xffe25a,7,4.2,.07)}
 function* bolts(d,n,r,wind,gap,dmg){
-  for(let i=0;i<n;i++){const x=P.position.x,z=P.position.z,w=wind*T.tele;tele(d,'c',x,z,0,r,0,w,.08);d.later.push({t:w,f:()=>boom(d,x,z,r,dmg,i)});d.wind=1;yield gap*T.tele}
-  yield Math.max(0,wind-gap)*T.tele;d.wind=0;yield .3}
+  for(let i=0;i<n;i++){const w=wind*haste(d),{x,z}=drop(w);tele(d,'c',x,z,0,r,0,w,.08);d.later.push({t:w,f:()=>boom(d,x,z,r,dmg,i)});d.wind=1;yield gap*haste(d)}
+  yield Math.max(0,wind-gap)*haste(d);d.wind=0;yield .3}
 /* a row of them that starts in front of it, walks through you and on */
 function* march(d,n,step,r,wind,gap,dmg){
-  const p=d.g.position,a=d.yaw=toMe(d),w=wind*T.tele,X=p.x,Z=p.z;for(let i=0;i<n;i++){const q=1.9+i*step,x=X+Math.sin(a)*q,z=Z+Math.cos(a)*q,t=w+i*gap*T.tele;tele(d,'c',x,z,0,r,0,t,.05);d.later.push({t,f:()=>boom(d,x,z,r,dmg,i)})}
-  d.wind=1;yield w;d.wind=0;yield n*gap*T.tele+.1}
+  const p=d.g.position,w=wind*haste(d),X=p.x,Z=p.z,s=drop(w+gap*n*.3),a=d.yaw=Math.atan2(s.x-X,s.z-Z);for(let i=0;i<n;i++){const q=1.9+i*step,x=X+Math.sin(a)*q,z=Z+Math.cos(a)*q,t=w+i*gap*haste(d);tele(d,'c',x,z,0,r,0,t,.05);d.later.push({t,f:()=>boom(d,x,z,r,dmg,i)})}
+  d.wind=1;yield w;d.wind=0;yield n*gap*haste(d)+.1}
 /* shocked: whatever it was doing stops, and it needs a moment */
 function shock(d,t){if(d.stun||d.dead)return;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);d.held=Math.max(d.held||0,t);d.zap=t;float(d.g.position.x,d.g.position.z,d.k.h+.35,'Stunned','#ffe88a')}
 /* standing in it: venom stings twice a second, a web makes her slow. A roll gets out of both */
@@ -2972,14 +3001,14 @@ function lies(h,dt){const H=h.o.userData.H;if(h.from.stun||h.from.dead||!h.from.
 /* the Spider: up on her back legs, then through the air onto the marked spot. Nothing on the way is hurt */
 function* pounce(d,r,wind,dmg){
   if(stuck(d)){yield .3;return}
-  const w=wind*T.tele,p=d.g.position,a=d.yaw=toMe(d),q=Math.min(7.5,dist2(p,P.position)),x=p.x+Math.sin(a)*q,z=p.z+Math.cos(a)*q;tele(d,'c',x,z,0,r,0,w+.3,.1);d.wind=d.run.go=1;yield w;if(stuck(d)){yield .3;return}
-  d.wind=0;d.hop={x0:p.x,z0:p.z,x,z,t:0,h:.7+q*.17};yield .3;if(stuck(d)){yield .3;return}
+  const w=wind*haste(d),p=d.g.position,a=d.yaw=toMe(d),l=Math.min(7.5,dist2(p,P.position)),m=tele(d,'c',p.x+Math.sin(a)*l,p.z+Math.cos(a)*l,0,r,0,w+.3,.1);follow(d,[m],w+.3,{spot:1});d.wind=d.run.go=1;yield w;if(stuck(d)){yield .3;return}
+  const x=m.o.position.x,z=m.o.position.z,q=Math.hypot(x-p.x,z-p.z);d.aim=null;d.wind=0;d.hop={x0:p.x,z0:p.z,x,z,t:0,h:.7+q*.17};yield .3;if(stuck(d)){yield .3;return}
   strike(d.kind,'c',x,z,0,r,r,.1,dmg);for(let i=0;i<7;i++){const b=i/7*6.283;puff(x+Math.sin(b)*r*.6,z+Math.cos(b)*r*.6,Math.sin(b)*2,Math.cos(b)*2)}yield .22;d.run.go=0}
 function hopStep(d,q){const h=d.hop,p=d.g.position,u=Math.min(1,(h.t+=q)/.3);p.x=h.x0+(h.x-h.x0)*u;p.z=h.z0+(h.z-h.z0)*u;d.b.position.y=Math.sin(u*Math.PI)*h.h;if(u>=1){d.hop=null;d.b.position.y=0}}
 /* Knives: the whole path is on the ground before it moves, a star with you in the middle. Then five straight cuts, one after another */
 function* star(d,wind,gap,dmg){
   if(stuck(d)){yield .3;return}
-  const p=d.g.position,a=d.yaw=toMe(d),R=Math.max(3,Math.min(4.3,dist2(p,P.position))),X=p.x+Math.sin(a)*R,Z=p.z+Math.cos(a)*R,w=wind*T.tele,g=gap*T.tele,W=.95,
+  const p=d.g.position,a=d.yaw=toMe(d),R=Math.max(3,Math.min(4.3,dist2(p,P.position))),X=p.x+Math.sin(a)*R,Z=p.z+Math.cos(a)*R,w=wind*haste(d),g=gap*haste(d),W=.95,
     L=[0,1,2,3,4].map(i=>{const[A,B]=[i,i+1].map(k=>{const q=a+Math.PI+k*Math.PI*.8;return[X+Math.sin(q)*R,Z+Math.cos(q)*R]});return{x:A[0],z:A[1],ex:B[0],ez:B[1],a:Math.atan2(B[0]-A[0],B[1]-A[1]),l:Math.hypot(B[0]-A[0],B[1]-A[1])}});
   L.forEach((s,i)=>tele(d,'r',s.x,s.z,s.a,W,s.l,w+g*i,.06));d.wind=d.run.go=1;yield w;if(stuck(d)){yield .3;return}d.wind=0;
   for(const s of L){const x=s.ex-p.x,z=s.ez-p.z;d.yaw=Math.atan2(x,z);d.dash={a:d.yaw,spd:Math.hypot(x,z)/.1,t:.1};strike(d.kind,'r',s.x,s.z,s.a,W,s.l,.1,dmg);yield g;if(stuck(d)){yield .3;return}}
@@ -2987,64 +3016,79 @@ function* star(d,wind,gap,dmg){
 
 /* each devil: temperament (speed, how close it stands, rest between moves) and its own moves */
 const KINDS={
-  imp:{n:'Fangs',hp:75,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
+  imp:{n:'Fangs',hp:170,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
     function*(d){yield* lunge(d,3.6,.65,10)},
-    function*(d){yield* lunge(d,3.2,.65,10);yield* lunge(d,3.2,.45,10)}]},
-  brute:{n:'The Bear',hp:140,r:.65,h:1.9,spd:1.4,cut:1.9,near:2.2,rest:1.7,moves:[
+    function*(d){yield* lunge(d,3.2,.65,10);yield* lunge(d,3.2,.45,10)}],
+    /* round and round, snapping */
+    wild:function*(d){for(const w of[.6,.42,.42,.42])yield* lunge(d,3.6,w,10)}},
+  brute:{n:'The Bear',hp:300,r:.65,h:1.9,spd:1.4,cut:1.9,near:2.2,rest:1.7,moves:[
     function*(d){yield* slam(d,3.2,1.1,22)},
     function*(d){yield* rush(d,.8,16);yield* slam(d,2.9,.8,20)}],
     /* keep your distance and it comes running */
-    reach:11.5,far:[function*(d){yield* rush(d,.8,16);yield* slam(d,2.9,.8,20)}]},
-  hexer:{n:'The Clown',hp:65,r:.4,h:1.75,spd:1.9,cut:2.6,near:6,keep:1,rest:1.3,moves:[
+    reach:11.5,far:[function*(d){yield* rush(d,.8,16);yield* slam(d,2.9,.8,20)}],
+    /* misses you, turns round and comes again */
+    wild:function*(d){yield* rush(d,.8,16);yield* rush(d,.75,16);yield* slam(d,3,.8,20)}},
+  hexer:{n:'The Clown',hp:210,r:.4,h:1.75,spd:1.9,cut:2.6,near:6,keep:1,rest:1.3,moves:[
     function*(d){yield* fan(d,1,0,.7,10)},
     function*(d){yield* fan(d,3,.38,.9,10)},
-    function*(d){yield* rain(d,2,1.5,1.1,.6,14)}]},
-  boss:{n:'Death',hp:300,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
+    function*(d){yield* rain(d,2,1.5,1.1,.6,14)}],
+    /* lines, then more lines exactly in between */
+    wild:function*(d){yield* fan(d,3,.40,.85,10);yield* fan(d,4,.40,.55,10);yield* fan(d,3,.40,.55,10)}},
+  boss:{n:'Death',hp:700,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.5,.9,18);yield* burst(d,8,0,.7,12);if(d.hp<d.max/2)yield* burst(d,8,.5,.55,12)},
     function*(d){yield* rain(d,d.hp<d.max/2?5:3,1.6,1.1,.5,14)},
     function*(d){yield* slam(d,3.2,1.2,20);yield* burst(d,12,0,.8,12)},
-    function*(d){yield* fan(d,5,.3,.8,12);yield* lunge(d,5,.7,18)}]},
+    function*(d){yield* fan(d,5,.3,.8,12);yield* lunge(d,5,.7,18)}],
+    wild:function*(d){yield* lunge(d,5.5,.8,18);yield* lunge(d,5.5,.5,18);yield* burst(d,12,.5,.7,12);yield* burst(d,12,0,.5,12)}},
   /* small and loud: rams you and leaves the ground burning behind it, spits lines of flame, or fences you in and rams */
-  fire:{n:'Fire',hp:150,r:.5,h:1.6,spd:2.3,cut:2.8,near:3.6,rest:1.3,moves:[
-    function*(d){const p=d.g.position,x=p.x,z=p.z;yield* lunge(d,5.2,.9,16);if(stuck(d)&&dist2(p,{x,z})<1)return;for(const k of[.2,.55,.9])later(d,'c',lerp(x,p.x,k),lerp(z,p.z,k),.95,0,.75,10);yield .9*T.tele},
+  fire:{n:'Fire',hp:290,r:.5,h:1.6,spd:2.3,cut:2.8,near:3.6,rest:1.3,moves:[
+    function*(d){const p=d.g.position,x=p.x,z=p.z;yield* lunge(d,5.2,.9,16);if(stuck(d)&&dist2(p,{x,z})<1)return;for(const k of[.2,.55,.9])later(d,'c',lerp(x,p.x,k),lerp(z,p.z,k),.95,0,.75,10);yield .9*haste(d)},
     function*(d){for(let i=0;i<3;i++)yield* fan(d,1,0,i?.45:.8,10)},
-    function*(d){yield* fan(d,2,.62,.8,10);yield* lunge(d,4.6,.6,14)}]},
+    function*(d){yield* fan(d,2,.62,.8,10);yield* lunge(d,4.6,.6,14)}],
+    /* a ring of flames around you, open on its side, and in it comes */
+    wild:function*(d){const{x,z}=P.position,a=toMe(d);for(let i=0;i<7;i++){if(i===3||i===4)continue;const b=a+(i+.5)*.8976;later(d,'c',x+Math.sin(b)*2.7,z+Math.cos(b)*2.7,1.05,0,1.0,10)}d.wind=1;yield .5*haste(d);d.wind=0;yield* lunge(d,6.4,.75,16);yield* lunge(d,5.2,.5,14)}},
   /* quiet: keeps away, opens its blanket and lets the dark roll out in rings. Right beside it is the safest place to be */
-  dark:{n:'The Dark',hp:160,r:.5,h:1.7,spd:1.5,cut:2,near:4.8,keep:1,rest:1.6,moves:[
-    function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.3,1.7,1.2,12);later(d,'o',x,z,7.2,4.3,2.1,12);d.wind=1;yield 2.1*T.tele;d.wind=0;yield .3},
-    function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'c',x,z,2.1,0,1.05,10);later(d,'o',x,z,4.4,2.1,1.7,10);later(d,'o',x,z,6.8,4.4,2.35,10);d.wind=1;yield 2.35*T.tele;d.wind=0;yield .3},
+  dark:{n:'The Dark',hp:290,r:.5,h:1.7,spd:1.5,cut:2,near:4.8,keep:1,rest:1.6,moves:[
+    function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.3,1.7,1.2,12);later(d,'o',x,z,7.2,4.3,2.1,12);d.wind=1;yield 2.1*haste(d);d.wind=0;yield .3},
+    function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'c',x,z,2.1,0,1.05,10);later(d,'o',x,z,4.4,2.1,1.7,10);later(d,'o',x,z,6.8,4.4,2.35,10);d.wind=1;yield 2.35*haste(d);d.wind=0;yield .3},
     /* out go the lights, and it comes for you. Then again */
-    function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}]},
+    function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}],
+    /* the other way round: from far out to right beside it, and the last bit is where you hid from the rest */
+    wild:function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,7.2,4.4,1.3,12);later(d,'o',x,z,4.6,2.1,1.95,12);later(d,'c',x,z,2.3,0,2.65,14);d.wind=1;yield 2.65*haste(d);d.wind=0;yield .3}},
   /* patient: coils up and snaps out along a long line, sometimes twice. What it spits lies there and burns */
-  snake:{n:'The Snake',hp:130,r:.55,h:1.75,spd:1.6,cut:2.2,near:4.4,rest:1.4,moves:[
+  snake:{n:'The Snake',hp:280,r:.55,h:1.75,spd:1.6,cut:2.2,near:4.4,rest:1.4,moves:[
     function*(d){yield* bite(d,8.4,.95,16)},
     function*(d){yield* bite(d,7.4,.85,12);yield* bite(d,7.4,.42,12)},
     function*(d){yield* sow(d,'venom',3,1.4,1,.45,8);yield* bite(d,7.4,.6,12)}],
-    reach:8.4,far:[function*(d){yield* bite(d,8.4,.95,16)}]},
+    reach:8.4,far:[function*(d){yield* bite(d,8.4,.95,16)}],
+    wild:function*(d){yield* sow(d,'venom',2,1.4,.8,.3,8);yield* bite(d,7.8,.6,12);yield* bite(d,7.8,.42,12);yield* bite(d,8.4,.55,14)}},
   /* never where you left her: leaps onto the spot you stand on. Her webs hold your feet, so roll out */
-  spider:{n:'The Spider',hp:140,r:.6,h:1.9,spd:2.4,cut:2.8,near:3.6,rest:1.3,moves:[
+  spider:{n:'The Spider',hp:290,r:.6,h:1.9,spd:2.4,cut:2.8,near:3.6,rest:1.3,moves:[
     function*(d){yield* pounce(d,1.9,.8,16)},
     function*(d){yield* pounce(d,1.8,.8,12);yield* pounce(d,1.8,.45,12)},
-    function*(d){yield* sow(d,'web',2,1.8,1,.5,6);yield* pounce(d,1.9,.6,14)}]},
+    function*(d){yield* sow(d,'web',2,1.8,1,.5,6);yield* pounce(d,1.9,.6,14)}],
+    wild:function*(d){yield* pounce(d,1.8,.7,12);yield* sow(d,'web',2,1.7,.8,.3,6);yield* pounce(d,1.9,.45,14);yield* pounce(d,1.9,.45,14)}},
   /* fast and tidy: straight cuts, a turn on the spot if you hug it, and a star drawn around you. The middle of the star is safe */
-  knife:{n:'Knives',hp:105,r:.42,h:1.9,spd:2.5,cut:3.4,near:4.4,rest:1.2,moves:[
+  knife:{n:'Knives',hp:240,r:.42,h:1.9,spd:2.5,cut:3.4,near:4.4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.6,.65,12);yield* lunge(d,5.2,.38,12);yield* lunge(d,5.2,.38,12)},
     function*(d){yield* star(d,1.15,.17,12)},
-    function*(d){yield* slam(d,2.4,.6,12);yield* lunge(d,5.6,.45,12)}]},
+    function*(d){yield* slam(d,2.4,.6,12);yield* lunge(d,5.6,.45,12)}],
+    wild:function*(d){yield* star(d,1.05,.14,12);yield* lunge(d,5.6,.5,12);yield* star(d,.85,.14,12)}},
   /* jumpy: keeps its distance and calls down bolts. Where you stand, or in a row that walks right through you. Hug it and its whole coat goes off */
-  storm:{n:'Lightning',hp:130,r:.6,h:1.6,spd:2.1,cut:2.4,near:5,keep:1,rest:1.4,moves:[
+  storm:{n:'Lightning',hp:280,r:.6,h:1.6,spd:2.1,cut:2.4,near:5,keep:1,rest:1.4,moves:[
     function*(d){yield* bolts(d,3,1.3,.85,.5,12)},
     function*(d){yield* march(d,7,1.35,1,.85,.11,12);yield* bolts(d,1,1.3,.6,.6,12)},
-    function*(d){yield* slam(d,2.9,1,16);yield* bolts(d,2,1.3,.75,.4,12)}]}};
+    function*(d){yield* slam(d,2.9,1,16);yield* bolts(d,2,1.3,.75,.4,12)}],
+    wild:function*(d){yield* march(d,7,1.35,1,.8,.09,12);yield* march(d,7,1.35,1,.6,.09,12);yield* bolts(d,3,1.3,.7,.3,12)}}};
 /* a hit that lands a little later while the devil goes on with something else. A ring has a hole: w is its outer edge, l its inner edge */
-function later(d,kind,x,z,w,l,wind,dmg){const t=wind*T.tele;tele(d,kind,x,z,0,w,l,t,.1);
+function later(d,kind,x,z,w,l,wind,dmg){const t=wind*haste(d);tele(d,kind,x,z,0,w,l,t,.1);
   d.later.push({t,f:()=>{strike(d.kind,kind,x,z,0,w,w,l?.16:.1,dmg,l);if(d.kind==='fire')art.spark(x,.15,z,0xff8a2a,6,3.2,.085);for(let i=0;i<7;i++){const a=i/7*6.283,q=l?(w+l)/2:w*.4;art.spark(x+Math.sin(a)*q,.6,z+Math.cos(a)*q,d.kind==='dark'?0xffeec2:0xffc04a,1,1.6,.055)}}})}
 
 function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
-  demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+  demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp*T.ehp,later:[]}));reset(demons[demons.length-1])}
+function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 /* ================= devils in the wild =================
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
@@ -3120,7 +3164,7 @@ function fogStep(dt){for(const d of demons){const on=d.fear>0&&!d.dead;d.dark.va
     const p=d.g.position,h=d.k.h,low=d.low=(d.low||0)+((d.stun?1:0)-(d.low||0))*(1-Math.exp(-5*dt)),s=d.g.scale.x;
     d.fog.forEach((q,i)=>{q.k=Math.min(1,q.k+dt*1.7);const t=(now2+q.h)*(1+i*.07),a=q.a+now2*3,r=(d.r*1.02+.20+.07*Math.sin(t*1.7))*(1-.12*low)*s,y=(h*(.50+.40*Math.sin(t*1.25))*(1-.42*low)+.1)*s,u=q.k*q.k*(3-2*q.k);
       q.r=r;q.at=a;q.o.position.set(q.x+(p.x+Math.sin(a)*r-q.x)*u,q.y+(p.y-q.y)*u+y,q.z+(p.z+Math.cos(a)*r-q.z)*u)});
-    if(d.bye>0)continue;d.fogT-=dt;while(d.fogT<=0){d.fogT+=d.stun?.19:.075;
+    if(d.bye>0)continue;d.fogT-=dt;while(d.fogT<=0){d.fogT+=d.stun?.19:d.rage?.048:.075;
       if(dice()<.24){const a=dice()*6.283;art.smoke(p.x+Math.sin(a)*d.r*.8,p.y+.12,p.z+Math.cos(a)*d.r*.8,Math.sin(a)*.75,-.25,Math.cos(a)*.75,.46+d.r*.36,1.5+dice()*.7,.55);continue}
       /* behind it, so its eyes stay clear */
       const b=d.r*(.30+dice()*.55),c=(dice()-.5)*d.r*2;art.smoke(p.x+F.x*b+RT.x*c,p.y+h*(.30+.66*dice())*(d.stun?.6:1),p.z+F.z*b+RT.z*c,RT.x*.22+(dice()-.5)*.3,.75+dice()*.6,RT.z*.22+(dice()-.5)*.3,.34+d.r*.46+dice()*.18,1.7+dice()*.8,d.stun?.5:.8)}}}
@@ -3727,7 +3771,7 @@ const WILD=(()=>{
     for(const o of others(d).filter(o=>!o.mad&&!o.fear&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,/* nobody touches the Bear's little one */mine=o.kind==='brute'&&d.kind==='imp',k=near&&n<GANG?mine?1:o.kind===d.kind&&help.length?help.shift():0:0;if(dice()<k){n++;start(o,charge(o,d),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
     for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
   function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
-  function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false}}
+  function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;d.hp=d.max=d.k.hp*T.ehp*.5;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false;d.hp=d.max=d.k.hp*T.ehp}}
   const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare',boss:'stand'};
   function*bolt(d,from,l){const m=d.mind,N=m.N,f={x:from.x,z:from.z};mark(d,'!');peek(d,her(),2);yield rnd(.02,.22);yield*leap(d,at(d).x,at(d).z,.3,.24,{face:way(at(d),f)});const e=exit_(d,f,l);pose(d,d.kind==='imp'?POSE.imp.scoot:null);yield*go(d,e.x,e.z,N.run*1.15,.6,5);m.aim=way(at(d),f);
     for(let t=0;t<45;t+=.5){m.aim=way(at(d),her());peek(d,her(),2);const c=COWER[d.kind];pose(d,d.kind==='hexer'?POSE.hexer.off:own(d,c));if(gapTo(at(d),her())<3.4&&!m.leap){const q=exit_(d,her(),5);pose(d,null);yield*go(d,q.x,q.z,N.run,.6,3)}if(!trouble(at(d),30)&&t>1.5)break;yield .5}
@@ -3735,7 +3779,7 @@ const WILD=(()=>{
     /* and comes back to see what happened */
     pose(d,d.kind==='imp'?POSE.imp.nose:null);const q=gapTo(f,m.g)<m.g.R+4?f:m.g;yield*go(d,q.x+rnd(-1,1),q.z+rnd(-1,1),N.walk*1.1,.8,16);if(haunts.some(h=>h.g===m.g&&h.back>now2)){pose(d,null);for(let i=0;i<3;i++){peek(d,fly(d,rnd(-1.4,1.4),5),1.5);yield .7}mark(d,'?');yield 1.2;const s=own(d,SULK[d.kind]);yield*hold(d,s,1.6)}}
   /* she got away, or let it be: it looks after her, and trots home */
-  function calmed(d){if(!d.mind)return;d.mind.was=true;if(d.caught){d.caught=false;d.fear=0}}
+  function calmed(d){if(!d.mind)return;d.mind.was=true;if(d.caught){d.caught=false;d.fear=0;d.hp=d.max=d.k.hp*T.ehp}}
   function*comeDown(d){const m=d.mind;if(d.fear){m.rest=2.5;yield .3;const q=m.g.fear||m.g;yield*go(d,q.x,q.z,m.N.run*.8,1,14);return}m.aim=way(at(d),her());peek(d,her(),3);yield .5;yield*hold(d,own(d,SULK[d.kind]),1.4);const q=gapTo(at(d),m.g);if(q>m.g.R)yield*go(d,m.g.x+rnd(-2,2),m.g.z+rnd(-2,2),m.N.walk*1.5,1,24)}
 
   /* ================= every step ================= */
@@ -3805,7 +3849,7 @@ const WILD=(()=>{
 /* hit one and it fights back. Its friends decide for themselves, see hit() above */
 function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');if(d.fear)knock(d,n);wake(d);
-  if(d.hp<=0)stun(d)}
+  if(d.hp<=0)stun(d);else if(d.fear&&!d.caught&&!d.rage&&d.hp<=d.max*T.rage)enrage(d)}
 function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 function hurt(n,quick){
   if(dg||me.down||me.inv>(quick?.1:0)||busy())return;
@@ -3862,6 +3906,7 @@ function combat(dt){
   bubble.visible=me.ward>0;bubble.rotation.y+=dt;bubble.material.uniforms.a.value=me.ward<1?.35+.65*Math.abs(Math.sin(me.ward*12)):1;
   charge.visible=me.cast>0;charge.scale.setScalar(.2+(1-me.cast/.7)*.62);if(me.cast>0&&Math.random()<30*dt)art.spark(P.position.x+Math.sin(yaw)*.62,P.position.y+1.02,P.position.z+Math.cos(yaw)*.62,SPELL.blast,1,1.4,.05);
 
+  readHer(dt);
   const half=share(.5,dt);
   for(const d of demons){
     if(d.mind)WILD.undress(d);
@@ -3872,12 +3917,15 @@ function combat(dt){
     if(d.hop)hopStep(d,q);else if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-9*dt);
     if(d.held>0)d.held-=dt;
     if(d.mad&&!me.down){
-      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);WILD.calmed(d)}
+      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.rage=0;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);WILD.calmed(d)}
       for(let i=d.later.length;i--;){const l=d.later[i];l.t-=q;if(l.t<=0){d.later.splice(i,1);l.f()}}
       if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;if(s.t<=1e-4)d.dash=null}
       if(d.rush)rushStep(d,q);
+      if(d.aim)aimStep(d,q);
       d.wait-=q;
-      if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)*(foes>1?.6+.4*foes:1)}else d.wait+=r.value}}
+      if(d.run){while(d.run&&d.wait<=0){const r=d.run.next();if(r.done){d.run=null;d.wait=d.k.rest*(.8+Math.random()*.4)*(foes>1?.6+.4*foes:1);
+          /* wild: hardly any rest, and sometimes none at all */
+          if(d.rage){d.wait*=.62;if(d.trick>1)d.wait=.15;else if(!d.more&&dice()<.35){d.more=1;d.wait=.2}else d.more=0}}else d.wait+=r.value}}
       /* webbed to the spot: it can only glare at you */
       else if(d.held>0){d.yaw=turn(d.yaw,toMe(d),1-Math.exp(-7*q));d.wait=Math.max(d.wait,.2)}
       else{
@@ -3889,7 +3937,8 @@ function combat(dt){
         const top=d.k.cut*T.cut,side=top?Math.max(-top,Math.min(top,d.sx*Math.cos(a)-d.sz*Math.sin(a))):0;
         if(top)v*=1-.4*Math.abs(side)/top;
         p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
-        const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L){let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
+        const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L&&d.rage&&d.trick!==1&&(d.trick>1||dice()<.5)){d.trick=1;d.run=d.k.wild(d);d.wait=0}
+        else if(d.wait<=0&&L){d.trick=0;let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
     }else if(!d.mad&&d.mind){if(!stuck(d))WILD.live(d,q)}
     else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(stuck(d));else if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,share(.1,dt));p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.36*dt}
     for(const o of demons)if(o!==d&&!o.dead&&!d.dash&&!d.hop&&!stuck(d)){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){const k=(R-s)*half/s;p.x+=(p.x-o.g.position.x)*k;p.z+=(p.z-o.g.position.z)*k}}
@@ -4171,7 +4220,7 @@ function drawCombat(dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
   if(me.hit>0){const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.65);g.addColorStop(0,'rgba(255,40,80,0)');g.addColorStop(1,`rgba(255,40,80,${me.hit*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch)}
   for(const d of demons){if(d.dead||d.stun||(!d.mad&&d!==target))continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h+.35,p.z),w=d.kind==='boss'?78:52;
-    gauge(x,y,w,Math.max(0,d.hp/d.max),d===target?'#b99bff':'#8d6bd0');if(d===target)words(d.k.n,x,y-18,'700 19px '+TITLE,'#fff1d9')}
+    gauge(x,y,w,Math.max(0,d.hp/d.max),d.rage?d===target?'#ff7d9a':'#d85a7c':d===target?'#b99bff':'#8d6bd0');if(!d.rage&&d.fear&&!d.caught&&T.rage>0){ctx.fillStyle=INK;ctx.fillRect(x-w/2+w*T.rage-1,y-3,2,6)}if(d===target)words(d.k.n,x,y-18,'700 19px '+TITLE,'#fff1d9')}
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,(1-f.t/.9)*1.6);words(f.txt,x,y-f.t*34,'600 18px Fredoka,sans-serif',f.c)}
   ctx.globalAlpha=1;WILD.draw(dt);
   const[wx,wy]=wh;
@@ -4223,7 +4272,7 @@ function drawPad(dt){
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],
-  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
   ['Hex (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
