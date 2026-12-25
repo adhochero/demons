@@ -97,5 +97,5 @@
   const trouble=(p,R=14)=>demons.some(d=>d.mad&&!d.dead&&!d.stun&&gapTo(at(d),p)<R);
   function step(dt){for(const g of packs){if(!g.on)continue;g.dt=dt;g.meet-=dt;const y=g.play;
     if(y){if(y.who.some(d=>!d.mind||d.mad||d.dead||d.stun||d.mind.play!==y)){stop(g);continue}y.wait-=dt;for(let i=0;i<5&&y.wait<=0&&g.play===y;i++){const r=next(y.gen);if(r.done){stop(g);g.t=rnd(6,16);break}if(!r.value){y.wait=0;break}y.wait+=r.value}}
-    else if((g.t-=dt)<0){g.t=rnd(2.5,6);const kinds=[...new Set(g.kinds)].join('+'),l=PLAY[kinds],who=mates(g).filter(d=>!d.mad&&!d.mind.busy&&d.mind.deaf<1&&d.mind.air===0&&!d.mind.leap);if(!l||who.length<2||trouble(g,20))continue;
+    else if((g.t-=dt)<0){g.t=rnd(2.5,6);const kinds=[...new Set(g.kinds)].join('+'),l=PLAY[kinds],who=mates(g).filter(d=>!d.mad&&!d.fear&&!d.mind.busy&&d.mind.deaf<1&&d.mind.air===0&&!d.mind.leap);if(!l||who.length<2||trouble(g,20))continue;
       const i=pickOf(l,g.last),[,n,f]=l[i];g.last=i;for(let k=who.length;k-->1;){const j=dice()*(k+1)|0;[who[k],who[j]]=[who[j],who[k]]}begin(g,f,n?who.slice(0,n):who)}}}

@@ -90,4 +90,5 @@ r('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.j
 exec(open(ROOT+'/page/game.py').read())
 exec(open(ROOT+'/page/screen.py').read())
 exec(open(ROOT+'/page/steady.py').read())
+exec(open(ROOT+'/page/fear.py').read())
 open(sys.argv[1],'w').write(s);print(len(s))

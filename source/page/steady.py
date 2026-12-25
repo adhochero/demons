@@ -26,6 +26,10 @@ r("  for(const p of puffs){if(p.life<=0)continue;","  const drag=1-share(2/60,dt
 r("p.vx*=1-dt*2;p.vz*=1-dt*2;","p.vx*=drag;p.vz*=drag;")
 # ---- fights. After a hit she can't be hurt for a moment. It was exactly as long as the wait between three quick bolts, so a hair decided whether two or three of them hurt
 r("me.hp-=n;me.inv=.5;me.hit=1;","me.hp-=n;me.inv=.55;me.hit=1;")
+# the Knives' cuts come just as quickly after each other, but there every one of them counts
+r("function hurt(n){\n  if(dg||me.down||me.inv>0||busy())return;","function hurt(n,quick){\n  if(dg||me.down||me.inv>(quick?.1:0)||busy())return;")
+r("hurt(h.dmg)}","hurt(h.dmg,h.quick)}")
+r("strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);yield .2;","strike(d.kind,'r',x,z,a,W,len+d.r,.09,dmg);hits[hits.length-1].quick=1;yield .2;")
 r("if((me.sting-=dt)<=0){me.sting=.5;","if((me.sting-=dt)<=0){me.sting+=.5;")
 r("if(d.burnT<=0){d.burnT=.8;","if(d.burnT<=0){d.burnT+=.8;")
 r("  for(const d of demons){\n    if(d.mind)WILD.undress(d);","  const half=share(.5,dt);\n  for(const d of demons){\n    if(d.mind)WILD.undress(d);")

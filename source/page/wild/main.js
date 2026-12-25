@@ -1,7 +1,7 @@
 /* ================= devils in the wild =================
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
-   They look up when she comes near, each in its own way, but none of them ever starts a fight. */
+   They look up when she comes near, each in its own way, and the calm ones never start a fight. */
 /* where they live: which devil, how many, then right and up from the village square. Death isn't out here: it waits for the dungeon */
 const HOMES=[
   /* the west and the marsh */ ['imp',3,-92,21],['spider',1,-119,45],['imp',3,-130,72],['brute',1,-118,-8],['snake',2,-151,-38],['snake',1,-141,-75],['hexer',1,-113,-85],['fire',2,-70,-99],['snake',1,-184,-60],['spider',1,-180,8],['dark',1,-76,-50],['hexer',1,-98,62],['dark',1,-172,48],['hexer',2,-197,89],['snake',1,-71,101],
@@ -44,6 +44,7 @@ function empty(){for(const g of packs)if(g.on)WILD.away(g,haunts.filter(h=>h.g==
 /* while she is at home, bodies for the biggest groups are made ahead */
 const STOCK={imp:5,storm:5,hexer:3,fire:3,knife:2,dark:2,snake:2};let stockT=2;function stock(dt){if((stockT-=dt)>0)return;stockT=.7;for(const kind in STOCK)if((spare[kind]||[]).length<STOCK[kind])return newBody({kind,pack:0,x:0,z:0})}
 
+//DENS
 const WILD=(()=>{
   const rnd=(a,b)=>a+dice()*(b-a),any=l=>l[Math.floor(dice()*l.length)],wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},lim=(v,a,b)=>v<a?a:v>b?b:v,SN=Math.sin,CS=Math.cos,AB=Math.abs;
   const gapTo=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),way=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),at=d=>d.g.position,her=()=>P.position;
@@ -57,7 +58,7 @@ const WILD=(()=>{
     /* the water's edge, if there is any */
     for(let i=0;i<28;i++){const a=i/28*6.283;for(let q=1.5;q<g.R+3;q+=.4){const x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(art.waterAt(x,z)<1.15){if(q>2&&free(x,z,.6))s.water.push({x,z,a});break}}}}
   /* the crown of a tree hides what goes on behind it. Mostly they keep to where she can see them */
-  const hidden=(g,x,z)=>dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
+  const hidden=(g,x,z)=>g.fear&&Math.hypot(x-g.fear.x,z-g.fear.z)<5.5||dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
   /* a screen shows little to the sides of her and a lot ahead. Out of places that are equally good they mostly take one she can see, or is about to */
   const shown=(x,z,T=2.2)=>{const[a,b]=onScreen(x-vel.x*T,.4,z-vel.z*T);return a>30&&a<cw-30&&b>76&&b<ch-150};
   const watched=d=>gapTo(at(d),her())<30&&dice()<.8;
@@ -81,7 +82,8 @@ const WILD=(()=>{
     snake:w=>({up:w.up,rise:w.rise,head:w.head,al:w.arms[0],ar:w.arms[1],coil:w.coil}),
     spider:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],rump:w.rump,r0:w.ribs[0],r1:w.ribs[1],r2:w.ribs[2],r3:w.ribs[3],r4:w.ribs[4],r5:w.ribs[5]}),
     knife:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1],tl:w.tails[0],tr:w.tails[1],b0:w.blades[0],b1:w.blades[1]}),
-    storm:w=>({up:w.body,head:w.head,fl:w.fore[0],fr:w.fore[1],hl:w.hind[0],hr:w.hind[1],tail:w.tail,el:w.ears[0],er:w.ears[1]})};
+    storm:w=>({up:w.body,head:w.head,fl:w.fore[0],fr:w.fore[1],hl:w.hind[0],hr:w.hind[1],tail:w.tail,el:w.ears[0],er:w.ears[1]}),
+    boss:w=>({up:w.up,head:w.head,wl:w.wings[0],wr:w.wings[1]})};
   function limbsOf(d){if(d.limbs)return d.limbs;const L=LIMBS[d.kind](d.w),by_={},all=[];for(const k in L)if(L[k]){const j={o:L[k],a:[0,0,0,0],f:[0,0,0,0],n:[0,0,0,0]};by_[k]=j;all.push(j)}
     /* the whole body: turns, height, and how high up the point is it turns around */
     const b=by_.b={a:[0,0,0,0,0],f:[0,0,0,0,0],n:[0,0,0,0,0]};
@@ -141,5 +143,6 @@ const WILD=(()=>{
 //HABITS
 //PLAYS
 //REACT
+//FEAR
 
-  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin}})();
+  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_}})();

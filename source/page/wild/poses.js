@@ -61,7 +61,7 @@
     fire:{
       stomp(s,t){const a=t*11,l=Math.max(0,SN(a)),r=Math.max(0,-SN(a));s('b',0,0,SN(a)*.06,.03*AB(SN(a)));s('ll',-.95*l);s('lr',-.95*r);s('al',-.3,0,-.75);s('ar',-.3,0,.75);s('head',.30)},
       open(s,t){s('up',.05,0,SN(t*9)*.05);s('head',-.12);s('al',-.95,0,-1.05);s('ar',-.95,0,1.05)},
-      hug(s,t){s('up',.10,0,SN(t*1.8)*.05);s('head',.06,.10,.16);s('al',-1.50,0,.14);s('ar',-1.50,0,-.14);return 1},
+      cuddle(s,t){s('up',.10,0,SN(t*1.8)*.05);s('head',.06,.10,.16);s('al',-1.50,0,.14);s('ar',-1.50,0,-.14);return 1},
       sneeze(s,t,m){if(t<.85){const k=ease(t/.8);s('up',-.16*k);s('head',-.42*k,0,SN(t*30)*.03*k);s('al',-.5*k,0,-.3*k);s('ar',-.5*k,0,.3*k);m.flame=-.6*k;return 1}const q=ease((t-.85)/.09),k=q*Math.exp(-(t-.94)*3)-(1-q)*.45;s('up',.50*k);s('head',.35*k);s('al',.7*k,0,-.5*k);s('ar',.7*k,0,.5*k);m.flame=1.7*Math.max(0,k);return t<1.15?1:0},
       sit(s,t){s('up',-.12,0,0,-.10);s('ll',-1.35+SN(t*5)*.20,0,-.12);s('lr',-1.35-SN(t*5)*.20,0,.12);s('al',.55,0,-.10);s('ar',.55,0,.10);s('head',-.05,0,SN(t*1.2)*.10)},
       nap(s,t,m){m.flame=-1.5;s('up',.06,0,.10,-.11+SN(t*1.8)*.01);s('ll',-1.35,0,-.1);s('lr',-1.35,0,.1);s('al',-.5,0,.12);s('ar',-.5,0,-.12);s('head',.36,0,.20);return 1},
@@ -138,3 +138,38 @@
       spring(s,t,m){s('fl',-.45);s('fr',-.45);s('hl',.45);s('hr',.45);s('head',-.2);s('tail',0,0,.5)},
       paw(s,t){s('up',.05);s('head',.42);s('fr',-.5+Math.max(0,SN(t*9))*.9)},
       nibble(s,t){s('up',.02);s('head',.30+SN(t*9)*.06,SN(t*3)*.12)}}};
+  /* ---- too much fear, a hug, and saying thank you. held: she carries it */
+  const shiver=(t,k=1)=>SN(t*47)*.035*k,EXTRA={
+    imp:{panic(s,t){s('up',.12,0,shiver(t),-.06);s('head',.36,SN(t*39)*.09,shiver(t,1.4));s('top',-.05);s('tail',.95);s('fore',.18);return 2},
+      hug(s,t,m){const k=ease(t/.3);s('up',-.42*k,0,SN(t*8)*.035,-.02);s('hind',-.35*k);s('fore',-.95*k);s('head',.16*k,.55*k*m.side,(.24*k+SN(t*5)*.05)*m.side);s('tail',-.1,SN(t*19)*.7);return 1},thanks(s,t){POSE.imp.wag(s,t)}},
+    brute:{panic(s,t){s('up',.20,0,shiver(t),-.08);s('head',.34,SN(t*37)*.06,shiver(t));s('al',-2.45,0,-.52);s('ar',-2.45,0,.52);return 2},
+      hug(s,t,m){const k=ease(t/.45),q=ease((t-.45)/.3)*(1-ease((t-2.45)/.2));s('up',.14*k+SN(t*30)*.008*q,0,SN(t*3.1)*.05*q);s('al',-1.35*k,0,.30*k+.20*q);s('ar',-1.35*k,0,-.30*k-.20*q);s('head',.10*k,.45*k*m.side,.20*k*m.side);return 1},thanks(s,t){POSE.brute.huff(s,t)}},
+    hexer:{panic(s,t){s('up',.22,0,shiver(t),-.05);s('head',.30,SN(t*41)*.08,shiver(t,1.5));s('al',-2.15,0,.34);s('ar',-2.15,0,-.34);return 2},
+      hug(s,t,m){const o=1-ease((t-.45)/.25),k=ease(t/.25);s('up',.10*k,0,SN(t*2)*.03);s('head',.02,.5*k*m.side,.20*k*m.side);s('al',-1.40*k,0,(-.24-.8*o)*k);s('ar',-1.40*k,0,(.24+.8*o)*k);return t>.6?1:0},thanks(s,t){POSE.hexer.bow(s,t)}},
+    fire:{panic(s,t,m){m.flame=.9+SN(t*23)*.35;s('up',.16,0,shiver(t),-.04);s('head',.30,SN(t*41)*.08);s('al',-2.5,0,.30);s('ar',-2.5,0,-.30);return 2},
+      hug(s,t,m){const c=m.side,k=ease(t/.3);if(!c)return POSE.fire.cuddle(s,t);s('up',.10*k,0,SN(t*1.8)*.05);s('head',.06*k,.5*k*c,.20*k*c);s('al',-1.50*k,0,-.22*k);s('ar',-1.50*k,0,.22*k);return 1},thanks(s,t){return POSE.fire.cheer(s,t)}},
+    dark:{panic(s,t){s('up',.16,0,shiver(t,1.3),-.12);s('head',.36,SN(t*43)*.07,0,-.03);s('ll',-.9);s('lr',-.9);return 2},
+      hug(s,t,m){const k=ease((t-.7)/.4);s('up',.16*k,0,SN(t*1.5)*.06*k);s('head',.10*k,.5*k*m.side,.22*k*m.side);return t>.9?1:0},thanks(s,t){return POSE.dark.tuck(s,t)}},
+    snake:{panic(s,t){s('rise',.62+shiver(t),0,shiver(t,1.4));s('head',-.10,SN(t*41)*.10);s('al',-1.5,0,.4);s('ar',-1.5,0,-.4);return 2},
+      hug(s,t,m){const k=ease(t/.5);s('rise',.26*k,0,SN(t*2.2)*.08*k);s('head',.02,.5*k*m.side,.34*k*m.side);s('al',-1.35*k,0,-.24*k);s('ar',-1.35*k,0,.24*k);s('coil',0,SN(t*2.2)*.10);return 1},thanks(s,t){return POSE.snake.sway(s,t+2.6)}},
+    spider:{panic(s,t){s('up',.16,0,shiver(t),-.18);for(let i=0;i<6;i++)s('r'+i,-.18+SN(t*39+i)*.03,0,0,-.14);s('head',.24,SN(t*41)*.07);s('al',-2.1,0,.4);s('ar',-2.1,0,-.4);return 2},
+      hug(s,t,m){const k=ease(t/.55);s('up',.06*k,0,SN(t*2)*.03);s('head',.08*k,.5*k*m.side,.20*k*m.side);s('al',-1.45*k,0,-.26*k);s('ar',-1.45*k,0,.26*k);s('r1',-.95*k,-.45*k);s('r4',-.95*k,.45*k);return 1},thanks(s,t){POSE.spider.show(s,t)}},
+    knife:{panic(s,t){s('up',.20,0,shiver(t),-.05);s('head',.34,SN(t*41)*.06);s('al',-2.2,0,.52);s('ar',-2.2,0,-.52);s('b0',0,0,0,-.24);s('b1',0,0,0,-.24);return 2},
+      /* it keeps its blades up its sleeves, and pats her very carefully */
+      hug(s,t,m){const k=ease(t/.4),p=t>1&&t<2.2?AB(SN((t-1)*7.8))*.30:0;s('up',.10*k);s('head',-.02,.5*k*m.side,.18*k*m.side);s('al',-1.50*k,0,-.10*k);s('ar',-1.50*k,0,(.12-p)*k);return t>.6?1:0},thanks(s,t){POSE.knife.bow(s,t)}},
+    storm:{panic(s,t){s('up',.05,0,shiver(t,1.3));s('head',.40,SN(t*43)*.08);s('el',0,0,-.5);s('er',0,0,.5);s('tail',.4);return 2},
+      hug(s,t,m){const k=ease(t/.4),z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',0,0,z);s('head',.06*k,.4*k*m.side,.26*k*m.side+z);s('el',0,0,-.25*k);s('er',0,0,.25*k);s('tail',0,SN(t*9)*.4);return z?0:1},thanks(s,t){POSE.storm.chew(s,t)}}};
+  for(const k in EXTRA)Object.assign(POSE[k],EXTRA[k]);
+  /* in her arms: its face to the front, feet off the ground */
+  const HELD={
+    imp(s,t){s('up',-.10,0,SN(t*8)*.03);s('hind',-.55+SN(t*7)*.14);s('fore',-.60+SN(t*7+1)*.10);s('head',-.04,0,-.14+SN(t*5)*.05);s('tail',-.1,SN(t*19)*.7)},
+    brute(s,t){s('al',-.75,0,.16);s('ar',-.75,0,-.16);s('head',-.08,0,-.14+SN(t*2)*.03)},
+    hexer(s,t){s('al',-1.15,0,.34);s('ar',-1.15,0,-.34);s('head',-.05,0,-.16+SN(t*2.2)*.05)},
+    fire(s,t,m){const c=t>.5&&t<1.5?1:0;s('al',-.55-1.9*c+SN(t*15)*.2*c,0,-.18);s('ar',-.55-1.9*c-SN(t*15)*.2*c,0,.18);s('head',-.05,0,-.14+SN(t*4)*.05)},
+    dark(s,t){s('head',-.02,0,-.18+SN(t*1.5)*.04)},
+    snake(s,t){s('rise',-.05,0,SN(t*2.2)*.10);s('head',-.05,SN(t*2.2)*.12,-.18);s('al',-.8,0,.2);s('ar',-.8,0,-.2)},
+    spider(s,t){for(let i=0;i<6;i++)s('r'+i,.22+SN(t*5+i*1.3)*.08);s('head',-.03,0,-.14+SN(t*2)*.04);s('al',-1.0,0,.24);s('ar',-1.0,0,-.24)},
+    knife(s,t){s('al',-.45,0,.10);s('ar',-.45,0,-.10);s('head',-.03,0,-.14+SN(t*2)*.03)},
+    storm(s,t){const z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',-.08,0,z);s('head',-.05,0,-.14+z);s('el',0,0,-.2);s('er',0,0,.2);s('tail',0,SN(t*9)*.5)}};
+  for(const k in HELD){const f=HELD[k];POSE[k].held=(s,t,m)=>{f(s,t,m);return 1}}
+  POSE.boss={hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};
