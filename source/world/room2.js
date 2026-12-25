@@ -87,7 +87,7 @@ const front=x=>-3.02+.40*Math.exp(-Math.pow((x-1.15)/.7,2))+.22*Math.exp(-Math.p
 {const y=TOP,inT=(x,z)=>(x>XW&&x<5.0&&z>ZW&&z<front(x))||(x>2.25&&x<4.75&&z>-5.2&&z<=ZW+.1);planks((x,z)=>inT(x,z)||(x>-1.36&&x<5&&z>-3.8&&z<front(x)+.17),XW,5.0,-5.2,-2.3,y,.36,'x',(x,z)=>x>-1.34&&z>-3.9?[Math.min(x,5.02),Math.min(z,front(x)+.04)]:[x,Math.max(z,x>2.3&&x<4.7?-5.18:ZW)]);for(let i=0;i<20;i++){const a=lerp(XW,5,i/20),b=lerp(XW,5,(i+1)/20);near3(FL,[[a,y-.14,ZW],[b,y-.14,ZW],[b,y-.14,front(b)],[a,y-.14,front(a)]],0x5f3f33,[0,-1,0])}
   lip([[-1.80,-3.0],[-1.36,-3.0],...[...Array(16)].map((_,i)=>{const x=lerp(-1.2,5.0,i/15);return[x,front(x)+.02]})],y,.26);lip([[XW,-3.0],[-3.5,-3.0],[-2.60,-3.0],[-1.79,-3.0]],y,.26);for(let i=0;i<11;i++){const x=-4.1+i*.88;bar(E,[x,y-.21,ZW],[x,y-.21,front(x)+.07],.13,.16,TIM,{end:TIM_E})}
   for(const x of[-1.15,1.95,4.9]){bar(E,[x,y-1.25,ZW+.12],[x,y-.26,front(x)-.12],.17,.17,TIM)}bar(E,[4.86,MID,-3.02],[4.86,y-.1,-3.02],.24,.24,TIM);
-  const fr=(a,b,n)=>[...Array(n+1)].map((_,i)=>{const x=lerp(a,b,i/n);return[x,front(x)-.07]});rail(fr(.06,2.1,6),y,{post:3,h:.80});{const Q=fr(2.1,4.86,6);for(let i=0;i<6;i++){bar(E,[Q[i][0],y+.80,Q[i][1]],[Q[i+1][0],y+.80,Q[i+1][1]],.14,.12,TONE(TIM_H,.04));bar(FL,[Q[i][0],y+.42,Q[i][1]],[Q[i+1][0],y+.42,Q[i+1][1]],.05,.05,TIM)}const e=Q[6];E.loft(4,[{y:y-.05,r:.135,x:e[0],z:e[1],c:TIM},{y:y+.90,r:.12,x:e[0],z:e[1],c:TIM_H},{y:y+.90,r:.165,x:e[0],z:e[1],cut:1,c:TIM_E},{y:y+.98,r:.15,x:e[0],z:e[1]},{y:y+1.06,r:0,x:e[0],z:e[1]}],{turn:Math.PI/4})}HOLD(()=>{rail([[-1.44,-3.08],[-.70,-3.08]],y,{h:.80});rail([[XW+.12,-3.08],[-2.56,-3.08]],y,{h:.80})});
+  const fr=(a,b,n)=>[...Array(n+1)].map((_,i)=>{const x=lerp(a,b,i/n);return[x,front(x)-.07]});HOLD(()=>{rail(fr(.06,2.1,6),y,{post:3,h:.80});{const Q=fr(2.1,4.86,6);for(let i=0;i<6;i++){bar(E,[Q[i][0],y+.80,Q[i][1]],[Q[i+1][0],y+.80,Q[i+1][1]],.14,.12,TONE(TIM_H,.04));bar(FL,[Q[i][0],y+.42,Q[i][1]],[Q[i+1][0],y+.42,Q[i+1][1]],.05,.05,TIM)}const e=Q[6];E.loft(4,[{y:y-.05,r:.135,x:e[0],z:e[1],c:TIM},{y:y+.90,r:.12,x:e[0],z:e[1],c:TIM_H},{y:y+.90,r:.165,x:e[0],z:e[1],cut:1,c:TIM_E},{y:y+.98,r:.15,x:e[0],z:e[1]},{y:y+1.06,r:0,x:e[0],z:e[1]}],{turn:Math.PI/4})}});HOLD(()=>{rail([[-1.44,-3.08],[-.70,-3.08]],y,{h:.80});rail([[XW+.12,-3.08],[-2.56,-3.08]],y,{h:.80})});
   /* bookcases, a low shelf with plants, the clock, the board with the best runs */
   shelves(WR,-4.22,-1.32,y,2.12,.34,4,['b','b','m','b']);for(let i=0;i<3;i++)pile(-3.9+i*.9+jit(.1),y+2.18,ZW+.22,2+Math.floor(R()*3),.9);pot(-3.35,y+2.18,ZW+.24,1.15,1);pot(-1.75,y+2.18,ZW+.22,.85,2);
   shelves(WR,-.98,1.78,y,.98,.34,2,['m','b']);pot(-.70,y+1.04,ZW+.20,.9,1);pile(-.20,y+1.04,ZW+.20,3,.9);at(jar(.36,.11,1),.12,y+1.04,ZW+.2);pot(1.50,y+1.04,ZW+.20,.95,2);at(lant(.62),1.12,y+1.40,ZW+.22);lampS('hang',1.12,y+1.25,ZW+.55,.08,.4);halo(1.12,y+1.20,ZW+.24,.62,.9);
@@ -245,6 +245,16 @@ vine([[5.02,8.0,-4.9],[5.08,7.0,-4.7],[5.05,6.2,-4.4],[5.02,5.4,-3.7],[5.02,4.9,
 rail([[XW+.12,-3.08],[-3.20,-3.08],[-1.95,-3.08],[-.70,-3.08]],TOP,{h:.80});
 rail([[XW+.14,3.26],[-3.36,3.25],[-3.08,3.13],[-2.96,2.86],[-2.95,1.86]],BAL,{post:2,h:.74});rail([[-2.95,1.12],[-2.95,.36]],BAL,{h:.74});rail([[-2.95,.36],[XW+.12,.36]],BAL,{h:.74});
 {const z=1.47,xa=-2.20,xb=-2.86,yt=BAL+.98;for(const s of[-1,1])bar(E,[xa,MID,z+s*.25],[xb,yt,z+s*.22],.09,.10,TIM_H,{end:TIM_E});for(let i=0;i<10;i++){const t=(i+.7)/12.4;bar(E,[lerp(xa,xb,t),lerp(MID,yt,t),z-.24],[lerp(xa,xb,t),lerp(MID,yt,t),z+.24],.07,.07,TONE(TIM_H,.05))}}
+/* ---- railings that were missing something ---- */
+{const post=(x,z,y,h)=>E.loft(4,[{y:y-.05,r:.135,x,z,c:TIM},{y:y+h+.10,r:.12,x,z,c:TIM_H},{y:y+h+.10,r:.165,x,z,cut:1,c:TIM_E},{y:y+h+.18,r:.15,x,z},{y:y+h+.26,r:0,x,z}],{turn:Math.PI/4});
+  /* the curved one on the main floor goes on where it used to stop for half a metre */
+  rail([pol(5*D2,R0-.05),pol(14*D2,R0-.06)],MID,{post:0});
+  /* on the right it runs on past the gallery's post, all the way to the wall */
+  rail([[5.16,-1.55],[4.93,-2.91]],MID,{post:0});rail([[4.93,-3.13],[4.93,-4.25]],MID,{post:0});post(4.93,-4.25,MID,.82);
+  /* the wavy one upstairs: the same uprights as everywhere else, a post after every third */
+  const n=16,h=.80,Q=[...Array(n+1)].map((_,i)=>{const x=lerp(.06,4.86,i/n);return[x,front(x)-.07]});
+  for(let i=0;i<=n;i++){const[x,z]=Q[i];if(i<n){const[u,v]=Q[i+1];bar(E,[x,TOP+h,z],[u,TOP+h,v],.15,.13,TONE(TIM_H,.04));bar(E,[x,TOP+.14,z],[u,TOP+.14,v],.10,.09,TIM)}
+    if(i%4===0)post(x,z,TOP,h);else E.loft(5,[{y:TOP+.12,r:.045,x,z,c:TIM},{y:TOP+h*.45,r:.062,x:x+jit(.01),z,c:TIM_H},{y:TOP+h,r:.042,x,z,c:TIM}])}}
 }
 /* ---- hand it over: every corner with its place, direction, color and glow. The light is worked out from this ---- */
 const HX_=-1.92,HZ_=-.50,covenRoom=new THREE.Group();covenRoom.visible=false;scene.add(covenRoom);

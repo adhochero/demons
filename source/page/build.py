@@ -81,7 +81,7 @@ r("sun.target.updateMatrixWorld();drift.at.value.copy(focus)}","sun.target.updat
 r("U.uHero.value.set(hero.x,.8,hero.z)","U.uHero.value.set(hero.x,hero.y+.8,hero.z)")
 i=s.index('/* ---------- characters ---------- */');s=s[:i]+rd('rt_c.js')+"\nseed=2019408991; /* so everybody looks the way they always did */\n"+s[i:]
 r("/* ================================= ART =================================",rd('rt_unpack.js')+"\n/* ================================= ART =================================")
-r("return{U,EDGE,W,cols,paint,clay,","return{coven,goIn,U,EDGE,W,bump,survey,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,")
+r("return{U,EDGE,W,cols,paint,clay,","return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,")
 r("dirS,count,frame,","dirS,frame,")
 # ---- data
 pk=lambda n:'<script type="application/json" id="%s-list">'%n+rd(n+'.meta.json')+'</script>\n<script type="text/plain" id="%s-data" data-size="%d">'%(n,len(zlib.decompress(open(ROOT+'/page/%s.bin'%n,'rb').read(),-15)))+base64.b64encode(open(ROOT+'/page/%s.bin'%n,'rb').read()).decode()+'</script>\n'

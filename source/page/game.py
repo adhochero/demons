@@ -84,6 +84,11 @@ r("""  P.position.x+=vel.x*dt;P.position.z+=vel.z*dt;
   if(room)guestStep(dt);else stir(dt);
   const v=climb?1.6:Math.hypot(vel.x,vel.z);""")
 r("if(!dg&&(!target||running&&me.face<=0)&&v>.15){","if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){")
+# out of breath: she still slumps a little, but hardly sways
+r("/* winded run: slumped forward, swaying side to side, heavy uneven steps */","/* winded run: a little slumped, with a hint of a sway. Slower steps do the rest */")
+r("const sl=st.slop*(.2+Math.sin(phase*2)*.04);rig.rotation.x+=sl*lf;rig.rotation.z=st.slop*Math.sin(phase)*.12-(lean+sl)*ls;","const sl=st.slop*(.10+Math.sin(phase*2)*.010);rig.rotation.x+=sl*lf;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;")
+r("tip.rotation.z=Math.sin(phase)*(.1+.2*st.slop)*","tip.rotation.z=Math.sin(phase)*(.1+.02*st.slop)*")
+r("Math.sin(now2*1.1)*.015-st.slop*.12;","Math.sin(now2*1.1)*.015-st.slop*.07;")
 r("  phase+=v*dt*(sprinting?2.6:3.4-.9*st.slop);","  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop);")
 r("camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22+tx2,0,P.position.z+vel.z*.22+tz2),1-Math.exp(-6*dt));","camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22+tx2,P.position.y,P.position.z+vel.z*.22+tz2),1-Math.exp(-6*dt));")
 r("  art.frame(dt,camT,P.position,target?target.g.position:null,DIST*(1+.14*zoom),zoom);","  art.frame(dt,camT,P.position,target?target.g.position:null,DIST*(1+.14*zoom),zoom);\n  /* while she is inside, the ground in front of the house gets ready */\n  if(room)art.near(PORCH.x,PORCH.z,2);")

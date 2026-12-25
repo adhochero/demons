@@ -124,4 +124,10 @@ function bump(p,r){const a=RT.x*p.x+RT.z*p.z-R0,b=F.x*p.x+F.z*p.z-F0,m=3+r,i0=Ma
   const push=(at,want)=>{const d=at(p.x,p.z);if(d>=want)return;const e=.7,gx=at(p.x+e,p.z)-at(p.x-e,p.z),gz=at(p.x,p.z+e)-at(p.x,p.z-e),g=Math.hypot(gx,gz);if(g>1e-3){const k=Math.min(want-d,1.5);p.x+=gx/g*k;p.z+=gz/g*k}};
   const s=spanAt(p.x,p.z);if(!s)push(rimAt,1.2+r);
   if(s){const[q,u,v]=s;if(waterAt(p.x,p.z)<r+.35){const w=Math.max(0,q.w-r*.8);if(Math.abs(v)>w){const k=v-Math.sign(v)*w;p.x+=q.uz*k;p.z-=q.ux*k}if(q.L>5.65&&u>q.L-.4){const k=u-q.L+.4;p.x-=q.ux*k;p.z-=q.uz*k}}}else push(waterAt,r)}
+/* what stands within R of a spot, as [name, x, z, turn, size]. Low round leaves are bushes */
+function things(x,z,R){const o=[],a=RT.x*x+RT.z*z-R0,b=F.x*x+F.z*z-F0,near_=(u,v)=>(u-x)*(u-x)+(v-z)*(v-z)<R*R;
+  for(let j=Math.max(0,Math.floor((b-R)/TS));j<=Math.min(TH-1,Math.floor((b+R)/TS));j++)for(let i=Math.max(0,Math.floor((a-R)/TS));i<=Math.min(TW-1,Math.floor((a+R)/TS));i++){const t=j*TW+i;
+    for(let k=inst.at[t];k<inst.at[t+1];k++)if(near_(inst.x[k],inst.z[k]))o.push([LIST.names[inst.m[k]],inst.x[k],inst.z[k],inst.a[k]/4096*TAU,inst.sx[k]]);
+    for(let k=ball.at[t];k<ball.at[t+1];k++)if(ball.y[k]-ball.ry[k]<.3&&ball.rx[k]<1.6&&near_(ball.x[k],ball.z[k]))o.push(['bush',ball.x[k],ball.z[k],0,ball.rx[k]])}
+  return o}
 

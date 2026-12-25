@@ -66,8 +66,8 @@ def mixed():
     return o,cnt
 async def shot(out,W,H,dpr,cam):
     o,cnt=mixed();b=lambda a:base64.b64encode(np.ascontiguousarray(a,np.float32).tobytes()).decode();parts=[];q=0
-    for c in cnt:parts.append(b(o[q:q+c]));q+=c
-    js=open('light/draw.js').read()
+    for c in cnt[:-1]:parts.append(b(o[q:q+c]));q+=c
+    js=open('lit/draw.js' if os.path.exists('lit/draw.js') else 'light/draw.js').read()
     async def f(pg):
         await pg.add_style_tag(content=wshot.HIDE);await pg.evaluate(SET,WHO);await pg.evaluate(js);await pg.evaluate("(p)=>LIT(p)",parts)
         for name,(cx,cy,cz,half) in cam:
