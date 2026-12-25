@@ -61,7 +61,7 @@
   /* ================= when she attacks one ================= */
   /* its friends make up their minds right then: help or run. Nobody changes it later, and strangers only watch from a safe distance */
   function hit(d){const m=d.mind,g=m.g,p=at(d);if(g.play)stop(g);quit(d);m.was=true;d.home={x:p.x,z:p.z};let n=demons.filter(o=>o.mad&&!o.dead&&!o.stun).length;const help=m.N.help.slice();
-    for(const o of others(d).filter(o=>!o.mad&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,k=near&&help.length&&n<GANG&&o.kind===d.kind?help.shift():0;if(dice()<k){n++;start(o,charge(o),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
+    for(const o of others(d).filter(o=>!o.mad&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,/* nobody touches the Bear's little one */mine=o.kind==='brute'&&d.kind==='imp',k=near&&n<GANG?mine?1:o.kind===d.kind&&help.length?help.shift():0:0;if(dice()<k){n++;start(o,charge(o),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
     for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
   function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
   function*charge(d){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d)}
