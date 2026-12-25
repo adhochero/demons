@@ -23,7 +23,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, and at the end `page/fear.py` with the berserk devils and the hugs.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, and at the end `page/death.py`, which makes Death one of the devils out there.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -47,6 +47,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - One devil of each kind is berserk at any time (`darken`). It keeps to its own spot in its home (`DENS`), runs about in a panic (`fury`), and goes for her when she comes within `GOES` metres. The calm ones can't be hurt, spells pass them by.
 - The wisps that go round a berserk one are the ones she gets for it. A slash sets it free: it stays where it is and is itself again (`freed`, `thanks`), and from then on it knows her (`h.friend`, `greet`). A circle takes it home. Either way it takes 60 to 110 seconds until the next one of that kind goes berserk, somewhere else (`eased`).
+- There is only one Death. It lives in front of the old ruin, takes about twice as long to wear out, and goes berserk again after about seven minutes. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - When one attacks, the fear can jump over to its friends (`caught`). If she runs, they calm down again, and it goes back to its spot, still berserk.
 - The smoke on the map is `chartFear` in `page/fear.py`. The dark wisps that fly past her towards the nearest one are `flowStep`.
 - A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that comes along jumps into her arms. `WAY` has how long it lasts and how she holds it, the `hug` and `held` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.

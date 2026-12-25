@@ -127,6 +127,18 @@
       [1.4,function*(d,m){const q=by(d,'tree','rock');if(!q)return;yield*go(d,q.x,q.z,1);yield*face_(d,q.a+1.571);pose(d,POSE.storm.rub,.3);yield*keep_(rnd(2.5,4.5),.3,()=>{if(dice()<.5)art.spark(at(d).x+rnd(-.4,.4),rnd(.6,1),at(d).z+rnd(-.4,.4),0xffe25a,1,1.8,.05)});yield*zap(d)}],
       [1.6,function*(d,m){yield*stroll(d,1.5,3,8);yield rnd(.4,1.2)}],
       [1.3,function*(d,m){const q=by(d,'bush','shroom');if(!q)return;yield*go(d,q.x,q.z,.9);yield*face_(d,way(q,q.s));pose(d,POSE.storm.nibble);yield rnd(2,4);pose(d,POSE.storm.chew);yield 1.5}],
-      [1.2,function*(d,m){yield*sleep(d,POSE.storm.nap,rnd(7,14),.7)}]]};
+      [1.2,function*(d,m){yield*sleep(d,POSE.storm.nap,rnd(7,14),.7)}]],
+
+    boss:[
+      /* the lamps at the old gate went out long ago. It keeps going back to see whether one is lit again */
+      [3.4,function*(d,m){const q=by(d,'light');if(!q)return;yield*go(d,q.x,q.z,.75,.35,20);yield*face_(d,way(at(d),q.s),2);peek(d,{x:q.s.x,z:q.s.z,tip:-.1},4);yield*hold(d,POSE.boss.lamp,rnd(3,5),.8);if(dice()<.5)mark(d,'?');yield rnd(.8,1.4);yield*hold(d,POSE.boss.sad,rnd(1.8,2.6),.8)}],
+      [2,function*(d,m){yield*stroll(d,.7,3,7);yield*hold(d,POSE.boss.stand,rnd(1.5,3.5),.6)}],
+      /* counts what grows there. All still here? Good */
+      [2.4,function*(d,m){for(let i=0,n=2+(dice()*2|0);i<n;i++){const q=by(d,'shroom','bush','low','grave','pump');if(!q)return;yield*go(d,q.x,q.z,.75);yield*face_(d,way(at(d),q.s));yield*hold(d,POSE.boss.tend,rnd(1.4,2.2),.7);yield*hold(d,POSE.boss.nod,1.2,.3)}}],
+      /* a little sun on its wings */
+      [1.8,function*(d,m){yield*face_(d,.785+rnd(-.5,.5));m.mood='wind';pose(d,POSE.boss.warm,.6);yield*keep_(rnd(4,7),.35,()=>{const p=at(d);art.spark(p.x+rnd(-.9,.9),rnd(.7,1.4),p.z+rnd(-.9,.9),any([0xa56bff,0xe3c8ff]),1,.5,.04)});m.mood=null;yield*hold(d,null,.8,.5)}],
+      [1.6,function*(d,m){yield*sleep(d,POSE.boss.nap,rnd(8,15),.9)}],
+      [1.2,function*(d,m){pose(d,POSE.boss.hum,.6);yield*keep_(rnd(4,7),1.5,()=>mark(d,'note'))}],
+      [1,function*(d,m){yield*hold(d,POSE.boss.tilt,rnd(2.5,4.5),.5)}]]};
   /* shakes itself, and its wool lets off steam */
   function*zap(d){pose(d,POSE.storm.shake,.05);for(let i=0;i<7;i++){const p=at(d);art.spark(p.x+rnd(-.5,.5),rnd(.5,1.1),p.z+rnd(-.5,.5),0xffe25a,2,2.6,.055);yield .13}pose(d,null)}

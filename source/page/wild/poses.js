@@ -160,6 +160,24 @@
     storm:{panic(s,t){s('up',.05,0,shiver(t,1.3));s('head',.40,SN(t*43)*.08);s('el',0,0,-.5);s('er',0,0,.5);s('tail',.4);return 2},
       hug(s,t,m){const k=ease(t/.4),z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',0,0,z);s('head',.06*k,.4*k*m.side,.26*k*m.side+z);s('el',0,0,-.25*k);s('er',0,0,.25*k);s('tail',0,SN(t*9)*.4);return z?0:1},thanks(s,t){POSE.storm.chew(s,t)}}};
   for(const k in EXTRA)Object.assign(POSE[k],EXTRA[k]);
+  /* DEATH: a moth in a long coat, and in no hurry at all */
+  POSE.boss={
+    stand(s,t){s('up',.02,0,SN(t*.9)*.02);s('head',.12)},
+    /* is it lit again? */
+    lamp(s,t){const k=ease(t/.9);s('up',-.10*k,0,SN(t*.8)*.02);s('head',-.40*k,SN(t*.7)*.12*k);s('fl',.18*k+SN(t*5)*.05);s('fr',.18*k+SN(t*5+1)*.05)},
+    sad(s,t){const k=ease(t/.9);s('up',.10*k,0,0,-.03*k);s('head',.42*k,0,SN(t*1.1)*.05);s('fl',-.30*k);s('fr',-.30*k);return 1},
+    tilt(s,t){const w=turns(t,3.4,.16);s('up',.06,0,w*.05);s('head',.04,w*.10,w*.36);s('fl',SN(t*6)*.05);s('fr',SN(t*6+2)*.05)},
+    bow(s,t){const k=ease(t/.9)*(1-ease((t-2.1)/.9));s('up',.44*k,0,0,-.04*k);s('head',.30*k);s('fl',-.2*k);s('fr',-.2*k);return k>.5?1:0},
+    nod(s,t){s('up',.10);s('head',.10+Math.max(0,SN(t*5.2))*.26)},
+    tend(s,t){const k=ease(t/.8);s('up',.38*k,0,SN(t*1.3)*.03,-.04*k);s('head',.24*k,0,SN(t*1.3)*.10)},
+    /* wings out in the sun, a little more shut, a little more open */
+    warm(s,t){const w=SN(t*1.6)*.28;s('head',-.14,0,SN(t*1.1)*.04);s('wl',0,w);s('wr',0,-w);return 1},
+    hum(s,t){s('up',.02,0,SN(t*1.9)*.06);s('head',-.04,0,-SN(t*1.9)*.12);return 1},
+    nap(s,t){s('up',.10,0,SN(t*.9)*.04,-.05+SN(t*1.2)*.012);s('head',.48,0,SN(t*.9)*.06);s('fl',-.35);s('fr',-.35);return 1},
+    panic(s,t){s('up',.16,0,shiver(t),-.06);s('head',.36,SN(t*39)*.08,shiver(t,1.4));s('fl',.2+SN(t*45)*.08);s('fr',.2+SN(t*45+1)*.08);return 2},
+    thanks(s,t){return POSE.boss.bow(s,t)},
+    /* both wings, all the way round her */
+    hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};
   /* in her arms: its face to the front, feet off the ground */
   const HELD={
     imp(s,t){s('up',-.10,0,SN(t*8)*.03);s('hind',-.55+SN(t*7)*.14);s('fore',-.60+SN(t*7+1)*.10);s('head',-.04,0,-.14+SN(t*5)*.05);s('tail',-.1,SN(t*19)*.7)},
@@ -170,6 +188,6 @@
     snake(s,t){s('rise',-.05,0,SN(t*2.2)*.10);s('head',-.05,SN(t*2.2)*.12,-.18);s('al',-.8,0,.2);s('ar',-.8,0,-.2)},
     spider(s,t){for(let i=0;i<6;i++)s('r'+i,.22+SN(t*5+i*1.3)*.08);s('head',-.03,0,-.14+SN(t*2)*.04);s('al',-1.0,0,.24);s('ar',-1.0,0,-.24)},
     knife(s,t){s('al',-.45,0,.10);s('ar',-.45,0,-.10);s('head',-.03,0,-.14+SN(t*2)*.03)},
+    boss(s,t){s('up',-.04,0,SN(t*1.5)*.03);s('head',.02,0,-.16+SN(t*1.5)*.03);s('fl',-.10);s('fr',-.10)},
     storm(s,t){const z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',-.08,0,z);s('head',-.05,0,-.14+z);s('el',0,0,-.2);s('er',0,0,.2);s('tail',0,SN(t*9)*.5)}};
   for(const k in HELD){const f=HELD[k];POSE[k].held=(s,t,m)=>{f(s,t,m);return 1}}
-  POSE.boss={hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};

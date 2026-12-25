@@ -26,9 +26,11 @@
     *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);const T0=rnd(2.4,2.9);for(let t=0;t<T0;t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
     /* sheep stare. Then the first one goes, and they all go */
     *storm(d,m){const H=her();peek(d,H,10);m.aim=way(at(d),H);pose(d,POSE.storm.stare,.2);yield rnd(.9,2);const v=Math.hypot(vel.x,vel.z);if(gapTo(at(d),H)<4.4||v>4){mark(d,'!');yield rnd(.05,.3);const q=exit_(d,H,rnd(4.5,7));pose(d,null);yield*go(d,q.x,q.z,3.4,.6,3.5);yield*face_(d,way(at(d),H));yield*hold(d,POSE.storm.stare,1.4);if(dice()<.5)yield*zap(d)}else{yield*hold(d,POSE.storm.chew,1.5)}}};
+  /* it is in no hurry. It looks at her for a good while, one way and the other. Then it bows, and shows her both its wings */
+  MEET.boss=function*(d,m){const H=her();peek(d,H,12);m.aim=way(at(d),H);yield*hold(d,POSE.boss.stand,rnd(.8,1.4),.5);const T0=rnd(2.6,4);pose(d,POSE.boss.tilt,.5);for(let t=0;t<T0;t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.boss.bow,3,.1);if(gapTo(at(d),H)<4.5){m.aim=way(at(d),H);m.mood='wind';yield*hold(d,POSE.boss.warm,2.4,.5);m.mood=null;yield .6}};
   /* ---- from further off ---- the curious ones come to have a look. Not all the way: a few steps from her they stop, and watch */
-  const CURIOUS={imp:.85,fire:.75,hexer:.7,knife:.45,storm:.35,dark:.5,spider:.25,snake:.15,brute:.15},TROT={imp:3.2,fire:2.5,hexer:1.9,knife:1.9,storm:1.7,dark:1.5,spider:1.6,snake:1.3,brute:1.2},
-    COMES={imp:'nose',hexer:'sneak',dark:'creep',spider:'tiptoe',brute:'four'},STAYS={imp:['sit','wag','beg'],fire:['wave','open'],hexer:['wave','ta','bow'],knife:['stand','judge'],storm:['stare','chew'],dark:['sway','hide'],spider:['preen','crouch'],snake:['tall'],brute:['sniff','huff']};
+  const CURIOUS={imp:.85,fire:.75,hexer:.7,knife:.45,storm:.35,dark:.5,spider:.25,snake:.15,brute:.15,boss:.3},TROT={imp:3.2,fire:2.5,hexer:1.9,knife:1.9,storm:1.7,dark:1.5,spider:1.6,snake:1.3,brute:1.2,boss:1.1},
+    COMES={imp:'nose',hexer:'sneak',dark:'creep',spider:'tiptoe',brute:'four'},STAYS={imp:['sit','wag','beg'],fire:['wave','open'],hexer:['wave','ta','bow'],knife:['stand','judge'],storm:['stare','chew'],dark:['sway','hide'],spider:['preen','crouch'],snake:['tall'],brute:['sniff','huff'],boss:['stand','tilt','bow']};
   const dry=(p,x,z)=>{const l=Math.hypot(x-p.x,z-p.z);for(let k=1;k<l;k++){const u=p.x+(x-p.x)*k/l,v=p.z+(z-p.z)*k/l;if(art.waterAt(u,v)<.5&&art.lift(u,v)<=.01)return false}return true};
   /* it heads her off: a spot a few steps beside the way she's going, that it can reach before she gets there */
   function ahead_(d,late=0){const m=d.mind,H=her(),p=at(d),v=TROT[d.kind],still=Math.hypot(vel.x,vel.z)<.5;for(const T of still?[0,0,0]:[1.5,2.5,3.5,5,6.5])for(let i=0;i<7;i++){const X=H.x+vel.x*T,Z=H.z+vel.z*T,a=dice()*6.283,l=rnd(3.4,8),x=X+SN(a)*l,z=Z+CS(a)*l,q=Math.hypot(x-p.x,z-p.z);
@@ -44,8 +46,8 @@
   const HERD={storm:1};
 
   /* what it does when she walks right into it */
-  const GRUMP={imp:'shake',brute:'warn',hexer:'ta',fire:'wave',dark:'lump',snake:'hiss',spider:'threat',knife:'bow',storm:'shake'};
-  function*makeWay(d){const m=d.mind,H=her(),big=d.kind==='brute';const q=exit_(d,H,big?1.1:1.5);yield*leap(d,q.x,q.z,big?.05:.24,big?.42:.28,{face:way(at(d),H)});m.aim=way(at(d),H);peek(d,H,3);yield*hold(d,own(d,GRUMP[d.kind]),1.3,.15)}
+  const GRUMP={imp:'shake',brute:'warn',hexer:'ta',fire:'wave',dark:'lump',snake:'hiss',spider:'threat',knife:'bow',storm:'shake',boss:'tilt'};
+  function*makeWay(d){const m=d.mind,H=her(),big=d.kind==='brute'||d.kind==='boss';const q=exit_(d,H,big?1.1:1.5);yield*leap(d,q.x,q.z,big?.05:.24,big?.42:.28,{face:way(at(d),H)});m.aim=way(at(d),H);peek(d,H,3);yield*hold(d,own(d,GRUMP[d.kind]),1.3,.15)}
   function nudge(d){const m=d.mind;if(!m||m.busy>1||m.leap||m.bump>now2)return;m.bump=now2+2.4;if(m.play){if(d.kind==='fire')return;stop(m.g)}if(m.busy&&(d.kind==='fire'||d.kind==='imp'))return;if(m.deaf>=1)mark(d,'!');start(d,makeWay(d),1)}
 
   function react(d){const m=d.mind,g=m.g,N=m.N,H=her();if(me.down||trip||room||m.busy>1)return;const q=gapTo(at(d),H),v=Math.hypot(vel.x,vel.z);
@@ -67,7 +69,7 @@
     for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
   function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
   function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false}}
-  const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare'};
+  const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare',boss:'stand'};
   function*bolt(d,from,l){const m=d.mind,N=m.N,f={x:from.x,z:from.z};mark(d,'!');peek(d,her(),2);yield rnd(.02,.22);yield*leap(d,at(d).x,at(d).z,.3,.24,{face:way(at(d),f)});const e=exit_(d,f,l);pose(d,d.kind==='imp'?POSE.imp.scoot:null);yield*go(d,e.x,e.z,N.run*1.15,.6,5);m.aim=way(at(d),f);
     for(let t=0;t<45;t+=.5){m.aim=way(at(d),her());peek(d,her(),2);const c=COWER[d.kind];pose(d,d.kind==='hexer'?POSE.hexer.off:own(d,c));if(gapTo(at(d),her())<3.4&&!m.leap){const q=exit_(d,her(),5);pose(d,null);yield*go(d,q.x,q.z,N.run,.6,3)}if(!trouble(at(d),30)&&t>1.5)break;yield .5}
     yield rnd(.5,2);

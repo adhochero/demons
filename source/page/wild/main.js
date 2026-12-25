@@ -2,14 +2,15 @@
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
    They look up when she comes near, each in its own way, and the calm ones never start a fight. */
-/* where they live: which devil, how many, then right and up from the village square. Death isn't out here: it waits for the dungeon */
+/* where they live: which devil, how many, then right and up from the village square */
 const HOMES=[
   /* the west and the marsh */ ['imp',3,-92,21],['spider',1,-119,45],['imp',3,-130,72],['brute',1,-118,-8],['snake',2,-151,-38],['snake',1,-141,-75],['hexer',1,-113,-85],['fire',2,-70,-99],['snake',1,-184,-60],['spider',1,-180,8],['dark',1,-76,-50],['hexer',1,-98,62],['dark',1,-172,48],['hexer',2,-197,89],['snake',1,-71,101],
   /* south, by the lake */ ['storm',2,-25,-92],['fire',2,-31,-60],['imp',3,22,-82],['storm',3,13,-61],['hexer',1,48,-117],
   /* the far farm and the travelling show */ ['hexer',3,99,-112],['brute',1,141,-74],['imp',2,122,-31],['knife',1,94,-16],['imp',3,165,10],['snake',1,85,-57],['knife',2,186,-60],
-  /* the meadow and the east */ ['storm',2,140,36],['fire',2,92,25],['storm',5,127,78],['imp',2,154,86],['imp',3,170,133],['spider',1,190,112],['brute',1,169,184],['hexer',2,135,206],['knife',2,144,252],['hexer',2,94,232],['spider',1,100,275],['dark',1,164,235],['spider',1,96,148],['knife',1,136,155],['storm',2,189,56],['imp',2,60,75],
+  /* the meadow and the east */ ['storm',2,140,36],['fire',2,92,25],['storm',5,127,78],['imp',2,154,86],['imp',3,170,133],['spider',1,190,112],['brute',1,169,184],['hexer',2,135,206],['knife',2,121,247],['hexer',2,94,232],['spider',1,100,275],['dark',1,164,235],['spider',1,96,148],['knife',1,136,155],['storm',2,189,56],['imp',2,60,75],
   /* the north */ ['fire',2,59,217],['fire',3,12,229],['storm',3,-12,184],['knife',2,19,171],['imp',4,10,132],['brute',1,8,95],['spider',1,-27,82],['snake',1,-53,212],['brute',1,-52,283],['imp',3,54,122],['storm',2,62,178],['hexer',1,-35,135],['imp',3,27,274],['fire',2,-23,249],
-  /* the deep forest */ ['spider',1,-90,227],['imp',3,-125,227],['spider',1,-140,182],['knife',1,-118,157],['brute+imp',2,-110,122],['dark',2,-164,122],['imp',2,-175,156],['dark',2,-186,197],['hexer',1,-135,270],['snake',1,-95,154],['dark',1,-187,248],['imp',2,-99,288]];
+  /* the deep forest */ ['spider',1,-90,227],['imp',3,-125,227],['spider',1,-140,182],['knife',1,-118,157],['brute+imp',2,-110,122],['dark',2,-164,122],['imp',2,-175,156],['dark',2,-186,197],['hexer',1,-135,270],['snake',1,-95,154],['dark',1,-187,248],['imp',2,-99,288],
+  /* by the old ruin, all by itself. It stays on this side of the wall, where she can see it */ ['boss',1,148,249.5,259.3]];
 /* walk, run: metres a second. turn: how fast it can turn. roam: how far from home it goes. see: how near she has to be before it looks up.
    help: when she hits one, how likely the closest friend joins in, and then the next. Whoever doesn't, runs. Tough ones and loners get no help */
 const NATURE={
@@ -21,14 +22,17 @@ const NATURE={
   snake:{walk:.85,run:2.2,turn:3,roam:8,see:6.5,help:[]},
   spider:{walk:.9,run:3.2,turn:4,roam:8.5,see:7.5,help:[]},
   knife:{walk:1.2,run:3.6,turn:6,roam:8,see:8,help:[.6]},
-  storm:{walk:.9,run:3.6,turn:4.5,roam:11,see:8,help:[.3]}};
+  storm:{walk:.9,run:3.6,turn:4.5,roam:11,see:8,help:[.3]},
+  boss:{walk:.7,run:2.3,turn:2.2,roam:9,see:9,help:[]}};
 /* never more than this many at her at once, unless she hits yet another one herself */
 const GANG=3;
 /* the wild has its own dice, so a fight never depends on what goes on around it */
 let luck=1+Math.floor(performance.now()*997)%2147483645;const dice=()=>(luck=luck*16807%2147483647)/2147483647;
-const packs=HOMES.map(([kinds,n,r,f],i)=>{const k=kinds.split('+');return{i,n,kinds:Array.from({length:n},(_,j)=>k[Math.min(j,k.length-1)]),x:RT.x*r+F.x*f,z:RT.z*r+F.z*f,R:NATURE[k[0]].roam,on:false,spots:null,play:null,t:0,meet:0}});
+const packs=HOMES.map(([kinds,n,r,f,top=1e9],i)=>{const k=kinds.split('+');return{i,n,top,kinds:Array.from({length:n},(_,j)=>k[Math.min(j,k.length-1)]),x:RT.x*r+F.x*f,z:RT.z*r+F.z*f,R:NATURE[k[0]].roam,on:false,spots:null,play:null,t:0,meet:0}});
 /* one entry for each devil: whose home, and its body while she is near. back: when the next one moves in, after she took one away */
 const haunts=packs.flatMap(g=>g.kinds.map((kind,j)=>({kind,pack:g.i+1,g,j,x:g.x,z:g.z,d:null,on:false,back:0})));
+/* is it out for the moment. There is only one Death: once it lives with her, nobody else moves in */
+const out=h=>h.back>now2||h.kind==='boss'&&sv.bound.includes('boss');
 /* bodies are used again by whoever lives where she is */
 const spare={};
 function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
@@ -36,9 +40,9 @@ function newBody(h){spawn(h.kind,h.pack,h.x,h.z);const d=demons.pop();d.g.visibl
 /* a home comes to life well before she can see it. Bodies that are missing are made one at a time, so nothing stutters. now: all at once, while the screen is dark */
 let stirT=0;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
   for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(!g.on&&q>62)continue;const who=haunts.filter(h=>h.g===g);
-    if(!g.on){const here=who.filter(h=>h.back<=now2);for(const h of here){const n=here.filter(o=>o.kind===h.kind).length;while((spare[h.kind]||[]).length<n){newBody(h);if(!now)return}}if(q<48&&here.length)WILD.settle(g,here)}
+    if(!g.on){const here=who.filter(h=>!out(h));for(const h of here){const n=here.filter(o=>o.kind===h.kind).length;while((spare[h.kind]||[]).length<n){newBody(h);if(!now)return}}if(q<48&&here.length)WILD.settle(g,here)}
     else if(q>64&&!who.some(h=>h.d&&h.d.mad))WILD.away(g,who);
-    else for(const h of who){if(h.on&&h.d.dead)hush(h);if(!h.on&&h.back<=now2){if(!(spare[h.kind]||[]).length){newBody(h);return}WILD.moveIn(h)}}}}
+    else for(const h of who){if(h.on&&h.d.dead)hush(h);if(!h.on&&!out(h)){if(!(spare[h.kind]||[]).length){newBody(h);return}WILD.moveIn(h)}}}}
 /* everybody off, when she goes through a door */
 function empty(){for(const g of packs)if(g.on)WILD.away(g,haunts.filter(h=>h.g===g))}
 /* while she is at home, bodies for the biggest groups are made ahead */
@@ -58,7 +62,7 @@ const WILD=(()=>{
     /* the water's edge, if there is any */
     for(let i=0;i<28;i++){const a=i/28*6.283;for(let q=1.5;q<g.R+3;q+=.4){const x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(art.waterAt(x,z)<1.15){if(q>2&&free(x,z,.6))s.water.push({x,z,a});break}}}}
   /* the crown of a tree hides what goes on behind it. Mostly they keep to where she can see them */
-  const hidden=(g,x,z)=>g.fear&&Math.hypot(x-g.fear.x,z-g.fear.z)<5.5||dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
+  const hidden=(g,x,z)=>x*F.x+z*F.z>g.top||g.fear&&Math.hypot(x-g.fear.x,z-g.fear.z)<5.5||dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
   /* a screen shows little to the sides of her and a lot ahead. Out of places that are equally good they mostly take one she can see, or is about to */
   const shown=(x,z,T=2.2)=>{const[a,b]=onScreen(x-vel.x*T,.4,z-vel.z*T);return a>30&&a<cw-30&&b>76&&b<ch-150};
   const watched=d=>gapTo(at(d),her())<30&&dice()<.8;
@@ -83,7 +87,7 @@ const WILD=(()=>{
     spider:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],rump:w.rump,r0:w.ribs[0],r1:w.ribs[1],r2:w.ribs[2],r3:w.ribs[3],r4:w.ribs[4],r5:w.ribs[5]}),
     knife:w=>({up:w.up,head:w.head,al:w.arms[0],ar:w.arms[1],ll:w.legs[0],lr:w.legs[1],tl:w.tails[0],tr:w.tails[1],b0:w.blades[0],b1:w.blades[1]}),
     storm:w=>({up:w.body,head:w.head,fl:w.fore[0],fr:w.fore[1],hl:w.hind[0],hr:w.hind[1],tail:w.tail,el:w.ears[0],er:w.ears[1]}),
-    boss:w=>({up:w.up,head:w.head,wl:w.wings[0],wr:w.wings[1]})};
+    boss:w=>({up:w.up,head:w.head,wl:w.wings[0],wr:w.wings[1],fl:w.feel[0],fr:w.feel[1]})};
   function limbsOf(d){if(d.limbs)return d.limbs;const L=LIMBS[d.kind](d.w),by_={},all=[];for(const k in L)if(L[k]){const j={o:L[k],a:[0,0,0,0],f:[0,0,0,0],n:[0,0,0,0]};by_[k]=j;all.push(j)}
     /* the whole body: turns, height, and how high up the point is it turns around */
     const b=by_.b={a:[0,0,0,0,0],f:[0,0,0,0,0],n:[0,0,0,0,0]};

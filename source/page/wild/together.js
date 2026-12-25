@@ -6,7 +6,7 @@
   /* somewhere the whole group fits */
   function room_(g,who,R=1.2){const look=watched(who[0]);let other=null;for(let i=0;i<(look?30:20);i++){const a=dice()*6.283,q=dice()*g.R*.75,x=g.x+SN(a)*q,z=g.z+CS(a)*q,s=!look||shown(x,z);if(!s&&other)continue;if(hidden(g,x,z)||!free(x,z,R)||who.some(d=>!open_(at(d),x,z,d.r*.7)))continue;if(s)return{x,z};other={x,z}}return other}
   /* how each of them tells another one off, and how that one takes it */
-  const SNAP={imp:'snap',brute:'swat',hexer:'bonk',fire:'puff',snake:'snap',spider:'threat',knife:'cut',storm:'butt',dark:'boo'},SULK={imp:'shake',brute:'huff',hexer:'off',fire:'sad',snake:'low',spider:'preen',knife:'dust',storm:'shake',dark:'lump'};
+  const SNAP={imp:'snap',brute:'swat',hexer:'bonk',fire:'puff',snake:'snap',spider:'threat',knife:'cut',storm:'butt',dark:'boo',boss:'tilt'},SULK={imp:'shake',brute:'huff',hexer:'off',fire:'sad',snake:'low',spider:'preen',knife:'dust',storm:'shake',dark:'lump',boss:'sad'};
   const own=(d,k)=>POSE[d.kind][k];
 
   /* moving on to another spot. One goes, the others notice and come after it: in a bunch, one behind the other, or side by side */

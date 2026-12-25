@@ -15,8 +15,8 @@ async def f(pg):
         return[round(x),round(y),inside]
     ph="()=>G.emb?G.emb.who+' '+G.emb.ph+' '+G.emb.o.kind:'-'"
     # outside: a calm one six metres off
-    for k in('imp','fire','storm','hexer','snake','knife','dark','spider','brute'):
-        r=await e("""k=>{G.goHome();const g=G.packs.filter(g=>g.kinds[0]===k&&!(G.berserk[k]&&G.berserk[k].g===g)).sort((a,b)=>G.haunts.filter(h=>h.g===a).length-G.haunts.filter(h=>h.g===b).length)[0];G.goOut(g.x+1,g.z+1,0);G.run(120);const p=G.P.position,d=G.demons.filter(d=>d.kind===k&&!d.fear).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0];p.x=d.g.position.x+2.2;p.z=d.g.position.z+3.4;G.run(4);window.O=d;return+Math.hypot(d.g.position.x-p.x,d.g.position.z-p.z).toFixed(1)}""",k)
+    for k in('imp','fire','storm','hexer','snake','knife','dark','spider','brute','boss'):
+        r=await e("""k=>{G.goHome();if(k==='boss'&&G.berserk.boss){G.berserk.boss.g.fear=null;G.berserk.boss=null}const g=G.packs.filter(g=>g.kinds[0]===k&&!(G.berserk[k]&&G.berserk[k].g===g&&k!=='boss')).sort((a,b)=>G.haunts.filter(h=>h.g===a).length-G.haunts.filter(h=>h.g===b).length)[0];G.goOut(g.x+1,g.z+1,0);G.run(120);const p=G.P.position,d=G.demons.filter(d=>d.kind===k&&!d.fear).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0];p.x=d.g.position.x+2.2;p.z=d.g.position.z+3.4;G.run(4);window.O=d;return+Math.hypot(d.g.position.x-p.x,d.g.position.z-p.z).toFixed(1)}""",k)
         t=await tap('O');a=await e(ph);q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up';let j=0;while(G.emb&&j++<400)G.run(1);G.run(200);return[a,'lasts '+(j/60).toFixed(1)+' s','she is free again: '+(G.HUG.s.k===0),isFinite(O.yaw+O.g.position.x+O.g.position.y)]}")
         print('outside %-6s %s m, tap at %s -> %s | %s'%(k,r,t,a,q))
     # walking when she taps it: a quick one, then she walks on
@@ -32,7 +32,7 @@ async def f(pg):
         q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.o.kind+' '+G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up',H=O.g.position.toArray().map(v=>+v.toFixed(2));let j=0;while(G.emb&&j++<400)G.run(1);G.run(60);const N=G.NOOK[O.kind],p=O.g.position;return[a,H,'lasts '+(j/60).toFixed(1)+' s','back on its spot: '+(Math.hypot(p.x-N[0],p.y-N[1],p.z-N[2])<.02),isFinite(O.yaw+p.x+p.y)]}")
         print('at home %-6s tap at %s -> %s | %s'%(k,t,a,q))
     # the one that comes along, outside and inside
-    for k in('imp','fire','snake','storm','hexer','dark','spider','knife','brute'):
+    for k in('imp','fire','snake','storm','hexer','dark','spider','knife','brute','boss'):
         await e("k=>{G.goOut();G.summon(k);G.run(90);window.O=G.pet}",k);t=await tap('O');a=await e(ph)
         q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up',H=+O.g.position.y.toFixed(2);let j=0;while(G.emb&&j++<400)G.run(1);G.run(90);const p=O.g.position,P=G.P.position;return[a,'held at '+H,'lasts '+(j/60).toFixed(1)+' s','back down: '+(p.y<.02),+Math.hypot(p.x-P.x,p.z-P.z).toFixed(1)+' m away',isFinite(O.yaw+p.x+p.y)]}")
         print('companion %-6s tap at %s -> %s | %s'%(k,t,a,q))
