@@ -39,7 +39,7 @@ function picture(k){
 /* the grimoire: on the left the devil, on the right what it does. Each one you have bound gets a page and a tab */
 let leaf=null,turning=null,fresh=null;const[pageL,pageR]=document.querySelectorAll('#spread>.page'),leafEl=$('leaf');
 function pagesOf(k){if(!k)return['<svg class="pic" viewBox="0 0 150 170" fill="none" stroke="#8a6a62" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 6" aria-hidden="true"><circle cx="75" cy="85" r="60"/><circle cx="75" cy="85" r="53" stroke-dasharray="none" stroke-width=".9"/></svg>','<h2>No devils yet</h2><p>Weaken one, then draw a circle around it to bind it.</p>'];
-  const on=sv.active===k,p=PERK[k];return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}" ${!on&&pet&&sv.soot<SWAP?'disabled':''}>${on?'Send away':pet?`Summon<small>${SWAP} wisps</small>`:'Summon'}</button>`]}
+  const on=sv.active===k,p=PERK[k];return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}">${on?'Send away':'Summon'}</button>`]}
 const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k),0,0)};
 function paintBook(){
   $('soot').textContent=sv.soot;$('jar').setAttribute('aria-label',sv.soot+' wisps');[...$('puffs').children].forEach((q,i)=>q.style.display=sv.soot>[0,9,24][i]?'':'none');
@@ -60,7 +60,7 @@ function openBook(again){const[w,h]=deskSize(),W=Math.round(Math.min(w-4,540)),f
   if(!again){leaf=fresh||sv.active||leaf;fresh=null;if(!lazy.matches)book.animate([{transform:'translateY(26px) scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:210,easing:'cubic-bezier(.2,.9,.3,1.15)'})}paintBook()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)turnTo(b.dataset.k)});
 {let x=null;const s=$('spread');s.addEventListener('pointerdown',e=>{x=e.clientX});s.addEventListener('pointerup',e=>{const d=e.clientX-x;if(x!==null&&Math.abs(d)>36)turnTo(sv.bound[sv.bound.indexOf(leaf)+(d<0?1:-1)]);x=null})}
-$('spread').addEventListener('click',e=>{const b=e.target.closest('.call');if(!b)return;const k=b.dataset.k;if(k&&pet){if(sv.soot<SWAP)return;sv.soot-=SWAP}summon(k||null)});
+$('spread').addEventListener('click',e=>{const b=e.target.closest('.call');if(!b)return;summon(b.dataset.k||null)});
 /* TEMPORARY, for testing: empties the grimoire so devils can be bound again. Wisps are kept */
 $('freeall').addEventListener('click',()=>{sv.bound=[];summon(null);openBook(true)});
 

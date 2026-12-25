@@ -38,3 +38,5 @@ r("    if(!b.rest&&(b.t-=dt)<=0){b.t=.12;pick(","    if(!b.chat!==!TALK.partner)
 # ---- somebody who is backing off from the devil at her side calms down when she talks to them. If it's the one they are most afraid of, they won't
 r("if(!b||b.run)return false;","if(!b||b.run&&unrest())return false;if(b.run){if(pet&&pet.kind===b.w.fear&&!LINES.brave(b)){say(TALK.NAME[b.kind]+' is too scared of '+pet.k.n.replace(/^The /,'the ')+'. Send it home first.',4);return true}b.run=null;b.scare=0}")
 r("function calm(){HUG.stop();","function calm(){HUG.stop();TALK.stop();")
+# the price of a swap is gone, summoning is free
+r("const SWAP=5,wisps=[]","const wisps=[]")

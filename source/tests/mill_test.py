@@ -51,7 +51,8 @@ async def main(pg):
           while(t<40){G.run(1);t+=1/60;note([G.emb&&G.emb.ph==='hug'?'hug':'',O.bye>0?'binding':'','webs '+W.filter(o=>o.visible).length,'sacks '+K.filter(o=>o.visible).length,'state '+G.sv.mill,G.MILL.s.k>.5?'camera':'',Q.say()].filter(Boolean).join(', '));if(G.sv.mill===3&&G.TRAIL.mark&&!O.vow&&t>20)break}
           return{log,wheel:G.MILL.wheel.rotation.z.toFixed(2),with:G.pet&&G.pet.kind,bound:G.sv.bound,mark:G.TRAIL.mark&&G.TRAIL.mark.n,berserk:!!G.berserk.spider}}"""),ensure_ascii=False,indent=1))
         print('the way back:',await e("()=>Q.trail(70)"),await e("()=>[Q.rf(Q.P),'seamstress at',Q.rf(Q.who('seamstress')),'runs: '+!!Q.who('seamstress').run]"));await ready()
-        print('the silk:',json.dumps(await talk([]),ensure_ascii=False),await e("()=>[G.sv.mill,G.sv.scarf,JSON.parse(localStorage.getItem('demons-save')).mill]"));await ready()
+        n=await e('G.sv.soot');print('the silk:',json.dumps(await talk([]),ensure_ascii=False),await e("()=>[G.sv.mill,G.sv.scarf,JSON.parse(localStorage.getItem('demons-save')).mill]"))
+        print('her fear:',await e('G.run(200)') or await e('G.sv.soot')-n,'wisps,',await e('Q.say()'));await ready()
         print('later:',json.dumps(await talk([]),ensure_ascii=False))
 # everything that can get in the way while the Spider cleans up, loading a saved game at every stage, and the same scene at different frame rates
 async def edge(pg):
@@ -72,6 +73,12 @@ async def edge(pg):
         print('%-36s'%name,await e(js))
     print('--- frame rates')
     for fps in(20,30,60,120):print(fps,await e("""fps=>{begin(1);const n=Math.max(1,Math.ceil(60/fps-1e-6)),log=[];let t=0,w=3;const M=G.MILL.wheel.parent.children.filter(o=>o.userData.at);while(t<30&&G.sv.mill<3){for(let i=0;i<n;i++)G.upd(1/fps/n);t+=1/fps;const k=M.filter(o=>o.visible).length;if(k!==w){w=k;log.push(k+' webs at '+t.toFixed(1))}}log.push('silk at '+t.toFixed(1),'wheel '+G.MILL.wheel.rotation.z.toFixed(2));return log.join(', ')}""",fps))
+    # wisps are fear, and hers comes off her at the end. Nothing may keep it from getting into the jar, and it only comes once
+    for name,js in(('to the end',"9"),('closed right after the scarf',"1"),('goes home right after the scarf',"-1"),('knocked out right after the scarf',"-2")):
+        print('her fear, %-34s'%name,await e("""n=>{G.goHome();G.MILL.set(3);G.sv.scarf=null;G.goOut(...G.at(0,-12),.8);G.run(60);const p=Q.who('seamstress');let i=0;while((p.path||p.run)&&i++<4000)G.run(1);for(let k=0;k<12;k++){const a=k*.52,x=p.x+Math.sin(a)*2.4,z=p.z+Math.cos(a)*2.4,c={x,z};G.art.bump(c,.35);if(Math.hypot(c.x-x,c.z-z)<.02){Q.P.x=x;Q.P.z=z;break}}G.run(30);
+          const s0=G.sv.soot;G.TALK.ask(p);i=0;while(!G.TALK.talks()&&i++<900)G.run(1);const T=()=>document.getElementById('tsay').textContent,B=()=>document.querySelector('#tpick button');let k=0;while(G.TALK.on()&&k++<30){G.run(400);const b=B();if(b)b.click();else document.getElementById('tpaper').click();G.run(2);if(G.sv.scarf){if(n<0||!--n)break}}
+          if(n===-1){G.goHome();G.run(200)}else if(n===-2){G.me.hp=0;G.me.down=1.8;G.run(400)}else if(G.TALK.on()){document.querySelector('#talk .seal').click();G.run(260)}else G.run(260);
+          return JSON.stringify([G.sv.soot-s0+' wisps',Q.say(),G.sv.mill,G.sv.scarf])}""",int(js)))
     print('mistakes',await e("G.WILD.oops"))
 async def saved():
     for m in(None,0,1,2,3,4):

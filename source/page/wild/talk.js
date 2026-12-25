@@ -14,13 +14,13 @@ const TALK=(()=>{
   function place(p){const h=P.position,side=(h.x-p.x)*RT.x+(h.z-p.z)*RT.z<0?-1:1;let spare=null;for(const[a,b]of[[side,-.16],[-side,-.16],[side,-.7],[-side,-.7],[side,.4],[-side,.4],[side*.3,-1],[-side*.3,-1]]){const l=1.34/Math.hypot(a,b),q={x:p.x+(RT.x*a+F.x*b)*l,z:p.z+(RT.z*a+F.z*b)*l};if(!free(q.x,q.z,.3)||!clear(q,p,.2,.5))continue;if(clear(h,q,.29))return q;spare=spare||q}return spare||{x:p.x+(h.x-p.x)*.45,z:p.z+(h.z-p.z)*.45}}
   function ask(p){if(e||emb||me.down||trip||climb||dg||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
   function open(){const l=LINES.of(e.p);e.ph='talk';e.t=0;vel.set(0,0,0);e.l=l;e.i=-1;who.textContent=NAME[e.p.kind];box.hidden=false;void box.offsetWidth;box.classList.remove('off');document.body.classList.add('talks');next()}
-  function line(q){const[t,mood,choices]=q;e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
+  function line(q){const[t,mood,choices,act]=q;if(act)act();e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
   /* the next line, or all of this one if it's still being said */
   function next(){if(!e||e.ph!=='talk')return;if(e.i>=0&&e.n<e.text.length){e.n=e.text.length;write();return}if(e.i>=0&&e.pick)return;
     if(++e.i>=e.l.length){stop();return}line(e.l[e.i])}
   function write(){const n=Math.floor(e.n),[a,b]=say_.children;if(a.textContent.length===n)return;a.textContent=e.text.slice(0,n);b.textContent=e.text.slice(n);
     if(n>=e.text.length){if(e.pick)for(const[t,f]of e.pick){const o=document.createElement('button');o.className='call';o.textContent=t;o.addEventListener('click',v=>{v.stopPropagation();const l=f();e.pick=null;if(l){e.l=l;e.i=-1;next()}else stop()});pick.append(o)}else more.removeAttribute('hidden')}}
-  function stop(){if(!e)return;const p=e.p,was=e.ph;e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
+  function stop(){if(!e)return;const p=e.p,was=e.ph;LINES.settle(true);e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
   const rnd_=(a,b)=>a+dice()*(b-a);
   /* does the thumb end it now. Once they talk, the controls are gone anyway */
   const enough=v=>{if(e.ph==='talk')return false;if(!(v>0)){e.hold=false;return false}return!e.hold};
