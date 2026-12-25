@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Witch movement prototype</title>
-<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. Most devils out there are calm and like a hug. The ones covered in dark smoke have gone berserk and attack when you come close: wear one out, then slash the smoke off to free it, or draw a circle to take it home as a companion. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
+<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. Most devils out there are calm and like a hug. The ones covered in dark smoke have gone berserk and attack when you come close: wear one out, then draw a circle around it to give it a hug and take it home as a companion. If you already have one like it, slash the smoke off to free it. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -2667,7 +2667,7 @@ const LADDERS=[{foot:[-.32,-2.12],top:[-.32,-2.98],land:[-.32,-3.45],y:coven.TOP
 function travel(f){if(trip)return;trip={t:0,f}}
 function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=null;f();rearm()}const o=trip.t<.26?trip.t/.26:trip.t<.36?1:1-(trip.t-.36)/.32;veil.style.opacity=Math.max(0,o).toFixed(3);if(o<=0)trip=null}
 /* everything that belongs to a fight stops */
-function calm(){HUG.stop();target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
+function calm(){HUG.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
 function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
 function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
 function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();
@@ -2755,14 +2755,14 @@ const HUG=(()=>{
   const fight=()=>demons.some(d=>d.mad&&!d.dead&&!d.stun),able=()=>!emb&&!me.down&&!trip&&!climb&&!dg&&me.cast<=0&&!fight();
   /* side: is it to the right of her on the screen, or to the left */
   function hold(){emb.ph='hug';emb.t=0;vel.set(0,0,0);const o=emb.o,p=P.position,q=o.g.position;s.side=emb.side=(q.x-p.x)*RT.x+(q.z-p.z)*RT.z<0?-1:1;o.mind.side=s.side;WILD.pose(o,WILD.POSE[o.kind].hug,.28)}
-  function ask(o,who){if(!able())return false;target=null;if(who!=='wild')WILD.wear(o);emb={o,who,w:WAY[o.kind],ph:'go',t:0,best:1e9,stuck:0,hold:true};tipEl.classList.add('gone');
-    if(who==='wild')WILD.invite(o);return true}
+  function ask(o,who,vow){if(!able())return false;target=null;if(who!=='wild')WILD.wear(o);emb={o,who,w:WAY[o.kind],ph:'go',t:0,best:1e9,stuck:0,hold:true};tipEl.classList.add('gone');
+    emb.vow=vow;if(who==='wild'&&!vow)WILD.invite(o);return true}
   /* one that has just been freed. Only if she stands there and lets it */
   function from(d){if(!able()||Math.hypot(vel.x,vel.z)>.6||gone_(d)>d.r+1.2)return false;target=null;emb={o:d,who:'wild',w:WAY[d.kind],ph:'go',t:0,best:1e9,stuck:0};hold();return true}
   const gone_=o=>dist2(o.g.position,P.position);
   function stop(){const e=emb;if(!e)return;emb=null;const o=e.o;if(o.mind){o.mind.mood=null;o.mind.side=0}s.hat=0;if(e.who==='pet'){WILD.pose(o,null,.25);o.hop=null;o.mode='hold';o.t=.2}else if(e.who==='guest'){WILD.pose(o,null,.25);if(e.ph!=='go')o.hop={t:0,to:null}}}
   /* does the thumb end it now */
-  const enough=v=>{const e=emb;if(!(v>0)){e.hold=false;return false}return!(e.hold&&(e.ph!=='hug'||e.t<.9))};
+  const enough=v=>{const e=emb;if(!(v>0)){e.hold=false;return false}return!(e.hold&&(e.ph!=='hug'||e.t<(e.vow?1.6:.9)))};
   /* which way she walks while they are still apart, the way a thumb would push */
   function steer(){const e=emb,p=P.position,q=e.o.g.position,x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z)||1;if(e.ph!=='go'||l<e.o.k.r*e.o.g.scale.x+.5)return[0,0,0,'idle'];return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,Math.min(T.walk,.9+l*1.1),'walk']}
   function step(dt){const e=emb,on=e&&e.ph==='hug';s.k+=((on?1:0)-s.k)*(1-Math.exp(-(e?7.5:12)*dt));if(s.k<.002)s.k=0;
@@ -2795,7 +2795,7 @@ const HUG=(()=>{
   function hopStep_(o,dt){const h=o.hop,p=o.g.position;if(!h)return;if(!h.a)h.a=[p.x,p.y,p.z];const b=h.to||o.spot;h.t+=dt;const u=Math.min(1,h.t/.34);p.set(h.a[0]+(b[0]-h.a[0])*u,h.a[1]+(b[1]-h.a[1])*u+S(u*Math.PI)*.30,h.a[2]+(b[2]-h.a[2])*u);if(u>=1)o.hop=null}
   /* whoever she tapped on, if it is calm: out there, at home, or the one that comes along */
   function tap(x,y){let b=null,w='',bd=1e9;const see=(o,who)=>{const q=tapOn(o,x,y);if(q<bd){bd=q;b=o;w=who}};
-    if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
+    if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
     if(w==='wild'&&gone_(b)>11||w!=='wild'&&(gone_(b)>5||Math.abs(b.g.position.y-P.position.y)>1.3)){say('Go a little closer to hug it.');return}ask(b,w)}
   return{s,ask,from,stop,enough,steer,step,tap,hop:hopStep_,with:o=>!!emb&&emb.o===o,on:()=>!!emb&&emb.ph==='hug'}})();
 /* how far off a tap is from somebody, if it counts at all */
@@ -3088,7 +3088,7 @@ function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp*T.ehp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.caught=false;d.vow=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 /* ================= devils in the wild =================
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
@@ -3142,7 +3142,7 @@ const STOCK={imp:5,storm:5,hexer:3,fire:3,knife:2,dark:2,snake:2};let stockT=2;f
 /* ================= fear =================
    What people are afraid of drifts out of the village like smoke, and each kind of devil soaks up its own. One that carries too much of it goes berserk:
    dark smoke all over it, and it goes for anybody who comes close. There is always one of each kind out there somewhere, off the roads and away from people.
-   The calm ones can't be hurt, spells pass them by. Wear a berserk one out, slash the smoke off, and it is itself again. The smoke is what the wisps are */
+   The calm ones can't be hurt, spells pass them by. Wear a berserk one out, take the smoke off with a slash or a circle, and it is itself again. The smoke is what the wisps are */
 /* the spot in its home that a berserk one keeps to: right and up from the village square */
 const DENS={0:[-87.7,32.5], 1:[-107.2,51.2], 2:[-124.3,76.9], 3:[-111.3,-19.7], 4:[-144.8,-42.6], 8:[-184,-60], 9:[-180,8], 10:[-75.4,-47.7], 11:[-98,62], 12:[-171.3,48], 13:[-197,89], 14:[-72.9,98.5], 15:[-26.9,-99.4], 16:[-19.1,-68.2], 19:[34.4,-117.1], 20:[97.4,-124.5], 21:[148.4,-73.9], 22:[117.1,-42.6], 23:[97.7,-4.1], 24:[174.2,11.8], 25:[85.8,-55.9], 26:[186,-60], 27:[131.4,30.2], 28:[101.5,17], 29:[121.1,83.3], 30:[156.7,76.9], 31:[180.6,137.2], 32:[187.9,106.8], 33:[172.1,187.7], 34:[131.6,195.5], 35:[131.3,239.1], 36:[94.9,226.9], 37:[98.5,274.7], 38:[163.5,236.7], 39:[96,148], 40:[136,155], 41:[189,56], 42:[60,75], 43:[64.4,208.3], 44:[11,238], 45:[-17.1,183.3], 46:[26.1,172], 47:[-2,130.5], 48:[14.1,88], 49:[-24,92.7], 50:[-52.4,202.8], 51:[-53.7,282.6], 52:[54,127.4], 53:[62,178], 54:[-34.8,133.8], 55:[27.2,272.7], 56:[-21.9,246.9], 57:[-88,221], 58:[-120.4,215.7], 59:[-134.9,194.6], 60:[-131.8,155], 62:[-160.1,127.3], 63:[-161.8,156], 64:[-197.9,191.4], 65:[-134.2,271.1], 66:[-98.3,152.8], 67:[-186,246], 68:[-98.2,289.2], 69:[155.5,247.7]};
 /* how near she can come before it goes for her */
@@ -3171,8 +3171,8 @@ function fogStep(dt){for(const d of demons){const on=d.fear>0&&!d.dead;d.dark.va
 /* every hit knocks some of it off */
 function knock(d,n){const p=d.g.position,a=Math.atan2(p.x-P.position.x,p.z-P.position.z);for(let i=0,k=Math.min(8,3+n/8|0);i<k;i++){const b=a+(dice()-.5)*2.1,v=1.5+dice()*2.3;art.smoke(p.x+Math.sin(b)*d.r*.7,p.y+d.k.h*(.35+dice()*.5),p.z+Math.cos(b)*d.r*.7,Math.sin(b)*v,.5+dice()*1.1,Math.cos(b)*v,.32+dice()*.26,.7+dice()*.5,.95)}}
 /* the last of it comes off. The devil is still there, and it is itself again */
-function freed(d){const p=d.g.position,a=d.yaw,q=d.sq;for(let i=0;i<12;i++){const b=i/12*6.283,v=1.4+dice()*1.6;art.smoke(p.x+Math.sin(b)*d.r*.6,p.y+d.k.h*(.2+dice()*.6),p.z+Math.cos(b)*d.r*.6,Math.sin(b)*v,.7+dice()*1.2,Math.cos(b)*v,.40+dice()*.3,.8+dice()*.6,.95)}
-  d.home={x:p.x,z:p.z};reset(d);d.yaw=a;d.sq=q;if(d.mind)WILD.freed(d)}
+function freed(d,bind){const p=d.g.position,a=d.yaw,q=d.sq;for(let i=0;i<12;i++){const b=i/12*6.283,v=1.4+dice()*1.6;art.smoke(p.x+Math.sin(b)*d.r*.6,p.y+d.k.h*(.2+dice()*.6),p.z+Math.cos(b)*d.r*.6,Math.sin(b)*v,.7+dice()*1.2,Math.cos(b)*v,.40+dice()*.3,.8+dice()*.6,.95)}
+  d.home={x:p.x,z:p.z};reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;if(bind){d.vow=1;WILD.vow(d)}else WILD.freed(d)}
 /* people's fear on its way to the one that can't take any more of it: dark wisps that fly past her now and then, always towards it. Whoever follows them finds it */
 const flow=[];let flowT=1;
 function flowStep(dt){for(let i=flow.length;i--;){const w=flow[i];w.t+=dt;const u=w.t/w.T;if(u>=1||room){if(room)w.o.userData.fade=.55;flow.splice(i,1);continue}if(!w.f&&w.T-w.t<.5){w.f=1;w.o.userData.fade=.001}
@@ -3834,6 +3834,18 @@ const WILD=(()=>{
   const HUGGERS={fire:1,imp:1,hexer:1,brute:1};
   /* home, to its friends. They have been worried */
   function*goBack(d){const m=d.mind,g=m.g;pose(d,null);m.aim=null;if(gapTo(at(d),g)>g.R*.6)yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),m.N.walk*1.5,1,24);const o=others(d).filter(e=>!e.mind.busy&&!e.fear).sort((a,b)=>gapTo(at(a),at(d))-gapTo(at(b),at(d)))[0];if(!o)return;if(gapTo(at(o),at(d))>2.4)yield*go(d,at(o).x,at(o).z,m.N.walk*1.5,o.r+d.r+.5,8);m.aim=way(at(d),at(o));peek(d,at(o),2);peek(o,at(d),2);mark(o,'heart');yield .7;mark(d,'heart');yield .8}
+  /* the circle is closed and the smoke is off */
+  function*vow(d){const m=d.mind,H=her(),p=at(d);peek(d,H,30);m.aim=way(p,H);yield*hold(d,POSE[d.kind].shake||shudder,.5,.1);pose(d,null,.25);mark(d,'heart');
+    /* she may still be in the middle of a roll or a spell */
+    for(let t=0;t<1.4&&!HUG.ask(d,'wild',1);t+=m.dt)yield 0;
+    while(HUG.with(d)&&!HUG.on()){const q=gapTo(p,H);m.aim=way(p,H);if(q>d.r+1.1)send(d,H.x,H.z,q>4?m.N.run*.6:m.N.walk*1.5,d.r+.9);else m.go=null;yield 0}
+    m.go=null;while(HUG.with(d))yield 0;
+    /* a step back, facing her */
+    pose(d,null,.25);yield .1;const w=way(H,p),b=[0,.45,-.45,.9,-.9,1.4,-1.4].map(o=>w+o).find(b=>free(p.x+SN(b)*.5,p.z+CS(b)*.5,d.r)&&free(p.x+SN(b),p.z+CS(b),d.r));
+    if(b!==undefined)for(let t=0;t<.55;t+=m.dt){const v=SN(Math.min(1,t/.55)*Math.PI)*2.7;m.slip=[SN(b)*v,CS(b)*v];m.aim=way(p,H);yield 0}
+    m.slip=null;m.aim=way(p,H);yield .3;
+    pose(d,POSE[d.kind].thanks,.3);d.bye=.8;yield 9}
+  function vow_(d){const h=d.mind.h;h.friend=true;if(berserk[d.kind]&&berserk[d.kind].h===h)eased(d.kind);d.mind.was=false;start(d,vow(d),4)}
   function freed_(d){const h=d.mind.h;h.friend=true;if(berserk[d.kind]&&berserk[d.kind].h===h)eased(d.kind);d.mind.was=false;start(d,thanks(d),3)}
   /* it doesn't forget who helped it */
   function*greet(d){const m=d.mind,H=her();peek(d,H,9);m.aim=way(at(d),H);mark(d,'heart');pose(d,d.kind==='imp'?POSE.imp.wag:null);yield .4;pose(d,null);for(let t=0;t<5;t+=m.dt){const q=gapTo(at(d),H);if(q<1.6||gapTo(at(d),m.g)>m.g.R+8)break;send(d,H.x,H.z,q>3.5?m.N.run*.8:m.N.walk*1.6,1.35);yield 0}m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE[d.kind].thanks,1.9)}
@@ -3845,7 +3857,7 @@ const WILD=(()=>{
   function wear(o){if(!o.mind){limbsOf(o);o.mind={pose:null,pt:9,pd:.3,idle:false,eye:null,ey:0,ex:0,deaf:0,air:0,flame:0,v:0,leap:null,N:NATURE[o.kind]||NATURE.brute}}return o.mind}
   const shudder=(s,t)=>{const k=Math.max(0,1-t/.75);s('up',0,SN(t*42)*.10*k,0);s('head',0,SN(t*42+1)*.16*k,-SN(t*42+.7)*.18*k);return 1};
 
-  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_}})();
+  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_,vow:vow_}})();
 /* hit one and it fights back. Its friends decide for themselves, see hit() above */
 function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');if(d.fear)knock(d,n);wake(d);
@@ -3911,6 +3923,7 @@ function combat(dt){
   for(const d of demons){
     if(d.mind)WILD.undress(d);
     if(d.dead>0){d.dead-=dt;if(d.dead<=0){d.dead=0;reset(d)}continue}
+    if(d.bye>0){bindStep(d,dt);continue}
     if(d.stun){stunStep(d,dt);continue}
     const p=d.g.position,gap=dist2(p,P.position);d.slow=Math.max(0,d.slow-dt);d.flash=Math.max(0,d.flash-dt);
     const q=dt*(d.slow>0?.5:1);
@@ -3971,7 +3984,7 @@ function combat(dt){
 const trails=[],cuts=[];
 function span(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[c-a,d-b,(a+c)/2,(b+d)/2]}
 function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));const R=Math.hypot(ex-gx,ey-gy);return{x,y,gx,gy,R,B:Math.max(26,R*d.r/(d.r+.75)*1.25)}}
-function riteAt(x,y){const d=stunned();if(!d)return null;if(!target&&!demons.some(o=>o.mad&&!o.dead&&!o.stun))return d;
+function riteAt(x,y){const d=stunned(),war=unrest();if(!d||war&&!owns(d.kind))return null;if(!target&&!war)return d;
   const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+46?d:null}
 /* the slash has to cut through the devil (a near miss is fine); the circle has to be one loop around it (rough or overlapping ends are fine) */
 function readRite(p,d){
@@ -3994,26 +4007,26 @@ function readShape(p,d){
     for(let j=1;j<=4;j++){const t=j/4,q=v=>b[v]+.5*t*(c[v]-a[v]+t*(2*a[v]-5*b[v]+4*c[v]-e[v]+t*(3*b[v]-a[v]-3*c[v]+e[v])));o.push([q(0),q(1)])}}
   return readRite(o,d)==='circle'?'circle':null}
 function finishRite(g){
-  const d=g.rite,k=readShape(g.pts,d),own=sv.bound.includes(d.kind);let ok=false;
-  if(d.stun&&!d.bye){
-    if(k==='slash'){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
-    else if(k==='circle'){if(own)say('You already have one like that. Slash the smoke off to free it.');else{ok=true;choose(true,d)}}
-    else say(own?'Slash straight through the smoke.':'Slash straight through the smoke, or draw a circle around it.')}
+  const d=g.rite,k=readShape(g.pts,d),own=owns(d.kind);let ok=false;
+  if(d.stun&&!d.bye&&!vowing()){
+    if(k==='slash'&&own){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
+    else if(k==='circle'&&!own){ok=true;choose(true,d)}
+    else say(!own?'Draw a circle around it to take it home.':k?'You already have one like that. Slash the smoke off to free it.':'Slash straight through the smoke.')}
   trails.push({pts:g.pts,k:ok?k:'no',t:0})}
 const RITE={slash:'255,160,60',circle:'160,120,255',no:'150,135,165'};
 function drawTrail(p,c,al){if(p.length<2)return;ctx.lineCap=ctx.lineJoin='round';for(const[w,o,q]of[[19,.34,'44,28,66'],[12,.75,c],[4.5,1,'255,250,240']]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=`rgba(${q},${o*al})`;ctx.stroke()}}
 function blade(x,y,a,L,w,al,edge=0){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(-L,0);ctx.quadraticCurveTo(0,-w,L,0);ctx.quadraticCurveTo(0,w,-L,0);if(edge){ctx.lineJoin='round';ctx.lineWidth=edge;ctx.strokeStyle=INK;ctx.stroke()}ctx.fill();ctx.restore()}
 function riteHud(dt){
-  const d=stunned();
-  if(d){const q=riteSpot(d),own=sv.bound.includes(d.kind),u=(now2*.7)%1.5,drawing=[...gest.values()].some(g=>g.rite&&g.pts.length>3);
+  const d=stunned(),own=d&&owns(d.kind);
+  if(d&&(own||!unrest())){const q=riteSpot(d),u=(now2*.7)%1.5,drawing=[...gest.values()].some(g=>g.rite&&g.pts.length>3);
     ctx.save();
-    if(!drawing){const L=q.R*1.1,a=-.7;ctx.fillStyle='#5a2f3f';blade(q.x,q.y,a,L*1.05,15,.38);ctx.fillStyle='#ff9d2e';blade(q.x,q.y,a,L,10,.95);ctx.fillStyle='#fff3d6';blade(q.x,q.y,a,L*.86,4.5,1);
+    if(own&&!drawing){const L=q.R*1.1,a=-.7;ctx.fillStyle='#5a2f3f';blade(q.x,q.y,a,L*1.05,15,.38);ctx.fillStyle='#ff9d2e';blade(q.x,q.y,a,L,10,.95);ctx.fillStyle='#fff3d6';blade(q.x,q.y,a,L*.86,4.5,1);
       if(u<1){const k=(u*2-1)*L;blade(q.x+Math.cos(a)*k,q.y+Math.sin(a)*k,a,20,13,Math.sin(u*Math.PI))}}
     if(!own){ctx.beginPath();ctx.ellipse(q.gx,q.gy,q.R,q.R*.6,0,0,6.284);ctx.setLineDash([3,10]);ctx.lineDashOffset=-now2*22;ctx.lineCap='round';for(const[w,c]of[[8.5,INK],[4.5,'#d2bcff']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}ctx.setLineDash([])}
-    const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-(own?30:49),line=(t,c,yy)=>words(t,q.gx,yy,'600 15px Fredoka,sans-serif',c);
-    line('Slash to free it','#ffd391',y);if(!own)line('Circle to take it home','#d8c6ff',y+20);
+    const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-30,line=(t,c,yy)=>words(t,q.gx,yy,'600 15px Fredoka,sans-serif',c);
+    if(own)line('Slash to free it','#ffd391',y);else line('Circle to take it home','#d8c6ff',y);
     ctx.restore()}
-  for(const g of gest.values())if(g.rite&&g.pts.length>1)drawTrail(g.pts,RITE[readRite(g.pts,g.rite)||'no'],1);
+  for(const g of gest.values())if(g.rite&&g.pts.length>1){const k=readRite(g.pts,g.rite);drawTrail(g.pts,RITE[k&&(k==='slash')===owns(g.rite.kind)?k:'no'],1)}
   for(let i=trails.length;i--;){const t=trails[i];t.t+=dt;if(t.t>.35){trails.splice(i,1);continue}drawTrail(t.pts,RITE[t.k],1-t.t/.35)}
   for(let i=cuts.length;i--;){const c=cuts[i];c.t+=dt;if(c.t>.28){cuts.splice(i,1);continue}const k=1-c.t/.28;ctx.fillStyle='#ffa53d';blade(c.x,c.y,c.a,c.R*(1.14-.1*k),20*k,.9);ctx.fillStyle='#fff8ea';blade(c.x,c.y,c.a,c.R*(1.1-.1*k),11*k,1)}
 }
@@ -4420,21 +4433,35 @@ const BESIDE=(()=>{
 function unhop(d){d.hop=null;if(d.w.ext)d.w.ext=0}
 function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=0;d.later.length=0;d.slow=0;clearOf(d);
   if(target===d)target=nearest(RANGE);}
-function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&sv.bound.includes(d.kind)))return;
+function choose(bind,d=stunned()){if(!d||!d.stun||d.bye||(bind&&owns(d.kind)))return;
   const p=d.g.position;
-  if(bind){d.bye=.8;return}
+  if(bind&&!d.mind){d.bye=.8;return}
   const n=PERK[d.kind].soot,fog=d.fog||[];d.fog=null;
   /* the ones that went round and round it let go and fly on from where they are */
   for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z,s:1});continue}
     const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z,s:1})}
-  float(p.x,p.z,d.k.h+.25,'+'+n+' wisps','#d8c6ff');freed(d)}
+  float(p.x,p.z,d.k.h+.25,'+'+n+' wisps','#d8c6ff');freed(d,bind)}
+/* ================= taking one home =================
+   A worn-out devil shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off, and it pours into her as wisps.
+   After the circle they walk up to each other and she hugs it. Then it takes a step back, the binding lights up under it, and it goes along with her,
+   or ahead to the coven if somebody is with her already. The thumb cuts the hug short.
+   Nobody gets hugged in the middle of a fight, so as long as others are after her the circle isn't there.
+   d.vow: from the closed circle until it's hers. d.bye: how much longer the binding takes */
+const owns=k=>sv.bound.includes(k),vowing=()=>demons.some(d=>d.vow),unrest=()=>demons.some(d=>d.mad&&!d.dead&&!d.stun);
+/* a ring under it, and round and round it goes, smaller and smaller */
+function bindStep(d,dt){const p=d.g.position;d.flash=0;for(const x of d.ms)x.emissive.setHex(x.userData.e);d.sq*=Math.exp(-8*dt);d.b.scale.set(1+.12*d.sq,1-.2*d.sq,1+.12*d.sq);d.b.rotation.x=0;art.act(d,dt,now2,{calm:true});if(d.mind)WILD.dress(d,dt);
+  if(Math.random()<30*dt)art.spark(p.x,p.y+.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
+  rune.visible=true;rune.position.set(p.x,p.y+.05,p.z);rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;if(d.bye<=0)taken(d)}
+/* and it's hers. quiet: she went through a door in the middle of it, so it's at the coven when she gets there */
+function taken(d,quiet){const k=d.kind;rune.visible=false;d.vow=0;gone(d);if(!owns(k)){sv.bound.push(k);fresh=k;nudge('bookb')}
+  if(pet||quiet){keep();paintBook();if(!quiet)say(d.k.n+' is waiting for you at the coven.')}else{summon(k,d);say(d.k.n+' comes with you! '+PERK[k].d+'.')}}
 function gone(d){d.stun=false;d.bye=0;d.dead=7;d.g.visible=false;if(d.mind)WILD.gone(d)}
-function stunned(){let b=null,bd=8;for(const d of demons)if(d.stun&&!d.bye){const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
-function summon(kind){
+function stunned(){if(vowing())return null;let b=null,bd=8;for(const d of demons)if(d.stun&&!d.bye){const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
+function summon(kind,at){
   HUG.stop();if(pet){pet.g.visible=false;puff(pet.g.position.x,pet.g.position.z,0,0)}
   sv.active=kind;pet=null;
   if(kind){pet=pets[kind]||(pets[kind]=Object.assign(body(kind),{kind,k:KINDS[kind]}));pet.grow=0;pet.g.scale.setScalar(.05);pet.g.visible=true;
-    pet.cd=1;pet.mode='follow';pet.t=0;pet.sq=0;pet.yaw=yaw;BESIDE.put(pet);
+    pet.cd=1;pet.mode='follow';pet.t=0;pet.sq=0;pet.yaw=yaw;BESIDE.put(pet);if(at){const p=at.g.position;pet.g.position.set(p.x,p.y,p.z);pet.yaw=Math.atan2(P.position.x-p.x,P.position.z-p.z);pet.by.rest=false}
     for(let i=0;i<9;i++){const a=i*.698,q=pet.k.r*.9;puff(pet.g.position.x+Math.sin(a)*q,pet.g.position.z+Math.cos(a)*q,Math.sin(a)*1.5,Math.cos(a)*1.5)}}
   if(room)settle();keep();paintBook()}
 function rest(){pet.cd=PERK[pet.kind].cd*T.ccd}
@@ -4500,10 +4527,7 @@ function wispStep(dt){
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
-  if(d.bye>0){if(Math.random()<30*dt)art.spark(p.x,.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
-    rune.visible=true;rune.position.x=p.x;rune.position.z=p.z;rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;
-    if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k)){sv.bound.push(k);fresh=k;nudge('bookb')}if(pet){keep();paintBook();say(d.k.n+' added to your grimoire.')}else{summon(k);say(d.k.n+' comes with you! '+PERK[k].d+'.')}}}
-  else if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)}}
+  if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)}}
 /* ================= her things: the grimoire, the map and the jar of wisps ================= */
 const book=$('book'),chart=$('chart'),busy=()=>!panel.hidden||!book.hidden||!chart.hidden;
 /* each devil's face, for the companion's bar and the tabs of the grimoire */
@@ -4818,7 +4842,7 @@ function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('
 $('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of Object.values(berserk))if(f&&f.on&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* the letters are drawn too, so it waits for their font. Then it is ready before she first unrolls it */
 try{document.fonts.load('700 20px "Almendra"').then(()=>{inked=0;chart.hidden?inkMap():openMap(true)})}catch(e){}
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB')choose(true);if(e.code==='KeyE')choose(false)});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB'||e.code==='KeyE'){const d=stunned();if(d&&(owns(d.kind)||!unrest()))choose(!owns(d.kind),d)}});
 function petHud(dt){
   riteHud(dt);
   for(const q of demons)if(q.stun&&!q.bye){const[x,y]=onScreen(q.g.position.x,q.k.h*.85,q.g.position.z);for(let i=0;i<3;i++){const a=now2*4+i*2.094;twinkle(x+Math.cos(a)*21,y+Math.sin(a)*7,6.5,'#ffe08a')}}

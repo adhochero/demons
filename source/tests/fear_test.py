@@ -34,7 +34,7 @@ JS=r"""()=>{
  /* beaten and left lying there */
  left(k){const b=T0.fresh(k),d=T0.near(b,6);R(60);G.harm(d,999);R(20);const r={k,stun:d.stun};const w=out(at(d));P.x=at(d).x+Math.sin(w)*17;P.z=at(d).z+Math.cos(w)*17;let t=0;while(d.stun&&t<40){R(1);t+=1/60}r.up=+t.toFixed(1)+' s';r.stays=D(at(d),b)<9;r.still=d.fear===1&&!!G.berserk[k]&&d.hp===d.max&&!!d.mind;R(120);r.ok=finite()&&(!d.fog||d.fog.length===Math.min(6,G.PERK[k].soot));return r},
  /* a circle takes it home. Its place is empty for a while, and another one has too much some time later */
- take(k){const b=T0.fresh(k),d=T0.near(b,6);R(60);G.harm(d,999);R(10);G.choose(true,d);R(80);const r={k,mine:G.sv.bound.includes(k),with:G.pet&&G.pet.kind===k,calm:!G.berserk[k]};let t=0;P.x+=60;while(!G.berserk[k]&&t<130){R(10);t+=1/6}r.next=t.toFixed(0)+' s';r.elsewhere=k==='boss'?!G.berserk[k]&&!G.packs[69].on||!b.h.d:!!G.berserk[k]&&G.berserk[k].g!==b.g;G.summon(null);r.ok=finite();return r}};
+ take(k){const b=T0.fresh(k),d=T0.near(b,6);R(60);G.harm(d,999);R(10);P.x=at(d).x+2;P.z=at(d).z+.5;G.choose(true,d);let w=0;while(!G.sv.bound.includes(k)&&w++<900)R(1);R(5);const r={k,after:(w/60).toFixed(1)+' s',mine:G.sv.bound.includes(k),with:G.pet&&G.pet.kind===k,calm:!G.berserk[k]};let t=0;P.x+=60;while(!G.berserk[k]&&t<130){R(10);t+=1/6}r.next=t.toFixed(0)+' s';r.elsewhere=k==='boss'?!G.berserk[k]&&!G.packs[69].on||!b.h.d:!!G.berserk[k]&&G.berserk[k].g!==b.g;G.summon(null);r.ok=finite();return r}};
  return Object.entries(G.berserk).map(([k,b])=>b?k:'!! '+k).join(' ')}"""
 K=['fire','imp','brute','hexer','dark','snake','spider','knife','storm','boss']
 async def f(pg):
