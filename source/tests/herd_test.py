@@ -13,7 +13,7 @@ JS=r"""()=>{const P=G.P.position,H=G.HERD;window.K={
    const h=Math.hypot(b.x-b.home.x,b.z-b.home.z);if(h>14)o.push(b.kind+' got lost, '+h.toFixed(0)+' m from home')}return o},
  count(l){const c={};for(const q of l)c[q.replace(/[-\d.]+/g,'#')]=(c[q.replace(/[-\d.]+/g,'#')]||0)+1;return c}}}"""
 async def main(pg):
-    e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS)
+    e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS)
     print('models',await e("()=>JSON.stringify([G.HERD.all.length,G.art.beasts.wrong])"))
     SP=dict(meadow=(121,66),pond=(48,-50.5),farm=(155.5,-26),square=(1.5,-5.5),geese=(-10,32),river=(-44,-7),lake=(38,-132),home=(17,-46.5))
     # ---- on their own for three minutes: what they get up to, and whether everybody stays where they belong
