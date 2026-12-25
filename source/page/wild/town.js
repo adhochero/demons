@@ -35,7 +35,7 @@ const TOWN=(()=>{
     digger:{walk:.8,gait:[.030,.055,4.2],fear:'boss',day:[[47.7,26.9,46.4,27.4,'dig',29,46,'y1'],[45.0,26.4,43.7,26.6,'dig',25,38,'y1'],[45.6,24.7,41,20,'look',17,25,'g3'],[48.7,29.2,49.3,30.4,'flower',19,29,'y1'],[39.8,20.2,38,16,'look',13,21,'g1']]},
     woodcutter:{walk:1.0,gait:[.052,.066,3.6],fear:'brute',day:[[25.0,6.6,26.4,8.0,'stack',21,34,'h2'],[-17.4,-7.2,-19.6,-5.6,'stack',15,23,'l1'],[7.6,2.0,8.4,3.4,'stack',15,23,'v1'],[21.0,4.0,22,-2,'look',15,23,'k5']]},
     innkeeper:{walk:1.05,gait:[.040,.062,4.4],fear:'hexer',day:[[1.7,8.3,2.6,6.9,'serve',15,23,'m4'],[4.2,5.8,4.1,4.4,'serve',15,23,'q3'],[6.3,3.7,5.0,5.0,'serve',13,21,'q4'],[1.0,11.3,1.6,5,'sell',19,32,'m4']]},
-    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[34.2,13.9,34.6,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5']]}}/*END*/;
+    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[35.2,13.5,34.9,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5']]}}/*END*/;
   const folk=Object.keys(WHO).map((kind,i)=>{const w=WHO[kind];
     const day=w.day.map(([r,f,a,b,act,t0,t1,node])=>{const[x,z]=xz(r,f),[u,v]=xz(a,b);return{x,z,at:Math.atan2(u-x,v-z),act,t0,t1,node}}),n=Math.floor(die()*day.length),s=day[n];
     return{kind,w,i,day,n,o:null,x:s.x,z:s.z,yaw:s.at,v:0,t:rnd(1,s.t1),path:null,k:0,side:rnd(-.32,.32),act:s.act,since:rnd(0,6),phase:0,look:0,mood:'calm',hi:rnd(0,4),wave:0,stuck:0,scare:0,used:0,near:0,run:null,dodge:0,start:0,sx:0,sz:0,sv:0,shut:0,next:rnd(1,4),a:{ux:0,hx:0,hy:0,rx:0,lx:0,lz:0,y:0}}});

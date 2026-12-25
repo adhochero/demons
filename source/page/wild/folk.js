@@ -251,7 +251,8 @@ const FOLK=(()=>{
   const make=(kind,mob=null)=>{const q={tris:0,kind,mob};let map,skin;
     const S=o=>{const h=o.H[o.H.length-1].y/.522;q.W=o.W;q.TOP=.470*h;q.LOW=-.050+Math.min(0,o.H[0].y);
       map=sheet((p,l)=>{cells(p,l,o.W,q.TOP,q.LOW,m=>face(p,l,m,o.face));if(o.cloth){p.save();p.beginPath();p.rect(0,103,512,137);p.clip();o.cloth(p,l);p.restore()}});
-      skin=paint({...SOFT,velvet:1,fear:1,px:2.2,map,light:0xfff2d8,lining:[0,0,0,0],lift:1.35})};
+      /* skin turns gray in a blue shade, so theirs is a little warmer */
+      skin=paint({...SOFT,shaded:[.72,.70,.80],velvet:1,fear:1,px:2.2,map,light:0xfff2d8,lining:[0,0,0,0],lift:1.35})};
     const M=o=>{q.tris+=o.tris;return mesh(o,skin)},b=WHO[kind](S,mob),st=b.still||{},body=b.body;if(mob)b.arms[1]=held(b,mob);
     if(b.neck)body.add(blank(clay().loft(6,[{y:b.headY-.13,r:.105,rz:.100,c:b.neck},{y:b.headY+.03,r:.100,rz:.098,z:.012,c:b.neck}])),ID);
     if(st.f)for(const f of b.legs)body.add(f.o,mat4(f.x,f.y,0));
