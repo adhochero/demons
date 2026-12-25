@@ -3,7 +3,7 @@
   const MEET={
     /* a new friend! Runs along if she runs */
     *imp(d,m){const H=her(),side=dice()<.5?1:-1,T0=rnd(3,6);peek(d,H,12);if(dice()<.4)mark(d,'!');m.aim=way(at(d),H);pose(d,POSE.imp.wag);yield rnd(.2,.7);let ran=0;
-      for(let t=0;t<T0;t+=m.dt){const v=Math.hypot(vel.x,vel.z),q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+5)break;if(v>3.2){const a=Math.atan2(vel.x,vel.z);ran=1;pose(d,null);m.go={x:H.x+SN(a)*1.5+CS(a)*1.4*side,z:H.z+CS(a)*1.5-SN(a)*1.4*side,v:Math.min(5.4,v+(q>2.4?1:0)),near:.3,run:1};if(!m.leap&&dice()<.012){const p=at(d);jump(d,p.x+SN(d.yaw)*1.5,p.z+CS(d.yaw)*1.5,.4,.3)}}
+      for(let t=0;t<T0;t+=m.dt){const v=Math.hypot(vel.x,vel.z),q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+5)break;if(v>3.2){const a=Math.atan2(vel.x,vel.z);ran=1;pose(d,null);m.go={x:H.x+SN(a)*1.5+CS(a)*1.4*side,z:H.z+CS(a)*1.5-SN(a)*1.4*side,v:Math.min(5.4,v+(q>2.4?1:0)),near:.3,run:1};if(!m.leap&&dice()<.72*m.dt){const p=at(d);jump(d,p.x+SN(d.yaw)*1.5,p.z+CS(d.yaw)*1.5,.4,.3)}}
         else if(q>2){const a=way(H,at(d));pose(d,null);m.go={x:H.x+SN(a)*1.5,z:H.z+CS(a)*1.5,v:q>4?2.8:1.6,near:.3,run:q>4}}else{m.go=null;m.aim=way(at(d),H);pose(d,ran?POSE.imp.wag:(t%3<1.6?POSE.imp.nose:POSE.imp.wag))}yield 0}
       m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE.imp.bow,1.1);if(dice()<.6){const q=exit_(d,H,1.3);yield*leap(d,q.x,q.z,.35,.3,{face:way(at(d),H)});yield*hold(d,POSE.imp.bow,.8)}yield*hold(d,POSE.imp.beg,rnd(1.2,2.4))},
     /* looks. Decides it can't be bothered. Come too close and it makes itself big */
@@ -23,7 +23,7 @@
     /* keeps a few steps between them, and never turns her back */
     *spider(d,m){const H=her();peek(d,H,14);m.aim=way(at(d),H);yield .3;const T0=rnd(4,7);for(let t=0;t<T0;t+=m.dt){const p=at(d),q=gapTo(p,H);m.aim=way(p,H);if(q>9.5)break;const a=way(H,p);if(q<2.4){pose(d,POSE.spider.threat,.12);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)?[SN(a)*1.6,CS(a)*1.6]:null}else if(q<4.2){pose(d,POSE.spider.tiptoe,.25);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)&&Math.hypot(p.x+SN(a)-m.g.x,p.z+CS(a)-m.g.z)<m.g.R+2?[SN(a)*.8,CS(a)*.8]:null}else{m.slip=null;pose(d,POSE.spider.preen)}yield 0}m.slip=null;pose(d,null);yield .5},
     /* after you, ma'am */
-    *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);for(let t=0;t<rnd(2.4,4);t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
+    *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);const T0=rnd(2.4,2.9);for(let t=0;t<T0;t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
     /* sheep stare. Then the first one goes, and they all go */
     *storm(d,m){const H=her();peek(d,H,10);m.aim=way(at(d),H);pose(d,POSE.storm.stare,.2);yield rnd(.9,2);const v=Math.hypot(vel.x,vel.z);if(gapTo(at(d),H)<4.4||v>4){mark(d,'!');yield rnd(.05,.3);const q=exit_(d,H,rnd(4.5,7));pose(d,null);yield*go(d,q.x,q.z,3.4,.6,3.5);yield*face_(d,way(at(d),H));yield*hold(d,POSE.storm.stare,1.4);if(dice()<.5)yield*zap(d)}else{yield*hold(d,POSE.storm.chew,1.5)}}};
   /* ---- from further off ---- the curious ones come to have a look. Not all the way: a few steps from her they stop, and watch */

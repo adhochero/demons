@@ -1526,7 +1526,7 @@ function act(o,dt,t,{wind=0,dash=false,stun=false,calm=false,dim=0,low=false,run
   const m=o.m||(o.m={ph:R()*6,go:0,seed:R()*6,hit:0,was:0,k:0}),p=o.g.position,v=m.x===undefined||dt<=0?0:Math.min(8,Math.hypot(p.x-m.x,p.z-m.z)/dt);m.x=p.x;m.z=p.z;m.go+=(v-m.go)*(1-Math.exp(-10*dt));
   const on=wind>.5?1:0;if(m.was&&!on&&!dash&&!run&&!stun)m.hit=.24;m.was=on;m.hit=Math.max(0,m.hit-dt);
   const k=dash||stun||run?0:clamp(m.go/2.4);m.ph+=dt*(k*4+m.go*(o.kind==='imp'?4.2:o.kind==='brute'?3.1:2.6));
-  ACT[o.kind](o.w,{t,dt,k,ph:m.ph,wind:on,dash,hit:m.hit>0,stun,calm,low,run,seed:m.seed,e:1-Math.exp(-dt*(dash||m.hit>0?34:run?26:on?13:10))});if(FX[o.kind])FX[o.kind](o,on&&!stun);
+  ACT[o.kind](o.w,{t,dt,k,ph:m.ph,wind:on,dash,hit:m.hit>0,stun,calm,low,run,seed:m.seed,e:1-Math.exp(-dt*(dash||m.hit>0?34:run?26:on?13:10))});if(FX[o.kind])FX[o.kind](o,on&&!stun,dt);
   /* the light inside: calm, flaring as it winds up, nearly out when beaten */
   const h=(stun?.60+.16*Math.sin(t*9):(calm?.86:1.05)*(1-dim*.45)+on*.95+(m.hit>0?.6:0)+Math.sin(t*7+m.seed)*.05)+(o.w.lit||0);o.heat.value+=(h-o.heat.value)*(1-Math.exp(-dt*14))}
 
@@ -1964,10 +1964,10 @@ ACT.storm=(w,q)=>{mood(w,q);const{t,k,ph,wind,dash,hit,stun,seed,e}=q,a=t*1.5+se
 /* soft round lights: embers that rise off the flames, stars that slip out from under the blanket */
 const motes=[];let mi=0;const mote=(x,y,z,c,size,vy)=>{let o=motes[mi++%14];if(!o){o={m:orb(c,size,.20),t:0};motes.push(o)}else if(o.m.userData.c!==c){give(o.m);o.m=orb(c,size,.20)}o.m.visible=true;o.t=1;o.s=size;o.vy=vy;o.vx=(Math.random()-.5)*.5;o.vz=(Math.random()-.5)*.5;o.m.position.set(x,y,z);o.m.scale.setScalar(size)};
 const moteStep=dt=>{for(const o of motes)if(o.t>0){o.t-=dt*1.25;if(o.t<=0){o.m.visible=false;continue}const p=o.m.position;p.x+=o.vx*dt;p.z+=o.vz*dt;p.y+=o.vy*dt;o.m.scale.setScalar(o.s*Math.min(1,o.t*2.2))}};
-const FX={storm(o,on){if(on&&Math.random()<.5){const p=o.g.position,k=o.g.scale.x;spark(p.x+(Math.random()-.5)*1.1*k,(.4+Math.random()*.8)*k,p.z+(Math.random()-.5)*1.1*k,0xffe25a,1,1.7,.055*(.4+k*.6))}},
-  boss(o,on){if(on&&Math.random()<.30){const e=o.g.matrixWorld.elements,k=o.g.scale.x,a=(Math.random()-.5)*2,q=1.7*k*a;mote(e[12]+e[0]/k*q,(1+Math.random()*1.5)*k,e[14]+e[2]/k*q,Math.random()<.6?0xc79dff:0xffe9d6,(.04+Math.random()*.035)*(.5+k*.5),-.25)}},
-  fire(o,on){if(Math.random()<(on?.24:.03)){const e=o.w.fl.matrixWorld.elements,k=o.g.scale.x;mote(e[12]+(Math.random()-.5)*.24*k,e[13]+.52*k*o.w.fl.scale.y,e[14],0xff9a34,(.05+Math.random()*.035)*(.5+k*.5),.75)}},
-  dark(o,on){if(on&&Math.random()<.22){const e=o.g.matrixWorld.elements,k=o.g.scale.x,a=Math.random()*TAU;mote(e[12]+Math.sin(a)*.7*k,(.25+Math.random()*.6)*k,e[14]+Math.cos(a)*.7*k,Math.random()<.6?0xffeec2:0x8f89ff,(.035+Math.random()*.03)*(.5+k*.5),.5)}}};
+const FX={storm(o,on,dt){if(on&&Math.random()<30*dt){const p=o.g.position,k=o.g.scale.x;spark(p.x+(Math.random()-.5)*1.1*k,(.4+Math.random()*.8)*k,p.z+(Math.random()-.5)*1.1*k,0xffe25a,1,1.7,.055*(.4+k*.6))}},
+  boss(o,on,dt){if(on&&Math.random()<18*dt){const e=o.g.matrixWorld.elements,k=o.g.scale.x,a=(Math.random()-.5)*2,q=1.7*k*a;mote(e[12]+e[0]/k*q,(1+Math.random()*1.5)*k,e[14]+e[2]/k*q,Math.random()<.6?0xc79dff:0xffe9d6,(.04+Math.random()*.035)*(.5+k*.5),-.25)}},
+  fire(o,on,dt){if(Math.random()<(on?14.4:1.8)*dt){const e=o.w.fl.matrixWorld.elements,k=o.g.scale.x;mote(e[12]+(Math.random()-.5)*.24*k,e[13]+.52*k*o.w.fl.scale.y,e[14],0xff9a34,(.05+Math.random()*.035)*(.5+k*.5),.75)}},
+  dark(o,on,dt){if(on&&Math.random()<13.2*dt){const e=o.g.matrixWorld.elements,k=o.g.scale.x,a=Math.random()*TAU;mote(e[12]+Math.sin(a)*.7*k,(.25+Math.random()*.6)*k,e[14]+Math.cos(a)*.7*k,Math.random()<.6?0xffeec2:0x8f89ff,(.035+Math.random()*.03)*(.5+k*.5),.5)}}};
 /* ---------- effects ---------- */
 /* fat popcorn puffs: small at her feet, swelling as they age, then crumbling away */
 const puffMat=paint({side:THREE.FrontSide,grain:0,turned:[.80,.79,.88],shaded:[.70,.80,.88],px:0});
@@ -2285,8 +2285,10 @@ function popFx(){
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2;puff(P.position.x,P.position.z,Math.cos(a)*1.6,Math.sin(a)*1.6)}
   if(!tipHide){tipHide=1;tipEl.classList.add('gone')}
 }
-function feed(x,y){
-  const t=performance.now();pad.samples.push([t,x,y]);
+/* when the finger did it. While a picture takes long the news arrives late, and a good flick would look slow */
+const when=e=>{const n=performance.now(),t=e.timeStamp;return t>n-400&&t<=n?t:n};
+function feed(x,y,t){
+  pad.samples.push([t,x,y]);
   while(pad.samples.length&&t-pad.samples[0][0]>160)pad.samples.shift();
   pad.x=x-cx;pad.y=y-cy;evalPad();
 }
@@ -2296,12 +2298,12 @@ gEl.addEventListener('pointerdown',e=>{
   if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
   pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];
   try{gEl.setPointerCapture(e.pointerId)}catch(err){}
-  feed(e.clientX,e.clientY);e.preventDefault();
+  feed(e.clientX,e.clientY,when(e));e.preventDefault();
 });
-gEl.addEventListener('pointermove',e=>{if(e.pointerId===pad.id)feed(e.clientX,e.clientY)});
+gEl.addEventListener('pointermove',e=>{if(e.pointerId===pad.id)feed(e.clientX,e.clientY,when(e))});
 function release(e){
   if(e.pointerId!==pad.id)return;
-  feed(e.clientX,e.clientY);
+  feed(e.clientX,e.clientY,when(e));
   const s=pad.samples,last=s[s.length-1],rec=s.filter(q=>q[0]>=last[0]-100);
   if(rec.length>=2){const a=rec[0],dt=Math.max(last[0]-a[0],8),dx=last[1]-a[1],dy=last[2]-a[2],dist=Math.hypot(dx,dy);
     if(dist/dt>=T.flick&&dist>T.R*.35)startDodge(dx/dist,dy/dist)}
@@ -2361,7 +2363,9 @@ const placeAt=()=>{if(room)return'The coven';const p=P.position,r=RT.x*p.x+RT.z*
 let placeT=0;function placeStep(dt){placeT-=dt;if(placeT>0)return;placeT=.4;const n=placeAt(),e=$('where');if(e.textContent!==n)e.textContent=n;mapStep()}
 
 /* ---------- movement ---------- */
-const vel=new THREE.Vector3();let yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
+/* k is the share it closes in 1/60 s. Closes the same distance in the same time at any frame rate */
+const share=(k,dt)=>1-Math.pow(1-k,dt*60);
+const vel=new THREE.Vector3();let rollX=0,rollZ=0,yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
 const camT=new THREE.Vector3();let zoom=0,now2=0,running=false;
 /* stamina: it never blocks anything. Empty just means a slower run; any use restarts the wait before it refills */
 const st={v:100,wait:0,slop:0};
@@ -2381,7 +2385,8 @@ function pose(dt,v,lf,ls){
   hero.up.position.y=Math.abs(s)*.045*k+Math.sin(now2*2.3)*.005;hero.up.rotation.z=s*.045*k;hero.head.rotation.z=-s*.05*k;hero.head.rotation.x=dg?.35:Math.sin(now2*1.1)*.015-st.slop*.07;
   hero.arms.forEach((a,i)=>{const q=i?1:-1,both=me.cast>0,up=i===0||both?aim:0,x=up2?-2.35+q*s*.42:dg?-1.2:me.down?-.2:lerp(q*c*.55*k*(.4+.6*Math.abs(lf)),-1.5,up),z=q*lerp(.56+.10*k+(me.down?.5:0)+Math.sin(now2*2.3)*.02,both?.22:.10,up);a.rotation.x+=(x-a.rotation.x)*e;a.rotation.z+=(z-a.rotation.z)*e});
   hero.blink(dt)}
-function update(dt){
+/* whole: how much time passed since the last picture. null means more steps follow, so the light and the scenery can wait */
+function update(dt,whole=dt){
   now2+=dt;if(trip)tripStep(dt);placeStep(dt);
   let ix=0,iy=0,spd=0,mode='idle';
   if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
@@ -2396,14 +2401,16 @@ function update(dt){
   if(!dg&&(mode==='idle'||mode==='walk')){st.wait-=dt;if(st.wait<=0){st.v=Math.min(100,st.v+T.rest*dt)}}
   const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
   cool=Math.max(0,cool-dt);
-  if(dg){dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),sp=2*T.dodge/dg.dur*(1-u)+spd*u*.5;
-    vel.set(dg.x*sp,0,dg.z*sp);roll.rotation.x=u*Math.PI*2;mode='dodge';
+  let far=0;
+  if(dg){const u0=dg.t/dg.dur;dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),sp=2*T.dodge/dg.dur*(1-u)+spd*u*.5;
+    far=.952*T.dodge*(u-u0)*(2-u-u0)+spd*.5*((u*u-u0*u0)*dg.dur/2+Math.max(0,dg.t-dg.dur));
+    rollX=dg.x;rollZ=dg.z;vel.set(dg.x*sp,0,dg.z*sp);roll.rotation.x=u*Math.PI*2;mode='dodge';
     if(u>=1){dg=null;roll.rotation.x=0}}
   else{const rate=spd>vel.length()?9:15,a=1-Math.exp(-rate*dt);vel.x+=(wx*spd-vel.x)*a;vel.z+=(wz*spd-vel.z)*a}
   if(climb)climbStep(dt);
   else{
     /* in small steps, so a roll never jumps over a fence or a railing */
-    for(let n=Math.max(1,Math.ceil(vel.length()*dt/.16)),i=0;i<n;i++){P.position.x+=vel.x*dt/n;P.position.z+=vel.z*dt/n;block(P.position,.34)}
+    const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
   if(room){guestStep(dt);stock(dt)}else{stir(dt);WILD.step(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
@@ -2421,9 +2428,9 @@ function update(dt){
   phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop);
   bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:0;pose(dt,v,lf,ls);
   tip.rotation.x=-lean*1.6-Math.abs(Math.sin(phase))*.08*Math.min(v/T.walk,1.5);tip.rotation.z=Math.sin(phase)*(.1+.02*st.slop)*Math.min(v/T.walk,1);
-  if(sprinting){dustT-=dt;if(dustT<=0){dustT=.07;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
-  for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
-    p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.42;p.vx*=1-dt*2;p.vz*=1-dt*2;const u=1-p.life,k=p.s*(u<.5?.42+1.16*Math.sqrt(u):1.24*Math.sqrt(Math.max(0,1-(u-.5)/.5)));p.o.scale.set(k*p.w,k,k/p.w)}
+  if(sprinting){dustT-=dt;if(dustT<=0){dustT+=.083;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
+  const drag=1-share(2/60,dt);for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
+    p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.42;p.vx*=drag;p.vz*=drag;const u=1-p.life,k=p.s*(u<.5?.42+1.16*Math.sqrt(u):1.24*Math.sqrt(Math.max(0,1-(u-.5)/.5)));p.o.scale.set(k*p.w,k,k/p.w)}
   art.airStep(dt);art.bitStep(dt);TRAIL.step(dt);
   combat(dt);
   /* in a fight, lean the camera toward the target and pull back a little */
@@ -2431,7 +2438,8 @@ function update(dt){
   const tx2=target?(target.g.position.x-P.position.x)*.35*zoom:0,tz2=target?(target.g.position.z-P.position.z)*.35*zoom:0;
   camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22+tx2,P.position.y,P.position.z+vel.z*.22+tz2),1-Math.exp(-6*dt));
   cam.position.copy(camT).addScaledVector(camDir,DIST*(1+.14*zoom));cam.lookAt(camT.x,camT.y+.6,camT.z);
-  art.frame(dt,camT,P.position,target?target.g.position:null,DIST*(1+.14*zoom),zoom);
+  if(whole===null)return;
+  art.frame(whole,camT,P.position,target?target.g.position:null,DIST*(1+.14*zoom),zoom);
   /* while she is inside, the ground in front of the house gets ready */
   if(room)art.near(PORCH.x,PORCH.z,2);
 }
@@ -2532,7 +2540,7 @@ function lies(h,dt){const H=h.o.userData.H;if(h.from.stun||h.from.dead||!h.from.
   if(H===art.HIT.venom&&Math.random()<dt*9){const a=Math.random()*6.283,q=Math.random()*h.l*.8;art.spark(h.x+Math.sin(a)*q,.1,h.z+Math.cos(a)*q,0xcdf56a,1,1.1,.05)}
   if(dg||me.down||dist2(P.position,h)>h.l-.1)return;
   if(H===art.HIT.web){if(me.web<=0)float(P.position.x,P.position.z,1.9,'Stuck','#fff1d9');me.web=.18}
-  else if((me.sting-=dt)<=0){me.sting=.5;if(me.ward<=0&&!busy()){me.hp-=4*T.edmg;me.hit=Math.max(me.hit,.6);float(P.position.x,P.position.z,1.9,'-4','#d9f77a');fall()}}}
+  else if((me.sting-=dt)<=0){me.sting+=.5;if(me.ward<=0&&!busy()){me.hp-=4*T.edmg;me.hit=Math.max(me.hit,.6);float(P.position.x,P.position.z,1.9,'-4','#d9f77a');fall()}}}
 /* the Spider: up on her back legs, then through the air onto the marked spot. Nothing on the way is hurt */
 function* pounce(d,r,wind,dmg){
   if(stuck(d)){yield .3;return}
@@ -2727,14 +2735,14 @@ const WILD=(()=>{
     if(m.leap){const l=m.leap,h=Math.min(dt,l.T-l.t);p.x+=l.vx*h;p.z+=l.vz*h;l.t+=dt;const u=Math.min(1,l.t/l.T);m.air=l.h*4*u*(1-u);if(u>=1){m.leap=null;m.air=0;if(l.dust)for(let i=0;i<3;i++)puff(p.x,p.z,rnd(-1,1),rnd(-1,1))}if(l.face!==undefined)d.yaw+=wrap(l.face-d.yaw)*(1-Math.exp(-12*dt));return}
     if(m.go){const g=m.go,dx=g.x-p.x,dz=g.z-p.z,q=Math.hypot(dx,dz);if(q<g.near)m.go=null;
       else{let ux=dx/q,uz=dz/q;const l=Math.min(q,.75+m.v*.3);T2.x=p.x+SN(d.yaw)*l;T2.z=p.z+CS(d.yaw)*l;const x0=T2.x,z0=T2.z;solid(T2,d.r+.06);const ox=T2.x-x0,oz=T2.z-z0;
-        if(AB(ox)+AB(oz)>.01){const k=2.2/Math.max(.4,l);ux+=ox*k;uz+=oz*k;/* straight at it: pick a side */const s=ox*SN(d.yaw)+oz*CS(d.yaw),t=ox*CS(d.yaw)-oz*SN(d.yaw);if(AB(t)<.1&&s<0){ux+=CS(d.yaw)*.7*m.side;uz-=SN(d.yaw)*.7*m.side}}else if(dice()<.02)m.side=dice()<.5?1:-1;
+        if(AB(ox)+AB(oz)>.01){const k=2.2/Math.max(.4,l);ux+=ox*k;uz+=oz*k;/* straight at it: pick a side */const s=ox*SN(d.yaw)+oz*CS(d.yaw),t=ox*CS(d.yaw)-oz*SN(d.yaw);if(AB(t)<.1&&s<0){ux+=CS(d.yaw)*.7*m.side;uz-=SN(d.yaw)*.7*m.side}}else if(dice()<1.2*dt)m.side=dice()<.5?1:-1;
         a=Math.atan2(ux,uz);if(m.weave)a+=SN(now2*3+m.id)*m.weave;const off=AB(wrap(a-d.yaw));want=g.v*(q<.8&&!g.run?.4+.6*q/.8:1)*(off>1.9?.10:off>1?.45:1)}}
     else if(m.aim!==null)a=m.aim;
     if(m.spin)d.yaw+=m.spin*dt;else if(a!==null){const off=wrap(a-d.yaw);d.yaw+=lim(off*(1-Math.exp(-8*dt)),-N.turn*dt,N.turn*dt)}
     m.v+=(want-m.v)*(1-Math.exp(-(want>m.v?5:9)*dt));if(m.v<.01&&!want)m.v=0;
     p.x+=SN(d.yaw)*m.v*dt;p.z+=CS(d.yaw)*m.v*dt;if(m.slip){p.x+=m.slip[0]*dt;p.z+=m.slip[1]*dt}
     /* running kicks up a little dust */
-    if(m.v>2.4&&(m.feet-=dt)<0){m.feet=.16;puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
+    if(m.v>2.4&&(m.feet-=dt)<0){m.feet=Math.max(0,m.feet+.166);puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
 
   /* ---- the words habits are written in ---- */
   /* walks there. Gives up when it gets no closer */
@@ -2952,7 +2960,7 @@ const WILD=(()=>{
     fire:[
       [2.6,function*(d,m){for(let i=0,n=1+(dice()*2.5|0);i<n;i++){yield*stroll(d,1.25,1.5,5);yield rnd(.3,1)}}],
       /* oh no, the grass */
-      [2.4,function*(d,m){yield*stroll(d,1.25,1.5,4);const[x,z]=ahead(d,.45),o=art.orb(0xff8a2a,.5,.4);o.visible=true;o.position.set(x,.16,z);m.props.push(o);mark(d,'!');peek(d,{x,z,tip:.3},2);const b=back(d,.35);yield*leap(d,b[0],b[1],.18,.26,{face:d.yaw});yield .3;yield*go(d,x,z,1.6,.2,1);pose(d,POSE.fire.stomp,.1);const T0=rnd(1.6,2.4);for(let t=0;t<T0;t+=m.dt||.016){o.scale.setScalar(Math.max(.01,.5*(1-t/T0)*(1+SN(t*22)*.2)));if(dice()<.09)art.spark(x,.12,z,0xffa53a,2,1.5,.05);yield 0}give(m,o);puff(x,z,.2,.2);puff(x,z,-.2,.1);if(dice()<.6)yield*hold(d,POSE.fire.cheer,1.2);else yield*hold(d,null,.8)}],
+      [2.4,function*(d,m){yield*stroll(d,1.25,1.5,4);const[x,z]=ahead(d,.45),o=art.orb(0xff8a2a,.5,.4);o.visible=true;o.position.set(x,.16,z);m.props.push(o);mark(d,'!');peek(d,{x,z,tip:.3},2);const b=back(d,.35);yield*leap(d,b[0],b[1],.18,.26,{face:d.yaw});yield .3;yield*go(d,x,z,1.6,.2,1);pose(d,POSE.fire.stomp,.1);const T0=rnd(1.6,2.4);for(let t=0;t<T0;t+=m.dt||.016){o.scale.setScalar(Math.max(.01,.5*(1-t/T0)*(1+SN(t*22)*.2)));if(dice()<5.4*(m.dt||.016))art.spark(x,.12,z,0xffa53a,2,1.5,.05);yield 0}give(m,o);puff(x,z,.2,.2);puff(x,z,-.2,.1);if(dice()<.6)yield*hold(d,POSE.fire.cheer,1.2);else yield*hold(d,null,.8)}],
       [1.6,function*(d,m){pose(d,POSE.fire.sneeze,.05);yield .85;const[x,z]=ahead(d,.5);for(let i=0;i<9;i++)art.spark(x,.65,z,any([0xffc04a,0xff8a2a,0xfff0b0]),1,3,.07);puff(x,z,SN(d.yaw)*1.4,CS(d.yaw)*1.4);const b=back(d,.4);yield*leap(d,b[0],b[1],.1,.2,{face:d.yaw});yield .7;m.flame=0;pose(d,null);if(dice()<.4){mark(d,'?');yield .8}}],
       /* it only ever wants a hug */
       [2.2,function*(d,m){const q=by(d,'tree','rock','pump','bush','shroom','low');if(!q)return;pose(d,POSE.fire.open);yield*go(d,q.x,q.z,1.7);yield*face_(d,way(q,q.s));pose(d,POSE.fire.hug);yield 1;mark(d,'heart');yield rnd(1.2,2.4);if(dice()<.65){mark(d,'!');for(let i=0;i<3;i++)puff(q.s.x+(q.x-q.s.x)*.6,q.s.z+(q.z-q.s.z)*.6,rnd(-.4,.4),rnd(-.4,.4));const b=back(d,.5);yield*leap(d,b[0],b[1],.15,.24,{face:way(at(d),q.s)});yield*go(d,q.x,q.z,1.4,.3,1);yield*face_(d,way(at(d),q.s));yield*hold(d,POSE.fire.pat,1.6);yield*hold(d,POSE.fire.sad,1.3)}else yield*hold(d,POSE.fire.cheer,1.1)}],
@@ -3041,7 +3049,7 @@ const WILD=(()=>{
     yield rnd(.2,.8)}
   /* tag. The one that gets nipped is it */
   function*tag(g,who){let[a,b]=who;const N=a.mind.N;pose(a,own(a,a.kind==='imp'?'crouch':'open'));turnTo(a,at(b));peek(a,at(b),2);yield .9;mark(b,'!');jump(b,...exitOf(b,a,.7),.3,.26);pose(a,null,.1);pose(b,null,.1);yield .25;
-    for(let r=0;r<2+(dice()*2|0);r++){let t=0,near=0;while(t<4.5){if(!b.mind.go||gapTo(at(b),b.mind.go)<.8){const q=place(b,3,6);send(b,q.x,q.z,N.run,.5)}if(!b.mind.leap)b.mind.go.v=N.run*(gapTo(at(a),at(b))<1.6?1.02:.8);send(a,at(b).x,at(b).z,N.run*1.04,.1);if(a.kind==='fire'&&dice()<.15)art.spark(at(a).x,.8,at(a).z,0xffb04a,1,1.6,.05);if(t>1.1&&gapTo(at(a),at(b))<a.r+b.r+.22){near=1;break}yield 0;t+=g.dt}
+    for(let r=0;r<2+(dice()*2|0);r++){let t=0,near=0;while(t<4.5){if(!b.mind.go||gapTo(at(b),b.mind.go)<.8){const q=place(b,3,6);send(b,q.x,q.z,N.run,.5)}if(!b.mind.leap)b.mind.go.v=N.run*(gapTo(at(a),at(b))<1.6?1.02:.8);send(a,at(b).x,at(b).z,N.run*1.04,.1);if(a.kind==='fire'&&dice()<9*g.dt)art.spark(at(a).x,.8,at(a).z,0xffb04a,1,1.6,.05);if(t>1.1&&gapTo(at(a),at(b))<a.r+b.r+.22){near=1;break}yield 0;t+=g.dt}
       a.mind.go=b.mind.go=null;if(!near)break;pose(a,own(a,SNAP[a.kind]),.04);mark(b,'!');jump(b,...exitOf(b,a,.9),.42,.3);yield .35;pose(a,null,.1);[a,b]=[b,a];turnTo(a,at(b));yield .3}
     turnTo(a,at(b));turnTo(b,at(a));yield .3;pose(a,own(a,a.kind==='imp'?'bow':'cheer'));pose(b,own(b,a.kind==='imp'?'beg':'cheer'));yield 1.6}
   const exitOf=(d,from,l)=>{const p=at(d),a=way(at(from),p)+rnd(-.5,.5),x=p.x+SN(a)*l,z=p.z+CS(a)*l;return free(x,z,d.r)?[x,z]:[p.x,p.z]};
@@ -3066,7 +3074,7 @@ const WILD=(()=>{
     pose(a,POSE.imp.shake);pose(b,POSE.imp.shake);yield 1;pose(a,POSE.imp.beg);pose(b,POSE.imp.wag);yield 1.2}
   /* hand in hand, round and round */
   function*ring_(g,who){const c=room_(g,who,1.5);if(!c)return;const n=who.length,R=n<3?.62:.85,k=who[0].kind;let a=dice()*6.283;who.forEach((d,i)=>{const b=a+i/n*6.283;send(d,c.x+SN(b)*R,c.z+CS(b)*R,d.mind.N.walk*1.3,.2)});yield*until(g,there(...who),8);for(const d of who){d.mind.go=null;turnTo(d,c);pose(d,own(d,k==='fire'?'cheer':'jig'))}yield .6;
-    const T0=rnd(4,6.5),dir=dice()<.5?1:-1;let sp=0;for(let t=0;t<T0;){sp+=(1.5*dir-sp)*(1-Math.exp(-2*g.dt));a+=sp*g.dt;who.forEach((d,i)=>{const b=a+i/n*6.283,p=at(d),x=c.x+SN(b)*R,z=c.z+CS(b)*R;const l=Math.hypot(x-p.x,z-p.z),q=Math.min(1-Math.exp(-9*g.dt),3.2*g.dt/Math.max(l,.01));p.x+=(x-p.x)*q;p.z+=(z-p.z)*q;d.mind.aim=way(p,c)});if(dice()<.02)mark(any(who),'note');if(k==='fire'&&dice()<.12){const d=any(who);art.spark(at(d).x,.9,at(d).z,0xffb04a,1,1.8,.05)}yield 0;t+=g.dt}
+    const T0=rnd(4,6.5),dir=dice()<.5?1:-1;let sp=0;for(let t=0;t<T0;){sp+=(1.5*dir-sp)*(1-Math.exp(-2*g.dt));a+=sp*g.dt;who.forEach((d,i)=>{const b=a+i/n*6.283,p=at(d),x=c.x+SN(b)*R,z=c.z+CS(b)*R;const l=Math.hypot(x-p.x,z-p.z),q=Math.min(1-Math.exp(-9*g.dt),3.2*g.dt/Math.max(l,.01));p.x+=(x-p.x)*q;p.z+=(z-p.z)*q;d.mind.aim=way(p,c)});if(dice()<1.2*g.dt)mark(any(who),'note');if(k==='fire'&&dice()<7.2*g.dt){const d=any(who);art.spark(at(d).x,.9,at(d).z,0xffb04a,1,1.8,.05)}yield 0;t+=g.dt}
     /* and all fall down */
     for(const d of who){const b=way(c,at(d)),p=at(d),x=p.x+SN(b)*.5,z=p.z+CS(b)*.5;pose(d,own(d,k==='fire'?'sit':'off'),.15);if(free(x,z,d.r))jump(d,x,z,.2,.26,{face:d.yaw});mark(d,'star')}yield 2}
   /* one performs, the others are very polite about it */
@@ -3074,7 +3082,7 @@ const WILD=(()=>{
     pose(a,POSE.hexer.bow);yield 1.6;for(let i=0;i<2;i++){pose(a,any([POSE.hexer.jig,POSE.hexer.wall,POSE.hexer.wave]));yield rnd(2,3)}a.mind.turnWay=1;pose(a,POSE.hexer.wheel,.16);jump(a,at(a).x+CS(a.yaw)*1.2,at(a).z-SN(a.yaw)*1.2,.12,.62);yield .65;pose(a,POSE.hexer.ta,.05);yield .4;for(const d of rest){pose(d,POSE.hexer.clap,.2);if(dice()<.6)mark(d,'heart')}yield 1.8;pose(a,POSE.hexer.bow);yield 1.5;for(const d of rest)pose(d,POSE.hexer.laugh);yield .8}
   /* fencing. Very polite fencing */
   function*duel(g,who){const c=room_(g,who,1.4);if(!c)return;const[a,b]=who,s=rnd(-.3,.3)+2.356;send(a,c.x-SN(s)*.95,c.z-CS(s)*.95,1.3,.18);send(b,c.x+SN(s)*.95,c.z+CS(s)*.95,1.3,.18);yield*until(g,there(a,b),9);a.mind.go=b.mind.go=null;turnTo(a,at(b));turnTo(b,at(a));yield .7;pose(a,POSE.knife.bow);pose(b,POSE.knife.bow);yield 1.8;pose(a,POSE.knife.guard);pose(b,POSE.knife.guard);yield .8;
-    for(let i=0,n=4+(dice()*4|0);i<n;i++){const[x,y]=dice()<.5?[a,b]:[b,a],P0=at(x),Q=at(y),w=way(P0,Q);pose(x,null,.01);pose(x,dice()<.6?POSE.knife.thrust:POSE.knife.cut,.06);jump(x,P0.x+SN(w)*.3,P0.z+CS(w)*.3,0,.12,{dust:0,face:w});yield .12;pose(y,null,.01);pose(y,POSE.knife.block,.04);art.spark((P0.x+Q.x)/2,1.05,(P0.z+Q.z)/2,0xfff0c0,6,2.6,.05);yield .3;jump(x,P0.x-SN(w)*.3,P0.z-CS(w)*.3,.03,.2,{dust:0,face:w});pose(x,POSE.knife.guard,.12);yield .22;pose(y,POSE.knife.guard,.12);/* they circle */const z=rnd(-.5,.5);for(const d of who)d.mind.slip=[CS(d.yaw)*z,-SN(d.yaw)*z];for(let t=0;t<rnd(.4,1);t+=g.dt){turnTo(a,at(b));turnTo(b,at(a));yield 0}for(const d of who)d.mind.slip=null}
+    for(let i=0,n=4+(dice()*4|0);i<n;i++){const[x,y]=dice()<.5?[a,b]:[b,a],P0=at(x),Q=at(y),w=way(P0,Q);pose(x,null,.01);pose(x,dice()<.6?POSE.knife.thrust:POSE.knife.cut,.06);jump(x,P0.x+SN(w)*.3,P0.z+CS(w)*.3,0,.12,{dust:0,face:w});yield .12;pose(y,null,.01);pose(y,POSE.knife.block,.04);art.spark((P0.x+Q.x)/2,1.05,(P0.z+Q.z)/2,0xfff0c0,6,2.6,.05);yield .3;jump(x,P0.x-SN(w)*.3,P0.z-CS(w)*.3,.03,.2,{dust:0,face:w});pose(x,POSE.knife.guard,.12);yield .22;pose(y,POSE.knife.guard,.12);/* they circle */const z=rnd(-.5,.5);for(const d of who)d.mind.slip=[CS(d.yaw)*z,-SN(d.yaw)*z];const T1=rnd(.45,.65);for(let t=0;t<T1;t+=g.dt){turnTo(a,at(b));turnTo(b,at(a));yield 0}for(const d of who)d.mind.slip=null}
     pose(a,POSE.knife.stand);pose(b,POSE.knife.stand);yield .5;pose(a,POSE.knife.bow);pose(b,POSE.knife.bow);yield 1.8}
   /* the same moves at the same time */
   function*drill(g,who){const c=room_(g,who,1.4);if(!c)return;const[a,b]=who,s=.785+rnd(-.4,.4);send(a,c.x+CS(s)*.6,c.z-SN(s)*.6,1.3,.18);send(b,c.x-CS(s)*.6,c.z+SN(s)*.6,1.3,.18);yield*until(g,there(a,b),9);for(const d of who){d.mind.go=null;d.mind.aim=s}yield .8;for(const k of['guard','cut','guard','thrust','crane','cut','guard'])for(const d of who){pose(d,POSE.knife[k],.08);yield d===a?.07:k==='crane'?1.8:.62}for(const d of who)pose(d,POSE.knife.bow);yield 1.8}
@@ -3126,7 +3134,7 @@ const WILD=(()=>{
   const MEET={
     /* a new friend! Runs along if she runs */
     *imp(d,m){const H=her(),side=dice()<.5?1:-1,T0=rnd(3,6);peek(d,H,12);if(dice()<.4)mark(d,'!');m.aim=way(at(d),H);pose(d,POSE.imp.wag);yield rnd(.2,.7);let ran=0;
-      for(let t=0;t<T0;t+=m.dt){const v=Math.hypot(vel.x,vel.z),q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+5)break;if(v>3.2){const a=Math.atan2(vel.x,vel.z);ran=1;pose(d,null);m.go={x:H.x+SN(a)*1.5+CS(a)*1.4*side,z:H.z+CS(a)*1.5-SN(a)*1.4*side,v:Math.min(5.4,v+(q>2.4?1:0)),near:.3,run:1};if(!m.leap&&dice()<.012){const p=at(d);jump(d,p.x+SN(d.yaw)*1.5,p.z+CS(d.yaw)*1.5,.4,.3)}}
+      for(let t=0;t<T0;t+=m.dt){const v=Math.hypot(vel.x,vel.z),q=gapTo(at(d),H);if(gapTo(at(d),m.g)>m.g.R+5)break;if(v>3.2){const a=Math.atan2(vel.x,vel.z);ran=1;pose(d,null);m.go={x:H.x+SN(a)*1.5+CS(a)*1.4*side,z:H.z+CS(a)*1.5-SN(a)*1.4*side,v:Math.min(5.4,v+(q>2.4?1:0)),near:.3,run:1};if(!m.leap&&dice()<.72*m.dt){const p=at(d);jump(d,p.x+SN(d.yaw)*1.5,p.z+CS(d.yaw)*1.5,.4,.3)}}
         else if(q>2){const a=way(H,at(d));pose(d,null);m.go={x:H.x+SN(a)*1.5,z:H.z+CS(a)*1.5,v:q>4?2.8:1.6,near:.3,run:q>4}}else{m.go=null;m.aim=way(at(d),H);pose(d,ran?POSE.imp.wag:(t%3<1.6?POSE.imp.nose:POSE.imp.wag))}yield 0}
       m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE.imp.bow,1.1);if(dice()<.6){const q=exit_(d,H,1.3);yield*leap(d,q.x,q.z,.35,.3,{face:way(at(d),H)});yield*hold(d,POSE.imp.bow,.8)}yield*hold(d,POSE.imp.beg,rnd(1.2,2.4))},
     /* looks. Decides it can't be bothered. Come too close and it makes itself big */
@@ -3146,7 +3154,7 @@ const WILD=(()=>{
     /* keeps a few steps between them, and never turns her back */
     *spider(d,m){const H=her();peek(d,H,14);m.aim=way(at(d),H);yield .3;const T0=rnd(4,7);for(let t=0;t<T0;t+=m.dt){const p=at(d),q=gapTo(p,H);m.aim=way(p,H);if(q>9.5)break;const a=way(H,p);if(q<2.4){pose(d,POSE.spider.threat,.12);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)?[SN(a)*1.6,CS(a)*1.6]:null}else if(q<4.2){pose(d,POSE.spider.tiptoe,.25);m.slip=free(p.x+SN(a)*.8,p.z+CS(a)*.8,d.r)&&Math.hypot(p.x+SN(a)-m.g.x,p.z+CS(a)-m.g.z)<m.g.R+2?[SN(a)*.8,CS(a)*.8]:null}else{m.slip=null;pose(d,POSE.spider.preen)}yield 0}m.slip=null;pose(d,null);yield .5},
     /* after you, ma'am */
-    *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);for(let t=0;t<rnd(2.4,4);t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
+    *knife(d,m){const H=her();peek(d,H,10);yield*face_(d,way(at(d),H));yield*hold(d,POSE.knife.bow,1.75);pose(d,POSE.knife.usher);const T0=rnd(2.4,2.9);for(let t=0;t<T0;t+=m.dt){m.aim=way(at(d),H);yield 0}yield*hold(d,POSE.knife.nod,1);yield*hold(d,POSE.knife.stand,1)},
     /* sheep stare. Then the first one goes, and they all go */
     *storm(d,m){const H=her();peek(d,H,10);m.aim=way(at(d),H);pose(d,POSE.storm.stare,.2);yield rnd(.9,2);const v=Math.hypot(vel.x,vel.z);if(gapTo(at(d),H)<4.4||v>4){mark(d,'!');yield rnd(.05,.3);const q=exit_(d,H,rnd(4.5,7));pose(d,null);yield*go(d,q.x,q.z,3.4,.6,3.5);yield*face_(d,way(at(d),H));yield*hold(d,POSE.storm.stare,1.4);if(dice()<.5)yield*zap(d)}else{yield*hold(d,POSE.storm.chew,1.5)}}};
   /* ---- from further off ---- the curious ones come to have a look. Not all the way: a few steps from her they stop, and watch */
@@ -3242,7 +3250,7 @@ function hurt(n){
   if(dg||me.down||me.inv>0||busy())return;
   if(me.ward>0){me.ward=0;me.inv=.4;float(P.position.x,P.position.z,1.9,'Blocked','#7fd4ff');return}
   if(guard())return;
-  n*=T.edmg;me.hp-=n;me.inv=.5;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
+  n*=T.edmg;me.hp-=n;me.inv=.55;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
   fall()}
 function fall(){if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the coven…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#fff1d9')}
@@ -3291,8 +3299,9 @@ function combat(dt){
   if(target&&!dg&&!me.down&&(!running||me.face>0)){yaw=turn(yaw,Math.atan2(target.g.position.x-P.position.x,target.g.position.z-P.position.z),1-Math.exp(-(me.face>0?22:14)*dt));rig.rotation.y=yaw}
   roll.rotation.z=me.down?Math.min(1,(1.8-me.down)*4)*1.45:0;
   bubble.visible=me.ward>0;bubble.rotation.y+=dt;bubble.material.uniforms.a.value=me.ward<1?.35+.65*Math.abs(Math.sin(me.ward*12)):1;
-  charge.visible=me.cast>0;charge.scale.setScalar(.2+(1-me.cast/.7)*.62);if(me.cast>0&&Math.random()<.5)art.spark(P.position.x+Math.sin(yaw)*.62,P.position.y+1.02,P.position.z+Math.cos(yaw)*.62,SPELL.blast,1,1.4,.05);
+  charge.visible=me.cast>0;charge.scale.setScalar(.2+(1-me.cast/.7)*.62);if(me.cast>0&&Math.random()<30*dt)art.spark(P.position.x+Math.sin(yaw)*.62,P.position.y+1.02,P.position.z+Math.cos(yaw)*.62,SPELL.blast,1,1.4,.05);
 
+  const half=share(.5,dt);
   for(const d of demons){
     if(d.mind)WILD.undress(d);
     if(d.dead>0){d.dead-=dt;if(d.dead<=0){d.dead=0;reset(d)}continue}
@@ -3321,8 +3330,8 @@ function combat(dt){
         p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
         const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L){let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
     }else if(!d.mad&&d.mind){if(!stuck(d))WILD.live(d,q)}
-    else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(stuck(d));else if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,.1);p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.006}
-    for(const o of demons)if(o!==d&&!o.dead&&!d.dash&&!d.hop&&!stuck(d)){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){p.x+=(p.x-o.g.position.x)/s*(R-s)*.5;p.z+=(p.z-o.g.position.z)/s*(R-s)*.5}}
+    else if(!d.mad){const h=Math.hypot(d.home.x-p.x,d.home.z-p.z);if(stuck(d));else if(h>.2){const a=Math.atan2(d.home.x-p.x,d.home.z-p.z);d.yaw=turn(d.yaw,a,share(.1,dt));p.x+=Math.sin(a)*2.5*dt;p.z+=Math.cos(a)*2.5*dt}else d.yaw+=Math.sin(now2*.7+d.home.x)*.36*dt}
+    for(const o of demons)if(o!==d&&!o.dead&&!d.dash&&!d.hop&&!stuck(d)){const s=dist2(p,o.g.position),R=d.r+o.r;if(s<R&&s>1e-3){const k=(R-s)*half/s;p.x+=(p.x-o.g.position.x)*k;p.z+=(p.z-o.g.position.z)*k}}
     solid(p,d.r);
     /* a calm one steps aside when she walks into it */
     if(d.mind&&!d.mad&&!me.down){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){const k=(R-s)*.8/s;p.x+=(p.x-P.position.x)*k;p.z+=(p.z-P.position.z)*k;solid(p,d.r);WILD.nudge(d)}}
@@ -3341,7 +3350,7 @@ function combat(dt){
     art.blowStep(h.o,h.t)}
   for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);art.give(s.o);shots.splice(i,1)}
-    else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*.1;if(Math.random()<.7)art.spark(p.x,p.y,p.z,SPELL[s.kind],1,.5,s.kind==='blast'?.09:.06)}}
+    else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*share(.1,dt);if(Math.random()<42*dt)art.spark(p.x,p.y,p.z,SPELL[s.kind],1,.5,s.kind==='blast'?.09:.06)}}
   petStep(dt);tend(dt);wispStep(dt);gloomStep(dt);
   ring.visible=!!target;if(target){const r=target.r*1.35+Math.sin(now2*5)*.03;ring.position.x=target.g.position.x;ring.position.z=target.g.position.z;ring.scale.set(r,1,r);ring.rotation.y=now2*.6}
 }
@@ -3367,8 +3376,14 @@ function readRite(p,d){
   const mean=rad.reduce((m,v)=>m+v,0)/rad.length,dev=Math.sqrt(rad.reduce((m,v)=>m+(v-mean)**2,0)/rad.length)/mean,T1=Math.abs(turn);
   if(p.length>8&&T1>5.1&&T1<9&&back/T1<1.2&&Math.abs(wind)>4.8&&dev<.22&&(T1>6.28||chord<(w+h)*.33)&&Math.min(w,h)>q.R*.8&&Math.max(w,h)/Math.min(w,h)<2.4&&Math.max(w,h)<q.R*5)return'circle';
   return null}
+/* a quick finger in a slow moment leaves only a few points. The curve through them is what was drawn, so a circle stays a circle */
+function readShape(p,d){
+  const k=readRite(p,d),n=p.length;if(k||n<4||n>8)return k;
+  const o=[p[0]];for(let i=1;i<n;i++){const a=p[Math.max(0,i-2)],b=p[i-1],c=p[i],e=p[Math.min(n-1,i+1)];
+    for(let j=1;j<=4;j++){const t=j/4,q=v=>b[v]+.5*t*(c[v]-a[v]+t*(2*a[v]-5*b[v]+4*c[v]-e[v]+t*(3*b[v]-a[v]-3*c[v]+e[v])));o.push([q(0),q(1)])}}
+  return readRite(o,d)==='circle'?'circle':null}
 function finishRite(g){
-  const d=g.rite,k=readRite(g.pts,d),own=sv.bound.includes(d.kind);let ok=false;
+  const d=g.rite,k=readShape(g.pts,d),own=sv.bound.includes(d.kind);let ok=false;
   if(d.stun&&!d.bye){
     if(k==='slash'){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
     else if(k==='circle'){if(own)say('That one is already in your grimoire. Slash it for wisps.');else{ok=true;choose(true,d)}}
@@ -3399,13 +3414,13 @@ const wheel=()=>{const s=getComputedStyle($('safe'));return[cw-(parseFloat(s.pad
 let wh=[0,0];const placeWheel=()=>{wh=wheel()};placeWheel();addEventListener('resize',placeWheel);
 const inWheel=(x,y)=>Math.hypot(x-wh[0],y-wh[1])<74;
 const gest=new Map();
-gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:performance.now(),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
+gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:when(e),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.rite){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);return}
   g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
 gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&Math.hypot(e.clientX-g.pts[g.pts.length-1][0],e.clientY-g.pts[g.pts.length-1][1])>=3)g.pts.push([e.clientX,e.clientY]);
   if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
-  if(!g||g.done||performance.now()-g.t>450||inWheel(g.x,g.y))return;
+  if(!g||g.done||when(e)-g.t>450||inWheel(g.x,g.y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun)continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.5,p.z),[,top]=onScreen(p.x,d.k.h,p.z);
     const q=Math.hypot(e.clientX-x,e.clientY-y);if(q<Math.max(44,(y-top)*1.5)&&q<bd){bd=q;b=d}}
   if(b){if(dist2(b.g.position,P.position)>LEASH)say('Too far away to lock on.');else{target=b===target?null:b;tipEl.classList.add('gone')}}});
@@ -3574,11 +3589,11 @@ function petStep(dt){
 /* things that last a few seconds: a devil on fire, and being tucked in */
 function tend(dt){
   for(const d of demons)if(d.burn>0){if(d.dead||d.stun||!d.mad){d.burn=0;continue}
-    const p=d.g.position;d.burn-=dt;d.burnT-=dt;if(Math.random()<.7)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.2+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xffd45a:0xff7a1c,1,1.3,.075);
-    if(d.burnT<=0){d.burnT=.8;harm(d,4)}}
-  for(const d of demons)if(d.venom>0){if(!d.mad){d.venom=0;continue}const p=d.g.position;d.venom-=dt;if(Math.random()<.35)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.3+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xf2ffb8:0x9be03a,1,.8,.065)}
-  for(const d of demons)if(d.zap>0){d.zap-=dt;if(!d.dead&&Math.random()<.5){const p=d.g.position;art.spark(p.x+(Math.random()-.5)*d.r*2,.3+Math.random()*d.k.h*.8,p.z+(Math.random()-.5)*d.r*2,0xffe25a,1,1.6,.055)}}
-  if(me.mend>0){me.mend=me.down?0:me.mend-dt;me.hp=Math.min(100,me.hp+3.75*dt);if(Math.random()<.5)art.spark(P.position.x+(Math.random()-.5)*.7,P.position.y+1.2+Math.random()*.6,P.position.z+(Math.random()-.5)*.7,Math.random()<.5?0xffeec2:0x8f89ff,1,.7,.05)}
+    const p=d.g.position;d.burn-=dt;d.burnT-=dt;if(Math.random()<42*dt)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.2+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xffd45a:0xff7a1c,1,1.3,.075);
+    if(d.burnT<=0){d.burnT+=.8;harm(d,4)}}
+  for(const d of demons)if(d.venom>0){if(!d.mad){d.venom=0;continue}const p=d.g.position;d.venom-=dt;if(Math.random()<21*dt)art.spark(p.x+(Math.random()-.5)*d.r*1.6,.3+Math.random()*d.k.h*.7,p.z+(Math.random()-.5)*d.r*1.6,Math.random()<.4?0xf2ffb8:0x9be03a,1,.8,.065)}
+  for(const d of demons)if(d.zap>0){d.zap-=dt;if(!d.dead&&Math.random()<30*dt){const p=d.g.position;art.spark(p.x+(Math.random()-.5)*d.r*2,.3+Math.random()*d.k.h*.8,p.z+(Math.random()-.5)*d.r*2,0xffe25a,1,1.6,.055)}}
+  if(me.mend>0){me.mend=me.down?0:me.mend-dt;me.hp=Math.min(100,me.hp+3.75*dt);if(Math.random()<30*dt)art.spark(P.position.x+(Math.random()-.5)*.7,P.position.y+1.2+Math.random()*.6,P.position.z+(Math.random()-.5)*.7,Math.random()<.5?0xffeec2:0x8f89ff,1,.7,.05)}
 }
 /* out goes the light while The Dark attacks: it rolls out from under its blanket, and seeps away after */
 function gloomStep(dt){const g=art.U.uGloom.value,d=demons.find(o=>o.kind==='dark'&&o.mad&&!o.dead&&!o.stun&&(o.wind||o.dash));
@@ -3587,14 +3602,14 @@ function wispStep(dt){
   for(let i=wisps.length;i--;){const w=wisps[i];w.t+=dt;if(w.t<0)continue;const p=w.o.position;
     /* they swirl up around the spot where the devil stood, wider and wider, then bend over and pour into her */
     if(w.t<.7){const u=w.t/.7,r=u*(2-u),dr=(2-2*u)/.7,a=w.a+w.t*5,S=Math.sin(a),C=Math.cos(a);p.x=w.x+S*r;p.z=w.z+C*r;w.vx=C*r*5+S*dr;w.vz=C*dr-S*r*5;w.vy=1.6*(1-u);p.y+=w.vy*dt}
-    else{const dx=P.position.x-p.x,dy=.9-p.y,dz=P.position.z-p.z,q=Math.hypot(dx,dy,dz),m=w.t-.7,v=3+m*16,f=Math.min(1,dt*(5+m*60));
+    else{const dx=P.position.x-p.x,dy=.9-p.y,dz=P.position.z-p.z,q=Math.hypot(dx,dy,dz),m=w.t-.7,v=3+m*16,f=share(Math.min(1,(5+m*60)/60),dt);
       if(q<v*dt+.2){art.wispIn(w.o);wisps.splice(i,1);sv.soot+=w.s;keep();paintBook();nudge('jar');continue}
       w.vx+=(dx/q*v-w.vx)*f;w.vy+=(dy/q*v-w.vy)*f;w.vz+=(dz/q*v-w.vz)*f;p.x+=w.vx*dt;p.y+=w.vy*dt;p.z+=w.vz*dt}}}
 /* a stunned devil slumps and waits for your choice; walk far away and it recovers */
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
-  if(d.bye>0){if(Math.random()<.5)art.spark(p.x,.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
+  if(d.bye>0){if(Math.random()<30*dt)art.spark(p.x,.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
     rune.visible=true;rune.position.x=p.x;rune.position.z=p.z;rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;
     if(d.bye<=0){rune.visible=false;const k=d.kind;gone(d);if(!sv.bound.includes(k)){sv.bound.push(k);fresh=k;nudge('bookb')}if(pet){keep();paintBook();say(d.k.n+' added to your grimoire.')}else{summon(k);say(d.k.n+' is bound! '+PERK[k].d+'.')}}}
   else if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is */d.home={x:p.x,z:p.z};const a=d.yaw;reset(d);d.yaw=a;WILD.calmed(d)}else reset(d)}}
@@ -3931,8 +3946,12 @@ function keepPace(ms){
   pace.was=avg;set(pace.step+1);pace.n=-15}
 /* another place can be heavier to draw, so it is measured again */
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
+const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
 let last=performance.now();
-function frame(now){keepPace(now-last);const dt=Math.min((now-last)/1000,.05);last=now;update(dt);drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
+function frame(now){keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
+  /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
+  for(let n=stepsIn(dt),i=1;i<=n;i++)update(dt/n,i===n?dt:null);
+  drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(sv.mark)TRAIL.set(...sv.mark);cross();goHome();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

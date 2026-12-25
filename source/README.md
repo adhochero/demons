@@ -23,7 +23,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, and at the end `page/steady.py`, which makes it play the same at any frame rate.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -42,6 +42,13 @@ Every group has a home, a piece of country it keeps to. They only exist while sh
 
 Out of places that are equally good they mostly take one she can see (`shown`), so there is something to watch on a small screen too. They have their own dice, so a fight never depends on what goes on around it.
 
+## The same at every frame rate
+
+- The game moves in steps of about 1/60 of a second. If a picture takes longer, `frame()` takes several steps for it (`stepsIn`), so a phone with 30 pictures a second plays like one with 60. Below 10 a second the game slows down instead of jumping.
+- Whatever moves uses `dt`. Whatever closes a share of a gap uses `share(k,dt)`, where `k` is the share in 1/60 of a second. Whatever happens by chance happens so many times a second: `Math.random()<30*dt`, never `Math.random()<.5`.
+- A timer that repeats adds its time (`t+=.5`) instead of starting over (`t=.5`), so nothing gets lost in between.
+- Taps and flicks go by the time the finger did it (`when`), not by when the game got round to it.
+
 ## Checks
 
 Run these from `tests/`, with the page as the first argument, for example `python3 fight.py ../../index.html`.
@@ -50,6 +57,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
+- `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `perf.py` start-up time and how much is drawn

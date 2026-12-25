@@ -116,14 +116,14 @@ const WILD=(()=>{
     if(m.leap){const l=m.leap,h=Math.min(dt,l.T-l.t);p.x+=l.vx*h;p.z+=l.vz*h;l.t+=dt;const u=Math.min(1,l.t/l.T);m.air=l.h*4*u*(1-u);if(u>=1){m.leap=null;m.air=0;if(l.dust)for(let i=0;i<3;i++)puff(p.x,p.z,rnd(-1,1),rnd(-1,1))}if(l.face!==undefined)d.yaw+=wrap(l.face-d.yaw)*(1-Math.exp(-12*dt));return}
     if(m.go){const g=m.go,dx=g.x-p.x,dz=g.z-p.z,q=Math.hypot(dx,dz);if(q<g.near)m.go=null;
       else{let ux=dx/q,uz=dz/q;const l=Math.min(q,.75+m.v*.3);T2.x=p.x+SN(d.yaw)*l;T2.z=p.z+CS(d.yaw)*l;const x0=T2.x,z0=T2.z;solid(T2,d.r+.06);const ox=T2.x-x0,oz=T2.z-z0;
-        if(AB(ox)+AB(oz)>.01){const k=2.2/Math.max(.4,l);ux+=ox*k;uz+=oz*k;/* straight at it: pick a side */const s=ox*SN(d.yaw)+oz*CS(d.yaw),t=ox*CS(d.yaw)-oz*SN(d.yaw);if(AB(t)<.1&&s<0){ux+=CS(d.yaw)*.7*m.side;uz-=SN(d.yaw)*.7*m.side}}else if(dice()<.02)m.side=dice()<.5?1:-1;
+        if(AB(ox)+AB(oz)>.01){const k=2.2/Math.max(.4,l);ux+=ox*k;uz+=oz*k;/* straight at it: pick a side */const s=ox*SN(d.yaw)+oz*CS(d.yaw),t=ox*CS(d.yaw)-oz*SN(d.yaw);if(AB(t)<.1&&s<0){ux+=CS(d.yaw)*.7*m.side;uz-=SN(d.yaw)*.7*m.side}}else if(dice()<1.2*dt)m.side=dice()<.5?1:-1;
         a=Math.atan2(ux,uz);if(m.weave)a+=SN(now2*3+m.id)*m.weave;const off=AB(wrap(a-d.yaw));want=g.v*(q<.8&&!g.run?.4+.6*q/.8:1)*(off>1.9?.10:off>1?.45:1)}}
     else if(m.aim!==null)a=m.aim;
     if(m.spin)d.yaw+=m.spin*dt;else if(a!==null){const off=wrap(a-d.yaw);d.yaw+=lim(off*(1-Math.exp(-8*dt)),-N.turn*dt,N.turn*dt)}
     m.v+=(want-m.v)*(1-Math.exp(-(want>m.v?5:9)*dt));if(m.v<.01&&!want)m.v=0;
     p.x+=SN(d.yaw)*m.v*dt;p.z+=CS(d.yaw)*m.v*dt;if(m.slip){p.x+=m.slip[0]*dt;p.z+=m.slip[1]*dt}
     /* running kicks up a little dust */
-    if(m.v>2.4&&(m.feet-=dt)<0){m.feet=.16;puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
+    if(m.v>2.4&&(m.feet-=dt)<0){m.feet=Math.max(0,m.feet+.166);puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
 
   /* ---- the words habits are written in ---- */
   /* walks there. Gives up when it gets no closer */
