@@ -12,7 +12,7 @@ JS=r"""()=>{const P=G.P.position;for(const k in G.KINDS){if(G.berserk[k]){G.bers
  by(k,r=3){const p=Q.who(k);for(let i=0;i<40;i++){const a=.8+i*.4,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r,c={x,z};G.art.bump(c,.35);if(Math.hypot(c.x-x,c.z-z)<.02){G.goOut(x,z,.8);break}}G.vel.set(0,0,0);G.run(20);return[+Math.hypot(P.x-p.x,P.z-p.z).toFixed(1),!!p.path]},
  at(k){G.draw();const p=Q.who(k);return G.onScreen(p.x,p.o.tall*.5,p.z)}}}"""
 async def main(pg):
-    e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS);m=pg.mouse
+    e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS);m=pg.mouse
     async def tap(k):
         x,y=await e("k=>Q.at(k)",k);await m.move(x,y);await m.down();await m.up();return[round(x),round(y)]
     async def through(k,n=9):

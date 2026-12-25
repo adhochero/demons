@@ -21,7 +21,7 @@ JS=r"""()=>{const P=G.P.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),R=n=>{for(
  watch(max=14,each){const r={},d=O,k=d.kind,was=!!G.pet,at=d.g.position;const n0=V.n0;let t=0,gap=0,hug=0,far=0;while(t<max){R(1);t+=1/60;each&&each(t);if(!r.wisps&&G.sv.soot-n0>=G.PERK[k].soot)r.wisps='all '+(G.sv.soot-n0)+' after '+t.toFixed(1)+' s';if(G.emb&&G.emb.ph==='hug'){if(!r.hug)r.hug=+t.toFixed(2);hug+=1/60;gap=D(at,P)}else if(r.hug&&!d.bye&&!r.ring)far=Math.max(far,D(at,P)-gap);if(d.bye>0&&!r.ring){r.ring=+t.toFixed(2);r.clean=!d.fog&&d.dark.value<.06;r.size=+d.g.scale.x.toFixed(2)}if(G.sv.bound.includes(k)){r.done=+t.toFixed(2);break}}
    r.hugs=+hug.toFixed(1);r.stepBack=+far.toFixed(2);R(30);r.with=G.pet&&G.pet.kind;r.ring_off=!G.rune.visible;r.eased=!G.berserk[k];r.gone=!d.g.visible||!d.mind;return r}}}"""
 async def main(pg):
-    e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS);m=pg.mouse
+    e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS);m=pg.mouse
     async def draw(pts):
         await m.move(*pts[0]);await m.down()
         for q in pts[1:]:await m.move(*q)

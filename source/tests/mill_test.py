@@ -11,7 +11,7 @@ JS=r"""()=>{const P=G.P.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);window.Q={
  /* walks along the lights to wherever they lead, up to s seconds */
  trail(s,stop,fast=true){const g=G.TRAIL.goal;if(!g)return'no mark';const d=G.TRAIL.dbg();let t=0;while(t<s){const g=G.TRAIL.goal;if(!g)return'there after '+t.toFixed(0)+' s';if(stop&&stop())return'stopped after '+t.toFixed(0)+' s';const b=G.TRAIL.dbg(),q=b.pieces(b.land,b.steps,b.NR,b.NF,b.cellOf,b.spot,P.x,P.z,12,g),e=q&&q.length>1?q[1]:g;PLAY.steer(e[0],e[1],fast);G.run(1);G.st.v=100;t+=1/60}PLAY.stop();return'not there, '+D(P,{x:g[0],z:g[1]}).toFixed(0)+' m left'}}}"""
 async def main(pg):
-    e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS);m=pg.mouse
+    e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS);m=pg.mouse
     async def draw(pts):
         pts=[(min(385,max(5,x)),y) for x,y in pts]  # a finger can't start next to the screen
         await m.move(*pts[0]);await m.down()
@@ -55,7 +55,7 @@ async def main(pg):
         print('later:',json.dumps(await talk([]),ensure_ascii=False))
 # everything that can get in the way while the Spider cleans up, loading a saved game at every stage, and the same scene at different frame rates
 async def edge(pg):
-    e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS)
+    e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS)
     await e("""()=>{window.begin=(own,at=[-43,79])=>{G.goHome();G.MILL.again();G.sv.bound=own?['spider']:[];G.summon(null);G.me.hp=100;G.goOut(...G.at(...at),.8);G.run(30);const d=window.O=G.demons.find(d=>d.kind==='spider'&&d.fear);G.harm(d,9999);G.run(40);const p=d.g.position;Q.P.x=p.x+1.9;Q.P.z=p.z+.6;G.run(3);G.choose(!own,d);return d};
       window.until=(f,s=30)=>{let t=0;while(!f()&&t<s){G.run(1);t+=1/60}return+t.toFixed(1)};
       window.after=()=>{G.run(420);return JSON.stringify({state:G.sv.mill,webs:G.MILL.wheel.parent.children.filter(o=>o.userData.at&&o.visible).length,wheel:G.MILL.wheel.parent.visible,bound:G.sv.bound,mark:G.TRAIL.mark&&G.TRAIL.mark.n,said:Q.say(),spiders:G.demons.filter(d=>d.kind==='spider').length,berserk:!!G.berserk.spider,camera:+G.MILL.s.k.toFixed(2)})}}""")
