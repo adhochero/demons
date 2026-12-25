@@ -3793,7 +3793,7 @@ const BESIDE=(()=>{
   /* x, z: how fast it goes. hx to vz: where she was and how fast she really goes. The rest: where it wants to be, and how it gets there */
   const fresh=()=>({x:0,z:0,hx:P.position.x,hz:P.position.z,vx:0,vz:0,dir:yaw,rest:false,last:now2,t:0,a:0,l:0,A:0,L:0,slim:false,way:[],via:null,see:0,side:null,path:null,hid:0});
   /* how much of her it hides from the camera if it stands there, 0 to 1. Below 0: how much of it she hides */
-  function hides(o,x,z){const r=A(x*RT.x+z*RT.z),u=x*F.x+z*F.z,lap=lim((WIDE[o.kind]+.46-r)/.4,0,1);return u<0?lap*lim(o.k.h+u*.745-.3,0,1):-lap}
+  function hides(o,x,z){const r=A(x*RT.x+z*RT.z),u=x*F.x+z*F.z,lap=lim((WIDE[o.kind]+.46-r)/.4,0,1);return u<0?lap*lim(o.k.h+u*.745-.3,0,1):-lap*lim((1.9-u*.745)/o.k.h,0,1)}
   /* the others on the same floor, and how much room they take up */
   const mates=(o,f)=>{for(const d of room?guests:demons)if(d!==o&&!d.dead&&A(d.g.position.y-o.g.position.y)<1.6)f(d.g.position,d.k.r*d.g.scale.x)};
 
@@ -3801,7 +3801,7 @@ const BESIDE=(()=>{
   /* how well a spot suits it. a: which way from her, l: how far, back: the way behind her. Less is better */
   function rate(o,h,a,l,back){const p=o.g.position,f=A(wrap(a-back)),v=hides(o,S(a)*l,C(a)*l);
     /* beside her and a little behind is best. Ahead of her it would be in the way */
-    return(f>1.7?.55+(f-1.7)*1.6:A(f-1.05)*.8)+(v>0?2.6*v:-.35*v)+.22*Math.hypot(h.x+S(a)*l-p.x,h.z+C(a)*l-p.z)}
+    return(f>1.7?.55+(f-1.7)*1.6:A(f-1.05)*.8)+(v>0?2.6*v:-1.1*v)+.22*Math.hypot(h.x+S(a)*l-p.x,h.z+C(a)*l-p.z)}
   /* is she standing in the way, it walks around her: a point beside her, seen from her. false: there is no way past her, it's too narrow */
   function round(o,h,x,z){const p=o.g.position,X=x-p.x,Z=z-p.z,l=X*X+Z*Z,t=((h.x-p.x)*X+(h.z-p.z)*Z)/(l||1),nx=p.x+X*t-h.x,nz=p.z+Z*t-h.z;if(t<=0||t>=1||Math.hypot(nx,nz)>.55)return null;
     const k=(o.k.r*.8+.44)/Math.sqrt(l)*(nx*Z-nz*X<0?-1:1);for(const q of[k,-k])if(sight(h,h.x+Z*q,h.z-X*q))return{x:Z*q,z:-X*q};return false}
@@ -3846,7 +3846,7 @@ const BESIDE=(()=>{
   /* the best of them, and the way there */
   function choose(o,h,back,on,was){const W=WIDE[o.kind],near=W+.6;let best=-1,low=1e9;
     for(let i=0;i<count;i++){const c=line[i],x=cx(c)-h.x,z=cz(c)-h.z,d=Math.hypot(x,z);if(d<o.k.r*.8+.3||d>3.2||A(high[c]-h.y)>1.1)continue;const v=hides(o,x,z),f=A(wrap(Math.atan2(x,z)-back));
-      let m=(d<near?(near-d)*2.4:d>near+.7?(d-near-.7)*.9:0)+(f>1.9?(f-1.9)*(on?.9:.3):0)+(v>0?2.6*v:-.3*v)+lim((Math.min(W,.8)-wide[c])*2.2,0,1.5)+steps[c]*G*.14;if(m>=low)continue;
+      let m=(d<near?(near-d)*2.4:d>near+.7?(d-near-.7)*.9:0)+(f>1.9?(f-1.9)*(on?.9:.3):0)+(v>0?2.6*v:-.9*v)+lim((Math.min(W,.8)-wide[c])*2.2,0,1.5)+steps[c]*G*.14;if(m>=low)continue;
       for(let j=1;j<rings.length;j++)if(Math.hypot(cx(c)-rings[j][0],cz(c)-rings[j][1])<rings[j][2]+W*.5)m+=1.5;if(was&&Math.hypot(cx(c)-was[0],cz(c)-was[1])<.45)m-=.35;if(m<low){low=m;best=c}}
     if(best<0)return null;const way=[];for(let c=best;c>=0;c=from[c])way.push([cx(c),cz(c)]);return way.reverse()}
   function inside(o,dt,gap,go,walks){const p=o.g.position,h=P.position,b=o.by;b.hid=hides(o,p.x-h.x,p.z-h.z)>.3?b.hid+dt:0;
