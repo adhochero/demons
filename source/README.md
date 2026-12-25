@@ -56,9 +56,10 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 ## The one that goes along with her
 
 - It is as big as it is in the wild (`WIDE` is half as wide as it looks), so it must never be in the way. Outside it picks the best place around her a few times a second (`pick`): beside her and a little behind, not between her and the camera (`hides`), with room for it (`crowd`), and without walking through her (`round`). Where it's narrow it goes behind her in single file.
+- How far off it stays: `APART` out in the country, `TIGHT` where there is no room for that, `HOME` in the coven, all measured from its side to the middle of her. Up and down the screen it's a bit more (`off`), because the camera looks down at a slant and makes that look shorter.
 - When something is in between, it goes the way she walked (`way`).
-- At home there is a small map of where it can walk (`explore`). It takes a free place near her (`choose`) and stays there until she is a few steps away or it's in the way. Up a ladder she goes alone.
-- The Bear's shield only shows while there is somebody to guard her from.
+- At home there is a small map of where it can walk (`explore`). It takes a free place near her (`choose`) and stays there until she is a few steps away, comes close or goes down the stairs. Then it walks after her, and it's only set down next to her if it can't keep up. Up a ladder she goes alone.
+- None of them shows that its move is ready. When a hit is about to land, the Bear jumps round her and in between (`leap`). The hit is blocked at once, not when it lands.
 
 ## The same at every frame rate
 

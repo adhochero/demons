@@ -3,13 +3,17 @@
    and makes way when she walks into it. At home it looks for a free place near her and stays there until she is a few steps away. Up a ladder she goes alone */
 const BESIDE=(()=>{
   const S=Math.sin,C=Math.cos,A=Math.abs,wrap=a=>Math.atan2(S(a),C(a)),lim=(v,a,b)=>v<a?a:v>b?b:v,SLIM=.2;
+  /* how far from its side to the middle of her: out in the country, where it's narrow, and at home */
+  const APART=1.16,TIGHT=.66,HOME=.92;
+  /* the camera looks down at a slant, so up and down the screen it takes more ground to look as far apart. a: which way from her */
+  const off=(o,a,m)=>WIDE[o.kind]+m*(1+.35*(S(a)*F.x+C(a)*F.z)**2);
   /* half as wide as it looks, arms and all */
   const WIDE={imp:.55,fire:.52,hexer:.70,brute:1.05,snake:.55,spider:.66,knife:.45,dark:.64,storm:.66,boss:.72};
   const push=(p,r)=>{if(room)coven.bump(p,r,0);else solid(p,r)},floor=(x,z)=>room?coven.floor(x,z,0):art.lift(x,z);
   const T={x:0,z:0},free=(x,z,r)=>{T.x=x;T.z=z;push(T,r);return Math.hypot(T.x-x,T.z-z)<.02};
   const sight=(p,x,z)=>{const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.3);for(let i=1;i<=n;i++)if(!free(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n,SLIM-.03))return false;return true};
   /* x, z: how fast it goes. hx to vz: where she was and how fast she really goes. The rest: where it wants to be, and how it gets there */
-  const fresh=()=>({x:0,z:0,hx:P.position.x,hz:P.position.z,vx:0,vz:0,dir:yaw,rest:false,last:now2,t:0,a:0,l:0,A:0,L:0,slim:false,way:[],via:null,see:0,side:null,path:null,hid:0});
+  const fresh=()=>({x:0,z:0,hx:P.position.x,hz:P.position.z,vx:0,vz:0,dir:yaw,rest:false,last:now2,t:0,a:0,l:0,A:0,L:0,slim:false,way:[],via:null,see:0,side:null,path:null,hid:0,lost:0,nag:0});
   /* how much of her it hides from the camera if it stands there, 0 to 1. Below 0: how much of it she hides */
   function hides(o,x,z){const r=A(x*RT.x+z*RT.z),u=x*F.x+z*F.z,lap=lim((WIDE[o.kind]+.46-r)/.4,0,1);return u<0?lap*lim(o.k.h+u*.745-.3,0,1):-lap*lim((1.9-u*.745)/o.k.h,0,1)}
   /* the others on the same floor, and how much room they take up */
@@ -26,8 +30,10 @@ const BESIDE=(()=>{
   /* is there room for it, can it walk there from her, and is somebody standing there already */
   function crowd(o,h,a,l){const W=WIDE[o.kind],x=h.x+S(a)*l,z=h.z+C(a)*l;if(!sight(h,x,z))return 9;let c=free(x,z,Math.min(W,.75))?0:.9;
     mates(o,(q,r)=>{if(Math.hypot(q.x-x,q.z-z)<r+W*.8)c+=2});return round(o,h,x,z)===false?c+3:c}
-  function pick(o,h,back){const b=o.by,near=WIDE[o.kind]+.66,far=Math.max(near,(o.k.h-.3)/.745),l=[];
-    for(let i=0;i<16;i++){const a=back+i*.3927;l.push([rate(o,h,a,near,back)-(b.L&&A(wrap(a-b.A))<.3?.45:0),a,near]);
+  function pick(o,h,back){const b=o.by,tight=WIDE[o.kind]+TIGHT,far=(o.k.h-.3)/.745,l=[];
+    for(let i=0;i<16;i++){const a=back+i*.3927,near=off(o,a,APART),mine=b.L&&A(wrap(a-b.A))<.3?.45:0;l.push([rate(o,h,a,near,back)-mine,a,near]);
+      /* no room for that, then closer */
+      l.push([rate(o,h,a,tight,back)+.6-mine,a,tight]);
       /* walking up the screen in single file, it stays far enough behind that you still see her */
       if(far>near+.1&&S(a)*F.x+C(a)*F.z<-.6)l.push([rate(o,h,a,far,back)+.3,a,far])}
     l.sort((p,q)=>p[0]-q[0]);let best=l[0],low=1e9;for(const q of l){if(q[0]>=low)break;const c=q[0]+crowd(o,h,q[1],q[2]);if(c<low){low=c;best=q}}b.A=best[1];b.L=best[2]}
@@ -62,13 +68,13 @@ const BESIDE=(()=>{
       /* not across a corner */
       if(s&&k-c!==s&&!(open(c+s)&&open(k-s)))continue;steps[k]=steps[c]+1;from[k]=c;line[count++]=k}}}
   /* the best of them, and the way there */
-  function choose(o,h,back,on,was){const W=WIDE[o.kind],near=W+.6;let best=-1,low=1e9;
-    for(let i=0;i<count;i++){const c=line[i],x=cx(c)-h.x,z=cz(c)-h.z,d=Math.hypot(x,z);if(d<o.k.r*.8+.3||d>3.2||A(high[c]-h.y)>1.1)continue;const v=hides(o,x,z),f=A(wrap(Math.atan2(x,z)-back));
+  function choose(o,h,back,on,was){const W=WIDE[o.kind];let best=-1,low=1e9;
+    for(let i=0;i<count;i++){const c=line[i],x=cx(c)-h.x,z=cz(c)-h.z,d=Math.hypot(x,z);if(d<o.k.r*.8+.3||d>3.5||A(high[c]-h.y)>1.1)continue;const a=Math.atan2(x,z),near=off(o,a,HOME),v=hides(o,x,z),f=A(wrap(a-back));
       let m=(d<near?(near-d)*2.4:d>near+.7?(d-near-.7)*.9:0)+(f>1.9?(f-1.9)*(on?.9:.3):0)+(v>0?2.6*v:-.9*v)+lim((Math.min(W,.8)-wide[c])*2.2,0,1.5)+steps[c]*G*.14;if(m>=low)continue;
       for(let j=1;j<rings.length;j++)if(Math.hypot(cx(c)-rings[j][0],cz(c)-rings[j][1])<rings[j][2]+W*.5)m+=1.5;if(was&&Math.hypot(cx(c)-was[0],cz(c)-was[1])<.45)m-=.35;if(m<low){low=m;best=c}}
     if(best<0)return null;const way=[];for(let c=best;c>=0;c=from[c])way.push([cx(c),cz(c)]);return way.reverse()}
   function inside(o,dt,gap,go,walks){const p=o.g.position,h=P.position,b=o.by;b.hid=hides(o,p.x-h.x,p.z-h.z)>.3?b.hid+dt:0;
-    if(walks)b.dir=Math.atan2(b.vx,b.vz);if(gap<o.k.r*.8+.24||b.hid>.3||gap>2.8)b.rest=false;to.x=to.z=0;to.top=Math.max(2.8,go*1.35+1.4);if(b.rest)return SLIM;
+    if(walks)b.dir=Math.atan2(b.vx,b.vz);b.nag-=dt;/* she came close: it looks for a better place, but not over and over */if(gap<WIDE[o.kind]+.6&&b.nag<=0){b.nag=.9;b.rest=false}if(gap<o.k.r*.8+.24||b.hid>.3||gap>WIDE[o.kind]+HOME+(go>4?.7:1.33)||A(h.y-p.y)>1.15)b.rest=false;to.x=to.z=0;to.top=Math.max(2.8,go*1.35+1.4);if(b.rest)return SLIM;
     if((b.t-=dt)<=0||!b.path){b.t=.25;explore(o,h,p.x,p.z);b.path=choose(o,h,b.dir+Math.PI,walks,b.path&&b.path[b.path.length-1])}
     const w=b.path;if(!w)return SLIM;while(w.length>1&&Math.hypot(w[1][0]-p.x,w[1][1]-p.z)<=Math.hypot(w[0][0]-p.x,w[0][1]-p.z)+.08)w.shift();
     let i=Math.min(4,w.length-1);while(i>0&&!sight(p,w[i][0],w[i][1]))i--;const x=w[i][0]-p.x,z=w[i][1]-p.z,q=Math.hypot(x,z),left=q+(w.length-1-i)*G;
@@ -87,11 +93,20 @@ const BESIDE=(()=>{
     /* how she really moves, whatever the thumb says */
     const k=1-Math.exp(-12*dt);b.vx+=((h.x-b.hx)/dt-b.vx)*k;b.vz+=((h.z-b.hz)/dt-b.vz)*k;b.hx=h.x;b.hz=h.z;
     if(room&&up){b.x=b.z=0;b.rest=true;return 0}
-    const gap=Math.hypot(p.x-h.x,p.z-h.z);if(gap>(room?5:14)||room&&!climb&&gap>1.2&&A(p.y-h.y)>2.1){put(o);puff(p.x,p.z,0,0);return 0}
+    const gap=Math.hypot(p.x-h.x,p.z-h.z);b.lost=room&&!climb&&A(p.y-h.y)>2.1?b.lost+dt:0;
+    /* only when it can't keep up at all */
+    if(gap>(room?7:14)||b.lost>1.6){put(o);puff(p.x,p.z,0,0);return 0}
     const go=Math.hypot(b.vx,b.vz),r=(room?inside:outside)(o,dt,gap,go,go>.45&&!climb),v=Math.hypot(to.x,to.z);if(v>to.top){to.x*=to.top/v;to.z*=to.top/v}if(b.rest)to.x=to.z=0;
     const e=1-Math.exp(-10*dt);b.x+=(to.x-b.x)*e;b.z+=(to.z-b.z)*e;p.x+=b.x*dt;p.z+=b.z*dt;
     /* never inside her, or inside anybody else */
     const apart=(q,R,s)=>{const x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d<R&&d>1e-4){const k=(R-d)*share(s,dt)/d;p.x+=x*k;p.z+=z*k}};
     if(!climb)apart(h,o.k.r*.85+.30,.35);mates(o,(q,r)=>apart(q,room?r*.8+o.k.r*.5:r*.9+WIDE[o.kind]*.7,.2));
     push(p,r);p.y=floor(p.x,p.z);return Math.hypot(b.x,b.z)}
-  return{put,step,floor,WIDE}})();
+  /* one quick jump to that side of her, r metres off. It goes round her, and behind her rather than in front of the camera */
+  function leap(o,a,r){const p=o.g.position,h=P.position,x=p.x-h.x,z=p.z-h.z,b=Math.atan2(x,z);let d=wrap(a-b);const m=b+d/2;if(A(d)>2.2&&S(m)*F.x+C(m)*F.z<0)d-=Math.sign(d)*6.2832;
+    o.leap={at:now2,T:.08+.02*A(d),a:b,d,l:Math.max(.9,Math.hypot(x,z)),r,x:h.x,z:h.z,y:p.y}}
+  function leaping(o){const l=o.leap;if(!l)return false;const u=(now2-l.at)/l.T,k=u<1?1-(1-u)*(1-u):1,a=l.a+l.d*k,q=l.l+(l.r-l.l)*k,p=o.g.position;if(u>4){o.leap=null;return false}
+    p.x=l.x+S(a)*q;p.z=l.z+C(a)*q;const y=floor(p.x,p.z);p.y=u<1?l.y+(y-l.y)*k+S(u*Math.PI)*.22:y;if(u<1)return true;
+    /* and down it comes */
+    o.leap=null;o.sq=1;for(let i=0;i<6;i++)puff(p.x,p.z,S(i)*2,C(i)*2);return false}
+  return{put,step,floor,leap,leaping,WIDE}})();
