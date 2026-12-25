@@ -50,7 +50,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - All her colors are in `WITCH` at the top, so another scarf, hair or eye color is one line.
 - She has five faces on one sheet: calm, blink, set on something (locked on or casting), hurt (hit, knocked down or out of breath) and happy (hugging). They are drawn with the devils' brushes. `eyeW` is her eye: wider than tall, with a lid that cuts straight across the top like theirs, about .26 of the head wide and .22 high.
-- The front of her head goes straight down (`HR`), so her eyes and mouth sit on the front of it and not on the underside. It leans back a little and the brim lifts in front, so you see her face from the game's camera.
+- The front of her head goes straight down (`HR`), so her eyes and mouth sit on the front of it and not on the underside. It leans back a little and the brim lifts in front, so you see her face from the game's camera. When she's turned away from it she holds her head straight (`lean`), so from behind the hat still stands up.
 - Keep the scarf a different color from her skin. In cream it runs into her face on a phone.
 - Her joints are where they always were, so everything in `pose()` still fits.
 

@@ -17,6 +17,8 @@ const eyeW=(p,l,x,y,a,b,s,C,{inn=.24,out=.29,arch=.13,rx=.62,ry=.90,pup=[.40,.44
   /* the lid: one clean line that starts where it meets the eye, gets heavier toward the outside and ends in a short flick */
   const on=[];for(let i=0;i<=40;i++){const t=i/40,u=1-t,X=u*u*xi+2*u*t*x+t*t*xo,Y=u*u*yi+2*u*t*cy+t*t*yo;if(((X-x)/a)**2+((Y-y)/b)**2<=1.03)on.push([X,Y])}
   const n=on.length-1,e=on[n],q=[0,.2,.42,.64,.86,1].map(k=>on[Math.round(k*n)]);swash(p,[...q,[e[0]+s*a*wing*.42,e[1]+b*.02],[e[0]+s*a*wing*.86,e[1]-b*wing*.16]],t=>b*line*(t<.70?lerp(.42,1.12,smooth(0,.55,t)):lerp(1.12,.08,smooth(.72,1,t))),css(C.lash))};
+/* how far her head leans back, so her face and not her hat looks into the camera. Turned away from it she holds her head straight, so her hat stands up (pose) */
+const LEAN=.17;
 function witch(){
   const C=WITCH,w={tris:0},K=300,FACES=5,W=.64,TOP=.470,LOW=-.055;
   /* the sheet: five faces, the front of the coat, and a strip of gold edge */
@@ -76,7 +78,9 @@ function witch(){
   w.tip=group(.02,.445,-.04,M(top));w.hat=group(0,.345,-.02,M(join(BR,crown,band)),w.tip);w.hat.rotation.set(-.20,0,.09);
   const neck=blank(clay().loft(6,[{y:-.075,r:.084,z:.010,c:0xe3a27c},{y:.030,r:.094,z:.020,c:0xe3a27c}]));
   /* her head sits a little back, the way theirs do, so you see her face from above */
-  const nod=group(0,0,0,...w.faces,M(join(blank(hair),neck)),w.hat);nod.rotation.x=-.17;w.head=group(0,.98,0,nod);
+  const nod=group(0,0,0,...w.faces,M(join(blank(hair),neck)),w.hat);nod.rotation.x=-LEAN;w.head=group(0,.98,0,nod);
+  /* see: 1 when she looks at the camera, -1 when she looks away from it. keep: 1 holds the lean, for a hug */
+  w.lean=(see,keep)=>{nod.rotation.x=-LEAN*Math.max(keep,smooth(-.25,.5,see))};
   /* ---- body ---- */
   const hem=(a,i)=>i%2?[1.05,-.040]:[.97,.030];
   const coat=uv(clay().loft(10,[{y:.212,r:.392,rz:.340,k:hem,v:1,c:C.coatD},{y:.370,r:.332,rz:.284,v:.72,c:C.coat},{y:.800,r:.190,rz:.170,v:0,c:C.coatL}],{wrap:true,turn:Math.PI}),(a,b)=>[(130+a*380)/512,(103.5+b*97)/512]);
