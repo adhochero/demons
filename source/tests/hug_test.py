@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
 sys.path.insert(0,ROOT+'/tests')
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={berserk,HUG,get emb(){return emb},PERK,onScreen,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={berserk,quiet,HUG,get emb(){return emb},PERK,onScreen,",1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 AT="""o=>{G.run(1);G.draw();const p=o.g.position,[x,y]=G.onScreen(p.x,p.y+o.k.h*o.g.scale.x*.5,p.z);return[x,y]}"""
 async def f(pg):
@@ -16,7 +16,7 @@ async def f(pg):
     ph="()=>G.emb?G.emb.who+' '+G.emb.ph+' '+G.emb.o.kind:'-'"
     # outside: a calm one six metres off
     for k in('imp','fire','storm','hexer','snake','knife','dark','spider','brute','boss'):
-        r=await e("""k=>{G.goHome();if(k==='boss'&&G.berserk.boss){G.berserk.boss.g.fear=null;G.berserk.boss=null}const g=G.packs.filter(g=>g.kinds[0]===k&&!(G.berserk[k]&&G.berserk[k].g===g&&k!=='boss')).sort((a,b)=>G.haunts.filter(h=>h.g===a).length-G.haunts.filter(h=>h.g===b).length)[0];G.goOut(g.x+1,g.z+1,0);G.run(120);const p=G.P.position,d=G.demons.filter(d=>d.kind===k&&!d.fear).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0];p.x=d.g.position.x+2.2;p.z=d.g.position.z+3.4;G.run(4);window.O=d;return+Math.hypot(d.g.position.x-p.x,d.g.position.z-p.z).toFixed(1)}""",k)
+        r=await e("""k=>{G.goHome();if(k==='boss'&&G.berserk.boss){G.berserk.boss.g.fear=null;G.berserk.boss=null;G.quiet.boss=1e9}const g=G.packs.filter(g=>g.kinds[0]===k&&!(G.berserk[k]&&G.berserk[k].g===g&&k!=='boss')).sort((a,b)=>G.haunts.filter(h=>h.g===a).length-G.haunts.filter(h=>h.g===b).length)[0];G.goOut(g.x+1,g.z+1,0);G.run(120);const p=G.P.position,d=G.demons.filter(d=>d.kind===k&&!d.fear).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0];p.x=d.g.position.x+2.2;p.z=d.g.position.z+3.4;G.run(4);window.O=d;return+Math.hypot(d.g.position.x-p.x,d.g.position.z-p.z).toFixed(1)}""",k)
         t=await tap('O');a=await e(ph);q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up';let j=0;while(G.emb&&j++<400)G.run(1);G.run(200);return[a,'lasts '+(j/60).toFixed(1)+' s','she is free again: '+(G.HUG.s.k===0),isFinite(O.yaw+O.g.position.x+O.g.position.y)]}")
         print('outside %-6s %s m, tap at %s -> %s | %s'%(k,r,t,a,q))
     # walking when she taps it: a quick one, then she walks on
