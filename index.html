@@ -2289,7 +2289,7 @@ const spr=()=>({p:0,v:0});
 const kX=spr(),kY=spr(),rimS=spr(),sqS=spr();sqS.p=1;
 function layout(){
   const s=getComputedStyle($('safe'));const sl=parseFloat(s.paddingLeft)||0,sb=parseFloat(s.paddingBottom)||0;
-  cx=sl+30+T.R*1.35;cy=innerHeight-sb-30-T.R*1.35;
+  cx=Math.max(sl+30+T.R*1.35,Math.min(sl+T.R+T.pop+14,innerWidth-(parseFloat(s.paddingRight)||0)-158-T.R));cy=innerHeight-sb-30-T.R*1.35;
 }
 function resize(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h);const th=Math.max(.8,Math.min(1.6,h/896));art.EDGE.uRes.value.set(w*2/th,h*2/th);cam.aspect=w/h;
@@ -2359,9 +2359,7 @@ function travel(f){if(trip)return;trip={t:0,f}}
 function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=null;f();rearm()}const o=trip.t<.26?trip.t/.26:trip.t<.36?1:1-(trip.t-.36)/.32;veil.style.opacity=Math.max(0,o).toFixed(3);if(o<=0)trip=null}
 /* everything that belongs to a fight stops */
 function calm(){HUG.stop();target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o),sv.soot+=w.s;wisps.length=0}
-function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;besideHer(pet)}}
-/* the companion comes along: through doors, up ladders */
-function besideHer(o){const p=o.g.position,s=Math.sin(yaw),c=Math.cos(yaw);p.set(P.position.x-s*.6+c*.6,0,P.position.z-c*.6-s*.6);block(p,.2);p.y=ground(p.x,p.z);if(Math.abs(p.y-P.position.y)>.5)p.copy(P.position)}
+function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
 function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
 function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);
   if(!(told&1)){told|=1;say('The calm devils like a hug. Just tap one.',5)}}
@@ -2378,9 +2376,9 @@ function wayOn(wx,wz){const p=P.position,push=(x,z)=>wx*x+wz*z;
 function climbStep(dt){const{L,on}=climb,A=[L.foot[0],coven.MID,L.foot[1]],B=[L.top[0]-L.dir[0]*.12,L.y-.05,L.top[1]-L.dir[1]*.12],C=[L.land[0],L.y,L.land[1]],D=[L.foot[0]-L.dir[0]*.34,coven.MID,L.foot[1]-L.dir[1]*.34],way=on?[[climb.x,climb.y,climb.z],A,B,C]:[[climb.x,climb.y,climb.z],B,A,D],T3=[.16,1.15,.26];
   climb.t+=dt;let t=climb.t,k=0;while(k<2&&t>T3[k])t-=T3[k++];const u=Math.min(1,t/T3[k]),a=way[k],b=way[k+1],e=k===2?1-(1-u)*(1-u):u;P.position.set(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e+(k===2&&on?Math.sin(u*Math.PI)*.06:0),a[2]+(b[2]-a[2])*e);
   let f=Math.atan2(L.dir[0],L.dir[1])-yaw;f=Math.atan2(Math.sin(f),Math.cos(f));yaw+=f*(1-Math.exp(-16*dt));
-  if(climb.t>=T3[0]+T3[1]+T3[2]){up=on?1:0;climb=null;if(pet){besideHer(pet);puff(pet.g.position.x,pet.g.position.z,0,0)}}}
+  if(climb.t>=T3[0]+T3[1]+T3[2]){up=on?1:0;climb=null}}
 /* devils you have bound live here. Each has a favorite spot: place, height, which way it looks, size */
-const NOOK={imp:[2.02,5.20,-3.80,.75,.95],fire:[.15,1.5,-1.00,.5,.9],snake:[3.62,5.33,-4.42,.7,.8],storm:[-1.75,1.5,2.35,.9,.9],hexer:[-3.35,4.35,2.35,.95,.95],dark:[6.45,-2.05,-.80,.8,.95],spider:[-2.35,4.7,-3.55,1.15,.8],knife:[1.25,1.5,-2.25,.6,.92],brute:[-3.42,-1.2,5.12,.75,.92],boss:[6.92,-2.05,-1.72,.7,.66]},guests=[];
+const NOOK={imp:[2.02,5.20,-3.80,.75,.95],fire:[.15,1.5,-1.00,.5,.9],snake:[3.62,5.33,-4.42,.7,.8],storm:[-1.75,1.5,2.35,.9,.9],hexer:[-3.35,4.35,2.35,.95,.95],dark:[6.45,-2.05,-.80,.8,.95],spider:[-2.35,4.7,-3.55,1.15,.8],knife:[1.25,1.5,-2.25,.6,.92],brute:[-3.42,-1.2,5.12,.75,.92],boss:[6.92,-2.05,-1.72,.7,.9]},guests=[];
 function settle(){for(const o of guests)if(!pet||o!==pet)o.g.visible=false;guests.length=0;for(const k of sv.bound){if(k===sv.active||!NOOK[k])continue;const[x,y,z,a,s]=NOOK[k],o=pets[k]||(pets[k]=Object.assign(body(k),{kind:k,k:KINDS[k]}));if(o.mind){WILD.undress(o);o.mind=o.limbs=null}o.hop=null;o.spot=[x,y,z];o.g.scale.setScalar(s);o.g.position.set(x,y,z);o.b.position.y=0;o.b.scale.set(1,1,1);o.b.rotation.set(0,0,0);o.at=a;o.yaw=a;o.g.rotation.y=a;o.g.visible=true;guests.push(o)}}
 /* they look up when she comes near */
 function guestStep(dt){for(const o of guests){const p=o.g.position,x=P.position.x-p.x,z=P.position.z-p.z,q=Math.hypot(x,z),near=q<2.6&&Math.abs(p.y-P.position.y)<1.2;if(near&&!emb&&!(told&4)){told|=4;say('Tap it for a hug.',4)}if(o.mind)WILD.undress(o);HUG.hop(o,dt);const mine=HUG.with(o);o.yaw=turn(o.yaw,near||mine?Math.atan2(x,z):o.at,1-Math.exp(-(mine?13:4)*dt));o.g.rotation.y=o.yaw;art.act(o,dt,now2,{calm:!(o.mind&&o.mind.mood),wind:o.mind&&o.mind.mood==='wind'?1:0});const w=Math.sin(now2*3+p.z)*.02;o.b.scale.set(1-w*.5,1+w,1-w*.5);if(o.mind)WILD.dress(o,dt);if(mine||o.hop)continue;
@@ -2407,7 +2405,7 @@ function startDodge(sx,sy,facing){
   if(!tipHide){tipHide=1;tipEl.classList.add('gone')}
 }
 /* ================= hugs =================
-   Tap a calm devil. Out in the country the two walk up to each other, at home it hops off its spot, and the one that comes along jumps into her arms.
+   Tap a calm devil. Out in the country the two walk up to each other, at home it hops off its spot, and the one that goes along with her turns round to her.
    Each kind does it in its own way. Moving the thumb ends it at once. If she was already walking when you tapped, it's a quick one in passing */
 let emb=null;
 const HUG=(()=>{
@@ -2424,7 +2422,7 @@ const HUG=(()=>{
     dark:{T:3.4,gap:.06,bend:.12,arm:-1.20,wrap:.42},
     storm:{T:2.9,gap:.16,bend:.26,arm:-1.15,wrap:.44},
     boss:{T:3.2,gap:.14,bend:.04,arm:-1.60,wrap:.40}};
-  const s={k:0,bend:0,arm:-1.3,wrap:.4,lift:0,tight:0,hat:0,rock:0,held:0,side:1};
+  const s={k:0,bend:0,arm:-1.3,wrap:.4,lift:0,tight:0,hat:0,rock:0,side:1};
   const say_=(t,c)=>float(P.position.x,P.position.z,1.95,t,c);
   /* what else happens while they hug. t: since it began, b: what t was a moment ago */
   const at=(t,b,x)=>b<x&&t>=x;
@@ -2435,7 +2433,7 @@ const HUG=(()=>{
     /* whatever she does, it does */
     hexer(o,t,b){if(at(t,b,.9))WILD.mark(o,'heart');if(at(t,b,2.1))WILD.mark(o,'note')},
     /* much too tight, and up she goes */
-    brute(o,t,b){const u=ez((t-.45)/.35)*(1-ez((t-2.45)/.16)),big=o.g.scale.x>.6?1:.3;s.lift=.24*u*big;s.tight=u;if(at(t,b,1.05)&&big===1)say_('Too tight!','#fff1d9');if(at(t,b,2.6))for(let i=0;i<4;i++)puff(P.position.x,P.position.z,S(i*1.6)*1.2,C(i*1.6)*1.2);if(at(t,b,1.9))WILD.mark(o,'heart')},
+    brute(o,t,b){const u=ez((t-.45)/.35)*(1-ez((t-2.45)/.16));s.lift=.24*u;s.tight=u;if(at(t,b,1.05))say_('Too tight!','#fff1d9');if(at(t,b,2.6))for(let i=0;i<4;i++)puff(P.position.x,P.position.z,S(i*1.6)*1.2,C(i*1.6)*1.2);if(at(t,b,1.9))WILD.mark(o,'heart')},
     snake(o,t,b){s.rock=S(t*2.2)*.09*ez(t);if(at(t,b,1.4))WILD.mark(o,'heart')},
     spider(o,t,b){if(at(t,b,1.3))WILD.mark(o,'heart')},
     knife(o,t,b){if(at(t,b,1.9))WILD.mark(o,'heart')},
@@ -2447,37 +2445,33 @@ const HUG=(()=>{
   const edge=(o,w)=>o.k.r*o.g.scale.x+w.gap;
   const fight=()=>demons.some(d=>d.mad&&!d.dead&&!d.stun),able=()=>!emb&&!me.down&&!trip&&!climb&&!dg&&me.cast<=0&&!fight();
   /* side: is it to the right of her on the screen, or to the left */
-  function hold(){emb.ph='hug';emb.t=0;vel.set(0,0,0);const o=emb.o,p=P.position,q=o.g.position;s.side=emb.side=emb.who==='pet'?1:(q.x-p.x)*RT.x+(q.z-p.z)*RT.z<0?-1:1;o.mind.side=s.side;WILD.pose(o,WILD.POSE[o.kind][emb.who==='pet'?'held':'hug'],.28)}
+  function hold(){emb.ph='hug';emb.t=0;vel.set(0,0,0);const o=emb.o,p=P.position,q=o.g.position;s.side=emb.side=(q.x-p.x)*RT.x+(q.z-p.z)*RT.z<0?-1:1;o.mind.side=s.side;WILD.pose(o,WILD.POSE[o.kind].hug,.28)}
   function ask(o,who){if(!able())return false;target=null;if(who!=='wild')WILD.wear(o);emb={o,who,w:WAY[o.kind],ph:'go',t:0,best:1e9,stuck:0,hold:true};tipEl.classList.add('gone');
-    if(who==='wild')WILD.invite(o);else if(who==='pet'){emb.ph='up';const p=o.g.position;emb.from=[p.x,p.y,p.z];puff(p.x,p.z,0,0)}return true}
+    if(who==='wild')WILD.invite(o);return true}
   /* one that has just been freed. Only if she stands there and lets it */
   function from(d){if(!able()||Math.hypot(vel.x,vel.z)>.6||gone_(d)>d.r+1.2)return false;target=null;emb={o:d,who:'wild',w:WAY[d.kind],ph:'go',t:0,best:1e9,stuck:0};hold();return true}
   const gone_=o=>dist2(o.g.position,P.position);
-  function stop(){const e=emb;if(!e)return;emb=null;const o=e.o;if(o.mind){o.mind.mood=null;o.mind.side=0}s.hat=0;if(e.who==='pet'){WILD.pose(o,null,.2);o.mode='hold';o.t=.22}else if(e.who==='guest'){WILD.pose(o,null,.25);if(e.ph!=='go')o.hop={t:0,to:null}}}
+  function stop(){const e=emb;if(!e)return;emb=null;const o=e.o;if(o.mind){o.mind.mood=null;o.mind.side=0}s.hat=0;if(e.who==='pet'){WILD.pose(o,null,.25);o.hop=null;o.mode='hold';o.t=.2}else if(e.who==='guest'){WILD.pose(o,null,.25);if(e.ph!=='go')o.hop={t:0,to:null}}}
   /* does the thumb end it now */
   const enough=v=>{const e=emb;if(!(v>0)){e.hold=false;return false}return!(e.hold&&(e.ph!=='hug'||e.t<.9))};
   /* which way she walks while they are still apart, the way a thumb would push */
   function steer(){const e=emb,p=P.position,q=e.o.g.position,x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z)||1;if(e.ph!=='go'||l<e.o.k.r*e.o.g.scale.x+.5)return[0,0,0,'idle'];return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,Math.min(T.walk,.9+l*1.1),'walk']}
   function step(dt){const e=emb,on=e&&e.ph==='hug';s.k+=((on?1:0)-s.k)*(1-Math.exp(-(e?7.5:12)*dt));if(s.k<.002)s.k=0;
-    if(!on){const f=Math.exp(-11*dt);s.lift*=f;s.tight*=f;s.rock*=f;s.hat*=f;s.held*=f}
+    if(!on){const f=Math.exp(-11*dt);s.lift*=f;s.tight*=f;s.rock*=f;s.hat*=f}
     hero.hat.position.y=.345+.17*s.hat*Math.abs(S(now2*31));bob.scale.set(1-.11*s.tight,1+.08*s.tight,1-.11*s.tight);
     if(!e)return;const o=e.o,p=P.position,q=o.g.position,b=e.t;e.t+=dt;
     if(e.who==='wild'&&(!o.mind||o.mad||o.fear||o.dead||!o.g.visible)||fight()){stop();return}
     let x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z)||1e-3;const face=1-Math.exp(-13*dt);
-    if(e.who!=='pet'&&(e.ph!=='go'||l<2.4))yaw=turn(yaw,Math.atan2(x,z),face);
+    if(e.ph!=='go'||l<2.4)yaw=turn(yaw,Math.atan2(x,z),face);
     if(e.ph==='go'){if(l<e.best-.02){e.best=l;e.stuck=0}else e.stuck+=dt;
       if(e.who==='wild'){if(l<o.k.r+.66)hold();else if(e.stuck>2.5||e.t>8)stop();return}
-      /* at home: it comes down from wherever it is for the last bit */
+      /* at home it comes down from wherever it is for the last bit. The one that goes along with her hops over */
       if(l<1.25||e.stuck>.3&&l<2.3){e.ph='near';e.t=0;o.hop={t:0,to:land(o,edge(o,e.w),Math.atan2(x,z))}}else if(e.stuck>.5){say('Go a little closer to hug it.');stop()}return}
     if(e.ph==='near'){if(!o.hop)hold();return}
-    if(e.ph==='up'){const u=Math.min(1,e.t/.34),a=yaw,X=p.x+S(a)*.31,Z=p.z+C(a)*.31,Y=p.y+.36;q.set(e.from[0]+(X-e.from[0])*u,e.from[1]+(Y-e.from[1])*u+S(u*Math.PI)*.35,e.from[2]+(Z-e.from[2])*u);yaw=turn(yaw,front(yaw),1-Math.exp(-7*dt));o.yaw=turn(o.yaw,yaw+.22,1-Math.exp(-16*dt));if(u>=1)hold();return}
     const w=e.w;s.bend=w.bend;s.arm=w.arm;s.wrap=w.wrap;
-    if(e.who==='pet'){/* carried like a teddy, so you see both their faces: she leans back a little and rocks it */s.held=1;s.bend=-.06;s.arm=-1.02;s.wrap=.16;yaw=turn(yaw,front(yaw),1-Math.exp(-7*dt));const a=yaw+S(e.t*1.9)*.07;q.set(p.x+S(a)*.31,p.y+.36+Math.abs(S(e.t*1.9))*.015,p.z+C(a)*.31);o.yaw=a+.22;s.rock=S(e.t*1.9)*.05}
-    else swing(e,o,p,q,Math.atan2(x,z),l+(edge(o,w)-l)*(1-Math.exp(-9*dt)),dt);
+    swing(e,o,p,q,Math.atan2(x,z),l+(edge(o,w)-l)*(1-Math.exp(-9*dt)),dt);
     MORE[o.kind](o,e.t,b);
     if(e.t>w.T){if(e.who==='wild'){emb=null;o.mind.mood=null;o.mind.side=0}else stop()}}
-  /* turned to the front, a bit to the side she was facing anyway */
-  const front=a=>{const c=Math.atan2(-F.x,-F.z);return c+(turnBy(c,a)<0?-.42:.42)};
   /* the side of her where you can see them both, seen from her: the nearer one first */
   const aside=(k,b)=>Math.atan2(k*RT.x+F.x*b,k*RT.z+F.z*b),clear=(x,z,r)=>{const t={x,y:P.position.y,z};block(t,r);return Math.hypot(t.x-x,t.z-z)<.02};
   function land(o,l,a){const p=P.position,k=S(a)*RT.x+C(a)*RT.z<0?-1:1;for(const b of[aside(k,.14),aside(-k,.14),aside(k,.6),aside(-k,.6)]){const x=p.x+S(b)*l,z=p.z+C(b)*l;if(clear(x,z,o.k.r*o.g.scale.x*.8))return[x,p.y,z]}return[p.x+S(a)*l,p.y,p.z+C(a)*l]}
@@ -2487,13 +2481,13 @@ const HUG=(()=>{
     const put=b=>{const A={x:cx-S(b)*l*m,z:cz-C(b)*l*m},B={x:cx+S(b)*l*(1-m),z:cz+C(b)*l*(1-m)};return[A,B]},ok=(o,r)=>clear(o.x,o.z,r);
     let[A,B]=put(b);if(b!==a&&!(ok(A,.3)&&ok(B,R*.8))){e.shut=true;[A,B]=put(a)}
     if(e.shut&&!ok(A,.3)){/* something in the way: she stays where she is */A={x:p.x,z:p.z};block(A,.3);B={x:q.x,z:q.z}}
-    p.x=A.x;p.z=A.z;q.x=B.x;q.z=B.z;if(e.who==='wild')q.y=ground(q.x,q.z)}
+    p.x=A.x;p.z=A.z;q.x=B.x;q.z=B.z;if(e.who!=='guest')q.y=ground(q.x,q.z)}
   /* a guest that hops down to her, and back to its spot afterwards */
   function hopStep_(o,dt){const h=o.hop,p=o.g.position;if(!h)return;if(!h.a)h.a=[p.x,p.y,p.z];const b=h.to||o.spot;h.t+=dt;const u=Math.min(1,h.t/.34);p.set(h.a[0]+(b[0]-h.a[0])*u,h.a[1]+(b[1]-h.a[1])*u+S(u*Math.PI)*.30,h.a[2]+(b[2]-h.a[2])*u);if(u>=1)o.hop=null}
   /* whoever she tapped on, if it is calm: out there, at home, or the one that comes along */
   function tap(x,y){let b=null,w='',bd=1e9;const see=(o,who)=>{const q=tapOn(o,x,y);if(q<bd){bd=q;b=o;w=who}};
     if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
-    if(w==='wild'&&gone_(b)>11||w==='guest'&&(gone_(b)>5||Math.abs(b.g.position.y-P.position.y)>1.3)){say('Go a little closer to hug it.');return}ask(b,w)}
+    if(w==='wild'&&gone_(b)>11||w!=='wild'&&(gone_(b)>5||Math.abs(b.g.position.y-P.position.y)>1.3)){say('Go a little closer to hug it.');return}ask(b,w)}
   return{s,ask,from,stop,enough,steer,step,tap,hop:hopStep_,with:o=>!!emb&&emb.o===o,on:()=>!!emb&&emb.ph==='hug'}})();
 /* how far off a tap is from somebody, if it counts at all */
 const tapOn=(o,x,y)=>{const p=o.g.position,h=o.k.h*o.g.scale.x,[a,b]=onScreen(p.x,p.y+h*.5,p.z),top=onScreen(p.x,p.y+h,p.z)[1],q=Math.hypot(x-a,y-b);return q<Math.max(44,(b-top)*1.5)?q:1e9};
@@ -2563,7 +2557,7 @@ function update(dt,whole=dt){
   camT.lerp(new THREE.Vector3(P.position.x+vel.x*.22+tx2,P.position.y,P.position.z+vel.z*.22+tz2),1-Math.exp(-6*dt));
   cam.position.copy(camT).addScaledVector(camDir,DIST*(1+.14*zoom));cam.lookAt(camT.x,camT.y+.6,camT.z);
   if(whole===null)return;
-  art.frame(whole,camT,P.position,target?target.g.position:null,DIST*(1+.14*zoom),zoom);
+  art.frame(whole,camT,P.position,target?target.g.position:pet&&!room?pet.g.position:null,DIST*(1+.14*zoom),zoom);
   /* while she is inside, the ground in front of the house gets ready */
   if(room)art.near(PORCH.x,PORCH.z,2);
 }
@@ -2683,52 +2677,52 @@ function* star(d,wind,gap,dmg){
 
 /* each devil: temperament (speed, how close it stands, rest between moves) and its own moves */
 const KINDS={
-  imp:{n:'Fangs',hp:60,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
+  imp:{n:'Fangs',hp:75,r:.4,h:1.25,spd:2.7,cut:3.4,near:2.6,rest:.7,moves:[
     function*(d){yield* lunge(d,3.6,.65,10)},
     function*(d){yield* lunge(d,3.2,.65,10);yield* lunge(d,3.2,.45,10)}]},
-  brute:{n:'The Bear',hp:120,r:.65,h:1.9,spd:1.4,cut:1.9,near:2.2,rest:1.7,moves:[
+  brute:{n:'The Bear',hp:140,r:.65,h:1.9,spd:1.4,cut:1.9,near:2.2,rest:1.7,moves:[
     function*(d){yield* slam(d,3.2,1.1,22)},
     function*(d){yield* rush(d,.8,16);yield* slam(d,2.9,.8,20)}],
     /* keep your distance and it comes running */
     reach:11.5,far:[function*(d){yield* rush(d,.8,16);yield* slam(d,2.9,.8,20)}]},
-  hexer:{n:'The Clown',hp:50,r:.4,h:1.75,spd:1.9,cut:2.6,near:6,keep:1,rest:1.3,moves:[
+  hexer:{n:'The Clown',hp:65,r:.4,h:1.75,spd:1.9,cut:2.6,near:6,keep:1,rest:1.3,moves:[
     function*(d){yield* fan(d,1,0,.7,10)},
     function*(d){yield* fan(d,3,.38,.9,10)},
     function*(d){yield* rain(d,2,1.5,1.1,.6,14)}]},
-  boss:{n:'Death',hp:260,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
+  boss:{n:'Death',hp:300,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.5,.9,18);yield* burst(d,8,0,.7,12);if(d.hp<d.max/2)yield* burst(d,8,.5,.55,12)},
     function*(d){yield* rain(d,d.hp<d.max/2?5:3,1.6,1.1,.5,14)},
     function*(d){yield* slam(d,3.2,1.2,20);yield* burst(d,12,0,.8,12)},
     function*(d){yield* fan(d,5,.3,.8,12);yield* lunge(d,5,.7,18)}]},
   /* small and loud: rams you and leaves the ground burning behind it, spits lines of flame, or fences you in and rams */
-  fire:{n:'Fire',hp:130,r:.5,h:1.6,spd:2.3,cut:2.8,near:3.6,rest:1.3,moves:[
+  fire:{n:'Fire',hp:150,r:.5,h:1.6,spd:2.3,cut:2.8,near:3.6,rest:1.3,moves:[
     function*(d){const p=d.g.position,x=p.x,z=p.z;yield* lunge(d,5.2,.9,16);if(stuck(d)&&dist2(p,{x,z})<1)return;for(const k of[.2,.55,.9])later(d,'c',lerp(x,p.x,k),lerp(z,p.z,k),.95,0,.75,10);yield .9*T.tele},
     function*(d){for(let i=0;i<3;i++)yield* fan(d,1,0,i?.45:.8,10)},
     function*(d){yield* fan(d,2,.62,.8,10);yield* lunge(d,4.6,.6,14)}]},
   /* quiet: keeps away, opens its blanket and lets the dark roll out in rings. Right beside it is the safest place to be */
-  dark:{n:'The Dark',hp:140,r:.5,h:1.7,spd:1.5,cut:2,near:4.8,keep:1,rest:1.6,moves:[
+  dark:{n:'The Dark',hp:160,r:.5,h:1.7,spd:1.5,cut:2,near:4.8,keep:1,rest:1.6,moves:[
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.3,1.7,1.2,12);later(d,'o',x,z,7.2,4.3,2.1,12);d.wind=1;yield 2.1*T.tele;d.wind=0;yield .3},
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'c',x,z,2.1,0,1.05,10);later(d,'o',x,z,4.4,2.1,1.7,10);later(d,'o',x,z,6.8,4.4,2.35,10);d.wind=1;yield 2.35*T.tele;d.wind=0;yield .3},
     /* out go the lights, and it comes for you. Then again */
     function*(d){const reach=()=>Math.max(3.4,Math.min(7.2,dist2(d.g.position,P.position)+.9));yield* lunge(d,reach(),1.1,12);yield* lunge(d,reach(),.65,12)}]},
   /* patient: coils up and snaps out along a long line, sometimes twice. What it spits lies there and burns */
-  snake:{n:'The Snake',hp:110,r:.55,h:1.75,spd:1.6,cut:2.2,near:4.4,rest:1.4,moves:[
+  snake:{n:'The Snake',hp:130,r:.55,h:1.75,spd:1.6,cut:2.2,near:4.4,rest:1.4,moves:[
     function*(d){yield* bite(d,8.4,.95,16)},
     function*(d){yield* bite(d,7.4,.85,12);yield* bite(d,7.4,.42,12)},
     function*(d){yield* sow(d,'venom',3,1.4,1,.45,8);yield* bite(d,7.4,.6,12)}],
     reach:8.4,far:[function*(d){yield* bite(d,8.4,.95,16)}]},
   /* never where you left her: leaps onto the spot you stand on. Her webs hold your feet, so roll out */
-  spider:{n:'The Spider',hp:120,r:.6,h:1.9,spd:2.4,cut:2.8,near:3.6,rest:1.3,moves:[
+  spider:{n:'The Spider',hp:140,r:.6,h:1.9,spd:2.4,cut:2.8,near:3.6,rest:1.3,moves:[
     function*(d){yield* pounce(d,1.9,.8,16)},
     function*(d){yield* pounce(d,1.8,.8,12);yield* pounce(d,1.8,.45,12)},
     function*(d){yield* sow(d,'web',2,1.8,1,.5,6);yield* pounce(d,1.9,.6,14)}]},
   /* fast and tidy: straight cuts, a turn on the spot if you hug it, and a star drawn around you. The middle of the star is safe */
-  knife:{n:'Knives',hp:90,r:.42,h:1.9,spd:2.5,cut:3.4,near:4.4,rest:1.2,moves:[
+  knife:{n:'Knives',hp:105,r:.42,h:1.9,spd:2.5,cut:3.4,near:4.4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.6,.65,12);yield* lunge(d,5.2,.38,12);yield* lunge(d,5.2,.38,12)},
     function*(d){yield* star(d,1.15,.17,12)},
     function*(d){yield* slam(d,2.4,.6,12);yield* lunge(d,5.6,.45,12)}]},
   /* jumpy: keeps its distance and calls down bolts. Where you stand, or in a row that walks right through you. Hug it and its whole coat goes off */
-  storm:{n:'Lightning',hp:110,r:.6,h:1.6,spd:2.1,cut:2.4,near:5,keep:1,rest:1.4,moves:[
+  storm:{n:'Lightning',hp:130,r:.6,h:1.6,spd:2.1,cut:2.4,near:5,keep:1,rest:1.4,moves:[
     function*(d){yield* bolts(d,3,1.3,.85,.5,12)},
     function*(d){yield* march(d,7,1.35,1,.85,.11,12);yield* bolts(d,1,1.3,.6,.6,12)},
     function*(d){yield* slam(d,2.9,1,16);yield* bolts(d,2,1.3,.75,.4,12)}]}};
@@ -3068,7 +3062,7 @@ const WILD=(()=>{
       spring(s,t,m){s('fl',-.45);s('fr',-.45);s('hl',.45);s('hr',.45);s('head',-.2);s('tail',0,0,.5)},
       paw(s,t){s('up',.05);s('head',.42);s('fr',-.5+Math.max(0,SN(t*9))*.9)},
       nibble(s,t){s('up',.02);s('head',.30+SN(t*9)*.06,SN(t*3)*.12)}}};
-  /* ---- too much fear, a hug, and saying thank you. held: she carries it */
+  /* ---- too much fear, a hug, and saying thank you */
   const shiver=(t,k=1)=>SN(t*47)*.035*k,EXTRA={
     imp:{panic(s,t){s('up',.12,0,shiver(t),-.06);s('head',.36,SN(t*39)*.09,shiver(t,1.4));s('top',-.05);s('tail',.95);s('fore',.18);return 2},
       hug(s,t,m){const k=ease(t/.3);s('up',-.42*k,0,SN(t*8)*.035,-.02);s('hind',-.35*k);s('fore',-.95*k);s('head',.16*k,.55*k*m.side,(.24*k+SN(t*5)*.05)*m.side);s('tail',-.1,SN(t*19)*.7);return 1},thanks(s,t){POSE.imp.wag(s,t)}},
@@ -3108,19 +3102,6 @@ const WILD=(()=>{
     thanks(s,t){return POSE.boss.bow(s,t)},
     /* both wings, all the way round her */
     hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};
-  /* in her arms: its face to the front, feet off the ground */
-  const HELD={
-    imp(s,t){s('up',-.10,0,SN(t*8)*.03);s('hind',-.55+SN(t*7)*.14);s('fore',-.60+SN(t*7+1)*.10);s('head',-.04,0,-.14+SN(t*5)*.05);s('tail',-.1,SN(t*19)*.7)},
-    brute(s,t){s('al',-.75,0,.16);s('ar',-.75,0,-.16);s('head',-.08,0,-.14+SN(t*2)*.03)},
-    hexer(s,t){s('al',-1.15,0,.34);s('ar',-1.15,0,-.34);s('head',-.05,0,-.16+SN(t*2.2)*.05)},
-    fire(s,t,m){const c=t>.5&&t<1.5?1:0;s('al',-.55-1.9*c+SN(t*15)*.2*c,0,-.18);s('ar',-.55-1.9*c-SN(t*15)*.2*c,0,.18);s('head',-.05,0,-.14+SN(t*4)*.05)},
-    dark(s,t){s('head',-.02,0,-.18+SN(t*1.5)*.04)},
-    snake(s,t){s('rise',-.05,0,SN(t*2.2)*.10);s('head',-.05,SN(t*2.2)*.12,-.18);s('al',-.8,0,.2);s('ar',-.8,0,-.2)},
-    spider(s,t){for(let i=0;i<6;i++)s('r'+i,.22+SN(t*5+i*1.3)*.08);s('head',-.03,0,-.14+SN(t*2)*.04);s('al',-1.0,0,.24);s('ar',-1.0,0,-.24)},
-    knife(s,t){s('al',-.45,0,.10);s('ar',-.45,0,-.10);s('head',-.03,0,-.14+SN(t*2)*.03)},
-    boss(s,t){s('up',-.04,0,SN(t*1.5)*.03);s('head',.02,0,-.16+SN(t*1.5)*.03);s('fl',-.10);s('fr',-.10)},
-    storm(s,t){const z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',-.08,0,z);s('head',-.05,0,-.14+z);s('el',0,0,-.2);s('er',0,0,.2);s('tail',0,SN(t*9)*.5)}};
-  for(const k in HELD){const f=HELD[k];POSE[k].held=(s,t,m)=>{f(s,t,m);return 1}}
   /* ---- small tools ---- */
   function*keep_(secs,every,f){for(let t=0;t<secs;t+=every){f(t);yield every}}
   const back=(d,k)=>{const p=at(d);return[p.x-SN(d.yaw)*k,p.z-CS(d.yaw)*k]},ahead=(d,k)=>back(d,-k);
@@ -3776,7 +3757,7 @@ $('sl').innerHTML=S.map(([k,l,a,b,s])=>!l?`<h3>${k}</h3>`:`<label for="t-${k}"><
 const SL=S.filter(q=>q[1]);
 function syncUI(){for(const [k,,,,s,u] of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=(s<1?(+T[k]).toFixed(1):T[k])+' '+u}}
 syncUI();
-for(const [k] of SL)$('t-'+k).addEventListener('input',e=>{T[k]=+e.target.value;syncUI();save();if(k==='R')layout()});
+for(const [k] of SL)$('t-'+k).addEventListener('input',e=>{T[k]=+e.target.value;syncUI();save();if(k==='R'||k==='pop')layout()});
 const panel=$('panel'),gear=$('gear');
 const showPanel=v=>{panel.hidden=!v;gear.setAttribute('aria-expanded',v)};
 gear.addEventListener('click',()=>{openWin(null);showPanel(panel.hidden)});
@@ -3787,18 +3768,115 @@ $('reset').addEventListener('click',()=>{Object.assign(T,D);syncUI();save();layo
 
 /* ---------- bind, exorcise, companion ---------- */
 /* each companion has one move it does by itself, then waits out a cooldown */
-const PERK={imp:{n:'Pounce',cd:5,size:.6,soot:2,d:'Leaps at the devil you’re fighting',l:'Bites when it’s happy. It is always happy.'},
-  brute:{n:'Guard',cd:12,size:.5,soot:3,d:'Jumps in front and takes a hit for you',l:'Woken up far too early. Gives very tight hugs.'},
-  hexer:{n:'Hex bolt',cd:8,size:.6,soot:3,d:'Hurts and slows the devil you’re fighting',l:'That isn’t its face. Don’t ask to see its face.'},
-  boss:{n:'Grave slam',cd:12,size:.48,soot:10,d:'Slams everything around your target',l:'In no hurry. It always gets there in the end.'},
-  fire:{n:'Kindle',cd:10,size:.56,soot:3,d:'Sets the devil you’re fighting on fire',l:'It only ever wants a hug.'},
-  dark:{n:'Tuck in',cd:25,size:.52,soot:4,d:'Heals you a little when you’re hurt',l:'It took your blanket, so there’s nowhere left to hide.'},
-  snake:{n:'Venom',cd:10,size:.54,soot:3,d:'Its bite makes everything hurt that devil more',l:'Says it won’t bite. It’s smiling, though.'},
-  spider:{n:'Web',cd:14,size:.5,soot:4,d:'Sticks the devil you’re fighting to the spot',l:'She made you a hammock. Don’t lie down in it.'},
-  knife:{n:'Extra cut',cd:4,size:.56,soot:3,d:'Adds a cut when your spell hits',l:'Nothing up its sleeves. Stop asking.'},
-  storm:{n:'Jolt',cd:12,size:.56,soot:3,d:'Stuns the devil you’re fighting in the middle of its attack',l:'Count the seconds after the flash. There aren’t any.'}};
+const PERK={imp:{n:'Pounce',cd:5,soot:2,d:'Leaps at the devil you’re fighting',l:'Bites when it’s happy. It is always happy.'},
+  brute:{n:'Guard',cd:12,soot:3,d:'Jumps in front and takes a hit for you',l:'Woken up far too early. Gives very tight hugs.'},
+  hexer:{n:'Hex bolt',cd:8,soot:3,d:'Hurts and slows the devil you’re fighting',l:'That isn’t its face. Don’t ask to see its face.'},
+  boss:{n:'Grave slam',cd:12,soot:10,d:'Slams everything around your target',l:'In no hurry. It always gets there in the end.'},
+  fire:{n:'Kindle',cd:10,soot:3,d:'Sets the devil you’re fighting on fire',l:'It only ever wants a hug.'},
+  dark:{n:'Tuck in',cd:25,soot:4,d:'Heals you a little when you’re hurt',l:'It took your blanket, so there’s nowhere left to hide.'},
+  snake:{n:'Venom',cd:10,soot:3,d:'Its bite makes everything hurt that devil more',l:'Says it won’t bite. It’s smiling, though.'},
+  spider:{n:'Web',cd:14,soot:4,d:'Sticks the devil you’re fighting to the spot',l:'She made you a hammock. Don’t lie down in it.'},
+  knife:{n:'Extra cut',cd:4,soot:3,d:'Adds a cut when your spell hits',l:'Nothing up its sleeves. Stop asking.'},
+  storm:{n:'Jolt',cd:12,soot:3,d:'Stuns the devil you’re fighting in the middle of its attack',l:'Count the seconds after the flash. There aren’t any.'}};
 const SWAP=5,wisps=[],pets={};let pet=null;
 const rune=art.bindRing();rune.position.y=.05;rune.visible=false;scene.add(rune);
+/* ================= the one that goes along with her =================
+   It is as big as it is in the wild. So it walks beside her or behind her, never between her and the camera, goes in single file where it's narrow,
+   and makes way when she walks into it. At home it looks for a free place near her and stays there until she is a few steps away. Up a ladder she goes alone */
+const BESIDE=(()=>{
+  const S=Math.sin,C=Math.cos,A=Math.abs,wrap=a=>Math.atan2(S(a),C(a)),lim=(v,a,b)=>v<a?a:v>b?b:v,SLIM=.2;
+  /* half as wide as it looks, arms and all */
+  const WIDE={imp:.55,fire:.52,hexer:.70,brute:1.05,snake:.55,spider:.66,knife:.45,dark:.64,storm:.66,boss:.72};
+  const push=(p,r)=>{if(room)coven.bump(p,r,0);else solid(p,r)},floor=(x,z)=>room?coven.floor(x,z,0):art.lift(x,z);
+  const T={x:0,z:0},free=(x,z,r)=>{T.x=x;T.z=z;push(T,r);return Math.hypot(T.x-x,T.z-z)<.02};
+  const sight=(p,x,z)=>{const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.3);for(let i=1;i<=n;i++)if(!free(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n,SLIM-.03))return false;return true};
+  /* x, z: how fast it goes. hx to vz: where she was and how fast she really goes. The rest: where it wants to be, and how it gets there */
+  const fresh=()=>({x:0,z:0,hx:P.position.x,hz:P.position.z,vx:0,vz:0,dir:yaw,rest:false,last:now2,t:0,a:0,l:0,A:0,L:0,slim:false,way:[],via:null,see:0,side:null,path:null,hid:0});
+  /* how much of her it hides from the camera if it stands there, 0 to 1. Below 0: how much of it she hides */
+  function hides(o,x,z){const r=A(x*RT.x+z*RT.z),u=x*F.x+z*F.z,lap=lim((WIDE[o.kind]+.46-r)/.4,0,1);return u<0?lap*lim(o.k.h+u*.745-.3,0,1):-lap}
+  /* the others on the same floor, and how much room they take up */
+  const mates=(o,f)=>{for(const d of room?guests:demons)if(d!==o&&!d.dead&&A(d.g.position.y-o.g.position.y)<1.6)f(d.g.position,d.k.r*d.g.scale.x)};
+
+  /* ---- outside ---- */
+  /* how well a spot suits it. a: which way from her, l: how far, back: the way behind her. Less is better */
+  function rate(o,h,a,l,back){const p=o.g.position,f=A(wrap(a-back)),v=hides(o,S(a)*l,C(a)*l);
+    /* beside her and a little behind is best. Ahead of her it would be in the way */
+    return(f>1.7?.55+(f-1.7)*1.6:A(f-1.05)*.8)+(v>0?2.6*v:-.35*v)+.22*Math.hypot(h.x+S(a)*l-p.x,h.z+C(a)*l-p.z)}
+  /* is she standing in the way, it walks around her: a point beside her, seen from her. false: there is no way past her, it's too narrow */
+  function round(o,h,x,z){const p=o.g.position,X=x-p.x,Z=z-p.z,l=X*X+Z*Z,t=((h.x-p.x)*X+(h.z-p.z)*Z)/(l||1),nx=p.x+X*t-h.x,nz=p.z+Z*t-h.z;if(t<=0||t>=1||Math.hypot(nx,nz)>.55)return null;
+    const k=(o.k.r*.8+.44)/Math.sqrt(l)*(nx*Z-nz*X<0?-1:1);for(const q of[k,-k])if(sight(h,h.x+Z*q,h.z-X*q))return{x:Z*q,z:-X*q};return false}
+  /* is there room for it, can it walk there from her, and is somebody standing there already */
+  function crowd(o,h,a,l){const W=WIDE[o.kind],x=h.x+S(a)*l,z=h.z+C(a)*l;if(!sight(h,x,z))return 9;let c=free(x,z,Math.min(W,.75))?0:.9;
+    mates(o,(q,r)=>{if(Math.hypot(q.x-x,q.z-z)<r+W*.8)c+=2});return round(o,h,x,z)===false?c+3:c}
+  function pick(o,h,back){const b=o.by,near=WIDE[o.kind]+.66,far=Math.max(near,(o.k.h-.3)/.745),l=[];
+    for(let i=0;i<16;i++){const a=back+i*.3927;l.push([rate(o,h,a,near,back)-(b.L&&A(wrap(a-b.A))<.3?.45:0),a,near]);
+      /* walking up the screen in single file, it stays far enough behind that you still see her */
+      if(far>near+.1&&S(a)*F.x+C(a)*F.z<-.6)l.push([rate(o,h,a,far,back)+.3,a,far])}
+    l.sort((p,q)=>p[0]-q[0]);let best=l[0],low=1e9;for(const q of l){if(q[0]>=low)break;const c=q[0]+crowd(o,h,q[1],q[2]);if(c<low){low=c;best=q}}b.A=best[1];b.L=best[2]}
+  /* which way it wants to go, and how fast at most. outside and inside both set it, and say how much room it needs beside it */
+  const to={x:0,z:0,top:0};
+  function outside(o,dt,gap,go,walks){const p=o.g.position,h=P.position,b=o.by,mx=walks?b.vx/go:0,mz=walks?b.vz/go:0;
+    if(target)b.dir=yaw;else if(walks)b.dir=Math.atan2(mx,mz);
+    if(walks||gap<o.k.r*.8+.24||gap>b.L+(target?.5:1.1)||hides(o,p.x-h.x,p.z-h.z)>.45)b.rest=false;
+    if(!b.rest&&(b.t-=dt)<=0){b.t=.12;pick(o,h,b.dir+Math.PI);b.side=round(o,h,h.x+S(b.A)*b.L,h.z+C(b.A)*b.L)}
+    b.a+=lim(wrap(b.A-b.a),-3.6*dt,3.6*dt);b.l+=(b.L-b.l)*(1-Math.exp(-6*dt));
+    let ux=h.x+S(b.a)*b.l-p.x,uz=h.z+C(b.a)*b.l-p.z,k=3.4;const q=Math.hypot(ux,uz);
+    /* it remembers where she walked. Is something in between, it goes the same way round */
+    const w=b.way,at=w[w.length-1];if(!at||Math.hypot(h.x-at.x,h.z-at.z)>.5){w.push({x:h.x,z:h.z});if(w.length>40)w.shift()}
+    if(!b.slim)b.via=null;else if((b.see-=dt)<=0){b.see=.1;b.via=null;if(!sight(p,p.x+ux,p.z+uz))for(let i=w.length;i--;)if(sight(p,w[i].x,w[i].z)){b.via=w[i];break}}
+    if(b.via){ux=b.via.x-p.x;uz=b.via.z-p.z;k=8/Math.max(.3,Math.hypot(ux,uz))}else if(b.side){ux=h.x+b.side.x-p.x;uz=h.z+b.side.z-p.z;k=Math.max(3.4,2.4/Math.max(.1,Math.hypot(ux,uz)))}
+    to.x=ux*k;to.z=uz*k;to.top=q>2.4?9:Math.max(2.8,go*1.35+1.6);
+    /* it goes as fast as she does. Is it ahead of its place, then it lets her catch up and only steps aside */
+    if(b.via);else if(walks&&!dg){const on=lim(1.15+(ux*mx+uz*mz)/.7,0,1);to.x+=b.vx*on;to.z+=b.vz*on;const back=to.x*mx+to.z*mz;if(back<0){to.x-=mx*back;to.z-=mz*back}}
+    else if(q<.12&&A(wrap(b.A-b.a))<.1)b.rest=true;
+    /* it keeps off the walls. Is it falling behind, it squeezes through */
+    const wide=Math.min(o.k.r,.6);if(q>1.3)b.slim=true;else if(b.slim&&q<.9&&free(p.x,p.z,wide))b.slim=false;return b.slim?SLIM:wide}
+
+  /* ---- at home ---- a small map of where it can walk, so it finds its way around the table, the others and her */
+  const X0=-4.6,Z0=-4.6,G=.2,NX=64,NZ=59,cx=c=>X0+c%NX*G,cz=c=>Z0+(c/NX|0)*G,cell=(x,z)=>lim(Math.round((z-Z0)/G),0,NZ-1)*NX+lim(Math.round((x-X0)/G),0,NX-1);
+  let wide=null,high=null,count=0,rings=[];const steps=new Int16Array(NX*NZ),from=new Int16Array(NX*NZ),line=new Int16Array(NX*NZ);
+  /* every place it can get to from there, the nearest first */
+  function explore(o,h,x,z){if(!wide){wide=new Float32Array(NX*NZ);high=new Float32Array(NX*NZ);for(let c=0;c<NX*NZ;c++){wide[c]=coven.room(cx(c),cz(c),0);high[c]=coven.floor(cx(c),cz(c),0)}}
+    rings=[[h.x,h.z,o.k.r*.6+.32]];mates(o,(q,r)=>rings.push([q.x,q.z,r*.8+o.k.r*.55]));for(const q of rings)q[2]=Math.min(q[2],Math.max(0,Math.hypot(q[0]-x,q[1]-z)-.12));
+    const open=c=>{if(wide[c]<SLIM)return false;const X=cx(c),Z=cz(c);for(const q of rings)if((X-q[0])**2+(Z-q[1])**2<q[2]*q[2])return false;return true};
+    steps.fill(-1);count=0;let s=cell(x,z),d=1e9;if(!open(s))for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const c=cell(x+i*G,z+j*G),q=Math.hypot(cx(c)-x,cz(c)-z);if(q<d&&open(c)){d=q;s=c}}
+    steps[s]=0;from[s]=-1;line[count++]=s;for(let i=0;i<count;i++){const c=line[i],a=c%NX;if(steps[c]>45)break;for(const e of[1,-1,NX,-NX,NX+1,NX-1,1-NX,-1-NX]){const k=c+e,s=k%NX-a;if(k<0||k>=NX*NZ||A(s)>1||steps[k]>=0||A(high[k]-high[c])>.45||!open(k))continue;
+      /* not across a corner */
+      if(s&&k-c!==s&&!(open(c+s)&&open(k-s)))continue;steps[k]=steps[c]+1;from[k]=c;line[count++]=k}}}
+  /* the best of them, and the way there */
+  function choose(o,h,back,on,was){const W=WIDE[o.kind],near=W+.6;let best=-1,low=1e9;
+    for(let i=0;i<count;i++){const c=line[i],x=cx(c)-h.x,z=cz(c)-h.z,d=Math.hypot(x,z);if(d<o.k.r*.8+.3||d>3.2||A(high[c]-h.y)>1.1)continue;const v=hides(o,x,z),f=A(wrap(Math.atan2(x,z)-back));
+      let m=(d<near?(near-d)*2.4:d>near+.7?(d-near-.7)*.9:0)+(f>1.9?(f-1.9)*(on?.9:.3):0)+(v>0?2.6*v:-.3*v)+lim((Math.min(W,.8)-wide[c])*2.2,0,1.5)+steps[c]*G*.14;if(m>=low)continue;
+      for(let j=1;j<rings.length;j++)if(Math.hypot(cx(c)-rings[j][0],cz(c)-rings[j][1])<rings[j][2]+W*.5)m+=1.5;if(was&&Math.hypot(cx(c)-was[0],cz(c)-was[1])<.45)m-=.35;if(m<low){low=m;best=c}}
+    if(best<0)return null;const way=[];for(let c=best;c>=0;c=from[c])way.push([cx(c),cz(c)]);return way.reverse()}
+  function inside(o,dt,gap,go,walks){const p=o.g.position,h=P.position,b=o.by;b.hid=hides(o,p.x-h.x,p.z-h.z)>.3?b.hid+dt:0;
+    if(walks)b.dir=Math.atan2(b.vx,b.vz);if(gap<o.k.r*.8+.24||b.hid>.3||gap>2.8)b.rest=false;to.x=to.z=0;to.top=Math.max(2.8,go*1.35+1.4);if(b.rest)return SLIM;
+    if((b.t-=dt)<=0||!b.path){b.t=.25;explore(o,h,p.x,p.z);b.path=choose(o,h,b.dir+Math.PI,walks,b.path&&b.path[b.path.length-1])}
+    const w=b.path;if(!w)return SLIM;while(w.length>1&&Math.hypot(w[1][0]-p.x,w[1][1]-p.z)<=Math.hypot(w[0][0]-p.x,w[0][1]-p.z)+.08)w.shift();
+    let i=Math.min(4,w.length-1);while(i>0&&!sight(p,w[i][0],w[i][1]))i--;const x=w[i][0]-p.x,z=w[i][1]-p.z,q=Math.hypot(x,z),left=q+(w.length-1-i)*G;
+    if(left<.16){b.rest=true;b.path=null}else{const v=Math.min(to.top,left*3.4+.3)/(q||1);to.x=x*v;to.z=z*v}return SLIM}
+
+  /* ---- both ---- */
+  /* right next to her, at once. Is she up a ladder, then next to the foot of it */
+  function put(o){const p=o.g.position,b=o.by=fresh();let h=P.position,back=yaw+Math.PI;
+    if(room&&up){const L=LADDERS[h.z>-1.3?1:0];h={x:L.foot[0]-L.dir[0]*.34,y:coven.MID,z:L.foot[1]-L.dir[1]*.34};back=Math.atan2(-L.dir[0],-L.dir[1])}
+    p.set(h.x,h.y,h.z);if(room){explore(o,h,h.x,h.z);const w=choose(o,h,back,true),q=w?w[w.length-1]:[h.x,h.z];p.x=q[0];p.z=q[1]}else{pick(o,h,back);b.a=b.A;b.l=b.L;p.x=h.x+S(b.a)*b.l;p.z=h.z+C(b.a)*b.l}
+    push(p,SLIM);p.y=floor(p.x,p.z);b.rest=true}
+  /* one step along with her. Says how fast it goes */
+  function step(o,dt){const p=o.g.position,h=P.position;let b=o.by;if(!b){put(o);b=o.by}
+    /* back from something else, like an attack or a hug */
+    if(now2-b.last>.2){b.x=b.z=b.vx=b.vz=0;b.hx=h.x;b.hz=h.z;b.rest=false;b.path=null}b.last=now2;
+    /* how she really moves, whatever the thumb says */
+    const k=1-Math.exp(-12*dt);b.vx+=((h.x-b.hx)/dt-b.vx)*k;b.vz+=((h.z-b.hz)/dt-b.vz)*k;b.hx=h.x;b.hz=h.z;
+    if(room&&up){b.x=b.z=0;b.rest=true;return 0}
+    const gap=Math.hypot(p.x-h.x,p.z-h.z);if(gap>(room?5:14)||room&&!climb&&gap>1.2&&A(p.y-h.y)>2.1){put(o);puff(p.x,p.z,0,0);return 0}
+    const go=Math.hypot(b.vx,b.vz),r=(room?inside:outside)(o,dt,gap,go,go>.45&&!climb),v=Math.hypot(to.x,to.z);if(v>to.top){to.x*=to.top/v;to.z*=to.top/v}if(b.rest)to.x=to.z=0;
+    const e=1-Math.exp(-10*dt);b.x+=(to.x-b.x)*e;b.z+=(to.z-b.z)*e;p.x+=b.x*dt;p.z+=b.z*dt;
+    /* never inside her, or inside anybody else */
+    const apart=(q,R,s)=>{const x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d<R&&d>1e-4){const k=(R-d)*share(s,dt)/d;p.x+=x*k;p.z+=z*k}};
+    if(!climb)apart(h,o.k.r*.85+.30,.35);mates(o,(q,r)=>apart(q,room?r*.8+o.k.r*.5:r*.9+WIDE[o.kind]*.7,.2));
+    push(p,r);p.y=floor(p.x,p.z);return Math.hypot(b.x,b.z)}
+  return{put,step,floor,WIDE}})();
 /* knocked out of the air, or called back */
 function unhop(d){d.hop=null;if(d.w.ext)d.w.ext=0}
 function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=0;d.later.length=0;d.slow=0;clearOf(d);
@@ -3816,51 +3894,50 @@ function stunned(){let b=null,bd=8;for(const d of demons)if(d.stun&&!d.bye){cons
 function summon(kind){
   HUG.stop();if(pet){pet.g.visible=false;puff(pet.g.position.x,pet.g.position.z,0,0)}
   sv.active=kind;pet=null;
-  if(kind){pet=pets[kind]||(pets[kind]=Object.assign(body(kind),{kind,k:KINDS[kind]}));pet.g.scale.setScalar(PERK[kind].size);pet.g.visible=true;
-    pet.cd=1;pet.mode='follow';pet.t=0;pet.sq=0;pet.yaw=yaw;pet.g.position.set(P.position.x-Math.sin(yaw)*.9+Math.cos(yaw)*.9,0,P.position.z-Math.cos(yaw)*.9-Math.sin(yaw)*.9);if(room)besideHer(pet);
-    for(let i=0;i<6;i++)puff(pet.g.position.x,pet.g.position.z,Math.sin(i)*1.2,Math.cos(i)*1.2)}
+  if(kind){pet=pets[kind]||(pets[kind]=Object.assign(body(kind),{kind,k:KINDS[kind]}));pet.grow=0;pet.g.scale.setScalar(.05);pet.g.visible=true;
+    pet.cd=1;pet.mode='follow';pet.t=0;pet.sq=0;pet.yaw=yaw;BESIDE.put(pet);
+    for(let i=0;i<9;i++){const a=i*.698,q=pet.k.r*.9;puff(pet.g.position.x+Math.sin(a)*q,pet.g.position.z+Math.cos(a)*q,Math.sin(a)*1.5,Math.cos(a)*1.5)}}
   if(room)settle();keep();paintBook()}
 function rest(){pet.cd=PERK[pet.kind].cd*T.ccd}
 /* called when a hit is about to land: true if the companion takes it */
 function guard(){
   if(!pet||pet.kind!=='brute'||pet.cd>0)return false;
   const e=nearest(20),a=e?Math.atan2(e.g.position.x-P.position.x,e.g.position.z-P.position.z):yaw;
-  pet.g.position.set(P.position.x+Math.sin(a)*.8,0,P.position.z+Math.cos(a)*.8);pet.yaw=a;pet.mode='hold';pet.t=.6;pet.sq=1;rest();me.inv=.5;
-  float(pet.g.position.x,pet.g.position.z,1.7,'Guarded!','#7fd4ff');for(let i=0;i<6;i++)puff(pet.g.position.x,pet.g.position.z,Math.sin(i)*2,Math.cos(i)*2);return true}
+  pet.g.position.set(P.position.x+Math.sin(a)*1.05,0,P.position.z+Math.cos(a)*1.05);pet.yaw=a;pet.mode='hold';pet.t=.6;pet.sq=1;rest();me.inv=.5;
+  float(pet.g.position.x,pet.g.position.z,2.2,'Guarded!','#7fd4ff');for(let i=0;i<6;i++)puff(pet.g.position.x,pet.g.position.z,Math.sin(i)*2,Math.cos(i)*2);return true}
 const guardM=art.shield(1.12,0x62c8f5);guardM.visible=false;scene.add(guardM);
 function petStep(dt){
   guardM.visible=false;if(!pet)return;
-  const p=pet.g.position;pet.cd=Math.max(0,pet.cd-dt);pet.t-=dt;if(pet.mind)WILD.undress(pet);
-  /* in her arms */
-  if(HUG.with(pet)){pet.sq*=Math.exp(-16*dt);pet.g.rotation.y=pet.yaw;pet.b.scale.set(1,1,1);pet.b.rotation.x=0;art.act(pet,dt,now2,{calm:!pet.mind.mood,wind:pet.mind.mood==='wind'?1:0});WILD.dress(pet,dt);return}
+  const p=pet.g.position;pet.cd=Math.max(0,pet.cd-dt);pet.t-=dt;if(pet.mind)WILD.undress(pet);if(pet.grow<1){pet.grow=Math.min(1,pet.grow+dt/.3);const u=pet.grow-1;pet.g.scale.setScalar(Math.max(.05,1+2.5*u*u*u+1.5*u*u))}
+  /* hugging her */
+  if(HUG.with(pet)){HUG.hop(pet,dt);pet.sq*=Math.exp(-16*dt);pet.g.rotation.y=pet.yaw=turn(pet.yaw,Math.atan2(P.position.x-p.x,P.position.z-p.z),1-Math.exp(-13*dt));const w=Math.sin(now2*3)*.02;pet.b.scale.set(1-w*.5,1+w,1-w*.5);pet.b.rotation.x=0;art.act(pet,dt,now2,{calm:!pet.mind.mood,wind:pet.mind.mood==='wind'?1:0});WILD.dress(pet,dt);return}
   const t=target&&target.mad&&!me.down&&dist2(target.g.position,P.position)<RANGE?target:null;
   let run=0,sq=0;
   if(pet.mode==='follow'){
-    const gx=P.position.x-Math.sin(yaw)*.9+Math.cos(yaw)*.9,gz=P.position.z-Math.cos(yaw)*.9-Math.sin(yaw)*.9,dx=gx-p.x,dz=gz-p.z,q=Math.hypot(dx,dz);
-    if(q>14||room&&(q>4||q>1.2&&Math.abs(p.y-P.position.y)>1.6)&&!climb)besideHer(pet);
-    else if(q>.12){const v=Math.min(q*4,9);p.x+=dx/q*v*dt;p.z+=dz/q*v*dt;if(v>.8){run=Math.min(v/4,1);if(!target)pet.yaw=turn(pet.yaw,Math.atan2(dx,dz),1-Math.exp(-12*dt))}}
-    /* locked on: keep eyes on that devil, even while moving */
+    run=BESIDE.step(pet,dt);
+    /* locked on: keep eyes on that devil, even while moving. At home it watches her */
     if(target)pet.yaw=turn(pet.yaw,Math.atan2(target.g.position.x-p.x,target.g.position.z-p.z),1-Math.exp(-12*dt));
-    else if(!run)pet.yaw=turn(pet.yaw,yaw,1-Math.exp(-6*dt));
-    block(p,.2);p.y=ground(p.x,p.z);
+    else if(run>.7)pet.yaw=turn(pet.yaw,Math.atan2(pet.by.x,pet.by.z),1-Math.exp(-9*dt));
+    else if(room&&pet.by.rest)pet.yaw=turn(pet.yaw,Math.atan2(P.position.x-p.x,P.position.z-p.z),1-Math.exp(-5*dt));
+    else if(pet.by.rest)pet.yaw=turn(pet.yaw,yaw,1-Math.exp(-4*dt));
     /* Lightning waits until the devil starts something, and stops it */
     if(t&&pet.cd<=0&&pet.kind!=='brute'&&pet.kind!=='knife'&&(pet.kind!=='dark'||me.hp<70)&&(pet.kind!=='storm'||t.wind)){pet.mode='wind';pet.t=pet.kind==='storm'?.34:.5;pet.foe=t}
-  }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;const y=ground(p.x,p.z);if(p.y>y+.01)p.y=Math.max(y,p.y-4*dt);if(pet.t<=0)pet.mode='follow'}
+  }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;const y=BESIDE.floor(p.x,p.z);if(p.y>y+.01)p.y=Math.max(y,p.y-4*dt);if(pet.t<=0)pet.mode='follow'}
   else{const e=pet.foe,x=e.g.position.x-p.x,z=e.g.position.z-p.z,q=Math.hypot(x,z);
     if(e.dead||e.stun||!e.mad)pet.mode='follow';
     else{pet.yaw=Math.atan2(x,z);
       if(pet.mode==='wind'){sq=1;if(pet.t<=0){if(pet.kind==='knife'){show('cut','c',e.g.position.x,e.g.position.z,0,e.r+.5,e.r+.5,.08);hits[hits.length-1].o.children[1].scale.setScalar(e.k.h/1.75);harm(e,10);rest();pet.mode='hold';pet.t=.25}
         else if(pet.kind==='storm'){const c=e.g.position;show('storm','c',c.x,c.z,0,e.r+.7,e.r+.7,.06);art.spark(c.x,.5,c.z,0xffe25a,9,4.5,.07);harm(e,8);shock(e,1.4);rest();pet.mode='hold';pet.t=.3}
         else if(pet.kind==='hexer'||pet.kind==='fire'||pet.kind==='spider'){shoot({fire:'cburn',spider:'cweb'}[pet.kind]||'chex',e,p);rest();pet.mode='hold';pet.t=.25}else if(pet.kind==='dark'){me.mend=4;float(P.position.x,P.position.z,1.9,'+15','#cfc6ff');rest();pet.mode='hold';pet.t=.4}else pet.mode='dash'}}
-      else{run=1;const v=20*dt;if(q>e.r+.45+v){p.x+=x/q*v;p.z+=z/q*v}
+      else{run=1;const v=20*dt;if(q>e.r+Math.max(.45,pet.k.r*.9)+v){p.x+=x/q*v;p.z+=z/q*v}
         else{rest();pet.mode='hold';pet.t=.3;
           if(pet.kind==='imp'){strike('imp','c',e.g.position.x,e.g.position.z,0,e.r+.5,e.r+.5,.06,0);hits[hits.length-1].own=1;harm(e,14);for(let i=0;i<5;i++)puff(p.x,p.z,Math.sin(i*1.26)*2,Math.cos(i*1.26)*2)}
           else if(pet.kind==='snake'){show('snake','c',e.g.position.x,e.g.position.z,0,e.r+.6,e.r+.6,.06);harm(e,6);if(!e.stun){e.venom=6;float(e.g.position.x,e.g.position.z,e.k.h+.35,'Weakened','#d9f77a')}}
           else{const c=e.g.position;strike(pet.kind,'c',c.x,c.z,0,2.6,2.6,.12,0);hits[hits.length-1].own=1;for(const o of demons)if(o.mad&&!o.dead&&!o.stun&&dist2(o.g.position,c)<2.6)harm(o,24)}}}}}
   pet.sq+=(sq-pet.sq)*(1-Math.exp(-16*dt));pet.g.rotation.y=pet.yaw;
-  const w=Math.sin(now2*(run?16:3))*(run?.07:.02);pet.b.scale.set(1+.15*pet.sq-w*.5,1-.28*pet.sq+w,1+.15*pet.sq);pet.b.rotation.x=pet.mode==='dash'?.4:target?0:run*.15;art.act(pet,dt,now2,{wind:pet.mode==='wind'?1:0,dash:pet.mode==='dash',calm:!target,dim:pet.cd>0?1:0});
+  const w=Math.sin(now2*3)*.02,dash=pet.mode==='dash';pet.b.scale.set(1+.12*pet.sq,(dash?1.08:1-.2*pet.sq)+w,dash?1.3:1+.12*pet.sq);pet.b.rotation.x=dash?.35:0;art.act(pet,dt,now2,{wind:pet.mode==='wind'?1:0,dash,calm:!target,dim:pet.cd>0?1:0});
   if(pet.mind)WILD.dress(pet,dt);
-  if(pet.kind==='brute'&&pet.cd<=0){guardM.visible=true;guardM.position.set(p.x,.55,p.z);guardM.scale.setScalar(.8);guardM.rotation.y+=dt}
+  if(pet.kind==='brute'&&pet.cd<=0&&demons.some(d=>d.mad&&!d.dead&&!d.stun)){guardM.visible=true;guardM.position.set(p.x,p.y+.92,p.z);guardM.scale.setScalar(1.12);guardM.rotation.y+=dt}
 }
 /* things that last a few seconds: a devil on fire, and being tucked in */
 function tend(dt){

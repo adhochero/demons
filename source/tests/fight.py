@@ -1,4 +1,4 @@
-# the same fight in today's game and in the new one, step by step: every devil, same dice, same moves by the player
+# the same fight in today's game and in the new one, step by step: every devil, same dice, same moves by the player, and as much health in both
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json,importlib.util
@@ -9,7 +9,7 @@ JS="""([kind,cx,cz,isNew])=>{let s=12345;Math.random=()=>(s=(s*16807)%2147483647
  if(isNew){G.haunts.length=0;G.goOut(cx,cz,.8);G.run(1);G.demons.length=0;G.spawn(kind,99,cx+6,cz);window.D=G.demons[0]}
  else{G.art.cols.length=0;window.ALL=window.ALL||[...G.demons];window.D=ALL.find(d=>d.kind===kind);G.demons.length=0;G.demons.push(D)}
  const d=D,P=G.P.position,T=G.T;d.home.x=cx+6;d.home.z=cz;G.hits.length=0;G.teles.length=0;G.shots.length=0;P.set(cx,0,cz);G.vel.set(0,0,0);
- d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=.5;d.wind=0;d.dash=d.rush=null;d.held=d.venom=d.zap=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.last=-1;d.later.length=0;d.yaw=.8;d.burn=0;d.g.position.set(cx+6,0,cz);d.g.visible=true;d.sq=0;d.b.position.y=0;
+ d.max={imp:60,brute:120,hexer:50,fire:130,dark:140,snake:110,spider:120,knife:90,storm:110}[kind];d.hp=d.max;d.mad=false;d.dead=0;d.run=null;d.wait=.5;d.wind=0;d.dash=d.rush=null;d.held=d.venom=d.zap=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.last=-1;d.later.length=0;d.yaw=.8;d.burn=0;d.g.position.set(cx+6,0,cz);d.g.visible=true;d.sq=0;d.b.position.y=0;
  const m=G.me;Object.assign(m,{hp:100,mp:100,inv:0,ward:0,cast:0,face:0,down:0,hit:0,web:0,sting:0});m.cd.fill(0);G.st.v=100;G.st.wait=0;d.mad=true;G.target=d;s=777;
  const log=[],R=T.R;let hurt=0,was=100;
  for(let i=0;i<1500;i++){const t=i/60;G.pad.id=1;const a=t*.9;const w=Math.sin(t*.7)>-.2;G.pad.mode='walk';G.pad.x=w?Math.cos(a)*R:0;G.pad.y=w?Math.sin(a)*R:0;if(i%97===50){const e=new Event('x');}

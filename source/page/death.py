@@ -7,6 +7,5 @@ s=s[:i]+"""  boss:{n:'Death',hp:260,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,mo
     function*(d){yield* slam(d,3.2,1.2,20);yield* burst(d,12,0,.8,12)},
     function*(d){yield* fan(d,5,.3,.8,12);yield* lunge(d,5,.7,18)}]},
 """+s[j:]
-r("boss:{n:'Grave slam',cd:12,size:.42,","boss:{n:'Grave slam',cd:12,size:.48,")
-r("boss:[6.92,-2.05,-1.72,.7,.5]","boss:[6.92,-2.05,-1.72,.7,.66]")
+r("boss:[6.92,-2.05,-1.72,.7,.5]","boss:[6.92,-2.05,-1.72,.7,.9]")
 r("w=d.kind==='boss'?96:52;","w=d.kind==='boss'?78:52;")

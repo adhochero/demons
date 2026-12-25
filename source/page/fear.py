@@ -69,8 +69,8 @@ r("  if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}\n","  
 r("const[x,y,z,a,s]=NOOK[k],o=pets[k]||(pets[k]=Object.assign(body(k),{kind:k,k:KINDS[k]}));o.g.scale.setScalar(s);","const[x,y,z,a,s]=NOOK[k],o=pets[k]||(pets[k]=Object.assign(body(k),{kind:k,k:KINDS[k]}));if(o.mind){WILD.undress(o);o.mind=o.limbs=null}o.hop=null;o.spot=[x,y,z];o.g.scale.setScalar(s);")
 r("o.yaw=turn(o.yaw,near?Math.atan2(x,z):o.at,1-Math.exp(-4*dt));o.g.rotation.y=o.yaw;art.act(o,dt,now2,{calm:true});const w=Math.sin(now2*3+p.z)*.02;o.b.scale.set(1-w*.5,1+w,1-w*.5);","if(o.mind)WILD.undress(o);HUG.hop(o,dt);const mine=HUG.with(o);o.yaw=turn(o.yaw,near||mine?Math.atan2(x,z):o.at,1-Math.exp(-(mine?13:4)*dt));o.g.rotation.y=o.yaw;art.act(o,dt,now2,{calm:!(o.mind&&o.mind.mood),wind:o.mind&&o.mind.mood==='wind'?1:0});const w=Math.sin(now2*3+p.z)*.02;o.b.scale.set(1-w*.5,1+w,1-w*.5);if(o.mind)WILD.dress(o,dt);if(mine||o.hop)continue;")
 r("  const p=pet.g.position;pet.cd=Math.max(0,pet.cd-dt);pet.t-=dt;\n","""  const p=pet.g.position;pet.cd=Math.max(0,pet.cd-dt);pet.t-=dt;if(pet.mind)WILD.undress(pet);
-  /* in her arms */
-  if(HUG.with(pet)){pet.sq*=Math.exp(-16*dt);pet.g.rotation.y=pet.yaw;pet.b.scale.set(1,1,1);pet.b.rotation.x=0;art.act(pet,dt,now2,{calm:!pet.mind.mood,wind:pet.mind.mood==='wind'?1:0});WILD.dress(pet,dt);return}
+  /* hugging her */
+  if(HUG.with(pet)){HUG.hop(pet,dt);pet.sq*=Math.exp(-16*dt);pet.g.rotation.y=pet.yaw=turn(pet.yaw,Math.atan2(P.position.x-p.x,P.position.z-p.z),1-Math.exp(-13*dt));const w=Math.sin(now2*3)*.02;pet.b.scale.set(1-w*.5,1+w,1-w*.5);pet.b.rotation.x=0;art.act(pet,dt,now2,{calm:!pet.mind.mood,wind:pet.mind.mood==='wind'?1:0});WILD.dress(pet,dt);return}
 """)
 r("  if(pet.kind==='brute'&&pet.cd<=0){guardM.visible=true;","  if(pet.mind)WILD.dress(pet,dt);\n  if(pet.kind==='brute'&&pet.cd<=0){guardM.visible=true;")
 r("  }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;if(pet.t<=0)pet.mode='follow'}","  }else if(pet.mode==='hold'){sq=pet.t>.3?1:0;const y=ground(p.x,p.z);if(p.y>y+.01)p.y=Math.max(y,p.y-4*dt);if(pet.t<=0)pet.mode='follow'}")

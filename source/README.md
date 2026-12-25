@@ -23,7 +23,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, and at the end `page/death.py`, which makes Death one of the devils out there.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, and at the end `page/feel.py` with small things that were tuned after playing on a phone.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -40,6 +40,7 @@ Every group has a home, a piece of country it keeps to. They only exist while sh
 - `together.js` has what a group does together: roaming, tag, a quarrel, sleeping in a heap, a show, a fencing match.
 - `live.js` has how they take to her: from far off (`CURIOUS`), close by (`MEET`), and when she attacks one (`hit`: who joins, who runs, three at most).
 - `fear.js` has the berserk ones, `smoke.js` the smoke they are covered in, `hug.js` the hugs. `page/fear.py` puts all three into the game.
+- `beside.js` has the one that goes along with her. `page/beside.py` puts it in.
 
 Out of places that are equally good they mostly take one she can see (`shown`), so there is something to watch on a small screen too. They have their own dice, so a fight never depends on what goes on around it.
 
@@ -50,7 +51,14 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - There is only one Death. It lives in front of the old ruin, takes about twice as long to wear out, and goes berserk again after about seven minutes. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - When one attacks, the fear can jump over to its friends (`caught`). If she runs, they calm down again, and it goes back to its spot, still berserk.
 - The smoke on the map is `chartFear` in `page/fear.py`. The dark wisps that fly past her towards the nearest one are `flowStep`.
-- A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that comes along jumps into her arms. `WAY` has how long it lasts and how she holds it, the `hug` and `held` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.
+- A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that goes along with her turns round to her. `WAY` has how long it lasts and how she holds it, the `hug` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.
+
+## The one that goes along with her
+
+- It is as big as it is in the wild (`WIDE` is half as wide as it looks), so it must never be in the way. Outside it picks the best place around her a few times a second (`pick`): beside her and a little behind, not between her and the camera (`hides`), with room for it (`crowd`), and without walking through her (`round`). Where it's narrow it goes behind her in single file.
+- When something is in between, it goes the way she walked (`way`).
+- At home there is a small map of where it can walk (`explore`). It takes a free place near her (`choose`) and stays there until she is a few steps away or it's in the way. Up a ladder she goes alone.
+- The Bear's shield only shows while there is somebody to guard her from.
 
 ## The same at every frame rate
 
@@ -66,7 +74,9 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `fight.py` every devil fights exactly as in `base.html`
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
-- `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that comes along
+- `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her
+- `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
+- `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight

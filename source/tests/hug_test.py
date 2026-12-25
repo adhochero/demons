@@ -31,10 +31,11 @@ async def f(pg):
         await e("k=>{const N=G.NOOK[k];G.goHome(N[0]+.8,N[2]+1.1,N[1]>3.2?1:0,.75);G.run(12);window.O=G.guests.find(o=>o.kind===k)}",k);t=await tap('O');a=await e(ph)
         q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.o.kind+' '+G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up',H=O.g.position.toArray().map(v=>+v.toFixed(2));let j=0;while(G.emb&&j++<400)G.run(1);G.run(60);const N=G.NOOK[O.kind],p=O.g.position;return[a,H,'lasts '+(j/60).toFixed(1)+' s','back on its spot: '+(Math.hypot(p.x-N[0],p.y-N[1],p.z-N[2])<.02),isFinite(O.yaw+p.x+p.y)]}")
         print('at home %-6s tap at %s -> %s | %s'%(k,t,a,q))
-    # the one that comes along, outside and inside
-    for k in('imp','fire','snake','storm','hexer','dark','spider','knife','brute','boss'):
-        await e("k=>{G.goOut();G.summon(k);G.run(90);window.O=G.pet}",k);t=await tap('O');a=await e(ph)
-        q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up',H=+O.g.position.y.toFixed(2);let j=0;while(G.emb&&j++<400)G.run(1);G.run(90);const p=O.g.position,P=G.P.position;return[a,'held at '+H,'lasts '+(j/60).toFixed(1)+' s','back down: '+(p.y<.02),+Math.hypot(p.x-P.x,p.z-P.z).toFixed(1)+' m away',isFinite(O.yaw+p.x+p.y)]}")
-        print('companion %-6s tap at %s -> %s | %s'%(k,t,a,q))
+    # the one that goes along with her, outside and at home. It is as big as in the wild, and it stays on the ground
+    for at in('outside','at home'):
+        for k in('imp','fire','snake','storm','hexer','dark','spider','knife','brute','boss'):
+            await e("([k,at])=>{G.sv.active=k;if(at==='outside')G.goOut();else G.goHome();G.summon(k);G.run(90);window.O=G.pet}",[k,at]);t=await tap('O');a=await e(ph)
+            q=await e("()=>{let i=0;while(G.emb&&G.emb.ph!=='hug'&&i++<600)G.run(1);const a=G.emb?G.emb.ph+' after '+(i/60).toFixed(1)+' s':'gave up',P=G.P.position,p=O.g.position,H=+(p.y-P.y).toFixed(2),D=+Math.hypot(p.x-P.x,p.z-P.z).toFixed(2);let j=0;while(G.emb&&j++<400)G.run(1);G.run(120);return[a,'size '+O.g.scale.x,'higher than her by '+H,'lasts '+(j/60).toFixed(1)+' s',+Math.hypot(p.x-P.x,p.z-P.z).toFixed(1)+' m away after',Math.abs(p.y-P.y)<.1,isFinite(O.yaw+p.x+p.y)]}")
+            print('companion %s %-6s tap at %s -> %s | %s'%(at,k,t,a,q))
     print('mistakes',await e("G.WILD.oops"))
 asyncio.run(shots2.session(sys.argv[1],f,390,844,.5))

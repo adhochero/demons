@@ -138,7 +138,7 @@
       spring(s,t,m){s('fl',-.45);s('fr',-.45);s('hl',.45);s('hr',.45);s('head',-.2);s('tail',0,0,.5)},
       paw(s,t){s('up',.05);s('head',.42);s('fr',-.5+Math.max(0,SN(t*9))*.9)},
       nibble(s,t){s('up',.02);s('head',.30+SN(t*9)*.06,SN(t*3)*.12)}}};
-  /* ---- too much fear, a hug, and saying thank you. held: she carries it */
+  /* ---- too much fear, a hug, and saying thank you */
   const shiver=(t,k=1)=>SN(t*47)*.035*k,EXTRA={
     imp:{panic(s,t){s('up',.12,0,shiver(t),-.06);s('head',.36,SN(t*39)*.09,shiver(t,1.4));s('top',-.05);s('tail',.95);s('fore',.18);return 2},
       hug(s,t,m){const k=ease(t/.3);s('up',-.42*k,0,SN(t*8)*.035,-.02);s('hind',-.35*k);s('fore',-.95*k);s('head',.16*k,.55*k*m.side,(.24*k+SN(t*5)*.05)*m.side);s('tail',-.1,SN(t*19)*.7);return 1},thanks(s,t){POSE.imp.wag(s,t)}},
@@ -178,16 +178,3 @@
     thanks(s,t){return POSE.boss.bow(s,t)},
     /* both wings, all the way round her */
     hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};
-  /* in her arms: its face to the front, feet off the ground */
-  const HELD={
-    imp(s,t){s('up',-.10,0,SN(t*8)*.03);s('hind',-.55+SN(t*7)*.14);s('fore',-.60+SN(t*7+1)*.10);s('head',-.04,0,-.14+SN(t*5)*.05);s('tail',-.1,SN(t*19)*.7)},
-    brute(s,t){s('al',-.75,0,.16);s('ar',-.75,0,-.16);s('head',-.08,0,-.14+SN(t*2)*.03)},
-    hexer(s,t){s('al',-1.15,0,.34);s('ar',-1.15,0,-.34);s('head',-.05,0,-.16+SN(t*2.2)*.05)},
-    fire(s,t,m){const c=t>.5&&t<1.5?1:0;s('al',-.55-1.9*c+SN(t*15)*.2*c,0,-.18);s('ar',-.55-1.9*c-SN(t*15)*.2*c,0,.18);s('head',-.05,0,-.14+SN(t*4)*.05)},
-    dark(s,t){s('head',-.02,0,-.18+SN(t*1.5)*.04)},
-    snake(s,t){s('rise',-.05,0,SN(t*2.2)*.10);s('head',-.05,SN(t*2.2)*.12,-.18);s('al',-.8,0,.2);s('ar',-.8,0,-.2)},
-    spider(s,t){for(let i=0;i<6;i++)s('r'+i,.22+SN(t*5+i*1.3)*.08);s('head',-.03,0,-.14+SN(t*2)*.04);s('al',-1.0,0,.24);s('ar',-1.0,0,-.24)},
-    knife(s,t){s('al',-.45,0,.10);s('ar',-.45,0,-.10);s('head',-.03,0,-.14+SN(t*2)*.03)},
-    boss(s,t){s('up',-.04,0,SN(t*1.5)*.03);s('head',.02,0,-.16+SN(t*1.5)*.03);s('fl',-.10);s('fr',-.10)},
-    storm(s,t){const z=t>1&&t<1.5?SN(t*60)*.06:0;s('up',-.08,0,z);s('head',-.05,0,-.14+z);s('el',0,0,-.2);s('er',0,0,.2);s('tail',0,SN(t*9)*.5)}};
-  for(const k in HELD){const f=HELD[k];POSE[k].held=(s,t,m)=>{f(s,t,m);return 1}}
