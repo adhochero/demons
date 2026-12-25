@@ -1,6 +1,6 @@
 # the first quest: a Spider has wrapped up the mill. wild/web.js has the wheel, the webs and the silk, wild/mill.js what happens there, wild/lines.js what people say about it
-# ---- the wheel is a piece of its own, so it can turn. It isn't built into the wall any more, only next to it
-r("B.o.add(W1,mat4(-.4,1.75,z));","B.wheel=W1;")
+# ---- the wheel is a piece of its own, so it can turn: WHEEL in wild/web.js. The one that was built into the wall goes
+i=s.index("const W1=clay(),N=12,z=2.75;");j=s.index("B.o.add(W1,mat4(-.4,1.75,z));",i);s=s[:i]+"const z=2.75;"+s[j+len("B.o.add(W1,mat4(-.4,1.75,z));"):]
 r("/* FANGS. A round, eager little thing",rdw('web.js')+"\n/* FANGS. A round, eager little thing")
 r("folk:FOLK.make,demon,act,","folk:FOLK.make,millk:MILLK,silk:SILK,strand:STRAND,demon,act,")
 a,b=rdw('mill.js').split('//== in\n')

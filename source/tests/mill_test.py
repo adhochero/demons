@@ -13,6 +13,7 @@ JS=r"""()=>{const P=G.P.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);window.Q={
 async def main(pg):
     e=pg.evaluate;await e(open(ROOT+'/page/play.js').read());await e(JS);m=pg.mouse
     async def draw(pts):
+        pts=[(min(385,max(5,x)),y) for x,y in pts]  # a finger can't start next to the screen
         await m.move(*pts[0]);await m.down()
         for q in pts[1:]:await m.move(*q)
         await m.up()

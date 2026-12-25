@@ -15,6 +15,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
+| What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire, map and jar | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
 | The world outside | `world/core.js` (ground, roads, water), `world/fill.js` (what stands where), `world/town.js`, `world/kit.js`, `world/houses.js`, `world/props*.js` (models) | `./rebuild-world.sh` |
@@ -24,7 +25,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash, `page/talk.py` with talking to people, and at the end `page/mill.py` with the first quest.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash, `page/talk.py` with talking to people, `page/mill.py` with the first quest, and at the end `page/lively.py` with everything that moves by itself.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -84,9 +85,20 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - `sv.mill` is where it stands: 0 the seamstress hasn't asked yet, 1 she has, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
 - Below 2, the Spider that is berserk is always the one that lives near the mill, and it rages in front of the mill (`den`), whether she has been asked for help or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
-- Once it's calm again, after a slash or after the hug, it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel turns, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
+- Once it's calm again, after a slash or after the hug, it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel breaks loose, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
+- The wheel (`WHEEL` in `web.js`) strains against the webs a little (`held`). When the last web is off it breaks loose with a splash (`burst`), fast at first, and the camera stays on it until you've seen it turn.
 - `LINES.brave`: from then on the seamstress doesn't run from the Spider any more.
 - To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
+
+## What moves by itself
+
+`page/lively.py` puts it in. All of it goes by the clock, so it is as fast on a slow phone, and it has its own dice, so a fight never depends on it.
+
+- `page/wild/wind.js` has how far each thing moves. Every corner of a model has a number for it (`s`), in metres. Above 0 it's the wind: lily pads, boats, banners, awnings, shop signs. Below 0 it's a flame if it glows and foam if it doesn't, and `RUNS` is water that runs, like in the fountain and the waterfalls. Their strokes are painted in `page/lively.py`.
+- The animals are in the list of things in the world, and `LIVES` in `beasts.js` keeps them from being built into the ground. Where `world/fill.js` puts one is its home. It stays around there, and walks back when it was chased away.
+- `page/wild/beasts.js` has what they are made of: which corners hang on which joint, counted in the order they were modelled. After a change to an animal in `world/props*.js` these numbers have to be counted again, `tests/herd_test.py` says when they don't add up. All that are near her are drawn as one mesh.
+- `page/wild/herd.js` has what they do. Like a devil's habit it's a short script (`DO`): graze, look up, a few steps, lie down. They make way for her (`away`), sheep and hens run when she runs, and geese hiss at her for a moment first. Nobody ever stops her.
+- `page/wild/brew.js` has the pot in the coven: the brew that turns, the bubbles that swell and burst, the fire under it and the flames of the candles. In the room they are baked in, so `page/roomparts.py` finds them by where they are and they are drawn on their own. If the pot, a candle or the cat moves in `world/room.js`, look at the places in there too. The cat is in `herd.js` (`mog`).
 
 ## Berserk devils and hugs
 
@@ -134,6 +146,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
 - `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` plays the first quest from the first word to the scarf, and with `edge` at the end everything that can interrupt it
+- `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone

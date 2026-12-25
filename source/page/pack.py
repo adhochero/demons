@@ -18,6 +18,9 @@ def table(name,r,f,cols,key=None):
     put(name+'.r',(r[k]-R0-(t%TW)*TS)*400,'w');put(name+'.f',(f[k]-F0-(t//TW)*TS)*400,'w')
     for s,v,sc,of,ty in cols:put(name+'.'+s,(np.asarray(v,float)[k]-of)*sc,ty);man[name+'.'+s]+=[sc,of]
     return k
+# ---- animals walk around: they leave no shade behind on the ground, and nobody bumps into the place where they once stood. page/wild/herd.js moves them
+BEASTS={'sheep','duck','duckB','goose','hen','henB','catA','catB','catC'};was={(round(q[1],3),round(q[3],3)) for q in o['inst'] if q[0] in BEASTS}
+for k in('ao','cols'):o[k]=[q for q in o[k] if (round(q[0],3),round(q[1],3)) not in was]
 # ---- things put down one by one
 I=o['inst'];names=sorted({q[0] for q in I},key=lambda n:(-sum(q[0]==n for q in I),n));A=np.array([q[1:11] for q in I],float);r,f=rf(A[:,0],A[:,2]);yaw=np.mod(A[:,3],2*math.pi)
 m=np.array([names.index(q[0]) for q in I])

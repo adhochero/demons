@@ -20,14 +20,15 @@ async def f(pg):
     for n,d,q in(('up, inner wall',1,3.6),('down, inner wall',-1,3.6),('up, outer rail',1,5.1),('down, outer rail',-1,5.1)):
         t,stuck,w=await e(walls,[d,q]);ok=stuck<.35 and t<7.5;bad+=not ok;print('stairs %-20s'%n,'smooth' if ok else 'STOPS HER','%.1fs, held up %.2fs near %d degrees'%(t,stuck,w))
     print('inside:',bad,'wrong')
-    # outside: a few of every kind of small thing, and of the big ones
+    # outside: a few of every kind of small thing, and of the big ones. The sheep walk about now and step aside, herd_test.py looks after them
     if len(sys.argv)>2:return
     import random,os
     o=json.load(open(ROOT+'/page/cook.json'));random.seed(4);js="""([x,z,q])=>{const r=[];for(let k=0;k<8&&r.length<3;k++){const a=k/8*Math.PI*2+.3,s=q+.95,X=x+Math.sin(a)*s,Z=z+Math.cos(a)*s,R=(X-Z)*.70710678,F=-(X+Z)*.70710678;G.go(R,F,2);const p=G.P.position;if(Math.hypot(p.x-X,p.z-Z)>.03||G.art.waterAt&&G.art.waterAt(R,F)<.5)continue;let m=9;PLAY.go([[x,z]],{near:.05,max:s/2.2+.4,watch:()=>{m=Math.min(m,Math.hypot(p.x-x,p.z-z))}});r.push(m)}return r.length?+Math.min(...r).toFixed(2):null}"""
     worst=0
     for key,free in(('small',1),('big',0)):
         kinds={}
-        for c in o[key]:kinds.setdefault(c[3] or 'wall, fence or log',[]).append(c)
+        for c in o[key]:
+          if c[3]!='sheep':kinds.setdefault(c[3] or 'wall, fence or log',[]).append(c)
         for n,l in sorted(kinds.items(),key=lambda t:-len(t[1])):
             res=[(await e(js,c[:3]),c) for c in random.sample(l,min(len(l),12))];res=[(d,c) for d,c in res if d is not None]
             if not res:print('%-20s none could be tried'%n);continue
