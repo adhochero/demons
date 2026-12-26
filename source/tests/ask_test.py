@@ -32,7 +32,7 @@ async def main(pg):
             out.append(await e("A.txt()"))
             if not await e("A.fits()"):bad.append('does not fit: '+out[-1])
             if len(out)>=stop:break
-            b=await pg.locator('#tpick .call').all()
+            b=await pg.locator('#tpick .call.in').all()
             if b:
                 i=0
                 if say is not None:

@@ -1,7 +1,7 @@
 /* ================= the mill =================
-   One Spider has had too much of other people's fear and wrapped up the whole mill. The seamstress saw it, and the priest sends the new apothecary to get rid of it: her first job.
-   What they say about it is in LINES.
-   sv.mill: 0 nobody has asked her yet, 1 she has said yes, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf, and the seamstress has stopped being afraid of spiders.
+   One Spider has had too much of other people's fear and wrapped up the whole mill. The seamstress saw it, and in the morning the hunter wants to burn it out, with a torch, in a mill full of flour.
+   Nobody asks the new apothecary to do anything about it. She hears of it, from whoever she talks to, and goes there before he does. What they say about it is in LINES. She doesn't have to have heard of it, either.
+   sv.mill: 0 it's none of her business, 1 she's on her way there, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf, and the seamstress has stopped being afraid of spiders.
    Below 2 the wheel stands still. From 2 on nothing can go wrong any more: if she walks off in the middle of it, she still gets the silk */
 const MILL=(()=>{
   const S=Math.sin,C=Math.cos,lim=(v,a,b)=>v<a?a:v>b?b:v,ease=u=>{u=lim(u,0,1);return u*u*(3-2*u)},xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],spot=(r,f)=>{const[x,z]=xz(r,f);return{x,z}};
@@ -29,7 +29,7 @@ const MILL=(()=>{
     if(note>0&&!room&&!trip&&!me.down&&!unrest()&&!TUTOR.quiet&&!emb&&!vowing()&&(note-=dt)<=0){note=0;if(state()===3){say(left?'The Spider left you a ball of silk. The seamstress should see it.':'The seamstress should see this silk.',4.5);left=false;TRAIL.set(-.6,-10,'the seamstress')}}
     if(!M)return;const p=P.position,near=!room&&Math.hypot(p.x-YARD.x,p.z-YARD.z)<46;M.g.visible=near;
     /* the first time she comes into the yard she stops, and the camera shows what has happened to the mill */
-    if(!seen&&state()<2&&near&&!unrest()&&!target&&!emb&&!dg&&!me.down&&!trip&&Math.hypot(p.x-LAIR.x,p.z-LAIR.z)<12.5){seen=true;look={t:0,hold:true};say('Webs everywhere. No wonder it stopped.',3.4)}
+    if(!seen&&state()<2&&near&&!unrest()&&!target&&!emb&&!dg&&!me.down&&!trip&&Math.hypot(p.x-LAIR.x,p.z-LAIR.z)<12.5){seen=true;if(!state())set(1);look={t:0,hold:true};say('Webs everywhere. No wonder it stopped.',3.4)}
     if(look&&((look.t+=dt)>3||unrest()||me.down||trip||room))look=null;
     /* the camera: while the Spider cleans up it goes over there, too, unless she walks around, then she stays in the picture. And it comes back together with the Spider */
     const at=watch===2&&who?who.g.position:null,on=who&&!held?WHEEL:SHOW,x=at?(at.x-p.x)*.6:on.x-p.x,z=at?(at.z-p.z)*.6:on.z-p.z,l=Math.hypot(x,z)||1,k=room||target||unrest()?0:look||who&&watch&&l<17?1:0;s.k+=(k-s.k)*(1-Math.exp(-2.6*dt));if(s.k<.002)s.k=0;reach+=((look||who&&Math.hypot(vel.x,vel.z)<.5?18:3.6)-reach)*(1-Math.exp(-3*dt));const w=Math.min(1,reach/l)*s.k;s.x=x*w;s.z=z*w;

@@ -55,7 +55,7 @@ async def main():
                 q=await talk()
                 if not q:break
                 if not l or l[-1]!=q[0]:l.append(q[0])
-                b=await e("()=>{const b=document.querySelector('#tpick button');if(!b)return null;const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}")
+                b=await e("()=>{const b=document.querySelector('#tpick button.in');if(!b)return null;const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}")
                 await tap(*(b or (W/2,H-60)));await pg.wait_for_timeout(240)
             return l
         # where she is, and the others: read from outside with the browser's own tools, the page itself doesn't know about it
@@ -64,16 +64,22 @@ async def main():
         for q in (await cd.send('Runtime.getProperties',{'objectId':sc}))['result']:
             if 'value' in q and 'objectId' in q['value']:
                 for v in (await cd.send('Runtime.getProperties',{'objectId':q['value']['objectId']}))['result']:
-                    if v['name'] in('TUTOR','P') and v['name'] not in V and 'objectId' in v.get('value',{}):V[v['name']]=v['value']['objectId']
+                    if v['name'] in('TUTOR','P','PORCH','HALL') and v['name'] not in V and 'objectId' in v.get('value',{}):V[v['name']]=v['value']['objectId']
         async def way(who):
             r=await cd.send('Runtime.callFunctionOn',{'objectId':V['TUTOR'],'functionDeclaration':"function(P,w){const o=w==='devil'?this.mine[0]&&this.mine[0].d.g.position:this.crew[w];if(!o)return null;const x=o.x-P.position.x,z=o.z-P.position.z,r=.7071*(x-z),f=-.7071*(x+z),l=Math.hypot(r,f)||1;return[r/l,f/l,l]}",'arguments':[{'objectId':V['P']},{'value':who}],'returnByValue':True});return r['result'].get('value')
+        async def door(o,dx,dz):
+            """up to a door, and on through it. dx, dz: which way that is"""
+            r=await cd.send('Runtime.callFunctionOn',{'objectId':V['P'],'functionDeclaration':"function(o,dx,dz){let x=o.x-this.position.x,z=o.z-this.position.z;if(Math.hypot(x,z)<.45){x=dx;z=dz}const r=.7071*(x-z),f=-.7071*(x+z),l=Math.hypot(r,f)||1;return[r/l,f/l]}",'arguments':[{'objectId':V[o]},{'value':dx},{'value':dz}],'returnByValue':True});q=r['result'].get('value')
+            if q:await touch('touchMove',[(max(2,cx+q[0]*50),cy-q[1]*50)])
         async def follow(who,d,near=1.6):
             """the thumb is down already: towards them"""
             q=await way(who)
             if q:await touch('touchMove',[(max(2,cx+q[0]*d),cy-q[1]*d)] if q[2]>near else [(cx,cy)])
         say('hint:',await until(lambda v,k:v=='Drag to walk'));await pic('walk');await thumb(0,-56);say('hint:',await until(lambda v,k:v=='Tap her to talk'));await slow_lift();await pic('tap')
         async def tapher():await tap(W*.47,H*.31);await pg.wait_for_timeout(900)
-        await until(lambda v,k:k,60,tapher);await pic('talk');say('she says:',await listen());say('saved:',(await save())['tut'])
+        await until(lambda v,k:k,60,tapher);await pic('talk');
+        # out of it with a tap next to the paper, and back in
+        await tap(W*.5,H*.12);await pg.wait_for_timeout(700);say('a tap next to it, she is gone:',await talk() is None or (await e("()=>document.getElementById('talk').classList.contains('off')")));say('hint:',await until(lambda v,k:v=='Tap her to talk'));await until(lambda v,k:k,60,tapher);say('and she goes on:',await listen());say('saved:',(await save())['tut'])
         await thumb(-12,-54);v=await until(lambda v,k:v.startswith('Pull it'),200,lambda:follow('farmer',54));say('hint:',v);await slow_lift();await pg.wait_for_timeout(1500);await pic('run');await thumb(-46,-112);v=await until(lambda v,k:v.startswith('Flick'),90,lambda:follow('farmer',138,.1));say('hint:',v);await pic('roll');await slow_lift();await pg.wait_for_timeout(500)
         async def flick():await swipe(cx,cy,95,-40);await pg.wait_for_timeout(700)
         v=await until(lambda v,k:v.startswith('Tap it'),60,flick);say('hint:',v);await pg.wait_for_timeout(1200);await pic('lock')
@@ -86,7 +92,11 @@ async def main():
             if k[0]%7==0:await flick()
             if k[0]%5==0 and (await tip()).startswith('Tap it'):await tapit()
         await until(lambda v,k:k,240,fight);say('the hunter is there after',k[0],'swipes');await pg.wait_for_timeout(900);await pic('hunter');say('he says:',await listen())
-        say('hint:',await until(lambda v,k:v.startswith('Follow')));await pg.wait_for_timeout(1500);await pic('lights');q=await save();say('saved:',q['tut'],q['know'],q.get('mark'))
+        # home with the farmer
+        say('hint:',await until(lambda v,k:v.startswith('Follow the farmer')));await pic('home');await thumb(0,-56);await until(lambda v,k:k,240,lambda:follow('farmer',138,2.2));await slow_lift();await pic('here');say('she says:',await listen())
+        say('hint:',await until(lambda v,k:v.startswith('Go in')));await thumb(-30,-40);await until(lambda v,k:v.startswith('Your new place'),60,lambda:door('PORCH',-1,0));await slow_lift();await pg.wait_for_timeout(1500);await pic('inside');say('saved:',(await save())['tut'])
+        say('hint:',await until(lambda v,k:v.startswith('The farmer is waiting')));await thumb(0,56);await until(lambda v,k:k,60,lambda:door('HALL',0,-1));await slow_lift();await pic('and');say('she says:',await listen())
+        say('hint:',await until(lambda v,k:v.startswith('Follow the lights')));await pg.wait_for_timeout(1500);await pic('lights');q=await save();say('saved:',q['tut'],q['know'],q.get('mark'))
         await pg.reload();await pg.wait_for_function("()=>!document.body.classList.contains('fresh')",timeout=90000);await pg.wait_for_timeout(4000);say('after a reload:',repr(await tip()),await e("()=>document.body.className"));await pic('again')
         print('errors',errs[:5]);h=max(i.shape[0] for i in pics)
         if len(sys.argv)>2 and sys.argv[2]!='-':cv2.imwrite(sys.argv[2],np.hstack(pics),[cv2.IMWRITE_JPEG_QUALITY,86])

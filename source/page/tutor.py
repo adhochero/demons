@@ -12,8 +12,8 @@ r('<style>\n#panel{position:fixed;',b+'<style>\n#panel{position:fixed;')
 r('<div id="vig"></div>','<div id="vig"></div>\n<div id="slow" hidden></div>')
 r('<span id="petf"></span></div></div>','<span id="petf"></span></div><button id="callb" type="button" hidden></button></div>')
 # ---- it's remembered, and a second game can be started next to the first one: the address with ?new
-r("mill:0,scarf:null,worry:null};","mill:0,scarf:null,worry:null,tut:0,know:[],free:[],seen:[],vow:null};\n/* everything there is to get and to learn, see TUTOR */\nconst KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home'];")
-r("sv.worry=o.worry||null;","""sv.worry=o.worry||null;const nums=l=>Array.isArray(l)?l.filter(n=>Number.isInteger(n)&&n>=0&&n<4096):[];sv.free=nums(o.free);sv.seen=nums(o.seen);
+r("mill:0,scarf:null,worry:null};","mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null};\n/* everything there is to get and to learn, see TUTOR */\nconst KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest'];")
+r("sv.worry=o.worry||null;","""sv.worry=o.worry||null;const nums=l=>Array.isArray(l)?l.filter(n=>Number.isInteger(n)&&n>=0&&n<4096):[];sv.free=nums(o.free);sv.seen=nums(o.seen);sv.road=o.road>0&&o.road<200?+o.road:0;
   /* a game from before you had to learn all this: whoever has done something in it knows it already. Whoever hasn't starts at the beginning */
   if(Array.isArray(o.know)){sv.know=o.know.filter(k=>KNOW.includes(k));sv.tut=isFinite(o.tut)&&o.tut!==null?+o.tut:0}else{const old=sv.bound.length||sv.mill||o.tut>=99;sv.know=old?[...KNOW]:[];sv.tut=old?99:0}
   /* the page was closed while she was binding this one. It has found its way to the coven */
@@ -38,7 +38,7 @@ r("HUG.step(dt);TALK.step(dt);if(room){","HUG.step(dt);TALK.step(dt);TUTOR.step(
 r("lerp(P.position.x+vel.x*.22+tx2+MILL.s.x,","lerp(P.position.x+vel.x*.22+tx2+MILL.s.x+TUTOR.s.x,")
 r("lerp(P.position.z+vel.z*.22+tz2+MILL.s.z,","lerp(P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,")
 r("if(!room){if(Math.hypot(p.x-PORCH.x,p.z-PORCH.z)<.8&&push(-1,0)>.45)travel(","if(!room){if(Math.hypot(p.x-PORCH.x,p.z-PORCH.z)<.8&&push(-1,0)>.45&&!TUTOR.locked())travel(")
-r("  if(dg||cool>0||me.down||climb||trip)return;\n  me.cast=0;","  if(dg||cool>0||me.down||climb||trip||TUTOR.holds||TUTOR.aims||TUTOR.no('roll'))return;\n  TUTOR.rolled();me.cast=0;")
+r("  if(dg||cool>0||me.down||climb||trip)return;\n  me.cast=0;","  if(dg||cool>0||me.down||climb||trip||TALK.talks()||TUTOR.holds||TUTOR.aims||TUTOR.no('roll'))return;\n  TUTOR.rolled();me.cast=0;")
 r("gEl.addEventListener('pointerdown',e=>{if(TALK.talks())return;\n","gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;\n")
 # ---- the one in the beginning is berserk when the story wants it to be
 r("gapTo(at(d),her())<MILL.wakes(d)&&","gapTo(at(d),her())<(TUTOR.wakes(d)<0?MILL.wakes(d):TUTOR.wakes(d))-(d.easy?1:0)&&")
@@ -49,13 +49,18 @@ r("  n*=T.edmg;me.hp-=n;","  n*=T.edmg*TUTOR.soft;me.hp-=n;")
 r("target=null;say('You went down. Back to the coven…')}}","target=null;if(!TUTOR.down())say('You went down. Back to the coven…')}}")
 r("if(me.down<.3)travel(()=>{me.down=0;","if(me.down<.3&&!TUTOR.up())travel(()=>{TUTOR.next();me.down=0;")
 # ---- one spell at a time
-r("function cast(i){\n  if(me.down||me.cast>0||dg)return;","function cast(i){\n  if(me.down||me.cast>0||dg||TUTOR.no('s'+i)||TUTOR.holds)return;")
+r("function cast(i){\n  if(me.down||me.cast>0||dg)return;","function cast(i){\n  if(me.down||me.cast>0||dg||TALK.talks()||TUTOR.no('s'+i)||TUTOR.holds)return;")
 # ---- nothing is on the screen before it's needed
 r("  const on=pad.id!==null,fast=pad.mode==='sprint'&&on,","  if(TUTOR.no('stick'))return;ctx.translate(0,TUTOR.sunk);\n  const on=pad.id!==null,fast=pad.mode==='sprint'&&on,")
 r("ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172);","ctx.translate(0,TUTOR.sunk);if(!TUTOR.no('s0')){ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}")
 r("  for(let i=0;i<4;i++){const cd=me.cd[i],ok=","  for(let i=0;i<4;i++){if(TUTOR.no('s'+i))continue;const cd=me.cd[i],ok=")
 r("  ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill();\n","  if(!TUTOR.no('s0')){ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill()}ctx.setTransform(dpr,0,0,dpr,0,0);\n")
 r("$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);","$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);TUTOR.draw(dt);")
+# ---- for the kill the camera comes closer
+r("*(1-.47*tk)*(1+.24*MILL.s.k);","*(1-TUTOR.aside.near*tk)*(1+.24*MILL.s.k)*(1-TUTOR.near);")
+r("s.x=(h.x+p.x)/2;s.z=(h.z+p.z)/2;","s.x=(h.x+p.x)/2+TUTOR.aside.x;s.z=(h.z+p.z)/2+TUTOR.aside.z;")
+# ---- what somebody carries can go its own way
+r("g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}","g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw;if(p.after)p.after()}")
 # ---- the camera doesn't stand still when time does
 r("P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt));","P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt/Math.max(.2,TUTOR.pace)));")
 # ---- whatever she's being shown, and whoever talks to her, isn't hidden behind a tree
@@ -118,10 +123,10 @@ r("  return{step,clear,get mark(){return mark},","  return{step,clear,/* done be
 r("goal=spot(c);steps=count(land,NR,c);","goal=spot(c);dodge(...goal);steps=count(land,NR,c,more);")
 # ---- for testing
 r("const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(first)first();","const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first,go]=JUMPS[b.dataset.i];showPanel(false);if(go)return go();travel(()=>{TUTOR.stop();TUTOR.quit();if(first)first();")
-r("$('go').innerHTML=JUMPS.map(","""const LESSONS=['The boat','The dock','The farmer and the Fangs','Run, roll, attack','The hunter','The map'];
-/* the first job, as somebody who has just come from the hunter */
-const JOB=n=>{TUTOR.stop();TUTOR.quit();TUTOR.forget();sv.bound=[];summon(null);MILL.again();if(n)MILL.set(n)};
-if(NEW)JUMPS.unshift(...LESSONS.map((n,i)=>['Tutorial: '+n.replace(/^The /,'the '),0,0,null,()=>{sv.bound=[];summon(null);MILL.again();TUTOR.begin(i)}]),['Tutorial: the priest',4.6,-9.5,()=>JOB(0)],['Tutorial: the mill',-40.5,76,()=>JOB(1)]);else JUMPS.push(['The beginning, as a new player',0,0,null,()=>{location.href=location.pathname+'?tune&new'}]);
+r("$('go').innerHTML=JUMPS.map(","""const LESSONS=['The boat','The dock','The farmer and the Fangs','Run, roll, attack','The hunter','The map','The way home','Your place'];
+/* as somebody who has just seen her new place for the first time */
+const JOB=n=>{TUTOR.stop();TUTOR.quit();TUTOR.forget();TUTOR.give('home');sv.bound=[];summon(null);MILL.again();if(n)MILL.set(n)};
+if(NEW)JUMPS.unshift(...LESSONS.map((n,i)=>['Tutorial: '+n.replace(/^The /,'the '),0,0,null,()=>{sv.bound=[];summon(null);MILL.again();TUTOR.begin(i)}]),['Tutorial: the square',4.6,-12.5,()=>JOB(0)],['Tutorial: the mill',-40.5,76,()=>JOB(1)]);else JUMPS.push(['The beginning, as a new player',0,0,null,()=>{location.href=location.pathname+'?tune&new'}]);
 $('go').innerHTML=JUMPS.map(""")
 # ---- what this is, for whoever looks for it
 r("Everybody tells you that devils are bad.","A new game begins on a boat: you're the new apothecary, and everybody tells you that devils are bad.")

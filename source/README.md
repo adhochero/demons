@@ -77,32 +77,38 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 `page/wild/talk.js` has how it works, `page/wild/lines.js` what they say, `page/ui/talk.css` and `talk.html` the speech box.
 
-- A tap on somebody (`TALK.ask`): she walks to a spot next to them where you can see both faces (`place`), they turn to each other, the camera comes closer, and the box opens. If something is in between, like a fence, they talk across it. The thumb stops it before it has begun, the seal at any time, and so does a berserk devil.
+- A tap on somebody (`TALK.ask`): she walks to a spot next to them where you can see both faces (`place`), they turn to each other, the camera comes closer, and the box opens. If something is in between, like a fence, they talk across it. The thumb stops it before it has begun.
+- A tap on the paper goes on, and so does one on whoever is talking. A tap anywhere else leaves (`leave`), and so does a berserk devil. Whoever leaves in the middle of it picks up at the same line the next time (`left`), unless the story has moved on since (`now_`). `heard(p)` is true once she has heard them out, `cut(p)` if she left before that. Nothing in the story may go on without her having heard it, so ask for `heard`.
+- Answers come last: once everything has been said the paper grows (`fit`), the words move up with it, and then the answers pop in one after the other. They can't be tapped on before that.
 - A talk is a list of lines: what they say, how they look while they say it (`happy`, `scared`), and, if she can answer, the answers with what each one leads to. Keep them short, they have to fit on a small phone. `tests/talk_test.py` checks that.
 - `LINES.of` picks the talk: a small quest first, then the big one, then news (`NEWS`, each heard once), then small talk in turn (`SMALL`).
-- `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them.
+- `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them. A place in their `day` with a 1 at the end is only for that.
 - The devil at her side stands further back while they talk (`chat` in `beside.js`). Somebody who is afraid of exactly that devil won't talk, and a message says why.
 
 ## How it begins
 
 `page/wild/tutor.js` (`TUTOR`) has how it goes and what is said, and `page/tutor.py` puts it in. `hunter.js` is what the hunter looks like, `burn.js` how a devil burns up, `props.js` the boat, the luggage, the map and the stick.
 
-- You're the new apothecary. It's a list of six parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, his map.
-- `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part. `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before all this knows everything already.
+- You're the new apothecary. It's a list of eight parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, his map, following her the rest of the way home, and your place, where she sends you on to the village once you've seen it.
+- Whoever has something to say in there comes over to you and waits until you've heard it (`chat`). If you leave they stay where they are and a hint says to tap on them, and if you walk off they come after you.
+- The hunter's spear is a thing of its own (`gear` in `folk.js`). It goes along with his arm, except when he uses it: then `wield` puts it where the story wants it, and his hands and his body go along (`LOW`, `HIGH`, `BACK`, `IN`, `HELD`). `stab` has how it goes. Once it's in it stays where it is (`pin`), whatever he does.
+- `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part, and on the long way home close to where you were (`sv.road`). `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before all this knows everything already.
 - What isn't in there isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Hex in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire, your own front door. It works with whichever devil you meet first.
+- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Hex in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
 
-## The first job: the mill
+## The first quest: the mill
 
-`page/wild/mill.js` has what happens there, `page/wild/web.js` the wheel, the webs, the sacks and the silk, `page/wild/scarf.js` the scarf in another color. The priest gives it to her (`PRIEST` in `page/wild/lines.js`).
+`page/wild/mill.js` has what happens there, `page/wild/web.js` the wheel, the webs, the sacks and the silk, `page/wild/scarf.js` the scarf in another color.
 
-- `sv.mill` is where it stands: 0 nobody has asked her yet, 1 she has said yes, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
-- Below 2 the Spider that lives near the mill rages in front of it (`den`), whether she has been asked or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
+- Nobody gives her this job, there is a hunter for that kind of thing. She hears about it: from the farmer on the way home, from the baker and the priest on the square, from the seamstress, from the innkeeper. The hunter wants to burn it out in the morning, with a torch, in a mill full of flour, and going there before he does is her own idea (`GO` in `page/wild/lines.js`). The priest tells her to stay away from it. She can also just walk up there without having talked to anybody.
+- The baker won't say a word about it as long as the priest stands next to him. Once she has met the priest, he goes over to the fountain, the baker goes around the corner, and as soon as the priest is far enough away he calls her over (`later` in `page/wild/tutor.js`, `waits` in `lines.js`, their extra places in `town.js`).
+- `sv.mill` is where it stands: 0 it's none of her business, 1 she's on her way there, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
+- Below 2 the Spider that lives near the mill rages in front of it (`den`), whether she has heard of it or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
 - Once it's calm again it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel breaks loose, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
 - The wheel (`WHEEL` in `web.js`) strains against the webs a little (`held`). When the last web is off it breaks loose with a splash (`burst`), fast at first, and the camera stays on it until you've seen it turn.
 - Then the seamstress comes up the road to see for herself (`visit`), so her familiar has to hide for the first time. If the witch leaves before that, the seamstress waits in the village.
@@ -122,7 +128,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - They start once the mill turns again, one at a time. Somebody was somewhere and something came after them: usually one of the berserk devils (`begin` picks it, the nearer ones more often), now and then something that wasn't a devil at all (`NOT`: a goose, the scarecrow, a cat, the washing).
 - She never just knows about it. Outside they tell her in the village, with a bubble of smoke over their head. While she's at home they may come and wait outside the coven (`STEPS`, `TOWN.send` and `TOWN.back`).
-- `sv.worry` is where it stands: 0 they want to tell her, 1 she'll have a look, 2 it's taken care of and they want to hear about it. It's saved with everything else, and as long as somebody waits for her, that devil stays in the same home (`den`).
+- `sv.worry` is where it stands: 0 they want to tell her, 1 she'll have a look, 2 it's taken care of and they want to hear about it. They come to an apothecary, so what they ask for is something for their nerves. Having a look is her idea. It's saved with everything else, and as long as somebody waits for her, that devil stays in the same home (`den`).
 - The smoke on the map is only there for what she knows about (`known`): somebody has told her, or she has seen it herself.
 - Whatever wasn't a devil has a spot it's best seen from (`s`), the lights end there, and she says what it is once it's in full view (`sees`).
 - Nobody tells her about the devil they're afraid of themselves, they wouldn't get close enough. Half of them let go of it once they hear it was only scared, the others stay unsure (`back`).
@@ -189,8 +195,8 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` how many come at once and whether anybody joins later, `homes.py` what that costs her, `roads.py` whether they really leave her alone on the roads, `alive.py` how often a devil is in sight
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, and every single home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the slash, the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
-- `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` everything that can get in the way of the first job
-- `story_test.py` somebody who only does what the screen says plays from the boat to her own front door and writes down everything that's said. `begin_test.py` has that player, and the other tests of the beginning use it: `bot_test.py` at any frame rate and with whatever silly thing it should do in between, `reload_test.py` closes the page in the middle of everything and opens old games, `job_test.py` and `begin_look.py` take pictures
+- `talk_test.py` talks to everybody with a real finger, leaves at every line and comes back, and tries to get in the way of it, `mill_test.py` everything that can get in the way of it at the mill
+- `story_test.py` somebody who only does what the screen says plays from the boat until the mill turns again and writes down everything that's said. `begin_test.py` has that player, and the other tests of the beginning use it: `bot_test.py` at any frame rate and with whatever silly thing it should do in between (`bot_cases.txt` has a lot of them), `reload_test.py` closes the page in the middle of everything and opens old games, `psst_test.py` is about the square after the talk with the priest, `job_test.py` and `begin_look.py` take pictures
 - `begin_real.py` plays the beginning in real time, exactly as published, with a real finger
 - `ask_test.py` plays the small quests from the first word to the last, all thirteen kinds, with a real finger. `small` on the smallest phone, `edge` everything that can get in between, `around` whether you can see what it was, whichever way she comes from
 - `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them

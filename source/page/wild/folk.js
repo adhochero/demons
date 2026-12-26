@@ -257,6 +257,8 @@ const FOLK=(()=>{
     if(b.neck)body.add(blank(clay().loft(6,[{y:b.headY-.13,r:.105,rz:.100,c:b.neck},{y:b.headY+.03,r:.100,rz:.098,z:.012,c:b.neck}])),ID);
     if(st.f)for(const f of b.legs)body.add(f.o,mat4(f.x,f.y,0));
     q.arms=b.arms.map((a,i)=>{if((i?st.r:st.l)&&!(i&&mob)){body.add(a,ID);return null}const[x,y]=b.sh,X=i?x:-x;return group(X,y,0,M(clay().add(a,mat4(-X,-y,0))))});
+    /* something in their hand that can go its own way. Its tip is at 0, and it points up */
+    if(b.gear){const[x,y]=b.sh,[u,v,w]=b.gear.p,G=q.gear=group(u-x,v-y,w,M(b.gear.o));G.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...b.gear.d).normalize());G.userData.p=G.position.clone();G.userData.q=G.quaternion.clone();q.arms[1].add(G)}
     q.legs=st.f?null:b.legs.map(f=>group(f.x,f.y,0,M(f.o)));
     const{faces}=headOf(o=>mesh(o,skin),b.H.slice(0,5),16,4,12,q.TOP,q.LOW,q.W,0),back=shell(8,b.H.map(e=>({...e,v:0,c:typeof b.back==='function'?b.back(e.y):b.back})),6,10,null);q.tris+=faces[0].geometry.index.count/3;
     const nod=group(0,0,0,...faces,M(b.hat.add(blank(back),ID))),LEAN=b.lean||.17;q.head=group(0,b.headY,0,nod);

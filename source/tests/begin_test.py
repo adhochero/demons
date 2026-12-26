@@ -1,7 +1,7 @@
 # plays the beginning like somebody who does what the hints say, and prints what happens. python3 begin_test.py page.html [what ...]
 import asyncio,sys,json
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,QUIET,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},get wh(){return wh},get dg(){return dg},solid,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,QUIET,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},HALL,PORCH,get wh(){return wh},get dg(){return dg},solid,",1)
 PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box=document.getElementById('shout');let t=0,lt='',ls='';
  const note=(k,v)=>L.push(t.toFixed(1)+' '+k+(v===undefined?'':': '+v));
  window.ME={L,note,get t(){return t},
@@ -21,8 +21,12 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
   flick(a=0){ME.off();ME.finger('down',G.cx,G.cy,4);const t0=performance.now();for(let k=1;k<=4;k++)ME.finger('move',G.cx+Math.cos(a)*k*22,G.cy+Math.sin(a)*k*22,4);ME.finger('up',G.cx+Math.cos(a)*92,G.cy+Math.sin(a)*92,4);ME.tick()},
   /* walks up to something */
   to(p,near=1.6,max=40,d=50){const f=typeof p==='function'?p:()=>p;const r=ME.until(()=>{const q=f();return Math.hypot(q.x-P.x,q.z-P.z)<near},max,()=>ME.thumb(f(),d));ME.off();return r},
+  /* everything on the paper has been said, and all the answers are there */
+  said(){const b=[...document.getElementById('tpick').children];return b.length?b.every(o=>o.classList.contains('in')):!document.getElementById('tmore').hasAttribute('hidden')},
+  /* a tap somewhere next to the paper */
+  leave(){const r=document.getElementById('tpaper').getBoundingClientRect(),x=r.left>70?r.left-50:innerWidth/2,y=r.left>70?r.top+40:Math.max(60,r.top-150);ME.finger('down',x,y,9);ME.tick(3);ME.finger('up',x,y,9);ME.tick()},
   /* goes through a talk. pick: answers that start like that, else the first one */
-  talk(...pick){if(!ME.until(()=>G.TALK.talks(),14))return;let n=0;while(G.TALK.on()&&n++<60){ME.until(()=>document.getElementById('tpick').children.length||!document.getElementById('tmore').hasAttribute('hidden'),16);note('  '+document.getElementById('twho').textContent,document.getElementById('tsay').textContent);const b=[...document.getElementById('tpick').children];if(b.length){const c=pick.map(q=>b.find(o=>o.textContent.startsWith(q))).find(Boolean)||b[0];note('    ['+b.map(o=>o.textContent).join(' | ')+']',c.textContent);c.click()}else G.TALK.next();ME.tick(2)}},
+  talk(...pick){if(!ME.until(()=>G.TALK.talks(),14))return;let n=0;while(G.TALK.on()&&n++<60){ME.until(()=>ME.said(),16);note('  '+document.getElementById('twho').textContent,document.getElementById('tsay').textContent);const b=[...document.getElementById('tpick').children];if(b.length){const c=pick.map(q=>b.find(o=>o.textContent.startsWith(q))).find(Boolean)||b[0];note('    ['+b.map(o=>o.textContent).join(' | ')+']',c.textContent);c.click()}else G.TALK.next();ME.tick(2)}},
   part:()=>G.TUTOR.part,
   /* follows the lights to wherever they lead. run: pulls the thumb all the way out */
   walk(max=120,stop,run=true){const e=t+max,D=G.TRAIL.dbg();let k=0,q=null,lx=P.x,lz=P.z,stuck=0;while(t<e){if(!G.TRAIL.mark||stop&&stop()){ME.off();return true}const d=G.TRAIL.dbg();if(k--<=0){k=12;q=d.pieces(d.land,d.steps,d.NR,d.NF,d.cellOf,d.spot,P.x,P.z,40,G.TRAIL.goal);if(Math.hypot(P.x-lx,P.z-lz)<.1)stuck++;else stuck=0;lx=P.x;lz=P.z;if(stuck>12){note('STUCK',G.rf_(P.x,P.z));ME.off();return false}}
@@ -42,12 +46,14 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
   while(t<e){if(o.stop&&o.stop())return true;const h=tipNow(),k=T.part+'|'+T.on+'|'+h+'|'+G.MILL.state()+'|'+(G.TRAIL.mark?G.TRAIL.mark.n:'');if(k!==last){last=k;since=t}if(t-since>(o.stuck||75)){ME.off();note('STUCK',k+' at '+G.rf_(P.x,P.z)+' talks '+G.TALK.on()+' holds '+T.holds+' mad '+G.demons.filter(d=>d.mad).length+' tip '+(T.tip&&T.tip.text));return false}
    if(h!==h0){h0=h;ht=t}
    if(o.mess&&o.mess())continue;
-   if(G.TALK.talks()){ME.off();const b=[...$('tpick').children],more=!$('tmore').hasAttribute('hidden');if((b.length||more)&&t-ts>(o.read||.5)){ts=t;if(b.length)(o.pick&&b.find(q=>o.pick.test(q.textContent))||b[0]).click();else G.TALK.next()}ME.tick();continue}
+   if(G.TALK.talks()){ME.off();const b=[...$('tpick').children];if(ME.said()&&t-ts>(o.read||.5)){ts=t;if(b.length)(o.pick&&b.find(q=>o.pick.test(q.textContent))||b[0]).click();else G.TALK.next()}ME.tick();continue}
    if(G.trip||T.holds||G.me.down>0||G.emb||G.TALK.on()){ME.off();ME.tick();continue}
+   /* have a look around, and out of the door again */if(G.room&&T.on){if(G.TRAIL.mark||o.quick)ME.thumb({x:G.HALL.x+(G.HALL.x-P.x)*2,z:G.HALL.z-(Math.abs(P.x-G.HALL.x)<.3?1.5:-.1)},50);else ME.off();ME.tick();continue}
    /* out of the front door */if(G.room){ME.off();if((o.home=(o.home||0)+1)>150){o.home=0;const q=G.at(-88.4,-91.5);G.travel(()=>G.goOut(q[0],q[1],0))}ME.tick();continue}
    const late=t-ht>(o.react||.7),W={up:0,right:1,down:2,left:3};let m;
    if(h==='Drag to walk'||h==='Back to the farmer')ME.thumb(E(),50);
-   else if(h==='Tap her to talk'){ME.off();if(late){ME.tapOn(E().o);ht=t+1}}
+   else if(/^Tap (her|him) to talk/.test(h)){ME.off();if(late){ME.tapOn(T.tip.g.who()[0][0]);ht=t+1}}
+   else if(/^Go in and/.test(h))ME.thumb(Math.hypot(P.x-G.PORCH.x,P.z-G.PORCH.z)>.5?G.PORCH:{x:G.PORCH.x-3,z:G.PORCH.z},50);
    else if(/^Pull it/.test(h)){if(late)ME.thumb(E(),150)}
    else if(/^Flick/.test(h)){if(late){ME.flick(.3+n++);ht=t}}
    else if(/^Tap it to lock/.test(h)){ME.off();if(late){ME.tapOn(D());ht=t}}
@@ -60,11 +66,12 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
    /* no hint, but this isn't the first time */
    else if(!T.on&&!T.no('smoke')&&(m=G.demons.filter(d=>d.stun&&!d.bye&&Math.hypot(d.g.position.x-P.x,d.g.position.z-P.z)<14)[0])){if(Math.hypot(m.g.position.x-P.x,m.g.position.z-P.z)>3.4)ME.thumb(m.g.position,50);else{ME.off();if(t>(o.rt||0)){o.rt=t+1.5;ME.slash(m)}}}
    else if(!T.on&&!T.no('circle')&&!o.letgo&&(m=G.demons.find(d=>d.offer&&!d.vow&&!G.sv.bound.includes(d.kind)))){ME.off();if(t>(o.rt||0)){o.rt=t+2;ME.circle(m)}}
+   else if(T.on&&T.part===7&&E()&&T.no('home')&&(h===''||/^Follow the/.test(h))){if(Math.hypot(E().x-P.x,E().z-P.z)>2.2)ME.thumb(E(),50);else ME.off()}
    else if(T.on&&T.part===3)ME.thumb(E(),150);
    else if(T.on&&T.part===1)ME.thumb(E(),50);
-   else if(T.on&&E()&&T.part===2){if(E().waits&&E().fear)ME.off();else if(Math.hypot(E().x-P.x,E().z-P.z)>1.6)ME.thumb(E(),50);else ME.off()}
+   else if(T.on&&E()&&(T.part===2||T.part===6)){if(E().waits&&E().fear)ME.off();else if(Math.hypot(E().x-P.x,E().z-P.z)>1.6)ME.thumb(E(),T.part===6&&o.run?150:50);else ME.off()}
    else if(G.TRAIL.mark&&!T.on&&!G.demons.some(d=>d.stun||d.offer||d.chore)&&!T.crew.seamstress){if(ME.step_())continue}
-   else if(!T.on&&G.MILL.state()===0)ME.ask_('priest');
+   else if(!T.on&&G.MILL.state()===0)ME.ask_(T.no('priest')?'priest':'baker');
    /* right in front of her own door: up to it, and in */
    else if(!T.on&&G.MILL.state()===4&&T.no('home')&&Math.hypot(P.x+2.9,P.z-125.52)<6){if(Math.hypot(P.x+2.9,P.z-125.52)>.5)ME.thumb({x:-2.9,z:125.52},50);else ME.thumb({x:P.x-G.RT_.x*3,z:P.z-G.RT_.z*3},50)}
    else if(!T.on&&G.MILL.state()===1&&spider())ME.thumb(spider().g.position,50);

@@ -48,7 +48,7 @@ const WORRY=(()=>{
 
   const spot=p=>{const n=near(p)[0],s=p.day[n];return s};
   /* the places on their round that are close to the fountain */
-  const near=p=>{const l=p.day.map((s,i)=>[Math.hypot(s.x,s.z),i]).sort((a,b)=>a[0]-b[0]);return now().st===2?[l[0][1]]:l.filter(([q],i)=>!i||q<12).map(q=>q[1])};
+  const near=p=>{const l=p.day.map((s,i)=>[s.only?1e9:Math.hypot(s.x,s.z),i]).sort((a,b)=>a[0]-b[0]);return now().st===2?[l[0][1]]:l.filter(([q],i)=>!i||q<12).map(q=>q[1])};
   function step(dt){
     /* once she has seen one with her own eyes she knows where it is */
     if((look-=dt)<=0){look=.4;if(!room){let c=false;for(const i in berserk){const b=berserk[i];if(b.seen||b.guest)continue;const d=b.h.d,p=d?d.g.position:null;if(p&&far(p.x,p.z)<13){b.seen=true;SEEN.add(+i);sv.seen=[...SEEN];keep();c=true}}const m=berserk[MILL.home.i];if(MILL.state()===1&&m&&!m.told)m.told=c=true;if(c)chartFear()}}

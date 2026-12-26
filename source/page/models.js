@@ -85,7 +85,13 @@ BUILD.bridge=()=>{const B=fresh(),o=B.o,L=4.9,hump=x=>.34*Math.cos(clamp(x/L,-1,
 BUILD.plankbridge=()=>{const B=fresh(),o=B.o,L=4.4,y=x=>.3*Math.cos(x/L*1.4);for(let i=0;i<15;i++){const a=-L+i*2*L/15,b=a+2*L/15-.05;out(o,[[a,y(a)+.05,-.95+jit(.05)],[b,y(b)+.05,-.95+jit(.05)],[b,y(b)+.05,.95+jit(.05)],[a,y(a)+.05,.95+jit(.05)]],TONE(pick([0xb98560,0xa87450,0xc99670]),.05),[0,-9,0])}for(const s of[-1,1]){for(const x of[-L,-L/2,0,L/2,L])bar(o,[x,-.2,s*1.02],[x,y(x)+.85,s*1.02],.13,.13,BEAM,{end:0xe2b684});for(let i=0;i<4;i++){const a=-L+i*L/2,b=a+L/2;bar(o,[a,y(a)+.72,s*1.02],[b,y(b)+.72,s*1.02],.08,.1,0xb07a50);bar(o,[a,y(a)-.05,s*.98],[b,y(b)-.05,s*.98],.12,.16,BEAM_D)}}
   for(let i=-4;i<=4;i++)for(const s of[-1,1])B.col.push([i*1.1,s*1.05,.2]);B.foot=[L,1.2];B.tall=1;return B};
 BUILD.dock=()=>{const B=fresh(),o=B.o,L=5.5;for(let i=0;i<17;i++){const a=-L+i*2*L/17;out(o,[[a,.22,-1.05+jit(.07)],[a+.6,.22,-1.05+jit(.07)],[a+.6,.22,1.05+jit(.07)],[a,.22,1.05+jit(.07)]],TONE(pick([0xb98560,0xa87450,0xc99670]),.06),[0,-9,0])}for(const x of[-L+.2,-1.8,1.8,L-.1])for(const s of[-1,1])pole(o,[x,-.4,s*1.1],[x,.95,s*1.1],.13,.12,6,BEAM_D,0xe2b684);for(const s of[-1,1])out(o,[[-L,.22,s*1.02],[L,.22,s*1.02],[L,.02,s*1.02],[-L,.02,s*1.02]],BEAM_D,[0,.1,0]);B.foot=[L,1.2];B.tall=.8;return B};
-BUILD.boat=()=>{const B=fresh(),o=B.o,H=[],n=6;for(let i=0;i<=n;i++){const t=i/n*2-1,w=.62*Math.sqrt(Math.max(0,1-t*t*.92)),z=t*1.55,u=.16*t*t;H.push([[-w,.46+u,z],[-w*.7,.08+u*.6,z],[0,-.02+u*.5,z],[w*.7,.08+u*.6,z],[w,.46+u,z]])}sheet(o,[...H].reverse(),(i,j)=>j===0||j===4?0xe0b07c:0xa86a4a);sheet(o,H.map(q=>q.map(([x,y,z])=>[x*.9,y+.03,z*.94])),()=>0x7a4f3a);for(const z of[-.6,.45])box(o,-.5,.5,.3,.36,z-.13,z+.13,0xd29a6c);B.col.push([0,-.7,.6],[0,.7,.6]);B.foot=[.8,1.7];B.tall=.6;return B};
+/* a rowing boat. Both ends come to a point, with a post in front of the seam, and the edge joins the inside to the outside, so it would float */
+BUILD.boat=()=>{const B=fresh(),o=B.o,n=6,ribs=(k,up,L,Q)=>{const H=[];for(let i=0;i<=n;i++){const t=i/n*2-1,w=i%n?k*Math.sqrt(1-t*t*.92):0,u=.16*t*t,lean=i%n?0:Math.sign(t);H.push(Q.map(([x,y,v,z])=>[w*x,y+u*v+up,t*L-lean*z]))}return H},
+    H=ribs(.62,0,1.55,[[-1,.46,1,0],[-.7,.08,.6,.10],[0,-.02,.5,.16],[.7,.08,.6,.10],[1,.46,1,0]]),I=ribs(.555,.03,1.44,[[-1,.46,1,0],[-.66,.04,.7,.14],[.66,.04,.7,.14],[1,.46,1,0]]);
+  sheet(o,[...H].reverse(),(i,j)=>j===0||j===4?0xe0b07c:0xa86a4a);sheet(o,I,()=>0x7a4f3a);
+  for(let i=0;i<n;i++)for(const[a,b]of[[0,0],[4,3]])out(o,[H[i][a],H[i+1][a],I[i+1][b],I[i][b]],0xe6bb88,[0,-5,0]);
+  for(const s of[-1,1])bar(o,[0,.02,s*1.41],[0,.77,s*1.60],.10,.12,BEAM_D,{end:0xe2b684});
+  for(const z of[-.6,.45])box(o,-.5,.5,.3,.36,z-.13,z+.13,0xd29a6c);B.col.push([0,-.7,.6],[0,.7,.6]);B.foot=[.8,1.7];B.tall=.6;return B};
 
 /* ---- old stone things ---- */
 /* a broken wall of warm sandstone blocks: the top steps up and down. hs = height of each 0.8 m piece */

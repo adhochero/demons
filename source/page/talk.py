@@ -1,7 +1,6 @@
 # talking to people. wild/talk.js has how it works, wild/lines.js what they say, ui/talk.css and ui/talk.html the speech box
 rdu=lambda n:open(ROOT+'/page/ui/'+n).read()
-seal=re.search(r'<svg.*?</svg>',rdu('seal.svg'),re.S).group(0)
-r('<style>\n#panel{position:fixed;','<style>\n'+rdu('talk.css')+'</style>\n'+rdu('talk.html').replace('<!--SEAL-->',seal)+'<style>\n#panel{position:fixed;')
+r('<style>\n#panel{position:fixed;','<style>\n'+rdu('talk.css')+'</style>\n'+rdu('talk.html')+'<style>\n#panel{position:fixed;')
 r("/* right-hand gestures: tap a devil to lock on, swipe to cast */",rdw('lines.js')+rdw('talk.js')+"\n/* right-hand gestures: tap a devil to lock on, swipe to cast */")
 # ---- she walks up to them, and stays there
 r("  if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}","  if(TALK.on()){if(dg||me.down||trip||climb||me.cast>0||TALK.enough(spd))TALK.stop();else[ix,iy,spd,mode]=TALK.steer()}\n  if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}")
@@ -17,12 +16,12 @@ r("    if(p.run){/* shaking all over */","    if(p.talk){const t=TALK.s,w=TALK.t
 r("if(!p.path&&p.v<.25){ACT[p.act]","if(!p.path&&p.v<.25&&!p.talk){ACT[p.act]") if s.count("if(!p.path&&p.v<.25){ACT[p.act]")==1 else None
 r("b.hi=rnd(24,36);b.wave=1.5;return true}","if(TALK.ask(b))return true;b.hi=rnd(24,36);b.wave=1.5;return true}")
 r("  ctx.globalAlpha=1;WILD.draw(dt);","  ctx.globalAlpha=1;WILD.draw(dt);TALK.draw(dt);")
-# ---- a tap anywhere goes on
-r("gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;","gEl.addEventListener('pointerdown',e=>{if(TALK.talks()){TALK.next();return}if(e.pointerId===pad.id)return;")
+# ---- while they talk a finger on the screen is for the talk
+r("gEl.addEventListener('pointerdown',e=>{if(e.pointerId===pad.id)return;","gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||e.pointerId===pad.id)return;")
 r("gEl.addEventListener('pointerdown',e=>{\n","gEl.addEventListener('pointerdown',e=>{if(TALK.talks())return;\n")
 r("busy=()=>!panel.hidden||!book.hidden||!chart.hidden;","busy=()=>!panel.hidden||!book.hidden||!chart.hidden||TALK.talks();")
 # ---- who has something on their mind is easy to find
-r("  function next_(p){const l=p.day.map((s,i)=>i===p.n?0:","  function next_(p){const stay=LINES.waits(p);if(stay&&stay.length<2)return stay[0];const l=p.day.map((s,i)=>i===p.n||stay&&!stay.includes(i)?0:")
+r("  function next_(p){const l=p.day.map((s,i)=>i===p.n?0:","  function next_(p){const stay=LINES.waits(p);if(stay&&stay.length<2)return stay[0];const l=p.day.map((s,i)=>i===p.n||(stay?!stay.includes(i):s.only)?0:")
 
 
 # ---- the first time she comes near somebody who wants to tell her something

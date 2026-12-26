@@ -27,7 +27,7 @@ const TOWN=(()=>{
 
   /* ---- who lives here. gait: how much they bob, how much they waddle, how quick their steps are. The priest glides. A place: where they stand, where they look, what they do there, for how many seconds, and the corner next to it ---- */
   const WHO=/*SPOTS*/{
-    baker:{walk:1.05,gait:[.040,.078,4.0],fear:'fire',day:[[-19.0,-7.2,-19.7,-5.2,'bake',23,36,'l1'],[-14.3,-4.4,-12.6,-8,'sell',23,38,'w2'],[0.8,-6.9,2.6,-7.2,'chat',15,23,'q6'],[1.0,7.7,2.6,6.9,'serve',10,17,'m4']]},
+    baker:{walk:1.05,gait:[.040,.078,4.0],fear:'fire',day:[[-19.0,-7.2,-19.7,-5.2,'bake',23,36,'l1'],[-14.3,-4.4,-12.6,-8,'sell',23,38,'w2'],[0.8,-6.9,2.6,-7.2,'chat',15,23,'q6'],[1.0,7.7,2.6,6.9,'serve',10,17,'m4'],/* only as long as the mill stands still, see LINES.waits: next to the priest, and around the corner, where the priest doesn't hear it */[7.75,-0.75,6.4,-0.4,'chat',20,30,'v1',1],[9.1,1.5,8.0,0.2,'look',20,30,'v1',1]]},
     seamstress:{walk:1.0,gait:[.032,.034,5.2],fear:'spider',day:[[-0.2,-8.2,0.6,-13,'sew',27,44,'q7'],[-2.3,-15.2,-2.4,-13.8,'hang',19,29,'s2'],[-3.0,-7.4,-5.0,-5.8,'look',13,21,'q7'],[2.6,4.9,4.1,4.4,'chat',15,25,'q3'],[9.2,-2.0,11.0,-0.5,'look',13,19,'e1']]},
     shepherd:{walk:1.15,gait:[.046,.046,4.0],fear:'storm',day:[[-26.6,17.0,-25,10,'sky',19,32,'n4'],[-3.8,-0.4,-1,0,'look',13,21,'q8'],[7.0,-2.0,5.2,-3.4,'look',13,19,'e1'],[25.4,-17.0,28,-24,'sky',17,27,'e4'],[-13.0,11.0,-12,5,'sky',15,23,'l5']]},
     farmer:{walk:.85,gait:[.036,.085,4.6],fear:'imp',day:[[3.2,-6.1,2.4,-10,'sell',32,52,'q6'],[-0.9,-19.4,2.6,-20.6,'pick',23,36,'s2'],[1.5,-5.9,0.4,-4.6,'pick',15,23,'q6'],[10.4,-2.6,12.0,-1.0,'look',13,19,'e1']]},
@@ -35,10 +35,10 @@ const TOWN=(()=>{
     digger:{walk:.8,gait:[.030,.055,4.2],fear:'boss',day:[[47.7,26.9,46.4,27.4,'dig',29,46,'y1'],[45.0,26.4,43.7,26.6,'dig',25,38,'y1'],[45.6,24.7,41,20,'look',17,25,'g3'],[48.7,29.2,49.3,30.4,'flower',19,29,'y1'],[39.8,20.2,38,16,'look',13,21,'g1']]},
     woodcutter:{walk:1.0,gait:[.052,.066,3.6],fear:'brute',day:[[25.0,6.6,26.4,8.0,'stack',21,34,'h2'],[-17.4,-7.2,-19.6,-5.6,'stack',15,23,'l1'],[7.6,2.0,8.4,3.4,'stack',15,23,'v1'],[21.0,4.0,22,-2,'look',15,23,'k5']]},
     innkeeper:{walk:1.05,gait:[.040,.062,4.4],fear:'hexer',day:[[1.7,8.3,2.6,6.9,'serve',15,23,'m4'],[4.2,5.8,4.1,4.4,'serve',15,23,'q3'],[6.3,3.7,5.0,5.0,'serve',13,21,'q4'],[1.0,11.3,1.6,5,'sell',19,32,'m4']]},
-    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[35.2,13.5,34.9,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5']]},
+    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[35.2,13.5,34.9,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5'],/* once he has met her: over to the fountain, out of earshot */[-3.0,-1.9,0,-0.6,'pray',25,38,'q8',1]]},
     hunter:{walk:1.2,gait:[.034,.040,3.9],fear:'snake',day:[[13.2,-10.6,20,-16,'watch',22,36,'e2'],[-11.0,-9.4,-14,-15,'watch',22,36,'w2'],[3.8,3.2,4.1,4.4,'chat',18,30,'q3'],[21.8,-1.6,28,-6,'watch',20,32,'t1']]}}/*END*/;
   const folk=Object.keys(WHO).map((kind,i)=>{const w=WHO[kind];
-    const day=w.day.map(([r,f,a,b,act,t0,t1,node])=>{const[x,z]=xz(r,f),[u,v]=xz(a,b);return{x,z,at:Math.atan2(u-x,v-z),act,t0,t1,node}}),n=Math.floor(die()*day.length),s=day[n];
+    const day=w.day.map(([r,f,a,b,act,t0,t1,node,only])=>{const[x,z]=xz(r,f),[u,v]=xz(a,b);return{x,z,at:Math.atan2(u-x,v-z),act,t0,t1,node,only}}),n=Math.floor(die()*day.filter(s=>!s.only).length),s=day[n];
     return{kind,w,i,day,n,o:null,x:s.x,z:s.z,yaw:s.at,v:0,t:rnd(1,s.t1),path:null,k:0,side:rnd(-.32,.32),act:s.act,since:rnd(0,6),phase:0,look:0,mood:'calm',hi:rnd(0,4),wave:0,stuck:0,scare:0,used:0,near:0,run:null,dodge:0,start:0,sx:0,sz:0,sv:0,shut:0,next:rnd(1,4),a:{ux:0,hx:0,hy:0,rx:0,lx:0,lz:0,y:0}}});
 
   /* ---- their bodies. They are made all at once while the screen is dark on her way out of the door, so nothing stutters later ---- */
@@ -167,7 +167,7 @@ const TOWN=(()=>{
     step(dt){track(dt);for(const p of folk){if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
     send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
-    back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
+    back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk)if(!p.o)body(p)},
     /* a tap on somebody: they say hello */

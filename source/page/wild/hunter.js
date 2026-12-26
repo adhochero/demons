@@ -42,5 +42,6 @@
 const L=[[-.262,1.085,0],[-.430,.860,.02],[-.330,.735,.200],[-.265,.735,.262]],R=[[.262,1.085,0],[.440,.900,.06],[.480,.960,.260],[.470,1.010,.305]];
       const l=arm(L,sk);pad(l,-.292,1.075,.004);{const[a,b]=[L[1],L[2]],m=t=>a.map((q,i)=>lerp(q,b[i],t));l.tube(6,[[...m(.30),.112],[...m(.62),.116],[...m(.94),.104]],[C.leD,C.leL,C.le])}
       blank(l);
-      const r=join(arm(R,sk),blank(spear([.462,.03,.285],[.478,1.94,.300])));
-      return{H,headY:1.265,neck:0xb87455,body:join(body,bl,hn,sr),hat:join(hair,brd,hat,ears(H,C.sk,{y:.20,s:.050}),ns),back:C.hairD,arms:[l,r],sh:[.262,1.085],sk,legs:feet(.150,.40,0x4a352e,0x6d4f40,{s:1.12,leg:1,r:.112,lc:C.trD,lcl:C.tr})}},
+      /* it's a thing of its own, so it can be thrust and pulled out again: see TUTOR */
+      const r=arm(R,sk),gear={o:blank(spear([0,-1.91,0],[0,0,0])),p:[.478,1.94,.300],d:[.016,1.91,.015]};
+      return{H,headY:1.265,neck:0xb87455,body:join(body,bl,hn,sr),hat:join(hair,brd,hat,ears(H,C.sk,{y:.20,s:.050}),ns),back:C.hairD,arms:[l,r],gear,sh:[.262,1.085],sk,legs:feet(.150,.40,0x4a352e,0x6d4f40,{s:1.12,leg:1,r:.112,lc:C.trD,lcl:C.tr})}},

@@ -1,4 +1,4 @@
-# talking to everybody in the village with a real finger: does she get there, does it fit on small phones, and what if something gets in the way. python3 talk_test.py page.html
+# talking to everybody in the village with a real finger: does she get there, does it fit on small phones, does it go on where she left off, and what if something gets in the way. python3 talk_test.py page.html
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
@@ -18,9 +18,9 @@ async def main(pg):
     async def through(k,n=9):
         i=await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<800)G.run(1);return G.TALK.talks()?+(i/60).toFixed(1):-1}");out=[];wide=True
         for _ in range(n):
-            await e("()=>G.run(400)");await pg.wait_for_timeout(160)
+            await e("()=>G.run(400)");await pg.wait_for_timeout(460)
             if not await e("()=>G.TALK.talks()"):break
-            out.append(await e("Q.text()"));q=await e("()=>{const r=document.getElementById('talk').getBoundingClientRect(),t=document.getElementById('tsay').getBoundingClientRect(),s=document.querySelector('#talk .seal').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>0&&r.bottom<=innerHeight&&s.right<=innerWidth&&t.bottom<=r.bottom}");wide=wide and q
+            out.append(await e("Q.text()"));q=await e("()=>{const r=document.getElementById('talk').getBoundingClientRect(),t=document.getElementById('tsay').getBoundingClientRect(),l=[...document.querySelectorAll('#tpick .call')].map(o=>o.getBoundingClientRect());return r.left>=0&&r.right<=innerWidth&&r.top>17&&r.bottom<=innerHeight&&t.bottom<=r.bottom&&l.every(q=>q.bottom<=r.bottom+1&&q.top>=t.bottom)}");wide=wide and q
             b=await pg.locator('#tpick .call').all()
             if b:await b[-1].click()
             else:await pg.locator('#tpaper').click(position={'x':140,'y':50})
@@ -29,10 +29,33 @@ async def main(pg):
     for k in('seamstress','baker','shepherd','farmer','girl','digger','woodcutter','innkeeper','priest','hunter'):
         for t in range(1 if k=='hunter' else 0,3):
             await e("([k,t])=>{G.sv.mill=k==='seamstress'?4:t?3:0;return Q.by(k)}",[k,t]);await tap(k);i,out,fits=await through(k);print('   ' if i>=0 and out and fits else '!! ',k,'after',i,'s','fits' if fits else 'too big',json.dumps(out,ensure_ascii=False))
+    print('--- leaves in the middle of it, at every line, with a tap next to the paper, and comes back')
+    async def out_():
+        """a tap well away from the paper and from both of them"""
+        x,y=await e("()=>{const r=document.getElementById('tpaper').getBoundingClientRect();return r.left>80?[r.left-50,r.top+30]:[innerWidth-24,Math.min(r.top-70,innerHeight*.5)]}");await m.move(x,y);await m.down();await m.up();await e("()=>G.run(4)")
+    for k,mill in(('priest',0),('priest',3),('seamstress',3),('baker',0),('shepherd',0),('farmer',0)):
+        for deep in range(7):
+            await e("([k,s])=>{G.TALK.stop();G.sv.mill=s;for(const p of G.TOWN.folk)G.TALK.forget(p);if(k==='seamstress')G.sv.scarf=null;return Q.by(k)}",[k,mill]);await tap(k)
+            if not await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<800)G.run(1);return G.TALK.talks()}"):print('!! no answer from',k);break
+            for _ in range(deep):
+                await e("()=>G.run(400)")
+                if not await e("()=>G.TALK.talks()"):break
+                b=await pg.locator('#tpick .call.in').all()
+                if b:await b[0].click()
+                else:await pg.locator('#tpaper').click(position={'x':140,'y':50})
+                await e("()=>G.run(3)")
+            if not await e("()=>G.TALK.talks()"):break
+            await e("()=>G.run(40)");was=await e("Q.text()");all_=await e("()=>!document.getElementById('tmore').hasAttribute('hidden')&&G.TALK.last()");await out_();off=not await e("()=>G.TALK.on()");await e("()=>G.run(90)")
+            await tap(k);await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<900)G.run(1);G.run(30)}");now=await e("()=>G.TALK.talks()?Q.text():null");print('   ' if off and (now==was or all_) else '!! ',k,mill,'line',deep+1,'left' if off else 'STILL TALKING',repr(was),'' if now==was else 'that was the last one' if all_ else 'then '+repr(now))
+    print('--- where she taps')
+    await e("()=>{G.TALK.stop();G.sv.mill=0;for(const p of G.TOWN.folk)G.TALK.forget(p);return Q.by('priest')}");await tap('priest');await e("()=>{let i=0;while(!G.TALK.talks()&&i++<800)G.run(1);G.run(3)}");await out_();print('right after it has begun, next to the paper: still talks',await e("()=>G.TALK.talks()"))
+    await e("()=>G.run(200)");a=await e("Q.text()");await tap('priest');await e("()=>G.run(60)");print('on whoever is talking: goes on',await e("()=>G.TALK.talks()"),a!=await e("Q.text()"))
+    r=await e("()=>{const r=document.getElementById('tpaper').getBoundingClientRect();return[r.left+80,r.bottom+9]}");await e("()=>G.run(200)");a=await e("Q.text()");await m.move(*r);await m.down();await m.up();await e("()=>G.run(60)");print('just under the paper: goes on',await e("()=>G.TALK.talks()"),a!=await e("Q.text()"))
+    await e("()=>G.run(400)");await m.move(60,innerH:=await e('innerHeight*.4'));await m.down();await m.move(130,innerH+10,steps=4);await m.up();await e("()=>G.run(4)");print('a swipe next to it: still talks',await e("()=>G.TALK.talks()"))
+    await e("()=>{G.run(10);G.cast(0);G.startDodge(1,0);G.run(20)}");print('a spell and a roll: still talks',await e("()=>G.TALK.talks()"));await out_();print('next to the paper: leaves',not await e("()=>G.TALK.on()"))
     print('--- in the way of it')
     async def case(name,k,during,after="()=>[G.TALK.on(),!!Q.who('baker').talk,document.getElementById('talk').hidden,document.body.classList.contains('talks'),Q.tip()]",before='()=>0'):
         await e("k=>Q.by(k)",k);await e(before);await tap(k);r=await e(during);await pg.wait_for_timeout(350);print('%-40s'%name,json.dumps(r),json.dumps(await e(after),ensure_ascii=False))
-    await case('the seal','baker',"()=>{let i=0;while(!G.TALK.talks()&&i++<800)G.run(1);G.run(30);document.querySelector('#talk .seal').click();G.run(60);return'closed'}")
     await case('walks away before it starts','baker',"()=>{G.run(8);for(let i=0;i<60;i++){PLAY.steer(Q.P.x+6,Q.P.z,false);G.run(1)}PLAY.stop();return G.TALK.on()}")
     await case('thumb held since before the tap','baker',"()=>{let i=0;while(!G.TALK.talks()&&i++<800){PLAY.steer(Q.P.x+6,Q.P.z,false);G.run(1)}PLAY.stop();const t=G.TALK.talks();G.TALK.stop();return[t,i]}","()=>G.TALK.on()","()=>{PLAY.steer(Q.P.x+6,Q.P.z,false);G.pad.id=77}")
     await case('rolls away before it starts','baker',"()=>{G.run(8);G.startDodge(1,0);G.run(40);return G.TALK.on()}")
