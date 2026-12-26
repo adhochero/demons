@@ -15,6 +15,7 @@ window.ME={log:[],
 ME.finger=(type,x,y,id=7)=>{document.querySelector('#game').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:x,clientY:y,bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true}))};
 ME.tap=(x,y)=>{ME.finger('down',x,y);G.run(3);ME.finger('up',x,y);G.run(1)};
 ME.tapOn=o=>{const p=o.g?o.g.position:o,h=o.k?o.k.h:1.2,[x,y]=G.onScreen(p.x,(p.y||0)+h*.5,p.z);ME.tap(x,y);return[x|0,y|0]};
+ME.tapAt=(x,h,z)=>{const[a,b]=G.onScreen(x,h,z);ME.tap(a,b);return[a|0,b|0]};
 ME.swipe=(i,x=innerWidth-90,y=innerHeight-150)=>{const[a,b]=[[0,-1],[1,0],[0,1],[-1,0]][i];ME.finger('down',x,y);for(let k=1;k<=5;k++)ME.finger('move',x+a*k*9,y+b*k*9);ME.finger('up',x+a*45,y+b*45)};
 ME.circle=o=>{const p=o.g.position,[x,y]=G.onScreen(p.x,o.k.h*.45,p.z),R=62;ME.finger('down',x+R,y);for(let k=1;k<=24;k++){const a=k/24*6.4;ME.finger('move',x+Math.cos(a)*R,y+Math.sin(a)*R)}ME.finger('up',x+Math.cos(6.4)*R,y+Math.sin(6.4)*R)};
 // as far as the start of part k, the quick way
@@ -37,11 +38,13 @@ ME.auto=async(o={})=>{const $=i=>document.getElementById(i),T=G.TUTOR,dt=o.dt||1
     if(G.TALK.talks()){PLAY.stop();if((said+=dt)>(o.read||.6)){said=0;const b=[...$('tpick').children];if(b.length)(o.pick&&b.find(q=>o.pick.test(q.textContent))||b[0]).click();else G.TALK.next()}step();continue}said=0;
     if(G.trip||T.holds||G.me.down>0||G.emb||G.TALK.on()){PLAY.stop();step();continue}
     const every=(s,f)=>{if(t>=next){next=t+s;f()}};
-    if(/^Swipe up|^And the other|^Got it/.test(h)){PLAY.stop();every(.9,()=>ME.swipe(0))}
+    if(T.part===4&&/^Tap /.test(h)){PLAY.stop();every(.8,()=>{const q=T.aims.filter(d=>!d.dead).pop();if(q)ME.tapAt(q.at.x,q.at.y+.27*q.s,q.at.z)})}
+    else if(/^Swipe up|^Now a Bolt/.test(h)){PLAY.stop();every(.9,()=>ME.swipe(0))}
+    else if(/^Back to the pump/.test(h)&&e)go(e.x,e.z,6,true);
     else if(/^Swipe right/.test(h)){PLAY.stop();every(1.2,()=>ME.swipe(1))}
     else if(/^Swipe left/.test(h)){PLAY.stop();every(1.2,()=>ME.swipe(3))}
     else if(/^Swipe down/.test(h)){PLAY.stop();every(1.2,()=>ME.swipe(2))}
-    else if(/^Tap it for|^Tap it, and/.test(h)&&d){if(Math.hypot(d.g.position.x-G.P.position.x,d.g.position.z-G.P.position.z)>8)go(d.g.position.x,d.g.position.z,6);else PLAY.stop();every(1.1,()=>ME.tapOn(d))}
+    else if(/^Tap it for|^Tap it to lock/.test(h)&&d){if(Math.hypot(d.g.position.x-G.P.position.x,d.g.position.z-G.P.position.z)>8)go(d.g.position.x,d.g.position.z,6);else PLAY.stop();every(1.1,()=>ME.tapOn(d))}
     else if(/^Red means/.test(h)&&d){PLAY.stop();if(G.teles.some(q=>q.d===d&&q.dur-q.t<.25))G.startDodge(1,0)}
     else if(/^Draw a circle/.test(h)&&d){if(Math.hypot(d.g.position.x-G.P.position.x,d.g.position.z-G.P.position.z)>5)go(d.g.position.x,d.g.position.z,4);else{PLAY.stop();every(1.3,()=>ME.circle(d))}}
     else if(/^Open your/.test(h)){PLAY.stop();$('bookb').click();wait(.5);document.querySelector('#book .seal').click()}

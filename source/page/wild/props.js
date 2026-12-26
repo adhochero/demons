@@ -11,7 +11,7 @@ const PROP=(()=>{
       return o.loft(10,[{y:.54,r:.205,x:-.06,c:0x7a3350},{y:.70,r:.215,x:-.06,c:0xa24f64},{y:.70,r:.235,x:-.06,cut:1,c:0x6c304b},{y:.755,r:.235,x:-.06,c:0xb8657a},{y:.765,r:0,x:-.06,c:0xc77a8a}]).loft(4,[{y:.545,r:.045,rz:.305,x:-.06,c:B},{y:.772,r:.045,rz:.33,x:-.06,c:B},{y:.775,r:0,x:-.06,c:B}],{turn:Q})},
     /* three posts with two rails */
     fence(){const o=clay(),G=1.55;for(const x of[-G,0,G])o.loft(4,[{y:0,r:.095,x,c:0x6a4434},{y:.74,r:.085,x,c:0xa87450},{y:.76,r:0,x,c:0xd8a87a}],{turn:Q});for(const y of[.30,.56])o.tube(4,[[-G-.35,y,.02,.045],[0,y+.03,.02,.048],[G+.35,y-.01,.02,.045]],[0x8a5a42,0xb98260,0x8a5a42]);return o},
-    pumpkin:()=>M_.pumpkin,pumpkinB:()=>M_.pumpkinB,
+    pumpkin:()=>M_.pumpkin,
     /* rolled up, with a ribbon around it */
     map(){return clay().loft(7,[{y:-.215,r:0,c:0xc9a468},{y:-.215,r:.050,c:0xc9a468},{y:-.215,r:.050,cut:1,c:0xe9cf94},{y:.215,r:.050,c:0xf3deaa},{y:.215,r:0,c:0xc9a468}]).loft(7,[{y:-.030,r:.056,c:0xa83248},{y:.030,r:.056,c:0xc94a5c}])},
     /* an old key, bigger than it needs to be */

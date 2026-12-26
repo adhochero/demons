@@ -2312,7 +2312,7 @@ const PROP=(()=>{
       return o.loft(10,[{y:.54,r:.205,x:-.06,c:0x7a3350},{y:.70,r:.215,x:-.06,c:0xa24f64},{y:.70,r:.235,x:-.06,cut:1,c:0x6c304b},{y:.755,r:.235,x:-.06,c:0xb8657a},{y:.765,r:0,x:-.06,c:0xc77a8a}]).loft(4,[{y:.545,r:.045,rz:.305,x:-.06,c:B},{y:.772,r:.045,rz:.33,x:-.06,c:B},{y:.775,r:0,x:-.06,c:B}],{turn:Q})},
     /* three posts with two rails */
     fence(){const o=clay(),G=1.55;for(const x of[-G,0,G])o.loft(4,[{y:0,r:.095,x,c:0x6a4434},{y:.74,r:.085,x,c:0xa87450},{y:.76,r:0,x,c:0xd8a87a}],{turn:Q});for(const y of[.30,.56])o.tube(4,[[-G-.35,y,.02,.045],[0,y+.03,.02,.048],[G+.35,y-.01,.02,.045]],[0x8a5a42,0xb98260,0x8a5a42]);return o},
-    pumpkin:()=>M_.pumpkin,pumpkinB:()=>M_.pumpkinB,
+    pumpkin:()=>M_.pumpkin,
     /* rolled up, with a ribbon around it */
     map(){return clay().loft(7,[{y:-.215,r:0,c:0xc9a468},{y:-.215,r:.050,c:0xc9a468},{y:-.215,r:.050,cut:1,c:0xe9cf94},{y:.215,r:.050,c:0xf3deaa},{y:.215,r:0,c:0xc9a468}]).loft(7,[{y:-.030,r:.056,c:0xa83248},{y:.030,r:.056,c:0xc94a5c}])},
     /* an old key, bigger than it needs to be */
@@ -4331,7 +4331,7 @@ const WILD=(()=>{
 function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');if(d.fear)knock(d,n);wake(d);
   if(d.hp<=0)stun(d);else if(d.fear&&!d.caught&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage)enrage(d)}
-function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b||(any?TUTOR.aim(r):null)}
+function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 function hurt(n,quick){
   if(dg||me.down||me.inv>(quick?.1:0)||busy())return;
   if(me.ward>0){me.ward=0;me.inv=.4;float(P.position.x,P.position.z,1.9,'Blocked','#7fd4ff');return}
@@ -4348,6 +4348,7 @@ function cast(i){
   if(me.cd[i]>0)return deny(i,'Not ready');
   if(me.mp<T['c'+i])return deny(i,'Low mana');
   if(i===2){me.mp-=T.c2;me.cd[2]=T.k2;me.ward=5;return}
+  if(!target&&TUTOR.bare(i))return;
   if(!target)target=nearest(RANGE,1);
   if(!target){say('No berserk devil close enough.');me.bad[i]=.35;return}
   if(dist2(target.g.position,P.position)>RANGE)return deny(i,'Too far');
@@ -4445,7 +4446,7 @@ function combat(dt){
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);art.give(s.o);shots.splice(i,1)}
     else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*share(.1,dt);if(Math.random()<42*dt)art.spark(p.x,p.y,p.z,SPELL[s.kind],1,.5,s.kind==='blast'?.09:.06)}}
   petStep(dt);tend(dt);wispStep(dt);gloomStep(dt);
-  ring.visible=!!target;if(target){const r=target.r*1.35+Math.sin(now2*5)*.03;ring.position.x=target.g.position.x;ring.position.z=target.g.position.z;ring.scale.set(r,1,r);ring.rotation.y=now2*.6}
+  ring.visible=!!target;if(target){const r=target.r*(target.prop?1.9:1.35)+Math.sin(now2*5)*.03,q=target.prop?target.at:null;ring.position.y=q?q.y+.05:.045;ring.position.x=q?q.x:target.g.position.x;ring.position.z=q?q.z:target.g.position.z;ring.scale.set(r,1,r);ring.rotation.y=now2*.6}
 }
 
 /* rites on a worn-out devil: slash to free it, circle to take it home.
@@ -4928,7 +4929,7 @@ const TUTOR=(()=>{
   /* what they say while this is on. Tap her when she isn't in the middle of something and she'll remind you what you were doing */
   const REMIND=['','Up here, dear!','Follow the lights. Or me, I’m the one with the better hat.','It only wants to play. Go on.','Pumpkins don’t hit back. Take your time.','','Wear it out first. Then we help it.','It isn’t far now.','Make yourself at home. It is your home.','Go on, say hello to somebody.','','' ];
   const HELLO={baker:[['Welcome! If something smells burnt, that’s me.','happy'],['I don’t like to look into the oven.','scared']],seamstress:[['A new hat! I mean, a new witch. Welcome, dear.','happy']],shepherd:[['Welcome. It’s going to rain.','scared'],['No? That’s what they all say.']],
-    farmer:[['So you’re the new one. Good. You look like you can run.'],['Somebody took three pumpkins from my field this morning.','scared']],girl:[['Are you a real witch? Can you fly?','happy'],['No? You should practice.']],digger:[['Welcome! I’ve got a spot for everybody.','happy'],['No hurry.']],
+    farmer:[['So you’re the new one. Good. You look like you can run.'],['Somebody took seven pumpkins from my field this morning.','scared']],girl:[['Are you a real witch? Can you fly?','happy'],['No? You should practice.']],digger:[['Welcome! I’ve got a spot for everybody.','happy'],['No hurry.']],
     woodcutter:[['You didn’t run away. That’s nice.','happy']],innkeeper:[['Welcome, love! The first soup is on the house.','happy'],['The second one, too, if you do the dishes.']],priest:[['The new apothecary. I haven’t been here long myself.'],['I’ll pray for you. You’ll need it.','scared']]};
   function say_(p){if(!on)return null;if(p===E)return lines||[[REMIND[part]||'We’re almost there.','happy',[answer('All right'),['I know the rest',quit]]]];return part<9?[['You’re new here, aren’t you?'],['The old witch went down to the docks to meet you.']]:HELLO[p.kind]||null}
 
@@ -4959,6 +4960,7 @@ const TUTOR=(()=>{
   const press=f=>{const g=()=>{};g.el=f;return g},mid=id=>{const r=$(id).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.62]};
   let poked=false;const showPoke=v=>{if(v!==poked){poked=v;poke.toggleAttribute('hidden',!v)}};
   function draw(dt){if(!on)return;
+    if(target&&target.prop&&!TALK.on()){const q=target.at,[x,y]=onScreen(q.x,q.y+.62*target.s,q.z);words('Pumpkin',x,y-15,'700 19px '+TITLE,'#fff1d9')}
     let el=null;if(tip_&&tip_.g&&!TALK.on()&&!trip&&!hold){const g=tip_.g,win=!book.hidden||!chart.hidden,stick=g===SHOW.drag||g===SHOW.flick;
       if(g.el)el=g.el();
       else if(!win){/* it steps aside while your finger is down */const busy_=stick?pad.id!==null&&g!==SHOW.flick:g===SHOW.run?false:gest.size>0;tip_.rest=busy_?.9:Math.max(0,tip_.rest-dt);if(tip_.rest<=0){tip_.t+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);g(tip_.t);ctx.globalAlpha=1}else tip_.t=0}}
@@ -4997,13 +4999,12 @@ const TUTOR=(()=>{
     q.hop+=dt;const u=Math.min(1,q.hop/.52),b=q.b;you.set(lerp(q.a.x,b.x,u),lerp(q.a.y,ground(b.x,b.z),u)+S(u*Math.PI)*.62,lerp(q.a.z,b.z,u));roll.rotation.x=0;yaw=turn(yaw,Math.atan2(b.x-q.a.x,b.z-q.a.z),1-Math.exp(-14*dt));if(u>=1){for(let i=0;i<5;i++)puff(you.x,you.z,S(i*1.26)*1.2,C(i*1.26)*1.2);vel.set(0,0,0);rides=null}}
 
   /* ---- something to aim at. For the spells these are devils, only that nobody is scared ---- */
-  const aims=[];let goal=null;
-  function pump(n,r,f,y,k,needs){const m=art.prop(n),[x,z]=xz(r,f);m.position.set(x,y,z);m.rotation.y=r*3;m.scale.setScalar(k);scene.add(m);const d={prop:1,kind:'pumpkin',g:m,k:{n:'',h:(y+.27*k)/.55},r:.36*k,dead:0,stun:false,mad:true,fear:0,bye:0,slow:0,y,s:k,needs,wob:0,r0:r,f0:f};aims.push(d);return d}
+  const aims=[];let drills=false;const used={};
+  function pump(n,r,f,y,k){const m=art.prop(n),[x,z]=xz(r,f);m.position.set(x,y,z);m.rotation.y=r*3;m.scale.setScalar(k);scene.add(m);const d={prop:1,kind:'pumpkin',g:m,k:{n:'',h:(y+.27*k)/.55},r:.36*k,dead:0,stun:false,mad:true,fear:0,bye:0,slow:0,y,s:k,wob:0,r0:r,f0:f,at:{x,y,z}};aims.push(d);return d}
   function burst(d){if(d.dead)return;d.dead=1;d.g.visible=false;const p=d.g.position,y=p.y+.25*d.s;for(const[c,n]of[[0xf08a2a,9],[0xffb650,6],[0xf8e6b0,5],[0x7c9a4a,2]])art.spark(p.x,y,p.z,c,n,3.6*Math.sqrt(d.s),.095);for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);if(target===d)target=null}
-  /* one of your spells got there */
-  function hit(d,kind){if(d.dead)return;if(d.needs&&d.needs!==kind){d.wob=1;float(d.g.position.x,d.g.position.z,d.k.h,d.needs==='hex'?'Missed!':'Too big!','#fff1d9');return}
-    if(kind==='hex'&&d.needs==='hex'){d.needs=null;d.slow=1;float(d.g.position.x,d.g.position.z,d.k.h,'Slow','#9bea86');return}burst(d)}
-  const aim=r=>{if(goal&&!goal.dead&&gap(goal.g.position,you)<r)return goal;let b=null,bd=r;for(const d of aims)if(!d.dead){const q=gap(d.g.position,you);if(q<bd){bd=q;b=d}}return b};
+  /* one of your spells got there. A Blast hits whatever is close by as well, a Hex only slows things down */
+  function hit(d,kind){if(d.dead)return;used[kind]=true;if(kind==='hex'){d.slow=4;d.wob=1;float(d.at.x,d.at.z,d.k.h,'Slow','#9bea86');return}
+    if(kind==='blast'){const p=d.at;for(let i=0;i<8;i++)puff(p.x,p.z,S(i*.785)*2.5,C(i*.785)*2.5);for(const o of aims)if(o!==d&&!o.dead&&gap(o.at,p)<1.8)burst(o)}burst(d)}
   /* the fence is in the way */
   function wall(p,r){const m=props.fence;if(!m||!m.visible)return;const x=p.x-m.position.x,z=p.z-m.position.z,a=x*RT.x+z*RT.z,b=x*F.x+z*F.z,w=r+.10;if(A(a)<1.95+r*.6&&A(b)<w){const k=(b<0?-w:w)-b;p.x+=F.x*k;p.z+=F.z*k}}
   let thrown=null;
@@ -5017,9 +5018,9 @@ const TUTOR=(()=>{
     {const k=1-Math.exp(-3*dt),o=look&&look.o?look.o.g?look.o.g.position:look.o:null,/* the camera leans towards what you're aiming at by itself, that counts */l=o?gap(o,you):0,m=o?Math.min(Math.max(0,look.k-(target?.35*zoom:0)),(hold?14:4.6)/(l||1)):0;s.x+=((o?(o.x-you.x)*m:0)-s.x)*k;s.z+=((o?(o.z-you.z)*m:0)-s.z)*k;if(o&&look.k>.7)yaw=turn(yaw,Math.atan2(o.x-you.x,o.z-you.z),1-Math.exp(-5*dt))}
     if(E&&E.throws)E.throws=Math.max(0,E.throws-dt*2.2);
     if(props.boat&&props.boat.visible&&!rides)rock(props.boat,0);
-    for(const d of aims){if(d.dead)continue;const m=d.g;d.wob*=Math.exp(-5*dt);
-      if(d.rolls){d.t=(d.t||0)+dt*(d.slow?.20:1);const u=S(d.t*2.5)*1.5,a=-u/(.27*d.s);m.quaternion.setFromAxisAngle(F,a);const[x,z]=xz(d.r0+u,d.f0),h=.24*d.s;m.position.set(x+RT.x*S(a)*h*-1,d.y+h-C(a)*h+(d.hop||0),z+RT.z*S(a)*h*-1);if(d.slow&&dice()<9*dt)art.spark(x,d.y+.3,z,0x7fd36a,1,.7,.05)}
-      else m.rotation.z=S(now2*30)*.12*d.wob}
+    for(const d of aims){if(d.dead)continue;const m=d.g;d.wob*=Math.exp(-5*dt);d.slow=Math.max(0,d.slow-dt);
+      if(d.rolls){d.t=(d.t||0)+dt*(d.slow>0?.4:1);const u=S(d.t*2.1)*1.5,a=-u/(.27*d.s);m.quaternion.setFromAxisAngle(F,a);const[x,z]=xz(d.r0+u,d.f0),h=.24*d.s;d.at.x=x;d.at.z=z;m.position.set(x+RT.x*S(a)*h*-1,d.y+h-C(a)*h+(d.hop||0),z+RT.z*S(a)*h*-1);}
+      else m.rotation.z=S(now2*30)*.12*d.wob;if(d.slow>0&&dice()<9*dt)art.spark(d.at.x,d.y+.3,d.at.z,0x7fd36a,1,.7,.05)}
     if(thrown){const q=thrown,m=q.m;q.t+=dt;const u=Math.min(1,q.t/q.T);if(u<.62){const k=1-Math.exp(-9*dt);q.b.x+=(you.x-q.b.x)*k;q.b.z+=(you.z-q.b.z)*k;q.q.o.position.x=q.b.x;q.q.o.position.z=q.b.z}m.position.set(lerp(q.a.x,q.b.x,u),lerp(q.a.y,.55,u)+S(u*Math.PI)*1.5,lerp(q.a.z,q.b.z,u));m.rotation.x+=dt*7;
       if(u>=1){const near=gap(q.b,you)<1.25&&!dg,d={g:m,s:.62,dead:0,k:{h:1}};if(near&&me.ward>0){me.ward=0;q.res='ok';float(you.x,you.z,1.9,'Blocked','#7fd4ff')}else{q.res=near?'bonk':'miss';if(near){float(you.x,you.z,1.9,'Bonk!','#fff1d9');me.hit=.45}}burst(d);m.visible=false;thrown.over=1;last_=q.res;thrown=null}}
     /* somebody else had something to say in between: the hint comes back */
@@ -5081,16 +5082,23 @@ const TUTOR=(()=>{
       shout(E,'And now it wants to play. Red means move!',3.4);dodged=false;WILD.start(d,tease(d),4);while(!teles.some(q=>q.d===d))yield 0;hint('Red means move. Flick to roll!',SHOW.flick);let said=false;
       while(!dodged){if(caught>1&&!said&&!sh){said=true;shout(E,'Not with your legs, dear. Roll! Flick the stick.')}yield 0}done();yield .5;shout(E,'It could do that all day.');yield 1.6;WILD.start(d,bye_(d,h),4);yield 1.2},
     /* 4: four spells, one at a time */
-    function*(){give('stick','map','stam');if(fresh)stand(PUMPS-14,PUMPS-10);const q=on_(PUMPS),r=RT.x*q.x+RT.z*q.z+.9,f=F.x*q.x+F.z*q.z,fy=f+4.9;prop('fence','fence',r,fy,YAW);for(const d of aims)scene.remove(d.g);aims.length=0;const T3=[pump('pumpkin',r-1.55,fy,.75,.72),pump('pumpkinB',r,fy,.75,1.22,'blast'),pump('pumpkin',r+1.55,fy,.75,.72)];
+    function*(){give('stick','map','stam');if(fresh)stand(PUMPS-14,PUMPS-10);const q=on_(PUMPS),r=RT.x*q.x+RT.z*q.z+.9,f=F.x*q.x+F.z*q.z,fy=f+4.9;prop('fence','fence',r,fy,YAW);for(const d of aims)scene.remove(d.g);aims.length=0;for(const a of[-1.55,1.55])pump('pumpkin',r+a,fy,.75,.72);
       yield*along(PUMPS,[[FANGS+3,'They’re not bad, you know. People are afraid of teeth, so there are teeth.'],[FANGS+22,'Somebody has to be nice to them. That’s the job.']],3.4);
-      look={o:at(r-.4,f+3.2),k:.55};E.to={...at(r-2.95,fy+.15),v:3,a:YAW+.12};shout(E,'Now, magic. I’ve put up something to aim at. Don’t tell the farmer.',3.8);yield 1.6;give('mana','s0');
-      const until=function*(f){while(!f()){me.mp=Math.min(100,me.mp+7*D);yield 0}};
-      goal=T3[2];hint('Swipe up for a Bolt',SHOW.swipe(0));yield*until(()=>T3[2].dead||T3[0].dead);goal=T3[0].dead?T3[2]:T3[0];hint('And the other one!',SHOW.swipe(0));yield*until(()=>T3[0].dead&&T3[2].dead);done();yield .7;
-      goal=T3[1];if(!T3[1].dead){give('s1');shout(E,'The big one needs a bit more.',2.8);hint('Swipe right for a Blast. It takes a moment',SHOW.swipe(1));yield*until(()=>T3[1].dead)}done();yield .9;
+      look={o:at(r-.4,f+3.2),k:.55};E.to={...at(r-2.95,fy+.15),v:3,a:YAW+.12};shout(E,'Now, magic. I’ve put up something to aim at. Don’t tell the farmer.',3);drills=true;yield 1.6;
+      const left=()=>aims.filter(d=>!d.dead),on1=()=>!!target&&!!target.prop&&!target.dead,up_=(l,k=.72,y=.75)=>l.map(a=>{const d=pump('pumpkin',r+a,fy,y,k);for(let i=0;i<6;i++)puff(d.at.x,d.at.z,S(i)*1.4,C(i)*1.4);return d});
+      /* off for a walk? She calls you, and the hand shows which way */
+      let out_=false;const astray=()=>{const q=gap(you,E),v=q>(out_?8.5:11.5);if(v&&!out_){hint('Back to the pumpkins!',SHOW.drag);if(!sh)shout(E,'Over here, dear!',2.4)}return out_=v};
+      /* first you lock on, then you cast: the hint is about whichever comes next, and a spell isn't there before there's something to cast it at. If they're all gone and it wasn't with that spell, there are some more */
+      const drill=function*(i,first,then,over,more,nag){let was=null,t=0;while(!over()){me.mp=Math.min(100,me.mp+7*D);if(astray()){was=null;yield 0;continue}if(!left().length){done();was=null;yield .7;more();yield .25;continue}const a=on1();
+          if(a!==was){was=a;if(a){give('mana','s'+i);hint(then,SHOW.swipe(i))}else hint(first(),SHOW.tap(()=>{const d=left().pop();return d&&{...d.at,h:.49*d.s}}))}if(nag&&!a&&(t+=D)>1.6&&!sh){shout(E,nag,3);nag=null}yield 0}done()};
+      yield*drill(0,()=>left().length>1?'Tap a pumpkin to lock on':'Tap the other one','Swipe up for a Bolt',()=>!left().length,null,'Pick one first. Magic goes where you look.');yield .7;
+      /* side by side */
+      const row=()=>up_([-.60,0,.60]);row();used.blast=false;shout(E,'Three of them, nice and close. One Blast will do.',3);yield .5;yield*drill(1,()=>'Tap one of them','Swipe right for a Blast. It hits everything close by',()=>used.blast,row);yield .9;
       /* this one won't sit still */
-      const w=goal=pump('pumpkin',r,fy,.60,.86,'hex');w.rolls=1;for(let i=0;i<6;i++)puff(w.g.position.x,w.g.position.z,S(i)*1.4,C(i)*1.4);give('s3');shout(E,'That one won’t sit still.',2.6);hint('Swipe left for a Hex. It slows things down',SHOW.swipe(3));yield*until(()=>w.slow);hint('Got it! Now finish it with a Bolt',SHOW.swipe(0));yield*until(()=>w.dead);done();goal=null;yield .9;
+      let w;const roll_=()=>{w=up_([0],.86,.60)[0];w.rolls=1};roll_();used.hex=false;shout(E,'That one won’t sit still.',2.6);yield .5;yield*drill(3,()=>'Tap it to lock on','Swipe left for a Hex. It slows things down',()=>used.hex,roll_);
+      yield*drill(0,()=>'Tap it to lock on','Now a Bolt',()=>w.dead);drills=false;yield .9;
       /* and now she throws them */
-      give('s2');shout(E,'And now I throw them at you.',2.6);E.face=null;hint('Swipe down for a Ward',SHOW.swipe(2));last_=null;let calm_=2.6;while(last_!=='ok'){me.mp=Math.min(100,me.mp+7*D);if(!thrown){calm_-=D;if((me.ward>.9||calm_<=0)&&gap(you,E)<12&&!dg){last_=null;E.throws=1;toss();calm_=3.4}}if(last_==='miss'&&!sh){last_=null;shout(E,'Stand still, dear. It’s for practice.')}yield 0}done();yield .6;look=null;shout(E,'You’re better at this than I was.');yield 1.9},
+      give('s2');shout(E,'And now I throw them at you.',2.6);E.face=null;hint('Swipe down for a Ward',SHOW.swipe(2));last_=null;let calm_=2.6,went=false;while(last_!=='ok'){me.mp=Math.min(100,me.mp+7*D);if(!thrown&&astray()){went=true;yield 0;continue}if(went){went=false;hint('Swipe down for a Ward',SHOW.swipe(2))}if(!thrown){calm_-=D;if((me.ward>.9||calm_<=0)&&gap(you,E)<12&&!dg){last_=null;E.throws=1;toss();calm_=3.4}}if(last_==='miss'&&!sh){last_=null;shout(E,'Stand still, dear. It’s for practice.')}yield 0}done();yield .6;look=null;shout(E,'You’re better at this than I was.');yield 1.9},
     /* 5: what are you afraid of */
     function*(){give('stick','map','stam','mana','s0','s1','s2','s3');if(fresh)stand(PUMPS-2,PUMPS+1);let k=null;const pick=(n,...l)=>()=>{k=n;return[...l,['Good to know.','happy']]};
       yield*chat([['One more thing, before we cross the bridge.'],['Everybody is afraid of something. What about you?','calm',[['Sharp teeth',pick('imp',['Teeth! Very sensible.','happy'])],['Fire',pick('fire',['Fire. You’ll get along with the baker.'])],['The dark',pick('dark',['The dark. Me too, until I was sixty.'])]]]]);if(!on)return;sv.first=k||'dark'},
@@ -5102,8 +5110,8 @@ const TUTOR=(()=>{
         yield*chat([['And there it is.','calm'],...(k==='imp'?[['The same teeth that jumped at you for fun a minute ago.']]:[]),['See the smoke? That’s fear. It drifts out of the village, and something out here soaks it up. Only witches can see it.'],['This one has had too much. It isn’t angry. It’s scared out of its mind.','scared'],['Wear it out, and then we help it.','calm',[answer('I’m ready')]]],busy_)}if(!on)return;
         give('heart');ready=true;{const o=on_(BRIDGE-7);E.to={x:o.x+F.x*1.4,z:o.z+F.z*1.4,v:3}}
         /* it has seen you, too */
-        if(!busy_()){shout(E,'Here it comes!',1.8);look={o:h.d,k:.45}}let red=false,low=false,st=0,hug=false,told_=false,seen_=0;
-        while(!owns(k)){const e=h.d;if(!e)break;/* it doesn't start anything before you've seen it, and had a moment to look at it */if(!told_&&e.mad&&!e.run&&(seen_+=D)<9)e.wait=Math.max(e.wait,.25);if(st===0&&!told_&&e.mad){const[X,Y]=onScreen(e.g.position.x,.8,e.g.position.z);if(X>24&&X<cw-24&&Y>80&&Y<ch-80){told_=true;if(!e.run)e.wait=2.6;hint('Tap it, and you won’t lose sight of it',SHOW.tap(()=>h.d&&{...h.d.g.position,h:h.d.k.h},()=>h.d&&!h.d.stun?[[h.d,()=>{target=h.d}]]:[]))}}if(st===0&&(target===e||e.hp<e.max)){st=1;done();look=null}
+        if(!busy_()){shout(E,'Here it comes!',1.8);look={o:h.d,k:.45}}let red=false,low=false,st=0,hug=false,told_=false,seen_=0,ago=0;
+        while(!owns(k)){const e=h.d;if(!e)break;/* it doesn't start anything before you've seen it, and had a moment to look at it */if(!told_&&e.mad&&!e.run&&(seen_+=D)<9)e.wait=Math.max(e.wait,.25);if(st===0&&!told_&&e.mad){const[X,Y]=onScreen(e.g.position.x,.8,e.g.position.z);if(X>24&&X<cw-24&&Y>80&&Y<ch-80){told_=true;ago=1.1;if(!e.run)e.wait=2.6}}if(st===0&&ago>0&&(ago-=D)<=0)hint('Tap it to lock on',SHOW.tap(()=>h.d&&{...h.d.g.position,h:h.d.k.h},()=>h.d&&!h.d.stun?[[h.d,()=>{target=h.d}]]:[]));if(st===0&&(target===e||e.hp<e.max)){st=1;done();look=null}
           if(e.mad&&!e.stun){if(!red&&!sh&&teles.some(q=>q.d===e)){red=true;shout(E,'Red! Roll!',1.8)}if(!low&&!sh&&me.hp<55){low=true;shout(E,'Swipe down when it gets close!',2.8)}if(st===2){st=1;done();look=null}}
           if(e.stun&&!e.bye&&!e.vow&&st<2){st=2;look={o:e,k:.45};shout(E,'That’s enough. Look, it can hardly stand.',3);hint('Draw a circle around it',SHOW.circle(()=>h.d&&h.d.stun&&!h.d.vow?h.d:null))}
           if(e.vow&&st<3){st=3;done();look=null}if(st===3&&!hug&&HUG.on()){hug=true;shout(E,'See? It was only scared.',2.8)}
@@ -5144,12 +5152,12 @@ const TUTOR=(()=>{
 
   function*play(k){for(;on&&k<PARTS.length;k++){part=k;sv.tut=k;keep();yield*PARTS[k]();fresh=false}}
   /* it's over: everything is there, and she isn't */
-  function finish(){if(!on)return;on=false;run=leaving=null;sv.tut=99;keep();hold=false;rides=null;look=null;arms=0;goal=null;thrown=null;lines=null;tip_=null;sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high');hush_();showPoke(false);dress();
+  function finish(){if(!on)return;on=false;run=leaving=null;sv.tut=99;keep();hold=false;rides=null;look=null;arms=0;drills=false;thrown=null;lines=null;tip_=null;sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high');hush_();showPoke(false);dress();
     for(const h of[...mine])away(h);for(const d of aims)scene.remove(d.g);aims.length=0;for(const k in props)drop(k);if(target&&target.prop)target=null;clear(false);leave();const i=TOWN.folk.indexOf(E);if(i>=0)TOWN.folk.splice(i,1);if(E){scene.remove(E.o.g);E=null}if(TRAIL.mark)TRAIL.clear();told=part>5?7:part>3?1:0;fearT=0}
   /* she knows her way around */
   function skip(){const f=()=>{finish();goHome();say('Welcome home. Take the curved stairs down, and the front door is on your left.',7)};if(on){run=null;done();leaving=f}}
   function begin(k){on=true;told=15;tipHide=1;/* it's quiet out there for now */for(const q in berserk){if(berserk[q])berserk[q].g.fear=null;berserk[q]=null}chartFear();fresh=k>0;has.clear();dress();clear(true);old();$('tip').classList.add('gone');sayT=0;run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
-  return{s,no,step,draw,ride,wall,aim,hit,say:say_,skip,oops,begin,
+  return{s,no,step,draw,ride,wall,hit,say:say_,skip,oops,begin,
     get on(){return on},get holds(){return hold||!!rides},get rides(){return!!rides&&!rides.old},get part(){return part},get run(){return run},has,PARTS,get old(){return E},get mine(){return mine},get aims(){return aims},props,me:me_,
     /* with the first picture. Nothing in the grimoire, nothing done yet: then it starts here */
     boot(){if(sv.tut<99&&!on)begin(Math.min(sv.tut,PARTS.length-1))},
@@ -5158,7 +5166,10 @@ const TUTOR=(()=>{
     /* nobody goes in before she has given you the key */
     locked(){if(!on||part>7)return false;if(part<7&&!sh&&E)say('It’s still her house. Better wait for her.',2.6);return true},
     /* a tap goes to what the hint is about first, even if somebody else stands right behind it, and it doesn't have to be a perfect one */
-    tap(x,y){if(!on||!tip_||!tip_.g||!tip_.g.who)return false;let b=null,bd=1e9;for(const[o,f]of tip_.g.who()){const p=o.g.position,[a,c]=onScreen(p.x,p.y+o.k.h*o.g.scale.x*.5,p.z),q=Math.hypot(x-a,y-c);if(q<90&&q<bd){bd=q;b=f}}if(!b)return false;HUG.stop();b();return true},
+    tap(x,y){if(!on)return false;const near=(l,m)=>{let b=null,bd=m;for(const[p,h,f]of l){const[a,c]=onScreen(p.x,p.y+h,p.z),q=Math.hypot(x-a,y-c);if(q<bd){bd=q;b=f}}return b},g=tip_&&tip_.g&&tip_.g.who;
+      const f=g&&near(g().map(([o,f])=>[o.g.position,o.k.h*o.g.scale.x*.5,f]),90)||near(aims.filter(d=>!d.dead).map(d=>[d.at,.27*d.s,()=>{target=d}]),52);if(!f)return false;HUG.stop();f();return true},
+    /* in practice you lock on before you cast */
+    bare(i){if(!on||!drills)return false;me.bad[i]=.35;float(you.x,you.z,1.9,'Tap one first','#fff1d9');return true},
     /* on a small phone the worn-out devil is often right above the thumbstick. A finger next to it draws, unless it's on the stick itself */
     draws(x,y){const d=on&&tip_&&tip_.g&&tip_.g.ring&&riteAt(x,y);if(!d)return false;const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+60&&Math.hypot(x-cx,y-cy)>T.R*1.15},
     /* she's the one who wants to talk: then your thumb doesn't end it before it has begun */

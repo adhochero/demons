@@ -102,6 +102,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - While a new game loads there's only the word Loading on the screen. The little script at the top of `page/ui/tutor.html` sees to that (`fresh`).
 - What isn't in `has` isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a circle can start right next to the thumbstick (`draws`).
+- At the fence you lock on first, and only then is there a spell to cast (`drill`, `bare`). The spells do the same to a pumpkin as to a devil: a Blast also hits what's close by, a Hex slows it down, and nothing is too big for a Bolt.
 - She walks along `ROAD` a few steps ahead of you and waits when you fall behind (`led`). `along(metres, lines)` takes you to a spot on it and says things on the way, `shout` is said in passing, `chat` is a proper talk. If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `guest` puts in a devil that is only there for this. The one on the bridge has less health, does half the damage and never goes wild (`soft`, `easy`), and if you go down she helps you up (`down`, `up`). The devils that live along the way stay out of it (`clear`).
 - Tap her any time to tell her you know the rest (`skip`).

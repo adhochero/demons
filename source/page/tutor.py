@@ -41,7 +41,8 @@ r("target=null;say('You went down. Back to the coven…')}}","target=null;if(!TU
 r("if(me.down<.3)travel(","if(me.down<.3&&!TUTOR.up())travel(")
 # ---- one spell at a time, and pumpkins to aim at
 r("function cast(i){\n  if(me.down||me.cast>0||dg)return;","function cast(i){\n  if(me.down||me.cast>0||dg||TUTOR.no('s'+i)||TUTOR.holds)return;")
-r("if(q<bd){bd=q;b=d}}return b}\nfunction hurt(","if(q<bd){bd=q;b=d}}return b||(any?TUTOR.aim(r):null)}\nfunction hurt(")
+r("  if(!target)target=nearest(RANGE,1);\n","  if(!target&&TUTOR.bare(i))return;\n  if(!target)target=nearest(RANGE,1);\n")
+r("ring.visible=!!target;if(target){const r=target.r*1.35+Math.sin(now2*5)*.03;ring.position.x=target.g.position.x;ring.position.z=target.g.position.z;","ring.visible=!!target;if(target){const r=target.r*(target.prop?1.9:1.35)+Math.sin(now2*5)*.03,q=target.prop?target.at:null;ring.position.y=q?q.y+.05:.045;ring.position.x=q?q.x:target.g.position.x;ring.position.z=q?q.z:target.g.position.z;")
 r("s.kind==='blast'?12:6,3.2,.075);\n  if(s.kind==='bolt')","s.kind==='blast'?12:6,3.2,.075);if(d.prop){TUTOR.hit(d,s.kind);return}\n  if(s.kind==='bolt')")
 # ---- nothing is on the screen before it's needed
 r("  const on=pad.id!==null,fast=pad.mode==='sprint'&&on,","  if(TUTOR.no('stick'))return;\n  const on=pad.id!==null,fast=pad.mode==='sprint'&&on,")
