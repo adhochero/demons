@@ -53,7 +53,7 @@ const WORRY=(()=>{
     /* once she has seen one with her own eyes she knows where it is */
     if((look-=dt)<=0){look=.4;if(!room){let c=false;for(const i in berserk){const b=berserk[i];if(b.seen||b.guest)continue;const d=b.h.d,p=d?d.g.position:null;if(p&&far(p.x,p.z)<13){b.seen=true;SEEN.add(+i);sv.seen=[...SEEN];keep();c=true}}const m=berserk[MILL.home.i];if(MILL.state()===1&&m&&!m.told)m.told=c=true;if(c)chartFear()}}
     const q=now();
-    for(const p of TOWN.folk)if(p.far&&!p.led&&!TALK.with(p)&&(!q||q.who!==p.kind||q.st>0)&&(room||far(p.x,p.z)>24))TOWN.back(p);
+    for(const p of TOWN.folk)if(p.far&&!p.led&&!TOWN.absent(p)&&!TALK.with(p)&&(!q||q.who!==p.kind||q.st>0)&&(room||far(p.x,p.z)>24))TOWN.back(p);
     if(!q){if(MILL.state()===4&&!trip&&!me.down&&!emb&&!TALK.on()&&!unrest()&&(rest-=dt)<=0){if(room){if(die()<.65?begin(true):false)return;rest=7}else if(!begin(false))rest=5}return}
     const p=someone();if(!p)return;
     /* a saved game: things are the way they were */

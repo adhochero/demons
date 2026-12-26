@@ -161,14 +161,16 @@ const TOWN=(()=>{
     p.next-=dt;if(p.next<0){p.shut=.13;p.next=1.8+die()*3.6}p.shut-=dt;o.show(p.shut>0&&W.mood!=='happy'?'blink':W.mood);
     g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
 
-  /* the hunter is out there somewhere until the mill turns again */
-  const absent=p=>p.kind==='hunter'&&!p.led&&MILL.state()<3;
-  return{folk,ACT,NODES,N,route,setOff,absent,
-    step(dt){track(dt);for(const p of folk){if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+  /* the hunter is out there somewhere until the mill turns again. late: somebody who still has to walk all the way back here, and for how long */
+  const absent=p=>!p.led&&(p.kind==='hunter'&&MILL.state()<3||p.late>0);
+  /* and then they come up the road, as soon as nobody is looking at that spot */
+  function comes(p){const s=N.s2,[a,b]=onScreen(s.x,.8,s.z);if(a>-50&&a<cw+50&&b>-70&&b<ch+90)return false;p.late=0;T_.back(p);p.x=s.x;p.z=s.z;p.t=0;setOff(p,0,'s2');return true}
+  const T_={folk,ACT,NODES,N,route,setOff,absent,late(p,t){p.late=t},
+    step(dt){track(dt);for(const p of folk){if(p.late>0&&(p.led||(p.late-=dt)<=0&&!comes(p)))p.late=p.led?0:1;if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
     send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
     back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk)if(!p.o)body(p)},
     /* a tap on somebody: they say hello */
-    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run)return false;if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;b.hi=rnd(24,36);b.wave=1.5;return true}}})();
+    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run)return false;if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;b.hi=rnd(24,36);b.wave=1.5;return true}};return T_})();

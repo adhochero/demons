@@ -69,7 +69,7 @@ r("  art.frame(whole,camT,P.position,target?target.g.position:pet&&!room?pet.g.p
 r("  function think(p,dt){const h=P.position,hx=h.x-p.x,","  function think(p,dt){if(p.led){p.led(p,dt);return}const h=P.position,hx=h.x-p.x,")
 r("    const e=1-Math.exp(-11*dt),a=p.a;for(const n of['ux',","    if(p.wear)p.wear(W);const e=1-Math.exp(-11*dt),a=p.a;for(const n of['ux',")
 r("    chat(t,o){const u=t%4.6;","    /* somebody who waits for you */\n    stand(t,o){const u=t%9;o.hy=.12*S(t*.7);o.hx=.02+.03*S(t*1.3);o.y=.008*A(S(t*2.1));if(u>5&&u<7.6)o.mood='happy'},\n    chat(t,o){const u=t%4.6;")
-r("  return{folk,ACT,NODES,N,route,setOff,absent,\n","  return{folk,ACT,NODES,N,route,setOff,absent,tools:{move,turnTo},\n")
+r("  const T_={folk,ACT,NODES,N,route,setOff,absent,","  const T_={folk,ACT,NODES,N,route,setOff,absent,tools:{move,turnTo},")
 # ---- talking to them, and what they say as long as they have a part in it
 r("  const NAME={baker:'The baker',","  const NAME={hunter:'The hunter',baker:'The baker',")
 r("  const free=(x,z,r)=>{const t={x,y:0,z};solid(t,r);return Math.hypot(t.x-x,t.z-z)<.04};\n  /* a straight way there */","  const free=(x,z,r)=>{const t={x,y:P.position.y,z};block(t,r);return Math.hypot(t.x-x,t.z-z)<.04};\n  /* a straight way there */")

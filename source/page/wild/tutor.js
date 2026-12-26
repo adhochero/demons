@@ -45,7 +45,7 @@ const TUTOR=(()=>{
     return crew[kind]=p}
   function put(p,x,z,a){Object.assign(p,{x,z,yaw:a,to:null,then:null,road:null,v:0,path:null});far(p,p);p.o.g.position.set(x,art.lift(x,z),z);p.o.g.rotation.y=a;p.o.g.visible=true}
   /* back to what they do all day. Nobody sees that */
-  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p)}
+  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p);/* she was out of breath a moment ago, so she can't be at her stall before you are */if(kind==='farmer')TOWN.late(p,75)}
   /* they walk off, and are gone once they're off the screen */
   function leaves(p,l,v){p.waits=false;p.road=null;p.eye=p.face=null;p.off={v,t:0,n:0,x:p.x,z:p.z};p.then=l.map(q=>({x:q.x,z:q.z,v}));p.to=p.then.shift()}
   /* something is in the way, or she has come after them and they're still on the screen: then they go somewhere else. If there's no way at all they walk through whatever it is */
@@ -240,7 +240,7 @@ const TUTOR=(()=>{
   function step(dt){try{step_(dt)}catch(e){/* whatever went wrong in here, the game goes on */oops.push(String(e.stack||e));if(on)finish();else quit_();if(!room&&art.waterAt(you.x,you.z)<.3&&!art.lift(you.x,you.z))goOut()}}
   function step_(dt){D=dt;if(sh&&((sh.t+=dt/Math.max(.12,pace))>sh.T||TALK.talks()||trip||!sh.p.o))hush_();
     if(on)far(me_,you);
-    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>9)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
+    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>26)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
     for(let i=mine.length;i--;){const h=mine[i];if(h.gone)away(h)}
     {const k=1-Math.exp(-3.4*dt/Math.max(.12,pace)),o=look&&look.o?look.o.g?look.o.g.position:look.o:null,/* the camera leans towards what you're aiming at by itself, that counts */l=o?gap(o,you):0,m=o?Math.min(Math.max(0,look.k-(target?.35*zoom:0)),(look.max||(hold?14:4.6))/(l||1)):0;s.x+=((o?(o.x-you.x)*m:0)-s.x)*k;s.z+=((o?(o.z-you.z)*m:0)-s.z)*k;if(o&&hold)yaw=turn(yaw,Math.atan2(o.x-you.x,o.z-you.z),1-Math.exp(-6*dt))}
     near_+=(close-near_)*(1-Math.exp(-2.6*dt));if(near_<.002)near_=0;kick=kick>.01?kick*Math.exp(-11*dt):0;

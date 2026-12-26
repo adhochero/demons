@@ -4737,17 +4737,19 @@ const TOWN=(()=>{
     p.next-=dt;if(p.next<0){p.shut=.13;p.next=1.8+die()*3.6}p.shut-=dt;o.show(p.shut>0&&W.mood!=='happy'?'blink':W.mood);
     g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw;if(p.after)p.after()}
 
-  /* the hunter is out there somewhere until the mill turns again */
-  const absent=p=>p.kind==='hunter'&&!p.led&&MILL.state()<3;
-  return{folk,ACT,NODES,N,route,setOff,absent,tools:{move,turnTo},
-    step(dt){track(dt);for(const p of folk){if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say((/seamstress|farmer|girl|innkeeper/.test(p.kind)?'She has something on her mind. Tap her':'He has something on his mind. Tap him')+' to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+  /* the hunter is out there somewhere until the mill turns again. late: somebody who still has to walk all the way back here, and for how long */
+  const absent=p=>!p.led&&(p.kind==='hunter'&&MILL.state()<3||p.late>0);
+  /* and then they come up the road, as soon as nobody is looking at that spot */
+  function comes(p){const s=N.s2,[a,b]=onScreen(s.x,.8,s.z);if(a>-50&&a<cw+50&&b>-70&&b<ch+90)return false;p.late=0;T_.back(p);p.x=s.x;p.z=s.z;p.t=0;setOff(p,0,'s2');return true}
+  const T_={folk,ACT,NODES,N,route,setOff,absent,tools:{move,turnTo},late(p,t){p.late=t},
+    step(dt){track(dt);for(const p of folk){if(p.late>0&&(p.led||(p.late-=dt)<=0&&!comes(p)))p.late=p.led?0:1;if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say((/seamstress|farmer|girl|innkeeper/.test(p.kind)?'She has something on her mind. Tap her':'He has something on his mind. Tap him')+' to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
     send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
     back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk){if(!p.o)body(p);const stay=LINES.waits(p);if(stay&&!stay.includes(p.n)&&!p.run){const n=stay[0],s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:rnd(s.t0,s.t1),since:0,stuck:0})}}},
     /* a tap on somebody: they say hello */
-    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run&&unrest())return false;if(b.run){b.run=null;b.scare=0}if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;if(TALK.ask(b))return true;b.hi=rnd(24,36);b.wave=1.5;return true}}})();
+    tap(x,y){let b=null,bd=1e9;for(const p of folk){if(!p.o||!p.o.g.visible)continue;const q=tapOn(p.o,x,y);if(q<bd&&Math.hypot(p.x-P.position.x,p.z-P.position.z)<9){bd=q;b=p}}if(!b||b.run&&unrest())return false;if(b.run){b.run=null;b.scare=0}if(pet&&pet.mode==='follow'&&tapOn(pet,x,y)<bd)return false;if(TALK.ask(b))return true;b.hi=rnd(24,36);b.wave=1.5;return true}};return T_})();
 
 /* ================= what people say =================
    Every talk is a list of lines: [what they say, how they look while they say it, what she can answer]. Short ones, they have to fit on a phone.
@@ -4807,7 +4809,7 @@ const WORRY=(()=>{
     /* once she has seen one with her own eyes she knows where it is */
     if((look-=dt)<=0){look=.4;if(!room){let c=false;for(const i in berserk){const b=berserk[i];if(b.seen||b.guest)continue;const d=b.h.d,p=d?d.g.position:null;if(p&&far(p.x,p.z)<13){b.seen=true;SEEN.add(+i);sv.seen=[...SEEN];keep();c=true}}const m=berserk[MILL.home.i];if(MILL.state()===1&&m&&!m.told)m.told=c=true;if(c)chartFear()}}
     const q=now();
-    for(const p of TOWN.folk)if(p.far&&!p.led&&!TALK.with(p)&&(!q||q.who!==p.kind||q.st>0)&&(room||far(p.x,p.z)>24))TOWN.back(p);
+    for(const p of TOWN.folk)if(p.far&&!p.led&&!TOWN.absent(p)&&!TALK.with(p)&&(!q||q.who!==p.kind||q.st>0)&&(room||far(p.x,p.z)>24))TOWN.back(p);
     if(!q){if(MILL.state()===4&&!trip&&!me.down&&!emb&&!TALK.on()&&!unrest()&&(rest-=dt)<=0){if(room){if(die()<.65?begin(true):false)return;rest=7}else if(!begin(false))rest=5}return}
     const p=someone();if(!p)return;
     /* a saved game: things are the way they were */
@@ -5073,7 +5075,7 @@ const TUTOR=(()=>{
     return crew[kind]=p}
   function put(p,x,z,a){Object.assign(p,{x,z,yaw:a,to:null,then:null,road:null,v:0,path:null});far(p,p);p.o.g.position.set(x,art.lift(x,z),z);p.o.g.rotation.y=a;p.o.g.visible=true}
   /* back to what they do all day. Nobody sees that */
-  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p)}
+  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p);/* she was out of breath a moment ago, so she can't be at her stall before you are */if(kind==='farmer')TOWN.late(p,75)}
   /* they walk off, and are gone once they're off the screen */
   function leaves(p,l,v){p.waits=false;p.road=null;p.eye=p.face=null;p.off={v,t:0,n:0,x:p.x,z:p.z};p.then=l.map(q=>({x:q.x,z:q.z,v}));p.to=p.then.shift()}
   /* something is in the way, or she has come after them and they're still on the screen: then they go somewhere else. If there's no way at all they walk through whatever it is */
@@ -5268,7 +5270,7 @@ const TUTOR=(()=>{
   function step(dt){try{step_(dt)}catch(e){/* whatever went wrong in here, the game goes on */oops.push(String(e.stack||e));if(on)finish();else quit_();if(!room&&art.waterAt(you.x,you.z)<.3&&!art.lift(you.x,you.z))goOut()}}
   function step_(dt){D=dt;if(sh&&((sh.t+=dt/Math.max(.12,pace))>sh.T||TALK.talks()||trip||!sh.p.o))hush_();
     if(on)far(me_,you);
-    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>9)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
+    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>26)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
     for(let i=mine.length;i--;){const h=mine[i];if(h.gone)away(h)}
     {const k=1-Math.exp(-3.4*dt/Math.max(.12,pace)),o=look&&look.o?look.o.g?look.o.g.position:look.o:null,/* the camera leans towards what you're aiming at by itself, that counts */l=o?gap(o,you):0,m=o?Math.min(Math.max(0,look.k-(target?.35*zoom:0)),(look.max||(hold?14:4.6))/(l||1)):0;s.x+=((o?(o.x-you.x)*m:0)-s.x)*k;s.z+=((o?(o.z-you.z)*m:0)-s.z)*k;if(o&&hold)yaw=turn(yaw,Math.atan2(o.x-you.x,o.z-you.z),1-Math.exp(-6*dt))}
     near_+=(close-near_)*(1-Math.exp(-2.6*dt));if(near_<.002)near_=0;kick=kick>.01?kick*Math.exp(-11*dt):0;

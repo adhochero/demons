@@ -1,7 +1,7 @@
 # plays the beginning like somebody who does what the hints say, and prints what happens. python3 begin_test.py page.html [what ...]
 import asyncio,sys,json
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,QUIET,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},HALL,PORCH,get wh(){return wh},get dg(){return dg},solid,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,QUIET,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},get R(){return T.R},HALL,PORCH,get wh(){return wh},get dg(){return dg},solid,",1)
 PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box=document.getElementById('shout');let t=0,lt='',ls='';
  const note=(k,v)=>L.push(t.toFixed(1)+' '+k+(v===undefined?'':': '+v));
  window.ME={L,note,get t(){return t},
@@ -13,7 +13,8 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
   tap(x,y){ME.finger('down',x,y);ME.tick(3);ME.finger('up',x,y);ME.tick()},
   tapOn(o){const p=o.g.position,h=o.k?o.k.h:1.2,[x,y]=G.onScreen(p.x,(p.y||0)+h*.5,p.z);ME.tap(x,y);return[x|0,y|0]},
   swipe(i){const[x,y]=G.wh,[a,b]=[[0,-1],[1,0],[0,1],[-1,0]][i];ME.finger('down',x,y);for(let k=1;k<=5;k++){ME.finger('move',x+a*k*9,y+b*k*9);ME.tick()}ME.finger('up',x+a*45,y+b*45);ME.tick()},
-  slash(o){const p=o.g.position,[x,y]=G.onScreen(p.x,o.k.h*.45,p.z);ME.finger('down',x-60,y+44);for(let k=1;k<=8;k++){ME.finger('move',x-60+15*k,y+44-11*k);ME.tick()}ME.finger('up',x+60,y-44);ME.tick()},
+  /* w: -1 goes the other way, from top right to bottom left */
+  slash(o,w=1){const p=o.g.position,[x,y]=G.onScreen(p.x,o.k.h*.45,p.z);ME.finger('down',x-60*w,y+44*w);for(let k=1;k<=8;k++){ME.finger('move',x-60*w+15*k*w,y+44*w-11*k*w);ME.tick()}ME.finger('up',x+60*w,y-44*w);ME.tick()},
   circle(o,R=66){const p=o.g.position,[x,y]=G.onScreen(p.x,o.k.h*.45,p.z);ME.finger('down',x,y-R);for(let k=1;k<=26;k++){const a=-1.571+k/26*6.5;ME.finger('move',x+Math.cos(a)*R,y+Math.sin(a)*R);if(k%2)ME.tick()}ME.finger('up',x+Math.cos(4.93)*R,y+Math.sin(4.93)*R);ME.tick()},
   /* the thumb: towards something, that far out. off: lets go */
   thumb(p,d=50){const x=p.x-P.x,z=p.z-P.z,l=Math.hypot(x,z)||1,a=(x*G.RT_.x+z*G.RT_.z)/l,b=-(x*G.F_.x+z*G.F_.z)/l;if(!ME.down){ME.down=true;ME.finger('down',G.cx,G.cy,3)}ME.finger('move',G.cx+a*d,G.cy+b*d,3)},
@@ -64,7 +65,7 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
    else if(/^Tap its picture/.test(h)){ME.off();if(late){G.SHADE.btn.click();ht=t+1}}
    else if(G.demons.some(d=>d.mad&&!d.stun&&!d.dead)){ME.fight(.25);continue}
    /* no hint, but this isn't the first time */
-   else if(!T.on&&!T.no('smoke')&&(m=G.demons.filter(d=>d.stun&&!d.bye&&Math.hypot(d.g.position.x-P.x,d.g.position.z-P.z)<14)[0])){if(Math.hypot(m.g.position.x-P.x,m.g.position.z-P.z)>3.4)ME.thumb(m.g.position,50);else{ME.off();if(t>(o.rt||0)){o.rt=t+1.5;ME.slash(m)}}}
+   else if(!T.on&&!T.no('smoke')&&(m=G.demons.filter(d=>d.stun&&!d.bye&&Math.hypot(d.g.position.x-P.x,d.g.position.z-P.z)<14)[0])){if(Math.hypot(m.g.position.x-P.x,m.g.position.z-P.z)>3.4)ME.thumb(m.g.position,50);else{ME.off();if(t>(o.rt||0)){o.rt=t+1.5;/* a stroke that starts on the thumbstick is a walk. So it starts on the other side */const[x,y]=G.onScreen(m.g.position.x,m.k.h*.45,m.g.position.z);ME.slash(m,Math.hypot(x-60-G.cx,y+44-G.cy)<G.R*1.4?-1:1)}}}
    else if(!T.on&&!T.no('circle')&&!o.letgo&&(m=G.demons.find(d=>d.offer&&!d.vow&&!G.sv.bound.includes(d.kind)))){ME.off();if(t>(o.rt||0)){o.rt=t+2;ME.circle(m)}}
    else if(T.on&&T.part===7&&E()&&T.no('home')&&(h===''||/^Follow the/.test(h))){if(Math.hypot(E().x-P.x,E().z-P.z)>2.2)ME.thumb(E(),50);else ME.off()}
    else if(T.on&&T.part===3)ME.thumb(E(),150);

@@ -16,7 +16,7 @@ JS="""(how)=>{const T=G.TUTOR,by=k=>G.TOWN.folk.find(p=>p.kind===k),rf=p=>[p.x*G
     else if(how==='leaves'){if(t<14)ME.thumb({x:you.x-9*G.RT_.x-9*G.F_.x,z:you.z-9*G.RT_.z-9*G.F_.z},135);else if(t<32)ME.thumb({x:a.x,z:a.z},d(you,a)>3?135:0)}
     else ME.off();ME.tick();if(/^Psst/.test(shout()))psst=ME.t-t0}
   out.push('Psst after '+(psst===null?'NEVER':psst.toFixed(1)+' s')+', baker '+rf(a)+', priest '+rf(b)+', apart '+d(a,b).toFixed(1)+', you '+rf(you)+', '+d(you,a).toFixed(1)+' m from him, bubble '+LINES_.about(a));ME.off();ME.tick(60*9);
-  out.push('later: priest '+rf(b)+' '+b.act+' path '+!!b.path+', mill '+G.MILL.state());out.push('the baker: '+talk(a));out.push('mill '+G.MILL.state()+', the priest again: '+talk(b));
+  out.push('later: priest '+rf(b)+' '+b.act+' path '+!!b.path+', mill '+G.MILL.state());out.push('the baker: '+talk(a));for(let i=0;i<60*30&&b.path;i++)ME.tick();G.go(-4.4,-2.6,1);out.push('mill '+G.MILL.state()+', the priest again: '+talk(b));
   const l=ME.L.splice(0).filter(q=>/GAVE|STUCK|LONG|DOWN/.test(q)),o=T.oops.splice(0);if(l.length||o.length)out.push('BAD '+l+o);return out}"""
 async def f(pg):
     await pg.evaluate(P0)
