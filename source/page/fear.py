@@ -31,8 +31,8 @@ r("const warmUp=[()=>wisp(true),","const warmUp=[()=>wisp(true),()=>{smoke(0,-9,
 a,b=F('fear.js').split('//== in\n')
 r("//DENS\n",a);r("//FEAR\n",b)
 r("+(o.w.lit||0);o.heat.value+=","+(o.w.lit||0)+(o.fear&&!stun?.7:0);o.heat.value+=")
-r("d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}","d.yaw=.8;d.fear=0;d.caught=false;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}")
-r("function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;","function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.fear=0;d.caught=false;d.dark.value=0;fogOff(d);d.g.visible=false;")
+r("d.yaw=.8;d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}","d.yaw=.8;d.fear=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}")
+r("function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;","function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.fear=0;d.easy=false;d.dark.value=0;fogOff(d);d.g.visible=false;")
 r("if(room){guestStep(dt);stock(dt)}else{stir(dt);WILD.step(dt)}","HUG.step(dt);if(room){guestStep(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);flowStep(dt)}")
 r("function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;","function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);")
 # the bar is how much fear is on it, and every hit knocks some off. Calm ones can't be hurt
@@ -51,7 +51,7 @@ r("""  const n=PERK[d.kind].soot;for(let i=0;i<n;i++){const o=art.wisp();o.posit
   for(let i=0;i<n;i++){const q=fog[i];if(q){const t=.7*(1-Math.sqrt(Math.max(0,1-Math.min(1,q.r))));wisps.push({o:q.o,t,a:q.at-t*5,x:p.x,z:p.z});continue}
     const o=art.wisp();o.position.set(p.x,p.y+d.k.h*.5,p.z);wisps.push({o,t:-i*.05,a:i/n*6.283+now2,x:p.x,z:p.z})}
   freed(d)}""")
-r("if(d.mind){/* left alone, it gets up where it is */d.home={x:p.x,z:p.z};const a=d.yaw;reset(d);d.yaw=a;WILD.calmed(d)}else reset(d)","if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear,c=d.caught;reset(d);d.yaw=a;d.fear=f;d.caught=c;WILD.calmed(d)}else reset(d)")
+r("if(d.mind){/* left alone, it gets up where it is */d.home={x:p.x,z:p.z};const a=d.yaw;reset(d);d.yaw=a;WILD.calmed(d)}else reset(d)","if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear;reset(d);d.yaw=a;d.fear=f;WILD.calmed(d)}else reset(d)")
 r("line('Slash for '+PERK[d.kind].soot+' wisps','#ffd391',y);if(!own)line('Circle to bind','#d8c6ff',y+20);","line('Slash to free it','#ffd391',y);if(!own)line('Circle to take it home','#d8c6ff',y+20);")
 r("say('That one is already in your grimoire. Slash it for wisps.')","say('You already have one like that. Slash the smoke off to free it.')")
 r("else say(own?'Slash straight through the devil.':'Slash straight through the devil, or draw a circle around it.')}","else say(own?'Slash straight through the smoke.':'Slash straight through the smoke, or draw a circle around it.')}")
@@ -92,7 +92,7 @@ r("/* tap the map to put a cross on it, and tap the cross to take it away. A nam
 function chartFear(){const l=Object.values(berserk).filter(Boolean),q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
   $('fears').innerHTML=l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')}
 /* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place, and so does the smoke */""")
-r("return TRAIL.clear();const n=CHART.nameAt(x,y);","return TRAIL.clear();for(const f of Object.values(berserk))if(f&&f.on&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');const n=CHART.nameAt(x,y);")
+r("return TRAIL.clear();const n=CHART.nameAt(x,y);","return TRAIL.clear();for(const f of Object.values(berserk))if(f.on&&WORRY.known(f)&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');const n=CHART.nameAt(x,y);")
 r("$('land').style.height=L+'px';mapStep();","$('land').style.height=L+'px';mapStep();chartFear();")
 r("function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();","function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);")
 # her whole hat can tip back now, not only the tip of it. It looks the same as long as it sits
@@ -102,10 +102,10 @@ r("const at=(o,m)=>clay().add(o,m),hatAt=new THREE.Matrix4().compose(new THREE.V
 # hair under the hat, now that you can see in when it tips back
 r("{y:1.09,r:.300,rz:.255,z:-.058,c:HAIR},{y:1.38,r:.25,rz:.21,z:-.03}]","{y:1.09,r:.300,rz:.255,z:-.058,c:HAIR},{y:1.38,r:.25,rz:.21,z:-.03},{y:1.455,r:0,z:-.03,c:HAIR}]")
 # ---- words
-r("Weaken one, then draw a circle around it to bind it.","Wear out a berserk one, then draw a circle around it to take it home.")
-r("Stun a devil, then draw a circle to bind it as a companion or slash to exorcise it for wisps.","Most devils out there are calm and like a hug. The ones covered in dark smoke have gone berserk and attack when you come close: wear one out, then slash the smoke off to free it, or draw a circle to take it home as a companion.")
-r("  if(!told){told=1;say(","  if(!(told&1)){told|=1;say(")
+r("Weaken one, then draw a circle around it to bind it.","Wear one out and slash the smoke off it. Then draw a circle around it to keep it.")
+r("Stun a devil, then draw a circle to bind it as a companion or slash to exorcise it for wisps.","Everybody tells you that devils are bad. Most of them are covered in dark smoke and attack when you come close: wear one out, slash the smoke off, and see what's under it. Then draw a circle to take it home as your familiar.")
+r("  if(!told){told=1;say(","  if(!(told&1)&&!TUTOR.no('smoke')){told|=1;say(")
 r("let told=0;","/* a hint the first time only. 1: outside, 2: near a berserk one, 4: next to one at home */\nlet told=0;")
-r("function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;","function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}")
+r("function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;","function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('That one has gone berserk. Swipe to cast, roll out of the red.',5.5)}")
 r("near=q<2.6&&Math.abs(p.y-P.position.y)<1.2;","near=q<2.6&&Math.abs(p.y-P.position.y)<1.2;if(near&&!emb&&!(told&4)){told|=4;say('Tap it for a hug.',4)}")
 r("'Tap a place you want to go to.'","'Tap a place to go there, or follow the dark smoke.'")

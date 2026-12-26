@@ -1,8 +1,8 @@
 /* ================= the mill =================
-   One Spider has had too much of other people's fear and wrapped up the whole mill. The seamstress saw it, what she says about it is in LINES.
-   sv.mill: 0 she hasn't asked for help yet, 1 she has, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf.
-   Below 2 the wheel stands still, and the Spider that is berserk is always this one, told or not. From 2 on nothing can go wrong any more:
-   if she walks off in the middle of it, she still gets the silk */
+   One Spider has had too much of other people's fear and wrapped up the whole mill. The seamstress saw it, and the priest sends the new apothecary to get rid of it: her first job.
+   What they say about it is in LINES.
+   sv.mill: 0 nobody has asked her yet, 1 she has said yes, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf, and the seamstress has stopped being afraid of spiders.
+   Below 2 the wheel stands still. From 2 on nothing can go wrong any more: if she walks off in the middle of it, she still gets the silk */
 const MILL=(()=>{
   const S=Math.sin,C=Math.cos,lim=(v,a,b)=>v<a?a:v>b?b:v,ease=u=>{u=lim(u,0,1);return u*u*(3-2*u)},xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],spot=(r,f)=>{const[x,z]=xz(r,f);return{x,z}};
   /* where it rages, where it stands to clean up, what the camera shows meanwhile and when the wheel gets going, and the Spider's own home, a little further on */
@@ -11,7 +11,7 @@ const MILL=(()=>{
   const s={k:0,x:0,z:0},V=new THREE.Vector3(),Q=new THREE.Vector3();
   let M=null,who=null,ball=null,strand=null,size=0,v=0,held=true,burst=0,push=0,pull=null,hops=[],fly=null,note=0,watch=0,reach=3.6,clock=0,left=false,seen=false,look=null;
   const state=()=>sv.mill||0,set=n=>{sv.mill=n;keep()};
-  const den=(g,kind)=>kind==='spider'&&state()<2?g===home?DEN:null:DENS[g.i];
+  const den=g=>g===home&&state()<2?DEN:null;
   function build(){if(M)return;M=art.millk();ball=art.silk();strand=art.strand();scene.add(ball,strand);ball.visible=strand.visible=false}
   /* is it this one */
   const mine=d=>d===who;
@@ -21,14 +21,12 @@ const MILL=(()=>{
   function reel(i){const m=M.webs[i];pull={m,t:0,T:i?.62:.95,a:(i%2?-1:1)*(i?1.6:2.6)};for(const j of i===0?[0,1]:i===1?[2]:[])hops.push({m:M.sacks[j],t:-.12-j*.16})}
   function give(){if(!ball.visible)return;fly={t:0,x:ball.position.x,y:ball.position.y,z:ball.position.z}}
   /* the silk is hers. later: a moment afterwards it's said where to take it */
-  function got(){fly=null;ball.visible=false;if(state()===2){set(3);note=5;left=false;call_();say('The Spider gives you a ball of silk.',3);const p=P.position;art.spark(p.x,p.y+.9,p.z,0xd9c8ff,9,2.2,.06)}}
+  function got(){fly=null;ball.visible=false;if(state()===2){set(3);note=9;left=false;say('The Spider gives you a ball of silk.',3);const p=P.position;art.spark(p.x,p.y+.9,p.z,0xd9c8ff,9,2.2,.06)}}
   /* she's gone, or it is: everything is the way it would have been in the end */
-  function finish(){who=null;watch=0;pull=null;hops.length=0;fly=null;if(ball)ball.visible=strand.visible=false;if(state()===2){set(3);note=5;left=true;call_()}}
-  /* the seamstress goes to where you'll find her */
-  const call_=()=>{for(const p of TOWN.folk)if(LINES.waits(p))p.t=0};
+  function finish(){who=null;watch=0;pull=null;hops.length=0;fly=null;if(ball)ball.visible=strand.visible=false;if(state()===2){set(3);note=9;left=true}}
   function step(dt){
     if(who&&(!who.chore||who.dead||!who.mind))finish();
-    if(note>0&&!room&&!trip&&!me.down&&!unrest()&&(note-=dt)<=0){note=0;if(state()===3){say(left?'The Spider left you a ball of silk. The seamstress should see it.':'The seamstress should see this silk.',4.5);left=false;TRAIL.set(-.6,-10,'the seamstress')}}
+    if(note>0&&!room&&!trip&&!me.down&&!unrest()&&!TUTOR.quiet&&!emb&&!vowing()&&(note-=dt)<=0){note=0;if(state()===3){say(left?'The Spider left you a ball of silk. The seamstress should see it.':'The seamstress should see this silk.',4.5);left=false;TRAIL.set(-.6,-10,'the seamstress')}}
     if(!M)return;const p=P.position,near=!room&&Math.hypot(p.x-YARD.x,p.z-YARD.z)<46;M.g.visible=near;
     /* the first time she comes into the yard she stops, and the camera shows what has happened to the mill */
     if(!seen&&state()<2&&near&&!unrest()&&!target&&!emb&&!dg&&!me.down&&!trip&&Math.hypot(p.x-LAIR.x,p.z-LAIR.z)<12.5){seen=true;look={t:0,hold:true};say('Webs everywhere. No wonder it stopped.',3.4)}
@@ -54,12 +52,12 @@ const MILL=(()=>{
     for(let i=hops.length;i--;){const h=hops[i],a=h.m.userData.from,b=h.m.userData.to;h.t+=dt;if(h.t<0)continue;const u=Math.min(1,h.t/.62);h.m.visible=true;h.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u)+S(u*Math.PI)*1.0,lerp(a[2],b[2],u));if(u>=1){hops.splice(i,1);const o=h.m.position.clone();M.g.localToWorld(o);for(let j=0;j<4;j++)puff(o.x,o.z,S(j*1.6)*1.1,C(j*1.6)*1.1)}}
     if(fly){fly.t+=dt;const u=Math.min(1,fly.t/.6),h=P.position;ball.visible=true;ball.position.set(lerp(fly.x,h.x,u),lerp(fly.y,h.y+.75,u)+S(u*Math.PI)*.6,lerp(fly.z,h.z,u));ball.scale.setScalar(1.5*(1-.55*u*u));ball.rotation.y+=dt*9;if(u>=1)got()}}
   /* for testing: all over again */
-  function again(){finish();note=0;left=seen=false;look=null;sv.mill=0;sv.scarf=null;hero.wear(null);if(berserk.spider){berserk.spider.g.fear=null;berserk.spider=null}quiet.spider=0;keep()}
+  function again(){finish();note=0;left=seen=false;look=null;sv.mill=0;sv.scarf=null;hero.wear(null);const h=home.who[0];h.free=h.friend=false;h.back=0;sv.free=sv.free.filter(n=>n>>5!==home.i);if(home.fear){delete berserk[home.i];home.fear=null}keep()}
   /* it's busy with its webs, so you get to see them before it sees you */
-  const wakes=d=>state()<2&&d.kind==='spider'&&d.mind.h.g===home?look?0:6.4:GOES;
+  const wakes=d=>state()<2&&d.kind==='spider'&&d.mind.h.g===home?look?0:6.4:onRoad()?PASSES:GOES;
   /* does the thumb end the look at the mill. One that was already down doesn't */
   const enough=v=>{if(!(v>0)){look.hold=false;return false}return!look.hold};
-  return{s,state,set,den,wakes,enough,skip(){look=null},get looks(){return!!look},build,step,mine,calmed,reel,give,finish,again,hub,CORNER,start(){size=.5;ball.scale.setScalar(.05)},show(v){watch=v},stop(d){if(d===who){who=null;d.chore=0;if(state()===2)finish()}size=watch=0},busy:()=>!!pull||hops.length>0,get flying(){return!!fly},get wheel(){return M&&M.wheel}}})();
+  return{s,state,set,den,home,YARD,wakes,enough,skip(){look=null},get looks(){return!!look},build,step,mine,calmed,reel,give,finish,again,hub,CORNER,start(){size=.5;ball.scale.setScalar(.05)},show(v){watch=v},stop(d){if(d===who){who=null;d.chore=0;if(state()===2)finish()}size=watch=0},busy:()=>!!pull||hops.length>0,get flying(){return!!fly},get wheel(){return M&&M.wheel}}})();
 //== in
   /* the mill's Spider sees what it has done. In it all comes, web by web, until it's a ball of silk. The sacks go next to the door, the wheel turns again, and the silk is for her */
   function*tidy(d){const m=d.mind,p=at(d),H=her(),K=POSE.spider,hub=MILL.hub,Q=MILL.CORNER;

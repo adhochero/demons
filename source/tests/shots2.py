@@ -2,9 +2,9 @@ import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
 from playwright.async_api import async_playwright
-HOOK="""window.G={CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL==='undefined'?null:TRAIL,WILD:typeof WILD==='undefined'?null:WILD,packs:typeof packs==='undefined'?null:packs,spare:typeof spare==='undefined'?null:spare,spawn,goHome,goOut,haunts,guests,coven,travel,ground,NOOK,wayOn,KINDS,PERK,cols:null,get room(){return room},get up(){return up},set up(v){up=v},get climb(){return climb},get trip(){return trip},get yaw(){return yaw},set yaw(v){yaw=v},keys,startDodge,choose,stun,harm,settle,placeAt,resize,me,demons,P,T,THREE,scene,renderer,cam,art,camT,sv,summon,cast,hits,shots,teles,st,get target(){return target},set target(v){target=v},get pet(){return pet},pad,vel,strike,
+HOOK="""window.G={/* everybody out there is fine */calm(){for(const h of haunts)h.free=true;fearT=0;fearStep(0)},/* nobody else around, as far as her familiar is concerned */alone(){for(const p of TOWN.folk){p.led=()=>{};p.x=p.z=9e3}},/* everything as on the first day. The closest home where one of this kind rages. only: the others in there are fine */first(k,only){goHome();sv.worry=null;sv.mill=k==='spider'?3:4;sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}for(const g of packs)g.fear=null;for(const i in berserk)delete berserk[i];fearT=0;fearStep(0);const b=G.rage[k];if(b&&only){for(const h of b.g.who)if(h!==b.h)h.free=true;moodOf(b.g)}return b},get rage(){const o={};for(const i in berserk){const b=berserk[i],q=o[b.kind];if(!q||Math.hypot(b.r,b.f)<Math.hypot(q.r,q.f))o[b.kind]=b}return o},CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL==='undefined'?null:TRAIL,WILD:typeof WILD==='undefined'?null:WILD,packs:typeof packs==='undefined'?null:packs,spare:typeof spare==='undefined'?null:spare,spawn,goHome,goOut,haunts,guests,coven,travel,ground,NOOK,wayOn,KINDS,PERK,cols:null,get room(){return room},get up(){return up},set up(v){up=v},get climb(){return climb},get trip(){return trip},get yaw(){return yaw},set yaw(v){yaw=v},keys,startDodge,choose,stun,harm,settle,placeAt,resize,me,demons,P,T,THREE,scene,renderer,cam,art,camT,sv,summon,cast,hits,shots,teles,st,get target(){return target},set target(v){target=v},get pet(){return pet},pad,vel,strike,
  at:(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],
- run(n,f){for(let i=0;i<n;i++){update(1/60);f&&f(i)}},
+ run(n,f){for(let i=0;i<n;i++){update(typeof TUTOR==='undefined'||!TUTOR.clock?1/60:TUTOR.clock(1/60));f&&f(i)}},
  draw(){drawPad(1/60);drawCombat(1/60);renderer.render(scene,cam)},
  go(r,f,n=1){const[x,z]=G.at(r,f);goOut(x,z,.8);G.run(n);G.draw()},
  in(x,z,u=0,n=2,a=.75){goHome(x,z,u,a);G.run(n);G.draw()}};G.run(1);
@@ -12,7 +12,9 @@ HOOK="""window.G={CHART:typeof CHART==='undefined'?null:CHART,TRAIL:typeof TRAIL
 import base64
 FD=ROOT+'/node_modules/@fontsource/'
 FONTS=''.join("@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode(open(FD+p+'/files/%s-latin-%d-normal.woff2'%(p,w),'rb').read()).decode()) for n,p,w in(('Fredoka','fredoka',400),('Fredoka','fredoka',600),('Almendra','almendra',700)))
-async def session(html,fn,w=414,h=896,dpr=2,touch=True,init=None):
+# a game in which everything has been learned already. The tests of the beginning bring their own
+KNOWS="if(!localStorage.getItem('demons-save'))localStorage.setItem('demons-save',JSON.stringify({bound:[],mill:0,tut:99}));"
+async def session(html,fn,w=414,h=896,dpr=2,touch=True,init=KNOWS):
     s=open(html).read();three=open(ROOT+'/node_modules/three/build/three.min.js').read()
     a="goHome();requestAnimationFrame(frame);\n}";assert a in s;s=s.replace(a,"goHome();document.body.classList.remove('fresh');"+HOOK)
     async with async_playwright() as p:

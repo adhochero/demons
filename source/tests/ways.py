@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys
 sys.path.insert(0,ROOT+'/tests')
 import shots2
-if 'TOWN' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={TOWN,RT_:RT,F_:F,",1)
+if '{TOWN,RT_' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={TOWN,RT_:RT,F_:F,",1)
 JS="""()=>{const T={x:0,z:0},N=G.TOWN.N,free=(x,z,r)=>{T.x=x;T.z=z;G.art.bump(T,r);return Math.hypot(T.x-x,T.z-z)<.03},rf=(x,z)=>[x*G.RT_.x+z*G.RT_.z,x*G.F_.x+z*G.F_.z].map(v=>+v.toFixed(1));
   const line=(a,b,r)=>{const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.15);for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!free(x,z,r))return rf(x,z)}return null},bad=[];let links=0,places=0;
   for(const k in N)for(const[n]of N[k].to)if(k<n){links++;const q=line(N[k],N[n],.34);if(q)bad.push(`${k}-${n}: something in the way at ${q}`)}

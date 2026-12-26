@@ -5,17 +5,14 @@ r("/* FANGS. A round, eager little thing",rdw('web.js')+"\n/* FANGS. A round, ea
 r("folk:FOLK.make,demon,act,","folk:FOLK.make,millk:MILLK,silk:SILK,strand:STRAND,demon,act,")
 a,b=rdw('mill.js').split('//== in\n')
 r("const WILD=(()=>{\n",a+"\nconst WILD=(()=>{\n")
-r("  /* the circle is closed and the smoke is off */\n",b+"  /* the circle is closed and the smoke is off */\n")
-# ---- where it goes berserk
-r("for(const g of packs){if(!DENS[g.i]||g.on||g.kinds[0]!==kind||g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=DENS[g.i],",
-  "for(const g of packs){const den=MILL.den(g,kind);if(!den||g.on||g.kinds[0]!==kind||den===DENS[g.i]&&g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=den,")
+r("  /* the circle is closed */\n",b+"  /* the circle is closed */\n")
 # ---- what comes after
-r("reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;","reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;MILL.calmed(d);")
+r("reset(d);d.yaw=a;d.sq=q;if(d.mind)WILD.freed(d)}","reset(d);d.yaw=a;d.sq=q;if(!d.mind)return;MILL.calmed(d);WILD.freed(d)}")
 r("else yield*hold(d,K.thanks,1.9);\n    yield .3;yield*goBack(d)}","else yield*hold(d,K.thanks,1.9);\n    yield .3;if(MILL.mine(d))yield*tidy(d);yield*goBack(d)}")
 r("    m.slip=null;m.aim=way(p,H);yield .3;\n","    m.slip=null;m.aim=way(p,H);yield .3;if(MILL.mine(d))yield*tidy(d);\n")
-r("d.vow=0;fogOff(d);d.g.visible=true;","d.vow=d.chore=0;fogOff(d);d.g.visible=true;")
+r("d.vow=d.offer=0;fogOff(d);d.g.visible=true;","d.vow=d.offer=d.chore=0;fogOff(d);d.g.visible=true;")
 r("function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;","function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;d.chore=0;")
-r("&&!d.dead&&!d.stun&&!d.vow)see(d,'wild');","&&!d.dead&&!d.stun&&!d.vow&&!d.chore)see(d,'wild');")
+r("&&!d.dead&&!d.stun&&!d.vow&&!d.offer)see(d,'wild');","&&!d.dead&&!d.stun&&!d.vow&&!d.offer&&!d.chore)see(d,'wild');")
 r("function calm(){HUG.stop();","function calm(){HUG.stop();MILL.finish();")
 # ---- all of it is made while the screen is dark
 r("stir(0,true);TOWN.arrive();","stir(0,true);TOWN.arrive();MILL.build();")
@@ -33,8 +30,6 @@ r("const[,r,f]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{","const[,r,f,fir
 r("['The mill',-48,77],","['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],")
 r("const hero=art.witch(),tip=hero.tip;","const hero=art.witch(),tip=hero.tip;hero.wear(sv.scarf);")
 r("const sv={bound:[],active:null,mark:null};","const sv={bound:[],active:null,mark:null,mill:0,scarf:null};")
-# ---- the one at the mill comes first. The others keep their distance from it, not the other way round
-r("for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}","if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}")
-r("s=(far<40?-2:0)+far/90+dice()*.8+","s=(den!==DENS[g.i]?9:0)+(far<40?-2:0)+far/90+dice()*.8+")
+# ---- it's busy with its webs, so you get to see them before it sees you
 r("gapTo(at(d),her())<GOES&&","gapTo(at(d),her())<MILL.wakes(d)&&")
 r("  if(TALK.on()){if(dg||me.down||trip||climb||me.cast>0||TALK.enough(spd))","  if(MILL.looks){if(dg||me.cast>0||MILL.enough(spd))MILL.skip();else{spd=0;mode='idle'}}\n  if(TALK.on()){if(dg||me.down||trip||climb||me.cast>0||TALK.enough(spd))")

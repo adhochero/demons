@@ -30,21 +30,21 @@ const GANG=3;
 let luck=1+Math.floor(performance.now()*997)%2147483645;const dice=()=>(luck=luck*16807%2147483647)/2147483647;
 const packs=HOMES.map(([kinds,n,r,f,top=1e9],i)=>{const k=kinds.split('+');return{i,n,top,kinds:Array.from({length:n},(_,j)=>k[Math.min(j,k.length-1)]),x:RT.x*r+F.x*f,z:RT.z*r+F.z*f,R:NATURE[k[0]].roam,on:false,spots:null,play:null,t:0,meet:0}});
 /* one entry for each devil: whose home, and its body while she is near. back: when the next one moves in, after she took one away */
-const haunts=packs.flatMap(g=>g.kinds.map((kind,j)=>({kind,pack:g.i+1,g,j,x:g.x,z:g.z,d:null,on:false,back:0})));
+const haunts=packs.flatMap(g=>g.kinds.map((kind,j)=>({kind,pack:g.i+1,g,j,x:g.x,z:g.z,d:null,on:false,back:0,free:false})));for(const g of packs)g.who=haunts.filter(h=>h.g===g);
 /* is it out for the moment. There is only one Death: once it lives with her, nobody else moves in */
-const out=h=>h.back>now2||h.kind==='boss'&&sv.bound.includes('boss');
+const out=h=>h.back>now2||h.kind==='boss'&&sv.bound.includes('boss')||(!h.g.fear||h.free)&&TUTOR.no('smoke');
 /* bodies are used again by whoever lives where she is */
 const spare={};
 function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 function newBody(h){spawn(h.kind,h.pack,h.x,h.z);const d=demons.pop();d.g.visible=false;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 /* a home comes to life well before she can see it. Bodies that are missing are made one at a time, so nothing stutters. now: all at once, while the screen is dark */
 let stirT=0;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
-  for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(!g.on&&q>62)continue;const who=haunts.filter(h=>h.g===g);
+  if(TUTOR.on)return;for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(!g.on&&q>62)continue;const who=g.who;
     if(!g.on){const here=who.filter(h=>!out(h));for(const h of here){const n=here.filter(o=>o.kind===h.kind).length;while((spare[h.kind]||[]).length<n){newBody(h);if(!now)return}}if(q<48&&here.length)WILD.settle(g,here)}
     else if(q>64&&!who.some(h=>h.d&&h.d.mad))WILD.away(g,who);
     else for(const h of who){if(h.on&&h.d.dead)hush(h);if(!h.on&&!out(h)){if(!(spare[h.kind]||[]).length){newBody(h);return}WILD.moveIn(h)}}}}
 /* everybody off, when she goes through a door */
-function empty(){for(const g of packs)if(g.on)WILD.away(g,haunts.filter(h=>h.g===g))}
+function empty(){for(const g of packs)if(g.on)WILD.away(g,g.who)}
 /* while she is at home, bodies for the biggest groups are made ahead */
 const STOCK={imp:5,storm:5,hexer:3,fire:3,knife:2,dark:2,snake:2};let stockT=2;function stock(dt){if((stockT-=dt)>0)return;stockT=.7;for(const kind in STOCK)if((spare[kind]||[]).length<STOCK[kind])return newBody({kind,pack:0,x:0,z:0})}
 
@@ -62,7 +62,7 @@ const WILD=(()=>{
     /* the water's edge, if there is any */
     for(let i=0;i<28;i++){const a=i/28*6.283;for(let q=1.5;q<g.R+3;q+=.4){const x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(art.waterAt(x,z)<1.15){if(q>2&&free(x,z,.6))s.water.push({x,z,a});break}}}}
   /* the crown of a tree hides what goes on behind it. Mostly they keep to where she can see them */
-  const hidden=(g,x,z)=>x*F.x+z*F.z>g.top||g.fear&&Math.hypot(x-g.fear.x,z-g.fear.z)<5.5||dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
+  const hidden=(g,x,z)=>x*F.x+z*F.z>g.top||g.fear&&g.who.some(h=>h.d&&h.d.fear&&Math.hypot(x-h.d.g.position.x,z-h.d.g.position.z)<4.5)||dice()<.9&&g.cover.some(t=>{const u=(x-t.x)*F.x+(z-t.z)*F.z;return u>1.5&&u<6&&AB((x-t.x)*RT.x+(z-t.z)*RT.z)<t.w});
   /* a screen shows little to the sides of her and a lot ahead. Out of places that are equally good they mostly take one she can see, or is about to */
   const shown=(x,z,T=2.2)=>{const[a,b]=onScreen(x-vel.x*T,.4,z-vel.z*T);return a>30&&a<cw-30&&b>76&&b<ch-150};
   const watched=d=>gapTo(at(d),her())<30&&dice()<.8;
@@ -112,7 +112,7 @@ const WILD=(()=>{
   /* ---- a mind ---- */
   function think(d,h){limbsOf(d);d.mind={h,g:h.g,N:NATURE[d.kind],run:null,wait:0,dt:0,go:null,aim:null,spin:0,v:0,slip:null,leap:null,air:0,weave:0,pose:null,pt:9,pd:.3,idle:false,eye:null,eyeT:rnd(.5,3),ey:0,ex:0,deaf:0,flame:0,busy:0,seen:0,meet:rnd(1,5),cur:rnd(0,1),askT:0,was:false,last:-1,last2:-1,props:[],play:null,feet:0,side:dice()<.5?1:-1,bump:0,id:dice()*50}}
   /* whatever it was doing, it stops */
-  function quit(d){const m=d.mind;m.run=null;m.wait=0;m.go=null;m.aim=null;m.spin=0;m.slip=null;m.weave=0;m.busy=0;m.deaf=0;m.flame=0;m.mood=null;for(const o of m.props)art.give(o);m.props.length=0;pose(d,null)}
+  function quit(d){const m=d.mind;d.offer=0;m.run=null;m.wait=0;m.go=null;m.aim=null;m.spin=0;m.slip=null;m.weave=0;m.busy=0;m.deaf=0;m.flame=0;m.mood=null;for(const o of m.props)art.give(o);m.props.length=0;pose(d,null)}
   function start(d,gen,busy=0){quit(d);d.mind.run=gen;d.mind.busy=busy}
   function leave(d){const m=d.mind;if(!m)return;undress(d);quit(d);if(m.play)stop(m.g);d.limbs.all.forEach(j=>{j.a.fill(0);j.f.fill(0)});d.limbs.b.a.fill(0);d.limbs.b.f.fill(0);d.mind=null}
 
@@ -149,4 +149,4 @@ const WILD=(()=>{
 //REACT
 //FEAR
 
-  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_}})();
+  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_,relieve}})();

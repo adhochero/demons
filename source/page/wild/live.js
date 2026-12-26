@@ -65,10 +65,11 @@
   /* ================= when she attacks one ================= */
   /* its friends make up their minds right then: help or run. Nobody changes it later, and strangers only watch from a safe distance */
   function hit(d){const m=d.mind,g=m.g,p=at(d);if(g.play)stop(g);quit(d);m.was=true;d.home={x:p.x,z:p.z};let n=demons.filter(o=>o.mad&&!o.dead&&!o.stun).length;const help=m.N.help.slice();
-    for(const o of others(d).filter(o=>!o.mad&&!o.fear&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13,/* nobody touches the Bear's little one */mine=o.kind==='brute'&&d.kind==='imp',k=near&&n<GANG?mine?1:o.kind===d.kind&&help.length?help.shift():0:0;if(dice()<k){n++;start(o,charge(o,d),3)}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
-    for(const o of demons)if(o.mind&&!o.mad&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
+    for(const o of others(d).filter(o=>!o.mad&&o.mind.busy<2).sort((a,b)=>gapTo(at(a),p)-gapTo(at(b),p))){const near=gapTo(at(o),p)<13;
+      /* the ones that are berserk as well, never more than a few at a time */
+      if(o.fear){if(near&&n<GANG&&help.length&&dice()<help.shift()){n++;rouse(o)}}else if(near)start(o,bolt(o,p,rnd(8,12)),2)}
+    for(const o of demons)if(o.mind&&!o.mad&&!o.fear&&o.mind.g!==g&&o.mind.busy<2&&gapTo(at(o),p)<11){if(o.mind.play)stop(o.mind.g);start(o,bolt(o,p,rnd(4,6)),2)}}
   function rouse(d){d.mad=true;d.wait=.4+dice()*.7;float(at(d).x,at(d).z,d.k.h+.3,'!','#ff7d9a');quit(d);d.mind.was=true;d.home={x:at(d).x,z:at(d).z}}
-  function*charge(d,from){const m=d.mind;m.aim=way(at(d),her());peek(d,her(),4);pose(d,null,.1);yield rnd(.15,.5);d.fear=.8;d.caught=true;fogOff(d);fogOn(d,from);yield*hold(d,POSE[d.kind].panic,.55,.12);pose(d,null,.1);yield*leap(d,at(d).x,at(d).z,.3,.26,{face:way(at(d),her())});if(trouble(at(d),22)&&!me.down)rouse(d);else{d.fear=0;d.caught=false}}
   const COWER={imp:'lie',brute:'huff',hexer:'peek',fire:'sad',dark:'hide',snake:'low',spider:'wait',knife:'stand',storm:'stare',boss:'stand'};
   function*bolt(d,from,l){const m=d.mind,N=m.N,f={x:from.x,z:from.z};mark(d,'!');peek(d,her(),2);yield rnd(.02,.22);yield*leap(d,at(d).x,at(d).z,.3,.24,{face:way(at(d),f)});const e=exit_(d,f,l);pose(d,d.kind==='imp'?POSE.imp.scoot:null);yield*go(d,e.x,e.z,N.run*1.15,.6,5);m.aim=way(at(d),f);
     for(let t=0;t<45;t+=.5){m.aim=way(at(d),her());peek(d,her(),2);const c=COWER[d.kind];pose(d,d.kind==='hexer'?POSE.hexer.off:own(d,c));if(gapTo(at(d),her())<3.4&&!m.leap){const q=exit_(d,her(),5);pose(d,null);yield*go(d,q.x,q.z,N.run,.6,3)}if(!trouble(at(d),30)&&t>1.5)break;yield .5}
@@ -76,30 +77,30 @@
     /* and comes back to see what happened */
     pose(d,d.kind==='imp'?POSE.imp.nose:null);const q=gapTo(f,m.g)<m.g.R+4?f:m.g;yield*go(d,q.x+rnd(-1,1),q.z+rnd(-1,1),N.walk*1.1,.8,16);if(haunts.some(h=>h.g===m.g&&h.back>now2)){pose(d,null);for(let i=0;i<3;i++){peek(d,fly(d,rnd(-1.4,1.4),5),1.5);yield .7}mark(d,'?');yield 1.2;const s=own(d,SULK[d.kind]);yield*hold(d,s,1.6)}}
   /* she got away, or let it be: it looks after her, and trots home */
-  function calmed(d){if(!d.mind)return;d.mind.was=true;if(d.caught){d.caught=false;d.fear=0}}
-  function*comeDown(d){const m=d.mind;if(d.fear){m.rest=2.5;yield .3;const q=m.g.fear||m.g;yield*go(d,q.x,q.z,m.N.run*.8,1,14);return}m.aim=way(at(d),her());peek(d,her(),3);yield .5;yield*hold(d,own(d,SULK[d.kind]),1.4);const q=gapTo(at(d),m.g);if(q>m.g.R)yield*go(d,m.g.x+rnd(-2,2),m.g.z+rnd(-2,2),m.N.walk*1.5,1,24)}
+  function calmed(d){if(d.mind)d.mind.was=true}
+  function*comeDown(d){const m=d.mind;if(d.fear){m.rest=2.5;yield .3;const q=m.den||m.g.fear||m.g;yield*go(d,q.x,q.z,m.N.run*.8,1,14);return}m.aim=way(at(d),her());peek(d,her(),3);yield .5;yield*hold(d,own(d,SULK[d.kind]),1.4);const q=gapTo(at(d),m.g);if(q>m.g.R)yield*go(d,m.g.x+rnd(-2,2),m.g.z+rnd(-2,2),m.N.walk*1.5,1,24)}
 
   /* ================= every step ================= */
   function glance(d){const m=d.mind,r=dice(),l=others(d);m.eyeT=rnd(.9,3.2);m.eye=r<.34?null:r<.6&&l.length?at(any(l)):r<.74&&gapTo(at(d),her())<11?her():fly(d,rnd(-1.1,1.1),5)}
   function live(d,dt){const m=d.mind;m.dt=dt;if(m.was){m.was=false;start(d,comeDown(d),1)}
-    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!d.caught&&!me.down&&!trip&&!room&&gapTo(at(d),her())<GOES&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
+    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!lull()&&!me.down&&!trip&&!room&&gapTo(at(d),her())<GOES&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
     m.meet-=dt;m.cur-=dt;if((m.eyeT-=dt)<0&&!d.fear)glance(d);if(target===d&&!m.busy&&m.deaf<1){m.eye=her();m.eyeT=.5}
     if(!d.fear)react(d);
-    if(!m.play){m.wait-=dt;if(!m.run&&d.fear){m.run=fury(d,m,m.g);m.wait=0}else if(!m.run&&m.g.fear&&m.g.fear.h.d&&dice()<.45){pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=worry(d,m,m.g)}
+    if(!m.play){m.wait-=dt;if(!m.run&&d.fear){m.run=fury(d,m,m.g);m.wait=0}else if(!m.run&&m.g.fear&&dice()<.45&&others(d).some(o=>o.fear)){pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=worry(d,m,m.g)}
       else if(!m.run){const l=HABIT[d.kind],i=pickOf(l,m.last,m.last2);m.last2=m.last;m.last=i;pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=l[i][1](d,m,m.g)}
       for(let i=0;i<5&&m.run&&m.wait<=0;i++){const r=next(m.run);if(d.mad)return;if(r.done){quit(d);break}if(!r.value){m.wait=0;break}m.wait+=r.value}}
     move(d,dt)}
 
   /* ================= coming and going ================= */
   const takeBody=h=>{const l=spare[h.kind]||(spare[h.kind]=[]);if(!l.length)newBody(h);return l.pop()};
-  function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);if(h.g.fear&&h.g.fear.h===h){d.fear=1;d.dark.value=1}return d}
+  function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);if(h.g.fear&&!h.free){/* the worst of them is as tough as they come. The others are half as tough, and never go wild */d.fear=d.dark.value=1;d.easy=h.g.fear.h!==h;d.hp=d.max=tough(d);if(!h.g.fear.guest)d.mind.den=denOf(h)}return d}
   /* she comes into the neighborhood: they are already there, in the middle of something */
-  function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;const e=g.fear&&g.fear.h===h?g.fear:null;if(e){x=e.x;z=e.z}else for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,dice()*6.283)}
+  function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;const e=g.fear&&!h.free?g.fear.guest?g.fear:denOf(h):null;if(e){x=e.x;z=e.z}else for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,dice()*6.283)}
     /* sometimes she finds them fast asleep in a heap */
     if(who.length>2&&!g.fear&&dice()<.2){const l=PLAY[g.kinds[0]],f=l&&l.find(q=>q[2]===heap);if(f)begin(g,heap,mates(g))}}
   function away(g,who){stop(g);g.on=false;for(const h of who)if(h.on)hush(h)}
   /* she took one: a while later another one wanders in from somewhere she can't see */
-  function gone_(d){const h=d.mind.h;if(berserk[d.kind]&&berserk[d.kind].h===h)eased(d.kind);h.friend=false;d.dead=1e9;h.back=now2+rnd(45,85);stop(h.g)}
+  function gone_(d){const h=d.mind.h;eased(h);h.friend=false;d.dead=1e9;h.back=now2+rnd(45,85);stop(h.g)}
   const unseen=(x,z)=>{const[a,b]=onScreen(x,.8,z);return a<-50||b<-60||a>cw+50||b>ch+90};
   function moveIn(h){const g=h.g;for(let i=0;i<14;i++){const a=dice()*6.283,q=g.R*rnd(.7,1.7),x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(!free(x,z,.7)||!unseen(x,z)||gapTo({x,z},her())<9)continue;const d=place_(h,x,z,way({x,z},g));start(d,(function*(){yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),d.mind.N.walk*1.2,1,26);const o=others(d);if(o.length){peek(d,at(o[0]),2);yield .8;mark(d,'heart')}})(),1);return}h.back=now2+4}
 

@@ -4,13 +4,13 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys
 sys.path.insert(0,ROOT+'/tests')
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={hero,HUG,berserk,quiet,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={hero,HUG,berserk,",1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 async def f(pg):
     r=await pg.evaluate("""()=>{const N=['calm','blink','focus','hurt','happy'],now=()=>N[G.hero.faces.findIndex(f=>f.visible)],one=()=>G.hero.faces.filter(f=>f.visible).length;const out=[],ok=(t,want,got)=>out.push((got===want?'ok   ':'!!   ')+t+': '+got);
       /* the face she has most of the time, blinks left out */
       const most=(n,f)=>{const c={};for(let i=0;i<n;i++){f&&f(i);G.run(1);if(one()!==1)c.bad=(c.bad||0)+1;const q=now();if(q!=='blink')c[q]=(c[q]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]};
-      for(const q in G.KINDS){if(G.berserk[q]){G.berserk[q].g.fear=null;G.berserk[q]=null}G.quiet[q]=1e9}for(const h of G.haunts)h.back=1e12;const clear=()=>{for(let i=G.demons.length;i--;){G.scene.remove(G.demons[i].g);G.demons.splice(i,1)}G.target=null};
+      G.calm();for(const h of G.haunts)h.back=1e12;const clear=()=>{for(let i=G.demons.length;i--;){G.scene.remove(G.demons[i].g);G.demons.splice(i,1)}G.target=null};
       const[x,z]=G.at(113,83);G.goOut(x,z,.8);G.run(4);clear();ok('just standing','calm',most(120,clear));
       ok('walking','calm',most(90,()=>{clear();G.pad.id=1;G.pad.mode='walk';G.pad.x=20;G.pad.y=10}));G.pad.id=null;
       let b=0;for(let i=0;i<900;i++){clear();G.run(1);b+=now()==='blink'}ok('blinks now and then','yes',b>10&&b<200?'yes':'no, '+b);

@@ -2,13 +2,10 @@
 r("const LINES=(()=>{\n",rdw('ask.js')+"\nconst LINES=(()=>{\n")
 r("HERD.step(dt);","HERD.step(dt);WORRY.step(dt);")
 r("if(room){guestStep(dt);HERD.indoors(dt);","if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);")
-# ---- it stays where it is until she has been there
-r("const den=MILL.den(g,kind);","const den=WORRY.den(g,kind);")
-r("quiet[kind]=now2+(kind==='boss'?420:60)+dice()*50;chartFear()}","quiet[kind]=now2+(kind==='boss'?420:60)+dice()*50;chartFear();WORRY.calmed(kind)}")
 # ---- the smoke is only on the map once somebody has told her about it, or she has seen it herself
-r("function chartFear(){const l=Object.values(berserk).filter(Boolean),","function chartFear(){const l=Object.values(berserk).filter(WORRY.known),")
+r("function chartFear(){const l=Object.values(berserk).filter(Boolean),","function chartFear(){const l=Object.values(berserk).filter(b=>WORRY.known(b)&&!b.guest),")
 r("/* dark smoke over the places where one has gone berserk. It moves aside a little where a name would be under it */","/* dark smoke over the places where one has gone berserk, as far as she knows. It moves aside a little where a name would be under it */")
-r("'Tap a place to go there, or follow the dark smoke.'","'Tap a place to go there'+(Object.values(berserk).some(WORRY.known)?', or follow the dark smoke.':'.')")
+r("'Tap a place to go there, or follow the dark smoke.'","'Tap a place to go there'+(Object.values(berserk).some(b=>WORRY.known(b)&&!b.guest)?', or follow the dark smoke.':'.')")
 # the mill's quest from the start: nobody has anything else on their mind then
 r("function again(){finish();note=0;","function again(){finish();WORRY.stop();note=0;")
 # ---- it's remembered

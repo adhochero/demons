@@ -11,8 +11,8 @@ K='imp,fire,hexer,brute,snake,spider,knife,dark,storm,boss'.split(',');SEC=float
 PLACES={'meadow':(120,62),'village':(0,-8),'forest':(-150,190),'mill and bridge':(-44,74),'church':(42,24),'far farm':(153,-26),'coven':None}
 if len(sys.argv)>3:PLACES={k:v for k,v in PLACES.items() if k in sys.argv[3].split(',')}
 JS="""([k,at,secs,seed])=>{let sd=seed;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
- for(const q in G.berserk){if(G.berserk[q]){G.berserk[q].g.fear=null;G.berserk[q]=null}}G.sv.bound=['imp','fire','snake','storm','hexer','dark','spider','knife','brute','boss'];G.sv.active=k;
- if(at){const[x,z]=G.at(at[0],at[1]);G.goOut(x,z,.8)}else G.goHome();G.summon(k);G.run(20);
+ G.calm();G.sv.bound=['imp','fire','snake','storm','hexer','dark','spider','knife','brute','boss'];G.sv.active=k;
+ if(at){const[x,z]=G.at(at[0],at[1]);G.goOut(x,z,.8)}else G.goHome();G.alone();G.summon(k);G.run(20);
  const o=G.pet,p=o.g.position,h=G.P.position,W=G.BESIDE.WIDE[k],H=o.k.h,R=o.k.r;
  let a=0,m=0,left=0,t=0,n=0,inside=0,close=0,over=0,hide=0,gone=0,hideMax=0,far=0,sum=0,top=0,jerk=0,px=p.x,pz=p.z,vx=0,vz=0,jump=0,walk=0,yw=o.yaw,spin=0,flips=0,lastTurn=0,stuck=0,worst=null,up=0;
  for(;t<secs;t+=1/60){for(const d of G.demons)d.fear=0;

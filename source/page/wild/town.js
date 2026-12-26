@@ -35,7 +35,8 @@ const TOWN=(()=>{
     digger:{walk:.8,gait:[.030,.055,4.2],fear:'boss',day:[[47.7,26.9,46.4,27.4,'dig',29,46,'y1'],[45.0,26.4,43.7,26.6,'dig',25,38,'y1'],[45.6,24.7,41,20,'look',17,25,'g3'],[48.7,29.2,49.3,30.4,'flower',19,29,'y1'],[39.8,20.2,38,16,'look',13,21,'g1']]},
     woodcutter:{walk:1.0,gait:[.052,.066,3.6],fear:'brute',day:[[25.0,6.6,26.4,8.0,'stack',21,34,'h2'],[-17.4,-7.2,-19.6,-5.6,'stack',15,23,'l1'],[7.6,2.0,8.4,3.4,'stack',15,23,'v1'],[21.0,4.0,22,-2,'look',15,23,'k5']]},
     innkeeper:{walk:1.05,gait:[.040,.062,4.4],fear:'hexer',day:[[1.7,8.3,2.6,6.9,'serve',15,23,'m4'],[4.2,5.8,4.1,4.4,'serve',15,23,'q3'],[6.3,3.7,5.0,5.0,'serve',13,21,'q4'],[1.0,11.3,1.6,5,'sell',19,32,'m4']]},
-    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[35.2,13.5,34.9,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5']]}}/*END*/;
+    priest:{walk:.8,gait:[.010,.010,4.0],fear:null,day:[[30.4,14.3,31.0,9,'pray',34,55,'c1'],[35.2,13.5,34.9,6,'sky',19,29,'c2'],[42.6,22.9,47,27,'pray',21,32,'g2'],[6.4,-0.4,-1,-3,'preach',25,38,'q5']]},
+    hunter:{walk:1.2,gait:[.034,.040,3.9],fear:'snake',day:[[13.2,-10.6,20,-16,'watch',22,36,'e2'],[-11.0,-9.4,-14,-15,'watch',22,36,'w2'],[3.8,3.2,4.1,4.4,'chat',18,30,'q3'],[21.8,-1.6,28,-6,'watch',20,32,'t1']]}}/*END*/;
   const folk=Object.keys(WHO).map((kind,i)=>{const w=WHO[kind];
     const day=w.day.map(([r,f,a,b,act,t0,t1,node])=>{const[x,z]=xz(r,f),[u,v]=xz(a,b);return{x,z,at:Math.atan2(u-x,v-z),act,t0,t1,node}}),n=Math.floor(die()*day.length),s=day[n];
     return{kind,w,i,day,n,o:null,x:s.x,z:s.z,yaw:s.at,v:0,t:rnd(1,s.t1),path:null,k:0,side:rnd(-.32,.32),act:s.act,since:rnd(0,6),phase:0,look:0,mood:'calm',hi:rnd(0,4),wave:0,stuck:0,scare:0,used:0,near:0,run:null,dodge:0,start:0,sx:0,sz:0,sv:0,shut:0,next:rnd(1,4),a:{ux:0,hx:0,hy:0,rx:0,lx:0,lz:0,y:0}}});
@@ -54,9 +55,9 @@ const TOWN=(()=>{
   function next_(p){const l=p.day.map((s,i)=>i===p.n?0:1/(6+Math.hypot(s.x-p.x,s.z-p.z)));let u=die()*l.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((u-=l[i])<0)return i;return(p.n+1)%l.length}
   const others=(p,f)=>{for(const o of folk)if(o!==p)f(o)};
 
-  /* ---- what scares them: the devil that goes along with her, and any that has gone berserk ---- */
+  /* ---- what scares them: any devil that has gone berserk. The one that goes along with her they never get to see ---- */
   function threat(p){let b=null,bd=1e9;const see=(d,mad)=>{const x=d.g.position.x-p.x,z=d.g.position.z-p.z,q=Math.hypot(x,z),own=d.kind===p.w.fear,big=(BESIDE.WIDE[d.kind]||.6)-.5,r=mad?8:big+(own?lerp(5.0,2.2,p.used):lerp(2.3,1.1,p.used));if(q-r<bd){bd=q-r;b={x,z,q,own,mad,r}}};
-    if(pet&&pet.g.visible&&pet.mode==='follow')see(pet,false);for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
+    for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
   /* the best way to get away from it */
   function away(p,d){const a=Math.atan2(-d.x,-d.z);let best=null,bl=0;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){let l=0;while(l<2.4&&free(p.x+S(a+o)*(l+.4),p.z+C(a+o)*(l+.4),.3))l+=.4;const v=l*(1-A(o)*.2);if(v>bl){bl=v;best=a+o}}return bl>.5?best:null}
 
@@ -127,6 +128,8 @@ const TOWN=(()=>{
     pick(t,o){const u=t%6,k=beat(u,.5,3.8);o.ux=.46*k+.05*k*S(t*3);o.hx=.10*k;o.rx=-.35*k*(.6+.4*S(t*3));if(u>4.3&&u<5.6)o.mood='happy'},
     look(t,o){o.hy=.42*S(t*.7);o.hx=.08+.07*S(t*1.1)},
     /* is that a cloud? */
+    /* anything moving out there? */
+    watch(t,o){const u=t%9,k=beat(u,1,5.2);o.lx=-2.0*k;o.lz=.35*k;o.hy=.65*S(t*.6);o.hx=-.04*k},
     sky(t,o){const u=t%8,k=beat(u,.6,4.8);o.hx=-.38*k;o.hy=.6*S(t*.9)*k;o.ux=-.05*k;if(k>.5&&u>2)o.mood='scared'},
     cat(t,o){const u=t%6.5,k=beat(u,.3,4.9);o.ux=.24*k;o.hx=.06*k+.05*S(t*2.2);o.y=u>5.2?.10*A(S((u-5.2)*7.2)):0;o.mood=u>2?'happy':'calm'},
     hop(t,o){const u=t%3.4;o.y=u<1.8?.13*A(S(u*5.2)):0;o.hy=.3*S(t*1.3);if(u<2.2)o.mood='happy'},
@@ -158,8 +161,10 @@ const TOWN=(()=>{
     p.next-=dt;if(p.next<0){p.shut=.13;p.next=1.8+die()*3.6}p.shut-=dt;o.show(p.shut>0&&W.mood!=='happy'?'blink':W.mood);
     g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
 
-  return{folk,ACT,NODES,N,route,setOff,
-    step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+  /* the hunter is out there somewhere until the mill turns again */
+  const absent=p=>p.kind==='hunter'&&!p.led&&MILL.state()<3;
+  return{folk,ACT,NODES,N,route,setOff,absent,
+    step(dt){track(dt);for(const p of folk){if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
     send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
     back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},

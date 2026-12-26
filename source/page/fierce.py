@@ -4,7 +4,7 @@ import re
 for k,h in(("imp:{n:'Fangs'",170),("brute:{n:'The Bear'",300),("hexer:{n:'The Clown'",210),("boss:{n:'Death'",700),("fire:{n:'Fire'",290),("dark:{n:'The Dark'",290),("snake:{n:'The Snake'",280),("spider:{n:'The Spider'",290),("knife:{n:'Knives'",240),("storm:{n:'Lightning'",280)):
     m=re.search(re.escape(k)+r",hp:\d+,",s);r(m.group(0),k+",hp:%d,"%h)
 r("max:k.hp,later:[]","max:k.hp*T.ehp,later:[]")
-r("function reset(d){d.hp=d.max;","function reset(d){d.hp=d.max=d.k.hp*T.ehp;d.rage=d.more=d.trick=0;d.aim=null;")
+r("function reset(d){d.hp=d.max;","function reset(d){d.hp=d.max=tough(d);d.rage=d.more=d.trick=0;d.aim=null;")
 # ---- three more sliders: how much they can take, how often they aim ahead of her, and from how much health on they go wild. Without the last two they fight like they used to
 r("swipe:28,tele:1,edmg:1,cut:1,ccd:1,regen:9,","swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,")
 r("['cut','Enemy cut-off speed',0,2,.1,'×'],","['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],")
@@ -54,13 +54,9 @@ r("  const half=share(.5,dt);\n  for(const d of demons){","  readHer(dt);\n  con
 r("      if(d.rush)rushStep(d,q);\n      d.wait-=q;","      if(d.rush)rushStep(d,q);\n      if(d.aim)aimStep(d,q);\n      d.wait-=q;")
 r("d.wait=d.k.rest*(.8+Math.random()*.4)*(foes>1?.6+.4*foes:1)}else d.wait+=r.value}}","d.wait=d.k.rest*(.8+Math.random()*.4)*(foes>1?.6+.4*foes:1);\n          /* wild: hardly any rest, and sometimes none at all */\n          if(d.rage){d.wait*=.62;if(d.trick>1)d.wait=.15;else if(!d.more&&dice()<.35){d.more=1;d.wait=.2}else d.more=0}}else d.wait+=r.value}}")
 r("if(d.wait<=0&&L){let i=Math.floor(Math.random()*L.length);","if(d.wait<=0&&L&&d.rage&&d.trick!==1&&(d.trick>1||dice()<.5)){d.trick=1;d.run=d.k.wild(d);d.wait=0}\n        else if(d.wait<=0&&L){d.trick=0;let i=Math.floor(Math.random()*L.length);")
-r("knock(d,n);wake(d);\n  if(d.hp<=0)stun(d)}","knock(d,n);wake(d);\n  if(d.hp<=0)stun(d);else if(d.fear&&!d.caught&&!d.rage&&d.hp<=d.max*T.rage)enrage(d)}")
+r("knock(d,n);wake(d);\n  if(d.hp<=0)stun(d)}","knock(d,n);wake(d);\n  if(d.hp<=0)stun(d);else if(d.fear&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage)enrage(d)}")
 r("d.mad=false;d.hp=d.max;d.run=null;d.wind=0;","d.mad=false;d.hp=d.max;d.rage=0;d.run=null;d.wind=0;")
 # ---- how you can tell: more smoke, brighter eyes, a notch on its bar, and the bar turns red
-r("d.fogT+=d.stun?.19:.075;","d.fogT+=d.stun?.19:d.rage?.048:.075;")
+r("d.fogT+=d.stun?.11:d.easy&&!d.mad?.15:.075;","d.fogT+=d.stun?.11:d.rage?.048:d.easy&&!d.mad?.15:.075;")
 r("(o.fear&&!stun?.7:0);o.heat.value","(o.fear&&!stun?.7:0)+(o.rage&&!stun?.9:0);o.heat.value")
-r("gauge(x,y,w,Math.max(0,d.hp/d.max),d===target?'#b99bff':'#8d6bd0');","gauge(x,y,w,Math.max(0,d.hp/d.max),d.rage?d===target?'#ff7d9a':'#d85a7c':d===target?'#b99bff':'#8d6bd0');if(!d.rage&&d.fear&&!d.caught&&T.rage>0){ctx.fillStyle=INK;ctx.fillRect(x-w/2+w*T.rage-1,y-3,2,6)}")
-# ---- a friend that only caught the fear can take half as much, and it doesn't go wild
-r("d.fear=.8;d.caught=true;fogOff(d);","d.fear=.8;d.caught=true;d.hp=d.max=tough(d)*.5;fogOff(d);")
-r("rouse(d);else{d.fear=0;d.caught=false}}","rouse(d);else{d.fear=0;d.caught=false;d.hp=d.max=tough(d)}}")
-r("if(d.caught){d.caught=false;d.fear=0}}","if(d.caught){d.caught=false;d.fear=0;d.hp=d.max=tough(d)}}")
+r("gauge(x,y,w,Math.max(0,d.hp/d.max),d===target?'#b99bff':'#8d6bd0');","gauge(x,y,w,Math.max(0,d.hp/d.max),d.rage?d===target?'#ff7d9a':'#d85a7c':d===target?'#b99bff':'#8d6bd0');if(!d.rage&&d.fear&&!d.easy&&T.rage>0){ctx.fillStyle=INK;ctx.fillRect(x-w/2+w*T.rage-1,y-3,2,6)}")

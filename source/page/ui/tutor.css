@@ -1,4 +1,4 @@
-/* the first five minutes: what isn't there yet, and what is said in passing */
+/* how it begins: what isn't there yet, what is said in passing, and slow motion */
 #bars>div,#mapw,#bookb{transition:opacity .4s,scale .45s cubic-bezier(.2,1.5,.4,1)}
 .no-heart #bars>div:nth-child(1),.no-mana #bars>div:nth-child(2),.no-stam #bars>div:nth-child(3){opacity:0;scale:.6}
 .no-map #mapw,.no-book #bookb{opacity:0;scale:.4}.no-map #mapw button,.no-book #bookb{pointer-events:none!important}
@@ -6,9 +6,22 @@
 #shout{position:fixed;left:0;top:0;max-width:min(66vw,250px);margin:0;padding:7px 14px 9px;border:2px solid var(--edge);border-radius:17px 21px 16px 20px/18px 15px 20px 16px;background:#fff3d4;color:var(--bark);font-size:16px;line-height:1.28;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .16s;box-shadow:0 5px 12px #2a143a59}
 #shout[hidden]{display:none}#shout.off,body.talks #shout{opacity:0}
 #shout::before,#shout::after{content:"";position:absolute;left:var(--at,50%);top:100%;clip-path:polygon(0 0,100% 0,46% 100%)}#shout::before{width:20px;height:13px;margin-left:-10px;background:var(--edge)}#shout::after{width:14px;height:9px;margin:-1.500px 0 0 -7px;background:#fff3d4}#shout.far::before,#shout.far::after{display:none}
+/* everything goes dark except for what matters right now */
+#slow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,40%),#2c185400 0,#2c18540d 84px,#28165085 196px,#1c0e3eb0 350px,#160a34c4 100%)}#slow[hidden]{display:none}
+#tip.now{font-size:18px;font-weight:600;padding:14px 18px;transition:opacity .18s}
 /* a little higher while your thumb needs the room above the stick */
-@media(min-height:700px){#tip.high{bottom:calc(env(safe-area-inset-bottom) + 262px)}}
+@media(orientation:portrait),(min-height:601px){#tip.high{bottom:calc(env(safe-area-inset-bottom) + 262px)}}
+/* on a small phone there's no room between the stick and what's going on, so it goes under the bars */
+@media(orientation:portrait) and (max-height:700px){#tip.now{bottom:auto;top:calc(env(safe-area-inset-top) + 92px)}}
 /* the hand that taps on something */
 #poke{position:fixed;left:0;top:0;width:54px;height:56px;overflow:visible;pointer-events:none;transition:opacity .2s;filter:drop-shadow(0 4px 5px #2a143a66)}#poke[hidden]{display:none}
 #poke g{animation:poke 1.3s ease-in-out infinite;transform-origin:24px 5px}#poke circle{animation:ripple 1.3s ease-out infinite;transform-origin:24px 6px}
 @keyframes poke{0%,60%,100%{transform:translate(9px,13px) scale(1.06)}22%,34%{transform:none}}@keyframes ripple{0%,24%{opacity:0;transform:scale(.2)}30%{opacity:1}62%,100%{opacity:0;transform:scale(1.35)}}
+/* her familiar, while it's in her shadow. A tap calls it out, once nobody is around */
+#callb{position:relative;justify-self:start;width:50px;height:50px;margin:7px 0 0 2px;padding:0;border:2.500px solid var(--edge);border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a2560,#1a0f33 72%);box-shadow:0 0 0 2px #7f5fc4,0 4px 9px #2a143a80;pointer-events:none;opacity:.62;transition:opacity .3s,box-shadow .3s,transform .12s;-webkit-tap-highlight-color:transparent}
+#callb[hidden]{display:none}#callb:active{transform:scale(.92)}
+#bars #callb svg{position:static;display:block;width:100%;height:100%;padding:7px;transform:none;stroke:none;filter:brightness(.42) saturate(.7);transition:filter .3s}
+#bars #callb .up{position:absolute;left:auto;right:-7px;bottom:-5px;top:auto;width:24px;height:24px;padding:0;filter:none;stroke:var(--edge);stroke-width:2.200;fill:#ffc46b;stroke-linejoin:round;opacity:0;scale:.4;transition:opacity .25s,scale .35s cubic-bezier(.2,1.6,.4,1)}
+#callb{pointer-events:auto}#callb.open{opacity:1;box-shadow:0 0 0 2.500px #c9a2ff,0 0 14px #a77bff99,0 4px 9px #2a143a80}#bars #callb.open svg:first-child{filter:none}#bars #callb.open .up{opacity:1;scale:1}
+#callb.no{animation:no .32s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+body.talks #callb{pointer-events:none}

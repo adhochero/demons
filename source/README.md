@@ -15,7 +15,9 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
-| The first five minutes: the old witch, the boat, what you learn and in which order, and what she says | `page/tutor.py`, `page/wild/tutor.js`, `elder.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
+| How it begins: the boat, the farmer, the Fangs, slow motion, the hunter, and everything you learn the first time it comes up | `page/tutor.py`, `page/wild/tutor.js`, `hunter.js`, `burn.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
+| Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
+| Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
@@ -27,7 +29,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 
 ## How it fits together
 
-- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash, `page/talk.py` with talking to people, `page/mill.py` with the first quest, and at the end `page/lively.py` with everything that moves by itself.
+- `base.html` is the game as it was before the big world. It still holds the characters, the devils, the fights and the controls. `page/build.py` takes it and swaps in the world, the coven, `page/game.py` and `page/screen.py`, then `page/steady.py`, which makes it play the same at any frame rate, then `page/fear.py` with the berserk devils and the hugs, `page/death.py`, which makes Death one of the devils out there, `page/beside.py`, which keeps the one that goes along with her as big as it is in the wild, `page/feel.py` with small things that were tuned after playing on a phone, `page/witch.py`, which gives the witch the look and the faces she has now, `page/folk.py` with the people of the village, `page/fierce.py`, which makes the fights last and hit back, `page/circle.py` with what comes after a fight: a circle, a hug and the binding, or a slash, `page/talk.py` with talking to people, `page/mill.py` with the first job, `page/lively.py` with everything that moves by itself, `page/asks.py` with the small quests, and at the end `page/tutor.py` with how it begins, the familiar in her shadow and the lights that keep to the roads.
 - The world is worked out ahead of time. `world/wbuild.py` makes a draft page, `page/cook_make.py` and `page/cook2.py` write down everything it places, and `page/pack.py` packs that into `page/world.bin`.
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
@@ -81,32 +83,38 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them.
 - The devil at her side stands further back while they talk (`chat` in `beside.js`). Somebody who is afraid of exactly that devil won't talk, and a message says why.
 
-## The first quest: the mill
+## How it begins
 
-`page/wild/mill.js` has what happens there, `page/wild/web.js` the wheel, the webs, the sacks and the silk, `page/wild/scarf.js` the scarf in another color.
+`page/wild/tutor.js` (`TUTOR`) has how it goes and what is said, and `page/tutor.py` puts it in. `hunter.js` is what the hunter looks like, `burn.js` how a devil burns up, `props.js` the boat, the luggage, the map and the stick.
 
-- `sv.mill` is where it stands: 0 the seamstress hasn't asked yet, 1 she has, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
-- Below 2, the Spider that is berserk is always the one that lives near the mill, and it rages in front of the mill (`den`), whether she has been asked for help or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
-- Once it's calm again, after a slash or after the hug, it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel breaks loose, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
+- You're the new apothecary. It's a list of six parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, his map.
+- `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part. `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before all this knows everything already.
+- What isn't in there isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
+- Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
+- The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
+- `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
+- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Hex in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire, your own front door. It works with whichever devil you meet first.
+- Tell the farmer you know your way around to skip it (`skip`).
+- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
+
+## The first job: the mill
+
+`page/wild/mill.js` has what happens there, `page/wild/web.js` the wheel, the webs, the sacks and the silk, `page/wild/scarf.js` the scarf in another color. The priest gives it to her (`PRIEST` in `page/wild/lines.js`).
+
+- `sv.mill` is where it stands: 0 nobody has asked her yet, 1 she has said yes, 2 the Spider is itself again and cleans up, 3 the witch has the silk, 4 it's a scarf. A game that was saved at 2 goes on at 3.
+- Below 2 the Spider that lives near the mill rages in front of it (`den`), whether she has been asked or not. When she gets there for the first time, she stops and the camera shows the mill for a moment.
+- Once it's calm again it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel breaks loose, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
 - The wheel (`WHEEL` in `web.js`) strains against the webs a little (`held`). When the last web is off it breaks loose with a splash (`burst`), fast at first, and the camera stays on it until you've seen it turn.
-- `LINES.brave`: from then on the seamstress doesn't run from the Spider any more.
+- Then the seamstress comes up the road to see for herself (`visit`), so her familiar has to hide for the first time. If the witch leaves before that, the seamstress waits in the village.
+- At 4 nobody is afraid of spiders any more, and all the Spiders calm down (`over` in `fear.js`). If she has let the first one go, one of them stays the way it is until she has a Spider of her own.
 - To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
 
-## The first five minutes
+## Nobody may see it
 
-`page/wild/tutor.js` (`TUTOR`) has how it goes and what the old witch says, `page/wild/elder.js` what she looks like, `page/wild/props.js` her boat, her luggage and the fence, and `page/tutor.py` puts it all in.
+`page/wild/shade.js` (`SHADE`).
 
-- It's a list of twelve parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the map, walking and running, Fangs and rolling, four spells on pumpkins, what you're afraid of, the devil on the bridge, the front door, the coven, the square, the priest, the goodbye.
-- `sv.tut` is the part you're in, 99 means it's over. It's saved with everything else, and after a reload it goes on at the start of that part. A game that already has something in it never sees any of this.
-- It begins with the first picture (`boot`, called by `frame`), so nothing in here runs in the tests unless they start it themselves.
-- While a new game loads there's only the word Loading on the screen. The little script at the top of `page/ui/tutor.html` sees to that (`fresh`).
-- What isn't in `has` isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
-- `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a circle can start right next to the thumbstick (`draws`).
-- At the fence you lock on first, and only then is there a spell to cast (`drill`, `bare`). The spells do the same to a pumpkin as to a devil: a Blast also hits what's close by, a Hex slows it down, and nothing is too big for a Bolt.
-- She walks along `ROAD` a few steps ahead of you and waits when you fall behind (`led`). `along(metres, lines)` takes you to a spot on it and says things on the way, `shout` is said in passing, `chat` is a proper talk. If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
-- `guest` puts in a devil that is only there for this. The one on the bridge has less health, does half the damage and never goes wild (`soft`, `easy`), and if you go down she helps you up (`down`, `up`). The devils that live along the way stay out of it (`clear`).
-- Tap her any time to tell her you know the rest (`skip`).
-- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
+- As soon as somebody is closer than `NEAR`, her familiar sinks into her shadow (`hide`). It doesn't come back by itself: once nobody has been closer than `ALONE` for a moment, a tap on its picture under the bars calls it out (`call`). In the coven it comes out on its own.
+- `SHADE.who` is the one in her shadow, `pet` the one that's out. Only one of them is ever set.
 
 ## The small quests: somebody had a fright
 
@@ -132,12 +140,17 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 ## Berserk devils and hugs
 
-- One devil of each kind is berserk at any time (`darken`). It keeps to its own spot in its home (`DENS`), runs about in a panic (`fury`), and goes for her when she comes within `GOES` metres. The calm ones can't be hurt, spells pass them by.
+- The village has been afraid for so long that most of them are berserk when a game begins. `DENS` has the spots where they rage, `QUIET` the homes far out that it never reached. In every home the first one is the worst, the others can take half as much and don't go wild (`easy`).
+- They don't like the roads: on a road, or a step or two next to it, she can walk right past them (`onRoad`, `PASSES`), anywhere else they go for her when she comes within `GOES` metres. `python3 page/dens.py page.html` finds the spots: off the roads, but in sight of them, and not next to anybody's house. The calm ones can't be hurt, spells pass them by.
+- Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
+- After the circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there.
+- When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
-- The more fear is on a berserk one, the more wisps go round it, six at most (`soot` in `PERK` is how many come off it). Worn out, it shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off. After a slash it stays where it is and is itself again (`freed`, `thanks`), and from then on it knows her (`h.friend`, `greet`). After a circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there. Either way it takes 60 to 110 seconds until the next one of that kind goes berserk, somewhere else (`eased`).
-- There is only one Death. It lives in front of the old ruin, takes about twice as long to wear out, and goes berserk again after about seven minutes. While it lives with her, nobody else moves in there (`out` in `main.js`).
-- When one attacks, the fear can jump over to its friends (`caught`). If she runs, they calm down again, and it goes back to its spot, still berserk.
+- At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
+- There is only one Death. It lives in front of the old ruin and takes about twice as long to wear out. While it lives with her, nobody else moves in there (`out` in `main.js`).
+- Until she has seen what's under the smoke, the calm ones stay out of sight (`out`).
 - The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
+- The lights that lead her somewhere take the roads if that's not much longer, and go around the places where devils rage (`dodge`, `more` in `page/tutor.py`). So a saved mark is set only after it's known who rages.
 - A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that goes along with her turns round to her. `WAY` has how long it lasts and how she holds it, the `hug` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.
 
 ## What makes a fight hard
@@ -148,9 +161,9 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Now and then it aims at where she'll be if she keeps walking like that (`ahead`, `whereTo`). So going round and round isn't enough, she has to stop or turn. Quick attacks never do that, nobody could react to it.
 - Its slam comes closer while it winds up (`walk`).
 - Worn down to half, a berserk one goes wild (`enrage`): it roars, more smoke comes off it, and its bar turns red. From then on it rests less, is a little quicker, sometimes attacks again right away, and uses its trick.
-- A friend that only caught the fear can take half as much and doesn't go wild.
+- The lesser ones in a home can take half as much and don't go wild.
 - All of it is on three sliders in the Tune panel: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
-- `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute.
+- `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute. `tests/homes.py` does the same in real homes, with everybody who lives there.
 
 ## The one that goes along with her
 
@@ -173,14 +186,15 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 
 - `fight.py` every devil fights exactly as in `base.html` when the two sliders that make it harder are at 0, `duel.py` how long the fights last and what they cost her
 - `reach.py`, `bridges.py`, `door.py`, `wander.py`, `run.py` walking around the world and the coven (`reach.py`, `bridges.py` and `run.py` need `rebuild-world.sh` to have run once)
-- `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` who joins in and who runs when she attacks one, `alive.py` how often a devil is in sight
-- `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
+- `wild_test.py` watches every home for a while and looks for anything wrong, `wild_fight.py` how many come at once and whether anybody joins later, `homes.py` what that costs her, `roads.py` whether they really leave her alone on the roads, `alive.py` how often a devil is in sight
+- `fear_test.py` a berserk devil of every kind from the first smoke to the way home, and every single home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the slash, the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
-- `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` plays the first quest from the first word to the scarf, and with `edge` at the end everything that can interrupt it
-- `tutor_test.py` plays the first five minutes from the boat to the goodbye with each of the three fears. `small` and `wide` on other screens, `rates` at other frame rates, `edge` everything nobody is supposed to do: closing every talk, wandering off, going down, leaving in the middle, starting over in any part. `tutor_real.py` plays the beginning in real time, exactly as published, and `tutor_film.py` makes a sheet of pictures of all of it
+- `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` everything that can get in the way of the first job
+- `story_test.py` somebody who only does what the screen says plays from the boat to her own front door and writes down everything that's said. `begin_test.py` has that player, and the other tests of the beginning use it: `bot_test.py` at any frame rate and with whatever silly thing it should do in between, `reload_test.py` closes the page in the middle of everything and opens old games, `job_test.py` and `begin_look.py` take pictures
+- `begin_real.py` plays the beginning in real time, exactly as published, with a real finger
 - `ask_test.py` plays the small quests from the first word to the last, all thirteen kinds, with a real finger. `small` on the smallest phone, `edge` everything that can get in between, `around` whether you can see what it was, whichever way she comes from
 - `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them
-- `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at
+- `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from a berserk one and come back, does her familiar hide from them. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)

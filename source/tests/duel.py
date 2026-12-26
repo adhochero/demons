@@ -5,11 +5,11 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys
 sys.path.insert(0,ROOT+'/tests')
 import shots2
-shots2.HOOK=shots2.HOOK.replace('window.G={','window.G={berserk,quiet,SP_:SP,get dg(){return dg},',1)
+shots2.HOOK=shots2.HOOK.replace('window.G={','window.G={berserk,SP_:SP,get dg(){return dg},',1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 N=int(sys.argv[2]) if len(sys.argv)>2 else 12;PETS=sys.argv[3].split(',') if len(sys.argv)>3 else ['-','imp','boss'];MISS=float(sys.argv[4]) if len(sys.argv)>4 else .2;HX=float(sys.argv[5]) if len(sys.argv)>5 else 1
 JS="""([k,pet,N,MISS,HX,FOES])=>{let sd=9001+k.length*77;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;Math.random=rnd;const S=Math.sin,C=Math.cos,h=G.P.position,m=G.me,T=G.T;
- G.sv.bound=pet==='-'?[]:[pet];G.sv.active=pet==='-'?null:pet;const[x0,z0]=G.at(84,82);for(const q in G.KINDS){if(G.berserk[q]){G.berserk[q].g.fear=null;G.berserk[q]=null}G.quiet[q]=1e9}for(const q of G.haunts)q.back=1e12;G.goOut(x0,z0,.8);G.run(2);
+ G.sv.bound=pet==='-'?[]:[pet];G.sv.active=pet==='-'?null:pet;const[x0,z0]=G.at(84,82);G.calm();for(const q of G.haunts)q.back=1e12;G.goOut(x0,z0,.8);G.run(2);
  const out={t:[],lost:[],down:0,hits:0,moves:0,marks:0};
  for(let n=0;n<N;n++){for(let i=G.demons.length;i--;){G.scene.remove(G.demons[i].g);G.demons.splice(i,1)}G.teles.length=G.hits.length=G.shots.length=0;h.set(x0,0,z0);G.vel.set(0,0,0);Object.assign(m,{hp:100,mp:100,inv:0,ward:0,cast:0,face:0,down:0,hit:0,web:0,sting:0,mend:0});m.cd.fill(0);G.st.v=100;if(pet!=='-'){G.summon(pet);G.run(20)}
   G.spawn(k,99,x0+5.5,z0-2);const d0=G.demons[G.demons.length-1];d0.home={x:x0,z:z0};d0.max=d0.hp=d0.max*HX;d0.mad=true;d0.fear=1;d0.wait=.6;G.target=d0;for(let i=1;i<FOES;i++){G.spawn(k,99,x0+4+i*1.6,z0+2+i);const o=G.demons[G.demons.length-1];o.home={x:x0,z:z0};o.max=o.hp=o.max*HX*.5;o.caught=true;o.mad=true;o.fear=.8;o.wait=1+i*.5}let d=G.demons[0];
