@@ -4,7 +4,7 @@ r("  const WHO={\n    /* THE BAKER.","  const WHO={\n"+rdw('elder.js')+"    /* T
 r("/* FANGS. A round, eager little thing",rdw('props.js')+"/* FANGS. A round, eager little thing")
 r("folk:FOLK.make,","folk:FOLK.make,prop:PROP,")
 r("/* right-hand gestures: tap a devil to lock on, swipe to cast */",rdw('tutor.js')+"\n/* right-hand gestures: tap a devil to lock on, swipe to cast */")
-a,b=rdu('tutor.html').split('<!--ON TOP-->\n')
+c,a,b=re.split('<!--ON TOP-->\n|<!--AFTER-->\n',rdu('tutor.html'))
 r('<div id="dim"></div>\n','<style>\n'+rdu('tutor.css')+'</style>\n'+a+'<div id="dim"></div>\n')
 r('<style>\n#panel{position:fixed;',b+'<style>\n#panel{position:fixed;')
 # ---- it's remembered, and a second game can be started next to the first one: the address with ?new
@@ -15,7 +15,9 @@ const NEW=/[?&#]new\\b/.test(location.search+location.hash),SAVE=NEW?'demons-new
 try{okSave(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){}""")
 r("localStorage.setItem('demons-save',JSON.stringify(sv))","localStorage.setItem(SAVE,JSON.stringify(sv))")
 # ---- it starts with the first picture
-r("let last=performance.now();\nfunction frame(now){keepPace(now-last);","let last=performance.now(),first=true;\nfunction frame(now){if(first){first=false;TUTOR.boot()}keepPace(now-last);")
+r("let last=performance.now();\nfunction frame(now){keepPace(now-last);","let last=performance.now(),first=true;\nfunction frame(now){if(first){first=false;TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);")
+# while a new game loads there's nothing on the screen yet that she hasn't been given
+r('</head>\n<body>\n','</head>\n<body>\n'+c)
 # ---- walking: not while the boat has her or she's being shown something, and nobody walks through the fence
 r("  if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}","  if(TUTOR.holds||TUTOR.no('stick')){spd=0;mode='idle'}\n  if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}")
 r("  if(climb)climbStep(dt);\n  else{","  if(climb)climbStep(dt);\n  else if(TUTOR.rides)TUTOR.ride(dt);\n  else{")

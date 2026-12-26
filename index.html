@@ -17,6 +17,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 </style>
 </head>
 <body>
+<script>/* a new game begins on the boat: while it loads, there's nothing on the screen yet */try{const n=/[?&#]new\b/.test(location.search+location.hash),t=performance.getEntriesByType('navigation')[0],o=JSON.parse(localStorage.getItem(n?'demons-new':'demons-save')||'null')||{};if(n&&(!t||t.type==='navigate')||(o.tut!=null?o.tut<99:!(o.bound||'').length&&!o.mill))document.body.className='fresh'}catch(e){document.body.className='fresh'}</script>
 <style>
 #game{position:fixed;inset:0;touch-action:none}
 #game canvas{display:block}
@@ -104,6 +105,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #bars>div,#mapw,#bookb{transition:opacity .4s,scale .45s cubic-bezier(.2,1.5,.4,1)}
 .no-heart #bars>div:nth-child(1),.no-mana #bars>div:nth-child(2),.no-stam #bars>div:nth-child(3){opacity:0;scale:.6}
 .no-map #mapw,.no-book #bookb{opacity:0;scale:.4}.no-map #mapw button,.no-book #bookb{pointer-events:none!important}
+.fresh #bars>div,.fresh #mapw,.fresh #bookb,.fresh #tip{opacity:0}
 #shout{position:fixed;left:0;top:0;max-width:min(66vw,250px);margin:0;padding:7px 14px 9px;border:2px solid var(--edge);border-radius:17px 21px 16px 20px/18px 15px 20px 16px;background:#fff3d4;color:var(--bark);font-size:16px;line-height:1.28;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .16s;box-shadow:0 5px 12px #2a143a59}
 #shout[hidden]{display:none}#shout.off,body.talks #shout{opacity:0}
 #shout::before,#shout::after{content:"";position:absolute;left:var(--at,50%);top:100%;clip-path:polygon(0 0,100% 0,46% 100%)}#shout::before{width:20px;height:13px;margin-left:-10px;background:var(--edge)}#shout::after{width:14px;height:9px;margin:-1.500px 0 0 -7px;background:#fff3d4}#shout.far::before,#shout.far::after{display:none}
@@ -5849,7 +5851,7 @@ function keepPace(ms){
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
 let last=performance.now(),first=true;
-function frame(now){if(first){first=false;TUTOR.boot()}keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
+function frame(now){if(first){first=false;TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   for(let n=stepsIn(dt),i=1;i<=n;i++)update(dt/n,i===n?dt:null);
   drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
