@@ -15,6 +15,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
+| The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
@@ -75,7 +76,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - A tap on somebody (`TALK.ask`): she walks to a spot next to them where you can see both faces (`place`), they turn to each other, the camera comes closer, and the box opens. If something is in between, like a fence, they talk across it. The thumb stops it before it has begun, the seal at any time, and so does a berserk devil.
 - A talk is a list of lines: what they say, how they look while they say it (`happy`, `scared`), and, if she can answer, the answers with what each one leads to. Keep them short, they have to fit on a small phone. `tests/talk_test.py` checks that.
-- `LINES.of` picks the talk: a quest first, then news (`NEWS`, each heard once), then small talk in turn (`SMALL`).
+- `LINES.of` picks the talk: a small quest first, then the big one, then news (`NEWS`, each heard once), then small talk in turn (`SMALL`).
 - `LINES.about` puts a bubble with a picture over somebody who has something on their mind. `LINES.waits` keeps them where you'll find them.
 - The devil at her side stands further back while they talk (`chat` in `beside.js`). Somebody who is afraid of exactly that devil won't talk, and a message says why.
 
@@ -89,6 +90,18 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The wheel (`WHEEL` in `web.js`) strains against the webs a little (`held`). When the last web is off it breaks loose with a splash (`burst`), fast at first, and the camera stays on it until you've seen it turn.
 - `LINES.brave`: from then on the seamstress doesn't run from the Spider any more.
 - To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
+
+## The small quests: somebody had a fright
+
+`page/wild/ask.js` (`WORRY`) has how they go, `FRIGHT` in `page/wild/lines.js` what people say, and `page/asks.py` puts them in.
+
+- They start once the mill turns again, one at a time. Somebody was somewhere and something came after them: usually one of the berserk devils (`begin` picks it, the nearer ones more often), now and then something that wasn't a devil at all (`NOT`: a goose, the scarecrow, a cat, the washing).
+- She never just knows about it. Outside they tell her in the village, with a bubble of smoke over their head. While she's at home they may come and wait outside the coven (`STEPS`, `TOWN.send` and `TOWN.back`).
+- `sv.worry` is where it stands: 0 they want to tell her, 1 she'll have a look, 2 it's taken care of and they want to hear about it. It's saved with everything else, and as long as somebody waits for her, that devil stays in the same home (`den`).
+- The smoke on the map is only there for what she knows about (`known`): somebody has told her, or she has seen it herself.
+- Whatever wasn't a devil has a spot it's best seen from (`s`), the lights end there, and she says what it is once it's in full view (`sees`).
+- Nobody tells her about the devil they're afraid of themselves, they wouldn't get close enough. Half of them let go of it once they hear it was only scared, the others stay unsure (`back`).
+- For testing: add `?tune` to the address and pick "A small quest, the next one" from the list.
 
 ## What moves by itself
 
@@ -107,7 +120,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The more fear is on a berserk one, the more wisps go round it, six at most (`soot` in `PERK` is how many come off it). Worn out, it shows one sign: a circle if she has none like it yet, a slash if she has. Both take the smoke off. After a slash it stays where it is and is itself again (`freed`, `thanks`), and from then on it knows her (`h.friend`, `greet`). After a circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there. Either way it takes 60 to 110 seconds until the next one of that kind goes berserk, somewhere else (`eased`).
 - There is only one Death. It lives in front of the old ruin, takes about twice as long to wear out, and goes berserk again after about seven minutes. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - When one attacks, the fear can jump over to its friends (`caught`). If she runs, they calm down again, and it goes back to its spot, still berserk.
-- The smoke on the map is `chartFear` in `page/fear.py`. The dark wisps that fly past her towards the nearest one are `flowStep`.
+- The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
 - A tap on a calm devil is a hug (`HUG.tap`): one in the wild comes to her, one at home hops down to her, and the one that goes along with her turns round to her. `WAY` has how long it lasts and how she holds it, the `hug` poses are in `poses.js`, and `MORE` has what else happens. The thumb ends it.
 
 ## What makes a fight hard
@@ -147,6 +160,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
 - `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` plays the first quest from the first word to the scarf, and with `edge` at the end everything that can interrupt it
+- `ask_test.py` plays the small quests from the first word to the last, all thirteen kinds, with a real finger. `small` on the smallest phone, `edge` everything that can get in between, `around` whether you can see what it was, whichever way she comes from
 - `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her

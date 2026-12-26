@@ -119,6 +119,8 @@ const TOWN=(()=>{
     /* he pushes the bread in, but he can't look */
     bake(t,o){const u=t%6.4,k=beat(u,.6,2.6);o.ux=.16*k;o.rx=-.30*k;o.hy=-.95*k;o.hx=-.05*k;o.mood=k>.4?'blink':u>4.2&&u<5?'scared':'calm'},
     sell(t,o){const u=t%7;o.rx=-.42*beat(u,1,2.1);o.hx=.10*beat(u,1.2,1.7)+.10*beat(u,2.3,2.7);o.hy=.28*S(t*.55);if(u>1&&u<3.2)o.mood='happy'},
+    /* outside her door: from one foot to the other, and is that a noise? */
+    wait(t,o){const u=t%7.4;o.y=.035*A(S(t*2.1))*(u<3?1:0);o.hy=.55*S(t*.8);o.hx=.05;if(u>4&&u<6){o.mood='scared';o.ux=-.07;o.rx=-.35*beat(u,4,5.6)}},
     chat(t,o){const u=t%4.6;o.hx=.13*A(S(t*3.2))*beat(u,.2,2.0);o.rx=-.35*beat(u,.4,1.7);o.hy=.12*S(t*.8);if(u>3.2&&u<4.3)o.mood='happy'},
     sew(t,o){const u=t%9;o.hx=u<7?.24:-.02;o.rx=u<7?-.30*Math.max(0,S(t*3.3)):0;o.ux=u<7?.05:0;if(u>7.4&&u<8.6)o.mood='happy'},
     hang(t,o){const u=t%5.2,k=beat(u,.3,3.2);o.rx=-1.35*k+.10*k*S(t*6);o.hx=-.20*k;o.ux=-.03*k+.16*beat(u,3.7,4.7)},
@@ -158,6 +160,9 @@ const TOWN=(()=>{
 
   return{folk,ACT,NODES,N,route,setOff,
     step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+    /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
+    send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
+    back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk)if(!p.o)body(p)},
     /* a tap on somebody: they say hello */

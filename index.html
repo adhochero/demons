@@ -166,9 +166,9 @@ const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns */
-const sv={bound:[],active:null,mark:null,mill:0,scarf:null};
+const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.worry=o.worry||null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
@@ -3015,7 +3015,7 @@ function update(dt,whole=dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  HUG.step(dt);TALK.step(dt);if(room){guestStep(dt);HERD.indoors(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);flowStep(dt)}
+  HUG.step(dt);TALK.step(dt);if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
@@ -3328,11 +3328,11 @@ const GOES=8;
 const berserk={},quiet={},lastDen={};let fearT=0;
 function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}
 /* another one has had too much: somewhere she isn't, and not where the last one was. The first Fire is an easy walk from home */
-function darken(kind){if(kind==='boss'&&sv.bound.includes(kind))return;let best=null,bs=-1;for(const g of packs){const den=MILL.den(g,kind);if(!den||g.on||g.kinds[0]!==kind||den===DENS[g.i]&&g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=den,x=RT.x*r+F.x*f,z=RT.z*r+F.z*f;let far=90;for(const k in berserk)if(berserk[k])far=Math.min(far,Math.hypot(berserk[k].x-x,berserk[k].z-z));
+function darken(kind){if(kind==='boss'&&sv.bound.includes(kind))return;let best=null,bs=-1;for(const g of packs){const den=WORRY.den(g,kind);if(!den||g.on||g.kinds[0]!==kind||den===DENS[g.i]&&g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=den,x=RT.x*r+F.x*f,z=RT.z*r+F.z*f;let far=90;for(const k in berserk)if(berserk[k])far=Math.min(far,Math.hypot(berserk[k].x-x,berserk[k].z-z));
     const s=(den!==DENS[g.i]?9:0)+(far<40?-2:0)+far/90+dice()*.8+(g.i===16&&!sv.bound.length&&lastDen.fire===undefined?3:0);if(s>bs){bs=s;best={g,x,z,r,f,kind}}}
   if(!best)return;const who=haunts.filter(h=>h.g===best.g);best.h=who[Math.floor(dice()*who.length)];best.h.back=0;berserk[kind]=best.g.fear=best;lastDen[kind]=best.g.i;chartFear()}
 /* that one is over it. It takes a while until the next one has had too much. There is only one Death, and it needs a good while longer */
-function eased(kind){const b=berserk[kind];if(!b)return;b.g.fear=null;berserk[kind]=null;quiet[kind]=now2+(kind==='boss'?420:60)+dice()*50;chartFear()}
+function eased(kind){const b=berserk[kind];if(!b)return;b.g.fear=null;berserk[kind]=null;quiet[kind]=now2+(kind==='boss'?420:60)+dice()*50;chartFear();WORRY.calmed(kind)}
 
 /* the smoke on a devil: as many wisps as she'll get out of it, going round and round, and more smoke rising off its back */
 function fogOn(d,from){d.fog=[];d.fogT=0;const n=Math.min(6,PERK[d.kind].soot),p=(from||d).g.position;for(let i=0;i<n;i++)d.fog.push({o:art.wisp(),a:i/n*6.283+dice()*.6,h:i*2.1+dice(),x:p.x,z:p.z,y:p.y,k:from?0:1})}
@@ -3416,7 +3416,7 @@ const MILL=(()=>{
     for(let i=hops.length;i--;){const h=hops[i],a=h.m.userData.from,b=h.m.userData.to;h.t+=dt;if(h.t<0)continue;const u=Math.min(1,h.t/.62);h.m.visible=true;h.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u)+S(u*Math.PI)*1.0,lerp(a[2],b[2],u));if(u>=1){hops.splice(i,1);const o=h.m.position.clone();M.g.localToWorld(o);for(let j=0;j<4;j++)puff(o.x,o.z,S(j*1.6)*1.1,C(j*1.6)*1.1)}}
     if(fly){fly.t+=dt;const u=Math.min(1,fly.t/.6),h=P.position;ball.visible=true;ball.position.set(lerp(fly.x,h.x,u),lerp(fly.y,h.y+.75,u)+S(u*Math.PI)*.6,lerp(fly.z,h.z,u));ball.scale.setScalar(1.5*(1-.55*u*u));ball.rotation.y+=dt*9;if(u>=1)got()}}
   /* for testing: all over again */
-  function again(){finish();note=0;left=seen=false;look=null;sv.mill=0;sv.scarf=null;hero.wear(null);if(berserk.spider){berserk.spider.g.fear=null;berserk.spider=null}quiet.spider=0;keep()}
+  function again(){finish();WORRY.stop();note=0;left=seen=false;look=null;sv.mill=0;sv.scarf=null;hero.wear(null);if(berserk.spider){berserk.spider.g.fear=null;berserk.spider=null}quiet.spider=0;keep()}
   /* it's busy with its webs, so you get to see them before it sees you */
   const wakes=d=>state()<2&&d.kind==='spider'&&d.mind.h.g===home?look?0:6.4:GOES;
   /* does the thumb end the look at the mill. One that was already down doesn't */
@@ -4543,6 +4543,8 @@ const TOWN=(()=>{
     /* he pushes the bread in, but he can't look */
     bake(t,o){const u=t%6.4,k=beat(u,.6,2.6);o.ux=.16*k;o.rx=-.30*k;o.hy=-.95*k;o.hx=-.05*k;o.mood=k>.4?'blink':u>4.2&&u<5?'scared':'calm'},
     sell(t,o){const u=t%7;o.rx=-.42*beat(u,1,2.1);o.hx=.10*beat(u,1.2,1.7)+.10*beat(u,2.3,2.7);o.hy=.28*S(t*.55);if(u>1&&u<3.2)o.mood='happy'},
+    /* outside her door: from one foot to the other, and is that a noise? */
+    wait(t,o){const u=t%7.4;o.y=.035*A(S(t*2.1))*(u<3?1:0);o.hy=.55*S(t*.8);o.hx=.05;if(u>4&&u<6){o.mood='scared';o.ux=-.07;o.rx=-.35*beat(u,4,5.6)}},
     chat(t,o){const u=t%4.6;o.hx=.13*A(S(t*3.2))*beat(u,.2,2.0);o.rx=-.35*beat(u,.4,1.7);o.hy=.12*S(t*.8);if(u>3.2&&u<4.3)o.mood='happy'},
     sew(t,o){const u=t%9;o.hx=u<7?.24:-.02;o.rx=u<7?-.30*Math.max(0,S(t*3.3)):0;o.ux=u<7?.05:0;if(u>7.4&&u<8.6)o.mood='happy'},
     hang(t,o){const u=t%5.2,k=beat(u,.3,3.2);o.rx=-1.35*k+.10*k*S(t*6);o.hx=-.20*k;o.ux=-.03*k+.16*beat(u,3.7,4.7)},
@@ -4583,7 +4585,10 @@ const TOWN=(()=>{
     g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
 
   return{folk,ACT,NODES,N,route,setOff,
-    step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say('She has something on her mind. Tap her to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+    step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say((/seamstress|farmer|girl|innkeeper/.test(p.kind)?'She has something on her mind. Tap her':'He has something on his mind. Tap him')+' to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
+    /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
+    send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
+    back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk){if(!p.o)body(p);const stay=LINES.waits(p);if(stay&&!stay.includes(p.n)&&!p.run){const n=stay[0],s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:rnd(s.t0,s.t1),since:0,stuck:0})}}},
     /* a tap on somebody: they say hello */
@@ -4591,6 +4596,79 @@ const TOWN=(()=>{
 
 /* ================= what people say =================
    Every talk is a list of lines: [what they say, how they look while they say it, what she can answer]. Short ones, they have to fit on a phone */
+/* ================= somebody had a fright =================
+   One of the villagers was somewhere, and something came after them. She never just knows about it: they tell her on the square, or they come and wait outside her door while she's at home.
+   Mostly it's one of the berserk ones. Now and then it wasn't a devil at all. There is one of these at a time, and only once the mill turns again. What they say is in LINES (FRIGHT).
+   sv.worry: who, what, i: which home it is berserk in, r, f: where that is, door: waits outside the coven.
+   st: 0 they want to tell her, 1 she'll have a look, 2 it's taken care of, and they want to hear about it */
+const WORRY=(()=>{
+  let luck_=1+Math.floor(performance.now()*379)%2147483645;const die=()=>(luck_=luck_*16807%2147483647)/2147483647;
+  const xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],far=(x,z)=>Math.hypot(P.position.x-x,P.position.z-z);
+  /* what wasn't a devil: where it is, the spot it's best seen from (the lights end there), how close she has to come, how high up it is, how far she has to be past it if it hangs over the way, what she says when she sees it, and who would have known better */
+  const NOT={
+    goose:{r:-10.5,f:35,s:[-10.6,33.6],q:4.6,y:.4,at:'on the mill road',found:'A goose. A very angry goose.',not:['farmer','shepherd']},
+    crow:{r:154.5,f:-35.8,s:[154.4,-38],q:2.8,y:1,at:'in the field at the far farm',found:'It’s only the scarecrow.',not:['farmer']},
+    cat:{r:51.1,f:-30,s:[51.7,-30.9],q:3.6,y:.25,at:'outside the last house on the farm road',found:'It’s a cat. It still hasn’t blinked.',not:['girl','farmer']},
+    wash:{r:12.2,f:-21.1,s:[12.4,-25],q:7,y:1.8,under:1.2,at:'in the alley by the stone stairs',found:'It’s the washing.',not:['seamstress']}};
+  /* how people call a place they have been to. A bit further out it's past it */
+  const WHERE={'Berry woods':['in','the berry woods'],'Deep forest':['in','the deep forest'],'The marsh':['in','the marsh'],'The coven':['near','the coven'],'The mill':['behind','the mill'],'The village':['just outside','the village'],'Lakeside':['down by','the lake'],'Travelling show':['by','the travelling show'],
+    'Far farm':['by','the far farm'],'The meadow':['in','the meadow'],'The gorge':['by','the gorge'],'Forgotten house':['by','the forgotten house'],'Ember fields':['in','the Ember fields'],'Waterfall':['by','the waterfall'],'Standing stones':['by','the standing stones']};
+  function where(r,f){let b=null,l=1e9;for(const[n,a,c,R]of PLACES){if(!WHERE[n])continue;const q=Math.hypot(r-a,f-c)-R;if(q<l){l=q;b=WHERE[n]}}return(l<=6?b[0]:l<=22?'near':'out past')+' '+b[1]}
+  const now=()=>sv.worry,put=q=>{sv.worry=q;keep()},someone=()=>{const q=now();return q?TOWN.folk.find(p=>p.kind===q.who):null};
+  /* in front of the coven, to the side of the path, so she sees them when she comes out */
+  const STEPS=[[-88.4,-90.0],[-90.9,-90.4],[-87.6,-89.0]];
+  let rest=9,note=0,look=0,last=null,lastWho=null;
+  const known=b=>!!b&&(b.told||b.seen);
+  /* it's on the screen, and not under the words that are about to come up. If she just stands there it takes a moment longer */
+  let stare=0;const sees=(x,y,z)=>{const[a,b]=onScreen(x,art.lift(x,z)+y,z);return a>innerWidth*.06&&a<innerWidth*.94&&b>innerHeight*.1&&b<$('tip').getBoundingClientRect().top-6};
+
+  /* somebody new. home: she's in the coven, so they can be outside when she opens the door */
+  function begin(home){
+    const l=[];let sum=0;
+    if(!home&&last&&KINDS[last]&&die()<.34)for(const k in NOT){const o=NOT[k];if(far(...xz(o.r,o.f))>14){l.push([k,o,1]);sum++}}
+    if(!l.length)for(const k in berserk){const b=berserk[k];if(!b||k==='boss'||k===last)continue;const v=(b.seen?.3:1)/(70+Math.min(Math.hypot(b.r,b.f),Math.hypot(b.r+92,b.f+89)));l.push([k,b,v]);sum+=v}
+    if(!l.length)return false;let u=die()*sum,n=0;while(n<l.length-1&&(u-=l[n][2])>0)n++;
+    const[what,o]=l[n],no=NOT[what]?NOT[what].not:[],who=TOWN.folk.filter(p=>p.kind!=='priest'&&p.kind!==lastWho&&p.w.fear!==what&&!no.includes(p.kind)&&!p.run&&!TALK.with(p)),p=who[Math.floor(die()*who.length)];if(!p)return false;
+    last=what;lastWho=p.kind;put({who:p.kind,what,i:o.g?o.g.i:-1,r:o.r,f:o.f,door:!!home,st:0});call(p);return true}
+  /* they come to where she'll find them */
+  function call(p){const q=now();if(q.door&&q.st===0){for(const[r,f]of STEPS){const[x,z]=xz(r,f),t={x,z};solid(t,.4);if(Math.hypot(t.x-x,t.z-z)<.02){const[a,b]=xz(-89.9,-87.7);TOWN.send(p,x,z,Math.atan2(a-x,b-z));return}}q.door=false}
+    if(p.far)TOWN.back(p);p.t=Math.min(p.t,.5)}
+  /* she says yes */
+  function yes(){const q=now();put({...q,st:1});show()}
+  /* the way there, and from now on its smoke is on the map */
+  function show(){const q=now(),b=berserk[q.what];if(b&&b.g.i===q.i)b.told=true;chartFear();TRAIL.set(...NOT[q.what]&&NOT[q.what].s||[q.r,q.f],b?'the dark smoke':'')}
+  /* that's that, whatever it was. The one who had the fright will want to hear about it */
+  function solved(){const q=now(),m=TRAIL.mark;if(m&&Math.hypot(m.r-q.r,m.f-q.f)<8)TRAIL.clear();put({...q,st:2});note=3.2;const p=someone();if(p)call(p)}
+  function calmed(kind){const q=now();if(!q||q.what!==kind||q.st>1)return;if(q.st===1)solved();else{/* it was gone before anybody asked her */put(null);rest=6}}
+  function done(){put(null);note=0;rest=22+die()*20}
+
+  const spot=p=>{const n=near(p)[0],s=p.day[n];return s};
+  /* the places on their round that are close to the fountain */
+  const near=p=>{const l=p.day.map((s,i)=>[Math.hypot(s.x,s.z),i]).sort((a,b)=>a[0]-b[0]);return now().st===2?[l[0][1]]:l.filter(([q],i)=>!i||q<12).map(q=>q[1])};
+  function step(dt){
+    /* once she has seen one with her own eyes she knows where it is */
+    if((look-=dt)<=0){look=.4;if(!room){let c=false;for(const k in berserk){const b=berserk[k];if(!b||b.seen)continue;const d=b.h.d,p=d?d.g.position:null;if(p&&far(p.x,p.z)<13){b.seen=true;c=true}}if(MILL.state()===1&&berserk.spider&&!berserk.spider.told)berserk.spider.told=c=true;if(c)chartFear()}}
+    const q=now();
+    for(const p of TOWN.folk)if(p.far&&!TALK.with(p)&&(!q||q.who!==p.kind||q.st>0)&&(room||far(p.x,p.z)>24))TOWN.back(p);
+    if(!q){if(MILL.state()===4&&!trip&&!me.down&&!emb&&!TALK.on()&&!unrest()&&(rest-=dt)<=0){if(room){if(die()<.65?begin(true):false)return;rest=7}else if(!begin(false))rest=5}return}
+    const p=someone();if(!p)return;
+    /* a saved game: things are the way they were */
+    if(q.st===0&&q.door&&!p.far&&(room||far(...xz(...STEPS[0]))>40))call(p);
+    const b=berserk[q.what];if(q.st===1&&b&&b.g.i===q.i&&!b.told){b.told=true;chartFear()}
+    if(q.st===1&&NOT[q.what]&&!room&&!trip&&!unrest()){const o=NOT[q.what];let[x,z]=xz(q.r,q.f);if(q.what==='goose')for(const g of HERD.near)if(g.k==='goose'&&Math.hypot(g.x-xz(q.r,q.f)[0],g.z-xz(q.r,q.f)[1])<12&&far(g.x,g.z)<far(x,z)){x=g.x;z=g.z}
+      if(far(x,z)>o.q)stare=0;else if(sees(x,o.y,z)&&(!o.under||F.x*(x-P.position.x)+F.z*(z-P.position.z)>o.under)||Math.hypot(vel.x,vel.z)<1&&(stare+=dt)>1.8){stare=0;say(o.found,3);solved()}}
+    if(note>0&&q.st>1&&!room&&!trip&&!me.down&&!unrest()&&!emb&&(note-=dt)<=0){note=0;const s=spot(p);say(TALK.NAME[p.kind]+' will want to hear about this.',4.2);TRAIL.set(RT.x*s.x+RT.z*s.z,F.x*s.x+F.z*s.z,TALK.NAME[p.kind].replace('The ','the '))}}
+  /* for testing: the next one right away */
+  function again(){if(MILL.state()<4)MILL.set(4);stop();rest=1.5}
+  function stop(){for(const p of TOWN.folk)if(p.far)TOWN.back(p);put(null);TRAIL.clear();rest=9;note=stare=0}
+  /* is it standing next to her while they talk about it */
+  const here=()=>{const q=now();return!!q&&!!pet&&pet.kind===q.what&&pet.g.visible&&dist2(pet.g.position,P.position)<4};
+  return{NOT,step,yes,show,done,calmed,known,where,near,again,stop,here,now,mine:p=>{const q=now();return!!q&&q.who===p.kind},at:()=>{const q=now();return NOT[q.what]?NOT[q.what].at:where(q.r,q.f)},
+    /* while somebody is waiting for her to do something about it, it stays where it is */
+    den:(g,kind)=>{const q=sv.worry;return q&&q.st<2&&q.what===kind?q.i===g.i?DENS[g.i]:null:MILL.den(g,kind)},
+    load:o=>o&&typeof o==='object'&&MILL.state()===4&&TOWN.folk.some(p=>p.kind===o.who&&p.kind!=='priest')&&(NOT[o.what]||KINDS[o.what])&&[0,1,2].includes(o.st)&&isFinite(o.r)&&isFinite(o.f)&&Number.isInteger(o.i)?{who:o.who,what:o.what,i:o.i,r:+o.r,f:+o.f,door:!!o.door,st:o.st}:null}})();
+sv.worry=WORRY.load(sv.worry);
+
 const LINES=(()=>{
   const SMALL={
     baker:[[['Morning, apothecary! Mind the oven. I always do. From over here.','happy']],
@@ -4608,6 +4686,29 @@ const LINES=(()=>{
     baker:()=>mill()<3?[['Two more days of flour, and then no bread. No bread, no baker.'],['The seamstress went up to the mill, and now she won’t talk about it.']]:[['The mill is running! Fresh flour!','happy'],['The oven and I are still not speaking.']],
     /* everybody knows she deals with the devils. He starts to ask what that means */
     priest:()=>mill()<3?null:[['You dealt with the devil at the mill, I hear.'],withIt()?['Then what is that behind you?','scared']:['So where is it now?'],['I’m only asking.']]};
+  /* somebody had a fright, see WORRY. {at} is where it was. Whoever listens closely hears that it was only scared, but not everybody wants to hear that */
+  const FRIGHT={
+    open:{baker:['Apothecary! Do I look pale? I feel pale.','scared'],seamstress:['I ran so fast I lost a shoe. Don’t look.','scared'],shepherd:['I didn’t run away. I want that to be clear.','scared'],farmer:['Eighty-two years old, and today I climbed a tree.','scared'],
+      girl:['I know, I know. I’m not supposed to go that far.','scared'],digger:['I thought my time had come. I’d already taken my hat off.','scared'],woodcutter:['For once it was me who ran.','scared'],innkeeper:['Sit down, love. No, wait. I’ll sit down.','scared']},
+    /* they were waiting outside the coven */
+    door:[['There you are. I didn’t want to knock.','scared'],['I’ve been standing here since it got light.'],['I came as fast as I could.','scared']],
+    what:{imp:'There were teeth {at}. Just teeth, everywhere, and they were running.',fire:'Something was burning {at}. Then it turned around and looked at me.',hexer:'Somebody was laughing {at}. There was nobody there. And then there was.',
+      brute:'A boulder stood up {at}. It had claws.',dark:'It got dark {at}. In the middle of the day.',snake:'A branch hissed at me {at}. It wasn’t a branch.',spider:'There were threads between the trees {at}. I touched one, and something pulled back.',
+      knife:'Somebody bowed to me {at}. Very politely. Then came the knives.',storm:'A cloud came after me {at}. On the ground!',goose:'Something hissed at me {at}. All white, with a neck like this!',crow:'A man was standing {at}. He never moved. He just looked at me.',
+      cat:'Something black sat {at}. It never blinked. Not once.',wash:'There were five of them {at}, all in a row. Then they waved.'},
+    yes:{baker:['Thank you. I’ll stay right here, where it’s safe.','happy'],seamstress:['Thank you, dear. Be careful.','happy'],shepherd:['I’d come along, but somebody has to stay here.'],farmer:['You’re a good one. Take a stick with you.','happy'],girl:['You’re so brave.','happy'],
+      digger:['If you’re not back by tonight, I’ll pick you a nice spot.'],woodcutter:['Be nice to it. Maybe it just had a bad day.'],innkeeper:['There’ll be soup when you’re back.','happy']},
+    /* a devil. The first ones let go of it, the others don't quite */
+    back:{seamstress:[['Scared? Well, so was I.'],['Then we’re even.','happy']],girl:[['I knew it! Can I pet it?','happy']],digger:[['Not my time yet, then.','happy'],['I’ll put my hat back on.','happy']],woodcutter:[['Scared? Of me?'],['… Yes. That happens a lot.']],
+      baker:[['So it’s still there?','scared'],['I’ll go and bake something. That helps.']],shepherd:[['So I could go back there.'],['Maybe tomorrow.','scared']],farmer:[['In my day we chased them off with a broom.'],['Scared, you say. Hm. Have a carrot.','happy']],innkeeper:[['You’re a treasure, love.','happy'],['I’m still locking the door tonight.','scared']]},
+    /* not a devil */
+    was:{goose:'It was a goose',crow:'It was a scarecrow',cat:'It was a cat',wash:'It was the washing'},
+    oh:{goose:[['A goose.'],['Let’s keep that between us.']],crow:[['A scarecrow.'],['That’s what it wants you to think.','scared']],cat:[['A cat. Of course.'],['It still looked at me funny.','scared']],wash:[['The washing.'],['Well … there were five of them.','scared']]}};
+  function fright(p){const q=WORRY.now(),k=p.kind,at=t=>t.replace('{at}',WORRY.at()),devil=!FRIGHT.was[q.what];
+    if(q.st===0)return[...(q.door?[FRIGHT.door[(q.i+30)%3]]:[]),FRIGHT.open[k],[at(FRIGHT.what[q.what]),'scared'],['Could you have a look?',null,[[YES,()=>{WORRY.yes();return[FRIGHT.yes[k]]}],[NO,()=>[['I understand. I wouldn’t go either.','scared']]]]]];
+    if(q.st===1){WORRY.show();return[['It was '+WORRY.at()+'.','scared'],['I’m not going back there.','scared']]}
+    const l=devil?FRIGHT.back[k]:FRIGHT.oh[q.what];
+    return[WORRY.here()?['Is it gone? Is it … behind you?','scared']:['And? Is it gone?','scared'],[WORRY.here()?'It looked bigger when I was running.':'What was it?',null,[[devil?'It was only scared':FRIGHT.was[q.what],()=>{WORRY.done();return l}]]]]}
   const said={},mill=()=>MILL.state(),withIt=()=>pet&&pet.kind==='spider'&&pet.g.visible&&dist2(pet.g.position,P.position)<9;
   const YES='I’ll have a look',NO='Not today';
   const show=()=>TRAIL.set(-43.6,80,'the mill');
@@ -4621,14 +4722,14 @@ const LINES=(()=>{
       ['Oh. This is silk. I’ve never seen any this fine. Who made it?',null,[[withIt()?'It did':'The one at the mill',()=>[...(withIt()?[]:[['The one with all the legs?','scared']]),['It sews better than I do.'],
         ['Give me your scarf. This is much too good for a drawer.','happy',[['Here you are',()=>{dress();return[['There. It suits you.','happy'],...(withIt()?[['And you. Thank you. Please stay over there.','scared']]:[]),['I touched spider silk. With my bare hands!','happy'],['Wait until I tell the others.','happy']]}]]]]]]]]};
   const fits={0:1,1:1,3:1},heard={};
-  function of(p){if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
+  function of(p){if(WORRY.mine(p))return fright(p);if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
     /* news once, then something else */
     const n=NEWS[p.kind],k=mill()<3?0:1,t=n&&heard[p.kind]!==k?n():null;if(t){heard[p.kind]=k;return t}
     const l=SMALL[p.kind],i=said[p.kind]=(said[p.kind]===undefined?-1:said[p.kind])+1;return l[i%l.length]}
   /* what the bubble over their head shows */
-  const about=p=>p.kind!=='seamstress'?null:mill()===0?'web':mill()===3?'silk':null;
+  const about=p=>WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:p.kind!=='seamstress'?null:mill()===0?'web':mill()===3?'silk':null;
   /* she has something on her mind: she stays around the square, where you'll find her. Once you have the silk she waits in one place */
-  const waits=p=>p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
+  const waits=p=>WORRY.mine(p)&&!p.far&&WORRY.now().st!==1?WORRY.near(p):p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
   /* it took her a spider's silk to get used to spiders. A bit */
   const brave=p=>p.kind==='seamstress'&&mill()>=3&&!!pet&&pet.kind==='spider';
   return{of,about,waits,brave}})();
@@ -4670,9 +4771,13 @@ const TALK=(()=>{
   box.addEventListener('click',next);box.querySelector('.seal').addEventListener('click',v=>{v.stopPropagation();stop()});
   /* a small bubble over somebody who has something on their mind, with a picture of what it is about */
   const PIC={
+    /* something came after them */
+    smoke(c){c.translate(-12.6,-12.6);c.scale(1.05,1.05);c.fillStyle='#5f43a8';c.strokeStyle='#3a2350';c.lineWidth=1.6;const p=new Path2D('M2.500 17c0 2.900 2.300 5 5.300 5 4 0 5.900-2.300 7.500-5 1.300-2.200 2.700-3.500 5.700-3.400-1.300-1.500-3.300-1.900-5.400-1 2.700-1.900 2.600-5 6-7-3.900-.6-6.700 1.200-8.300 4.100C13.600 7 13.200 4.400 15.700 2c-4.600.7-6.800 3.800-7.300 7.300C7.900 12.900 2.500 12.700 2.500 17Z');c.fill(p);c.stroke(p)},
+    /* they want to hear how it went */
+    ask(c){c.font='700 25px Almendra,serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#5d3a5c';c.fillText('?',0,1.5)},
     web(c){c.lineWidth=1.500;c.strokeStyle='#5d3a5c';for(let i=0;i<4;i++){const a=i*.785+.2;c.beginPath();c.moveTo(Math.cos(a)*10.5,Math.sin(a)*10.5);c.lineTo(-Math.cos(a)*10.5,-Math.sin(a)*10.5);c.stroke()}c.lineWidth=1.4;for(const r of[4.6,8.7]){c.beginPath();for(let i=0;i<=8;i++){const a=i*.785+.2,b=a-.39;if(i)c.quadraticCurveTo(Math.cos(b)*r*.74,Math.sin(b)*r*.74,Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}},
     silk(c){c.translate(-1.5,-.5);c.fillStyle='#cbbaf7';c.strokeStyle='#5d3a5c';c.lineWidth=1.9;c.beginPath();c.moveTo(6,6);c.quadraticCurveTo(10,9.5,13,5.500);c.stroke();c.beginPath();c.arc(0,0,8.6,0,6.3);c.fill();c.save();c.clip();c.lineWidth=1.5;for(const[x,y,r]of[[-9,-7,9],[-9,-7,12.5],[-9,-7,16],[11,-5,8],[11,-5,11.5]]){c.beginPath();c.arc(x,y,r,0,6.3);c.stroke()}c.restore();c.beginPath();c.arc(0,0,8.6,0,6.3);c.stroke()}};
-  function draw(dt){if(s.k>.4)return;for(const p of TOWN.folk){const k=LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
+  function draw(dt){if(s.k>.4)return;for(const p of TOWN.folk){const k=LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run&&p.run.own)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-s.k*2.5;ctx.lineJoin='round';const g=()=>{ctx.beginPath();ctx.ellipse(0,-4,18,15.500,0,0,6.3);ctx.moveTo(6,8.500);ctx.lineTo(-1.500,18);ctx.lineTo(-5,9);ctx.closePath()};g();ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();g();ctx.fillStyle='#fff4d8';ctx.fill();ctx.translate(0,-4);PIC[k](ctx);ctx.restore()}}
   return{s,NAME,ask,stop,enough,steer,step,next,draw,on:()=>!!e,talks:()=>!!e&&e.ph==='talk',with:p=>!!e&&e.p===p,get partner(){return e&&e.p}}})();
 
@@ -5315,11 +5420,11 @@ function openMap(again){const[W,H,L,roll]=inkMap();$('sheet').style.width=W+'px'
   if(!again&&!lazy.matches)$('sheet').animate([{height:'26px'},{height:H+'px'}],{duration:360,easing:'cubic-bezier(.22,.85,.3,1)'})}
 /* inside the coven the hat hangs over the house */
 function mapStep(){if(chart.hidden)return;const p=P.position,r=room?-91:RT.x*p.x+RT.z*p.z,f=room?-88:F.x*p.x+F.z*p.z,s=$('hat').style;s.left=CHART.X(r)/CHART.W*100+'%';s.top=(CHART.Y(f)-(room?25:0))/CHART.H*100+'%'}
-/* dark smoke over the places where one has gone berserk. It moves aside a little where a name would be under it */
-function chartFear(){const l=Object.values(berserk).filter(Boolean),q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
+/* dark smoke over the places where one has gone berserk, as far as she knows. It moves aside a little where a name would be under it */
+function chartFear(){const l=Object.values(berserk).filter(WORRY.known),q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
   $('fears').innerHTML=l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')}
 /* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place, and so does the smoke */
-function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there, or follow the dark smoke.';if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
+function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(Object.values(berserk).some(WORRY.known)?', or follow the dark smoke.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
 $('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of Object.values(berserk))if(f&&f.on&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* the letters are drawn too, so it waits for their font. Then it is ready before she first unrolls it */
 try{document.fonts.load('700 20px "Almendra"').then(()=>{inked=0;chart.hidden?inkMap():openMap(true)})}catch(e){}
@@ -5332,7 +5437,7 @@ if(sv.active)summon(sv.active);paintBook();
 /* one of every kind is painted while the game loads, so the first meeting never stutters */
 for(const kind in NATURE)newBody({kind,pack:0,x:0,z:0})
 /* testing: jump straight to a place */
-const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
+const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],['A small quest, the next one',.4,-7.5,()=>WORRY.again()],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
 $('go').innerHTML=JUMPS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
 $('go').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(first)first();if(r===undefined)goHome();else goOut(RT.x*r+F.x*f,RT.z*r+F.z*f,Math.PI/4)})});
 
