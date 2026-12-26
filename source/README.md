@@ -15,6 +15,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Rules, movement, fights, places | `page/game.py`, `base.html` | `./build.sh` |
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
+| The first five minutes: the old witch, the boat, what you learn and in which order, and what she says | `page/tutor.py`, `page/wild/tutor.js`, `elder.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
@@ -91,6 +92,20 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `LINES.brave`: from then on the seamstress doesn't run from the Spider any more.
 - To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
 
+## The first five minutes
+
+`page/wild/tutor.js` (`TUTOR`) has how it goes and what the old witch says, `page/wild/elder.js` what she looks like, `page/wild/props.js` her boat, her luggage and the fence, and `page/tutor.py` puts it all in.
+
+- It's a list of twelve parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the map, walking and running, Fangs and rolling, four spells on pumpkins, what you're afraid of, the devil on the bridge, the front door, the coven, the square, the priest, the goodbye.
+- `sv.tut` is the part you're in, 99 means it's over. It's saved with everything else, and after a reload it goes on at the start of that part. A game that already has something in it never sees any of this.
+- It begins with the first picture (`boot`, called by `frame`), so nothing in here runs in the tests unless they start it themselves.
+- What isn't in `has` isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
+- `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a circle can start right next to the thumbstick (`draws`).
+- She walks along `ROAD` a few steps ahead of you and waits when you fall behind (`led`). `along(metres, lines)` takes you to a spot on it and says things on the way, `shout` is said in passing, `chat` is a proper talk. If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
+- `guest` puts in a devil that is only there for this. The one on the bridge has less health, does half the damage and never goes wild (`soft`, `easy`), and if you go down she helps you up (`down`, `up`). The devils that live along the way stay out of it (`clear`).
+- Tap her any time to tell her you know the rest (`skip`).
+- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
+
 ## The small quests: somebody had a fright
 
 `page/wild/ask.js` (`WORRY`) has how they go, `FRIGHT` in `page/wild/lines.js` what people say, and `page/asks.py` puts them in.
@@ -160,6 +175,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `fear_test.py` a berserk devil of every kind from the first smoke to the way home, `hug_test.py` hugs with a real finger, outside, at home and with the one that goes along with her, `circle_test.py` the circle, the hug and the binding with all ten kinds, and everything that can get in the way of it
 - `face_test.py` checks that her face follows what happens to her
 - `talk_test.py` talks to everybody with a real finger and tries to get in the way of it, `mill_test.py` plays the first quest from the first word to the scarf, and with `edge` at the end everything that can interrupt it
+- `tutor_test.py` plays the first five minutes from the boat to the goodbye with each of the three fears. `small` and `wide` on other screens, `rates` at other frame rates, `edge` everything nobody is supposed to do: closing every talk, wandering off, going down, leaving in the middle, starting over in any part. `tutor_real.py` plays the beginning in real time, exactly as published, and `tutor_film.py` makes a sheet of pictures of all of it
 - `ask_test.py` plays the small quests from the first word to the last, all thirteen kinds, with a real finger. `small` on the smallest phone, `edge` everything that can get in between, `around` whether you can see what it was, whichever way she comes from
 - `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from the right devil and come back. `ways.py` checks the streets and the places they stand at

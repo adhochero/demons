@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Witch movement prototype</title>
-<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. Most devils out there are calm and like a hug. The ones covered in dark smoke have gone berserk and attack when you come close: wear one out, then draw a circle around it to give it a hug and take it home as a companion. If you already have one like it, slash the smoke off to free it. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
+<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. A new game begins with a boat ride: an old witch meets you at the docks, walks you home and shows you everything on the way, then introduces you in the village. Most devils out there are calm and like a hug. The ones covered in dark smoke have gone berserk and attack when you come close: wear one out, then draw a circle around it to give it a hug and take it home as a companion. If you already have one like it, slash the smoke off to free it. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -99,6 +99,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #kit #wherew{position:absolute;top:calc(var(--w)*1.1 - 1px);right:0;width:100px;height:24px}#where{font:700 18px var(--title);fill:var(--ink);stroke:var(--edge);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
 </style>
 <button id="gear" class="plate" aria-expanded="false" aria-controls="panel" hidden>Tune</button>
+<style>
+/* the first five minutes: what isn't there yet, and what is said in passing */
+#bars>div,#mapw,#bookb{transition:opacity .4s,scale .45s cubic-bezier(.2,1.5,.4,1)}
+.no-heart #bars>div:nth-child(1),.no-mana #bars>div:nth-child(2),.no-stam #bars>div:nth-child(3){opacity:0;scale:.6}
+.no-map #mapw,.no-book #bookb{opacity:0;scale:.4}.no-map #mapw button,.no-book #bookb{pointer-events:none!important}
+#shout{position:fixed;left:0;top:0;max-width:min(66vw,250px);margin:0;padding:7px 14px 9px;border:2px solid var(--edge);border-radius:17px 21px 16px 20px/18px 15px 20px 16px;background:#fff3d4;color:var(--bark);font-size:16px;line-height:1.28;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .16s;box-shadow:0 5px 12px #2a143a59}
+#shout[hidden]{display:none}#shout.off,body.talks #shout{opacity:0}
+#shout::before,#shout::after{content:"";position:absolute;left:var(--at,50%);top:100%;clip-path:polygon(0 0,100% 0,46% 100%)}#shout::before{width:20px;height:13px;margin-left:-10px;background:var(--edge)}#shout::after{width:14px;height:9px;margin:-1.500px 0 0 -7px;background:#fff3d4}#shout.far::before,#shout.far::after{display:none}
+/* a little higher while your thumb needs the room above the stick */
+@media(min-height:700px){#tip.high{bottom:calc(env(safe-area-inset-bottom) + 262px)}}
+/* the hand that taps on something */
+#poke{position:fixed;left:0;top:0;width:54px;height:56px;overflow:visible;pointer-events:none;transition:opacity .2s;filter:drop-shadow(0 4px 5px #2a143a66)}#poke[hidden]{display:none}
+#poke g{animation:poke 1.3s ease-in-out infinite;transform-origin:24px 5px}#poke circle{animation:ripple 1.3s ease-out infinite;transform-origin:24px 6px}
+@keyframes poke{0%,60%,100%{transform:translate(9px,13px) scale(1.06)}22%,34%{transform:none}}@keyframes ripple{0%,24%{opacity:0;transform:scale(.2)}30%{opacity:1}62%,100%{opacity:0;transform:scale(1.35)}}
+</style>
+<p id="shout" class="off" aria-live="polite" hidden></p>
 <div id="dim"></div>
 <div id="desk">
   <div id="book" role="dialog" aria-label="Grimoire" hidden><div id="tabs" role="tablist" aria-label="Your devils"></div><div id="spread"><svg id="cover" aria-hidden="true"></svg><div class="page l"></div><div class="page r"></div><div id="leaf" hidden><div></div><div></div></div><button class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div><button id="freeall">Release all (testing)</button></div>
@@ -126,6 +142,7 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 @media(orientation:landscape) and (max-height:600px){#talk{bottom:calc(env(safe-area-inset-bottom) + 14px)}#tpaper{min-height:96px;padding:24px 20px 14px}#tpick{grid-template-columns:1fr 1fr}}
 </style>
 <div id="talk" class="off" role="dialog" aria-live="polite" aria-labelledby="twho" hidden><p id="twho"></p><div id="tpaper"><p id="tsay"></p><div id="tpick"></div><svg id="tmore" viewBox="0 0 15 12" aria-hidden="true"><path d="M1.500 2h12L7.500 10.500Z" fill="#8a4a63" stroke="#251b38" stroke-width="1.600" stroke-linejoin="round"/></svg></div><button class="seal" aria-label="Leave"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
+<svg id="poke" viewBox="0 0 54 56" aria-hidden="true" hidden><circle cx="24" cy="6" r="21" fill="none" stroke="#ffd98a" stroke-width="4"/><g><path d="M19 31V8.500a5 5 0 0 1 10 0V24c.6-2 2-3.200 4.300-3.200 3 0 4.200 2.300 4.200 2.300s1.700-1.500 4.100-1.200c3 .4 3.600 3.500 3.600 3.500V38.500c0 9.500-6.200 15.500-15 15.500-8.200 0-11.700-3.700-14.700-8.800L8.900 36.400c-2-3.500 2.400-7.200 5.500-4.500z" fill="#fff4d8" stroke="#251b38" stroke-width="3.200" stroke-linejoin="round"/><path d="M29 24v7M37.500 23.500V31" stroke="#251b38" stroke-width="2.400" stroke-linecap="round" fill="none"/></g></svg>
 <style>
 #panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);--top:calc(env(safe-area-inset-top) + 106px);top:var(--top);width:min(330px,calc(100vw - 24px));max-height:calc(100% - var(--top) - env(safe-area-inset-bottom) - 24px);display:flex;flex-direction:column;overflow:hidden;background:var(--plate);border:2px solid var(--edge);border-radius:20px;padding:0 20px 20px;box-shadow:inset 0 1.5px 0 #ffffff26,0 12px 40px #2a143a8c}#panel[hidden]{display:none}#tunes{margin:0 -20px;padding:17px 20px 14px}
 #panel h2{margin:0 0 4px;font:700 27px/1.15 var(--title);color:var(--gold)}
@@ -166,11 +183,13 @@ const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns */
-const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null};
+const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null,tut:0,first:null};
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
-const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.worry=o.worry||null;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
-try{okSave(JSON.parse(localStorage.getItem('demons-save')||'null'))}catch(e){}
-const keep=()=>{try{localStorage.setItem('demons-save',JSON.stringify(sv))}catch(e){}};
+const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.worry=o.worry||null;sv.first=['imp','fire','dark'].includes(o.first)?o.first:null;/* whoever has done something already doesn't need it any more */sv.tut=isFinite(o.tut)&&o.tut!==null?+o.tut:sv.bound.length||sv.mill?99:0;sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
+/* ?new at the end of the address: a new game in a drawer of its own, the other one stays as it is. It starts over every time you open it, and goes on after a reload */
+const NEW=/[?&#]new\b/.test(location.search+location.hash),SAVE=NEW?'demons-new':'demons-save';if(NEW)try{const n=performance.getEntriesByType('navigation')[0];if(!n||n.type==='navigate')localStorage.removeItem(SAVE)}catch(e){}
+try{okSave(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(SAVE,JSON.stringify(sv))}catch(e){}};
 const save=()=>{try{localStorage.setItem('wm-tune2',JSON.stringify(T))}catch(e){}};
 
 /* ---------- unpacking ---------- */
@@ -1995,6 +2014,42 @@ const FOLK=(()=>{
   const E0={white:0xfffdf7,lash:0x2c1526};
   /* ---- who lives here ---- */
   const WHO={
+    /* THE OLD WITCH. Forty years in the coven, and now she wants to see something else than fog. She wears its colors too, but hers have been out in the rain a lot longer */
+    elder(S){const C={d:0x7a6590,dD:0x4e3f66,dL:0x9784a6,sh:0xa24f64,shD:0x6c304b,shL:0xbb6d7b,hat:0x75628f,hatD:0x4c3d66,hatL:0x9280aa,tip:0xc4b3da,trim:0xdca557,trimD:0xa36c36,hair:0xf3eff0,hairD:0xb3a6bd,sk:0xe6ab82,belt:0x5c3a30,beltL:0x8a5a42,wood:0x8a5f48,woodD:0x54382f},
+      H=skull({w:1.05,h:.93,jaw:1.02,cheek:1.12,top:1});
+      S({H,W:.72,face:{...E0,skin:C.sk,dark:0xb9684a,blush:0xe2604a,red:.50,cheek:[20,35,14.5],shade:[124,90,.62],iris:0xd3c2f7,deep:0x5b4694,eye:{x:39,y:63,a:20.5,b:19.5,lid:{inn:.09,out:.40,arch:.24,wing:.18,line:.13}},brow:{y:7.5,len:27,w:4.2,tilt:4.0,bow:5.8,c:0xf3eff0},nose:0,mouth:{y:19.5,w:11.5,draw:(p,y,w,ink)=>lineP(p,[[-12,y-2.5],[-5.5,y+3.4],[3.5,y+3.4],[12.5,y-4.5]],2.4,ink)},
+        under:p=>{/* forty years of laughing about things */for(const s of SD){lineP(p,[[s*62,-71],[s*70,-75.5]],1.3,0xb9684a);lineP(p,[[s*63.5,-65],[s*72,-66]],1.3,0xb9684a);lineP(p,[[s*62.5,-59],[s*70,-57]],1.2,0xb9684a);lineP(p,[[s*19,-36],[s*22.5,-28],[s*20.5,-20]],1.3,0xc4785a)}}}});
+      const hem=(a,i)=>i%2?[1.045,-.034]:[.975,.024],rag=(a,i)=>i%2?[1.07,-.066]:[.93,.036];
+      const body=blank(clay().loft(10,[{y:.118,r:.398,rz:.378,k:hem,c:C.trimD},{y:.160,r:.394,rz:.374,k:hem,c:C.trim},{y:.160,r:.394,rz:.374,k:hem,cut:1,c:C.dD},{y:.30,r:.366,rz:.346,c:C.d},{y:.64,r:.272,rz:.252,z:.012,c:C.dL}]));
+      /* the shawl comes together in front, under a moon */
+      const shw=blank(clay().loft(10,[{y:.535,r:.408,rz:.388,z:.006,k:rag,c:C.trimD},{y:.566,r:.396,rz:.376,z:.006,k:rag,c:C.trim},{y:.566,r:.396,rz:.376,z:.006,k:rag,cut:1,c:C.shD},{y:.690,r:.326,rz:.300,z:.006,c:C.sh},{y:.800,r:.222,rz:.202,c:C.shL},{y:.872,r:.130,rz:.124,c:C.shD}]));
+      const moon=clay();{const N=6,R=.062,P=surf(0,.742,.262,0,.72),o=[],n=[];for(let i=0;i<=N;i++){const a=-2.25+i/N*4.5;o.push([Math.cos(a+Math.PI)*R,Math.sin(a+Math.PI)*R]);n.push([Math.cos(a+Math.PI)*R*.80+.026,Math.sin(a+Math.PI)*R*.80])}for(let i=0;i<N;i++)moon.face([P(...o[i],.012),P(...o[i+1],.012),P(...n[i+1],.018),P(...n[i],.018)],i<N/2?0xffdf8e:0xf5b850)}
+      /* everything an apothecary needs within reach */
+      const bl=clay().loft(10,[{y:.414,r:.362,rz:.344,z:.010,c:0x3f2822},{y:.478,r:.350,rz:.332,z:.010,c:C.beltL}]);
+      for(const[a,c,l,s]of[[.42,0xf2a53a,0xffe0a0,1],[.80,0x79c48c,0xc9f0cc,.88]]){const x=Math.sin(a)*.382,z=Math.cos(a)*.364+.010,y=.430;bl.loft(5,[{y:y-.178*s,r:.046*s,x,z,c:mixc(c,0x2a1830,.35)},{y:y-.128*s,r:.062*s,x,z,c,g:.18},{y:y-.074*s,r:.024*s,x,z,c:l},{y:y-.034*s,r:.030*s,x,z,c:0xc99a68},{y:y+.018*s,r:0,x,z,c:0xe2ba86}])}
+      /* a bunch of herbs, upside down */
+      for(let i=0;i<3;i++){const x=-.170,z=.334,u=(i-1)*.046;bl.tube(3,[[x+u*.25,.440,z,.014],[x+u*.8,.350,z+.014,.040],[x+u*1.5,.250-(i%2)*.030,z+.020,0]],[0x6f7741,0x8f9d55,0xb6c274])}
+      /* her hair is parted in the middle and ends in one long braid over her shoulder, two strands that take turns */
+      const hair=blank(comb(H,[[-108,.07,.022],[-84,.165,.032],[-52,.296,.038],[-18,.350,.030],[0,.392,.018],[18,.350,.030],[52,.296,.038],[84,.165,.032],[108,.07,.022]],C.hair,{top:.50,tint:y=>mixc(C.hair,C.hairD,smooth(.28,.42,y)*.75)}));
+      const br=clay(),Q=[[-.262,.110,-.070],[-.312,.020,.010],[-.326,-.080,.110],[-.302,-.180,.205],[-.270,-.285,.275],[-.246,-.390,.316],[-.230,-.500,.338]],on=t=>{const k=Math.min(5.999,t*6),n=k|0,f=k-n;return Q[n].map((q,c)=>lerp(q,Q[n+1][c],f))};
+      for(let i=0;i<8;i++){const[x,y,z]=on(i/7),q=i%2?1:-1,w=lerp(.084,.060,i/7);br.loft(5,[{y:y-w*1.05,r:0,x:x-q*.020,z,c:C.hairD},{y:y-w*.30,r:w*1.02,x:x+q*.006,z,c:mixc(C.hairD,C.hair,.55)},{y:y+w*.50,r:w*.84,x:x+q*.026,z,c:C.hair},{y:y+w*1.10,r:0,x:x+q*.028,z:z-.006,c:0xffffff}],{turn:i*.6})}
+      br.loft(5,[{y:-.695,r:0,x:-.214,z:.352,c:C.hairD},{y:-.622,r:.046,x:-.222,z:.352,c:C.hair},{y:-.572,r:.034,x:-.226,z:.348,c:C.shD},{y:-.526,r:.042,x:-.228,z:.346,c:C.sh}]);
+      /* a nose with character */
+      const ns=blank(clay().loft(5,[{y:.104,r:0,z:.360,c:0xd9805e},{y:.132,r:.043,rz:.038,z:.350,c:0xe08a68},{y:.186,r:.036,rz:.036,z:.326,c:0xe89a76},{y:.262,r:0,z:.286,c:C.sk}]));
+      /* the hat. It stood up straight once */
+      const brim=a=>{const c=Math.cos(a),s=Math.sin(a),f=Math.max(0,c),b=Math.max(0,-c);return[lerp(1,.76,f)*(1+.04*b)+.018*Math.sin(a*5+.6),.150*Math.pow(f,1.3)-.150*s*s-.060*b+.026*Math.sin(a*3+1.4)]},half=a=>{const q=brim(a);return[lerp(1,q[0],.45),q[1]*.40]};
+      const h0=clay().loft(14,[{y:-.066,r:.688,k:brim,c:C.trimD},{y:-.050,r:.672,k:brim,c:C.trim},{y:-.050,r:.672,k:brim,cut:1,c:C.hat},{y:.012,r:.490,k:half,c:C.hatL},{y:.075,r:.338,c:C.hatD}])
+        .loft(8,[{y:.060,r:.356,c:C.hatD},{y:.215,r:.322,x:.008,c:C.hat},{y:.280,r:.274,x:.026,z:-.010,tz:.06,c:C.hatD},{y:.330,r:.300,x:.056,z:-.018,tz:.18,c:C.hatL},{y:.440,r:.190,x:.126,z:-.028,tz:.38,c:C.hatD},{y:.488,r:.198,x:.180,z:-.034,tz:.62,c:C.hatL},{y:.540,r:.124,x:.300,z:-.040,tz:1.06,c:C.hat},{y:.480,r:.074,x:.430,z:-.044,tz:1.95,c:C.hatL},{y:.268,r:0,x:.470,z:-.046,c:C.tip}])
+        .loft(8,[{y:.050,r:.392,c:C.trimD},{y:.160,r:.362,c:C.trim}]);
+      /* what grew on it, or was put there: a feather and three lantern flowers */
+      {const a=-.62,R=.372,x=Math.sin(a)*R,z=Math.cos(a)*R;h0.tube(3,[[0,0,.012],[.02,.10,.046],[-.015,.24,.052],[-.075,.37,.036],[-.135,.455,0]].map(([u,v,w])=>[x-.030+u*1.1,.070+v,z-.060-v*.32,w]),[0xf6ead2,0xe9d3ac,0xa8765a,0xf1e0bd,0x7a4f40],{up:[0,.3,1]});
+        for(const[u,v,r]of[[.055,.030,.054],[-.075,-.010,.050],[.000,-.055,.058]]){const X=x+u*Math.cos(a),Z=z-u*Math.sin(a)+.030,Y=.100+v;h0.loft(5,[{y:Y-r*1.25,r:0,x:X,z:Z,c:0xd9541e},{y:Y-r*.10,r:r*1.02,x:X,z:Z,c:0xf58a30},{y:Y+r*1.10,r:0,x:X,z:Z,c:0xffc566}],{turn:u*20})}}
+      const hat=clay();hat.add(blank(h0),mat4(0,.345,-.018,0,1,-.22,-.03));
+      const sk={skin:C.sk,c:C.d,cl:C.dL,r:.062,cuff:.104,hand:.054,end:C.trim};
+      /* a stick that was a root before */
+      const cane=clay().tube(4,[[.506,.015,.300,.020],[.492,.260,.296,.024],[.506,.460,.290,.021],[.490,.690,.280,.032],[.486,.800,.276,.054],[.462,.890,.270,0]],[C.woodD,C.wood,0xa87a5c,C.wood,C.wood,0xb98a68]);bead(cane,.486,.800,.322,.030,0xd3c2f7);
+      const L=arm([[-.205,.775,0],[-.385,.560,.02],[-.330,.470,.215],[-.285,.460,.285]],sk),R=join(arm([[.205,.775,0],[.395,.640,.05],[.440,.660,.230],[.488,.700,.285]],sk),blank(cane));
+      return{H,headY:.895,neck:0xb9795a,body:join(body,shw,blank(moon),blank(bl)),hat:join(hair,blank(br),hat,ns),back:C.hairD,arms:[L,R],sh:[.205,.775],sk,legs:feet(.140,.24,0x3b2a35,0x6b4a56,{s:1.02})}},
     /* THE BAKER. Works at a big oven and is scared of fire. Half his moustache is gone, and he keeps his bread at arm's length */
     baker(S){const C={shirt:0x5d84ad,shirtD:0x40618a,ap:0xf5e6cb,apD:0xd9bd98,tr:0x6d5349,trD:0x4b3738,cap:0xf8ecd6,capD:0xdcc3a2,ker:0xc04a3c,kerD:0x8c2f34,mo:0xc08a4e,moD:0x8c5a34,sk:0xf4bd96},H=skull({w:1.06,h:.96,jaw:1.30,cheek:1.08,top:.96});
       S({H,W:.72,face:{...E0,skin:C.sk,dark:0xc97a58,blush:0xea6f55,red:.50,cheek:[20,40,15],shade:[132,92,.62],iris:0xe0a860,deep:0x6b3d20,eye:{x:36,y:70,a:18.5,b:17.5,lid:{inn:.08,out:.30,arch:.19,wing:.10,line:.13}},brow:{y:6,len:27,w:3.7,tilt:3.2,bow:4.2,c:0xa8733e,right:.62},nose:0,mouth:{y:20,w:9,draw:(p,y,w,ink)=>lineP(p,[[-5,y+4],[0,y+5.4],[5,y+4]],1.9,ink)},
@@ -2241,6 +2296,26 @@ const SILK=()=>{const o=clay().loft(9,[{y:0,r:0,c:0x9a86cf},{y:.03,r:.10},{y:.13
   return group(0,0,0,mesh(o,paint({...SOFT,px:1.3,lift:1.25})))};
 /* one thread, a metre long, from here straight ahead */
 const STRAND=()=>group(0,0,0,mesh(clay().tube(3,[[0,0,0,.016],[0,-.02,.5,.013],[0,0,1,.016]],[0xe9dcf2,0xfff6e6]),paint({...SOFT,px:.9,lift:1.15})));
+
+/* ---- things for the first five minutes: the boat, her luggage, the fence with something to aim at, and the map she gives you ---- */
+const PROP=(()=>{
+  const made={},Q=Math.PI/4,blank=o=>{o.u=[];return o};let mat=null;
+  const MAKE={
+    boat(){const B=stand(LIST.builds.findIndex(b=>b[0]==='boat')),j=joiner();j.add(B.o,[1,0,0,0,1,0,0,0,1,0,0,0]);const m=new THREE.Mesh(j.end().geo,MATS.trim[0]),h=new THREE.Mesh(m.geometry,MATS.trim[0].userData.edge);m.castShadow=m.receiveShadow=h.receiveShadow=true;h.renderOrder=2;m.add(h);return m},
+    /* packed and strapped, with a hat box on top */
+    trunk(){const o=clay(),L=0x9a5644,D=0x5e3230,B=0xe2ad55;
+      o.loft(4,[{y:.02,r:.52,rz:.36,c:D},{y:.34,r:.52,rz:.36,c:L}],{turn:Q}).loft(4,[{y:.335,r:.545,rz:.385,c:D},{y:.37,r:.545,rz:.385,c:0x7c4236},{y:.46,r:.51,rz:.33,c:0xa8644e},{y:.53,r:.44,rz:.20,c:0xb87258},{y:.535,r:0,c:0xb87258}],{turn:Q});
+      for(const x of[-.20,.20])o.loft(4,[{y:.02,r:.055,rz:.375,x,c:0x4a2a2a},{y:.37,r:.055,rz:.40,x,c:0x6a4038},{y:.47,r:.055,rz:.345,x,c:0x6a4038},{y:.545,r:.055,rz:.21,x,c:0x7a4a3c},{y:.55,r:0,x,c:0x7a4a3c}],{turn:Q});
+      o.loft(4,[{y:.27,r:.075,rz:.05,z:.255,c:0xb87f34},{y:.40,r:.075,rz:.05,z:.265,c:B}],{turn:Q});
+      return o.loft(10,[{y:.54,r:.205,x:-.06,c:0x7a3350},{y:.70,r:.215,x:-.06,c:0xa24f64},{y:.70,r:.235,x:-.06,cut:1,c:0x6c304b},{y:.755,r:.235,x:-.06,c:0xb8657a},{y:.765,r:0,x:-.06,c:0xc77a8a}]).loft(4,[{y:.545,r:.045,rz:.305,x:-.06,c:B},{y:.772,r:.045,rz:.33,x:-.06,c:B},{y:.775,r:0,x:-.06,c:B}],{turn:Q})},
+    /* three posts with two rails */
+    fence(){const o=clay(),G=1.55;for(const x of[-G,0,G])o.loft(4,[{y:0,r:.095,x,c:0x6a4434},{y:.74,r:.085,x,c:0xa87450},{y:.76,r:0,x,c:0xd8a87a}],{turn:Q});for(const y of[.30,.56])o.tube(4,[[-G-.35,y,.02,.045],[0,y+.03,.02,.048],[G+.35,y-.01,.02,.045]],[0x8a5a42,0xb98260,0x8a5a42]);return o},
+    pumpkin:()=>M_.pumpkin,pumpkinB:()=>M_.pumpkinB,
+    /* rolled up, with a ribbon around it */
+    map(){return clay().loft(7,[{y:-.215,r:0,c:0xc9a468},{y:-.215,r:.050,c:0xc9a468},{y:-.215,r:.050,cut:1,c:0xe9cf94},{y:.215,r:.050,c:0xf3deaa},{y:.215,r:0,c:0xc9a468}]).loft(7,[{y:-.030,r:.056,c:0xa83248},{y:.030,r:.056,c:0xc94a5c}])},
+    /* an old key, bigger than it needs to be */
+    key(){const o=clay(),c=[0xb9803a,0xf6cf7c];o.tube(4,Array.from({length:7},(_,i)=>{const a=i/6*TAU;return[Math.sin(a)*.062,.150+Math.cos(a)*.062,0,.018]}),c).tube(4,[[0,.090,0,.018],[0,-.150,0,.017]],c);for(const y of[-.085,-.135])o.tube(4,[[0,y,0,.016],[.070,y,0,.016]],c);return o}};
+  return n=>{if(!made[n]){const q=MAKE[n]();made[n]=q.isMesh?q:mesh(q,mat||(mat=paint({...SOFT,px:1.5})))}return made[n].clone()}})();
 
 /* FANGS. A round, eager little thing until it opens its mouth, and then it is mostly mouth */
 DEMON.imp=(M,S)=>{const FU=0xa32056,FL=0xd94079,FD=0x5e123a,SK=0x3a1c2d,SL=0x5a3247,HOT=0xff2f6e,TO=0xfff3dc,TD=0xe9c9b0,INK=0x160910,GU=0xd93a68;
@@ -2728,7 +2803,7 @@ const bindRing=()=>mark(x=>{circ(x,.94,22,'rgba(60,32,92,.66)');circ(x,.94,11,'#
 const bits=[];{const g=new THREE.OctahedronGeometry(1,0);for(let i=0;i<36;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);bits.push({m,t:0,v:new THREE.Vector3(),s:.05})}}
 let bi=0;const spark=(x,y,z,color,n=1,speed=2,s=.055)=>{for(let i=0;i<n;i++){const b=bits[bi++%bits.length],a=Math.random()*TAU,u=Math.random();b.t=1;b.s=s*(.7+Math.random()*.6);b.m.visible=true;b.m.material.color.set(color);b.m.position.set(x,y,z);b.v.set(Math.cos(a)*speed*u,(.4+Math.random())*speed*.6,Math.sin(a)*speed*u);b.m.scale.set(b.s,b.s*1.7,b.s)}};
 const bitStep=dt=>{moteStep(dt);warmStep();wispAir(dt);smokeStep(dt);for(const b of bits)if(b.t>0){b.t-=dt*2.4;if(b.t<=0){b.m.visible=false;continue}b.v.y-=dt*4;b.m.position.addScaledVector(b.v,dt);b.m.scale.set(b.s*b.t,b.s*b.t*1.7,b.s*b.t);b.m.rotation.y+=dt*7}};
-return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,folk:FOLK.make,beasts:BEASTS,millk:MILLK,silk:SILK,strand:STRAND,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,smoke,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep,face:swapFace}}
+return{coven,goIn,U,EDGE,W,bump,survey,things,lift,near,patches,country,waterAt,rimAt,cobbleAt,pathAt,THREE,paint,clay,mat4,hex,mixc,mk,GL,VS_HEAD,FS_HEAD,sunDir,dirS,frame,glows,witch,folk:FOLK.make,prop:PROP,beasts:BEASTS,millk:MILLK,silk:SILK,strand:STRAND,demon,act,spot,puffMesh,gust,airStep,orb,wisp,wispIn,smoke,warn,HIT,blow,blowStep,give,shield,lockRing,bindRing,spark,bitStep,face:swapFace}}
 /* =============================== END ART =============================== */
 
 function start(data){
@@ -2802,7 +2877,7 @@ function feed(x,y,t){
   pad.x=x-cx;pad.y=y-cy;evalPad();
 }
 const gEl=$('game');
-gEl.addEventListener('pointerdown',e=>{if(TALK.talks())return;
+gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
   if(pad.id!==null)return;
   if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
   pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];
@@ -2831,7 +2906,7 @@ function kbVec(){let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLe
 let room=false,up=0,climb=null,trip=null,latch=null;
 const ground=(x,z)=>room?coven.floor(x,z,up):art.lift(x,z),veil=$('veil');
 /* nobody walks through things, inside or out. Inside is cosier, so everybody is a little slimmer */
-const block=(p,r)=>{if(room)coven.bump(p,Math.min(r,up?.15:.2),up);else solid(p,r)};
+const block=(p,r)=>{if(room)coven.bump(p,Math.min(r,up?.15:.2),up);else{solid(p,r);if(TUTOR.on)TUTOR.wall(p,r)}};
 /* the front door: outside it looks down and to the right, inside you come out from under the main floor */
 const PORCH={x:-2.9,z:125.52},HALL={x:-2.55,z:3.62};
 /* where you put your foot, where you get off at the top, where you stand after, and which way you climb */
@@ -2851,7 +2926,7 @@ let told=0;
 function wayOn(wx,wz){const p=P.position,push=(x,z)=>wx*x+wz*z;
   /* just through a door with your thumb still pushing: that doesn't take you straight back */
   if(latch&&Math.hypot(p.x-latch[0],p.z-latch[1])<1.3)return;latch=null;
-  if(!room){if(Math.hypot(p.x-PORCH.x,p.z-PORCH.z)<.8&&push(-1,0)>.45)travel(()=>goHome(HALL.x,HALL.z+.75,0,0));return}
+  if(!room){if(Math.hypot(p.x-PORCH.x,p.z-PORCH.z)<.8&&push(-1,0)>.45&&!TUTOR.locked())travel(()=>goHome(HALL.x,HALL.z+.75,0,0));return}
   if(!up&&p.y<0&&Math.hypot(p.x-HALL.x,p.z-HALL.z)<.62&&push(0,-1)>.5)return travel(()=>goOut());
   for(const L of LADDERS){const[a,b]=L.dir;if(up?Math.abs(p.y-L.y)<.2&&Math.hypot(p.x-L.top[0]-a*.22,p.z-L.top[1]-b*.22)<.40&&push(a,b)<-.6:p.y>1.3&&Math.hypot(p.x-L.foot[0],p.z-L.foot[1])<.36&&push(a,b)>.6){climb={L,on:!up,t:0,x:p.x,z:p.z,y:p.y};dg=null;roll.rotation.x=0;vel.set(0,0,0);return}}}
 /* up or down: step to the ladder, climb, step off. She faces the ladder both ways */
@@ -2879,8 +2954,8 @@ const camT=new THREE.Vector3();let zoom=0,now2=0,running=false;
 const st={v:100,wait:0,slop:0};
 function spend(n){st.v=Math.max(0,st.v-n);st.wait=st.v>0?0:T.rwait}
 function startDodge(sx,sy,facing){
-  if(dg||cool>0||me.down||climb||trip)return;
-  me.cast=0;spend(T.dcost);
+  if(dg||cool>0||me.down||climb||trip||TUTOR.holds||TUTOR.no('stick'))return;
+  TUTOR.rolled();me.cast=0;spend(T.dcost);
   let x,z;if(facing){x=Math.sin(yaw);z=Math.cos(yaw)}else{x=RT.x*sx+F.x*(-sy);z=RT.z*sx+F.z*(-sy);const d=Math.hypot(x,z);x/=d;z/=d}
   dg={t:0,dur:.34,x,z};cool=.55;yaw=Math.atan2(x,z);
   for(let i=0;i<3;i++){const q=(i-1)*.45;art.gust(P.position.x+z*q,P.position.y+.3+i*.35,P.position.z-x*q,x,z,1.3);puff(P.position.x-x*.2+z*q*.6,P.position.z-z*.2-x*q*.6,-x*1.2,-z*1.2)}
@@ -2997,6 +3072,7 @@ function update(dt,whole=dt){
   if(emb){if(dg||me.down||trip||climb||me.cast>0||HUG.enough(spd))HUG.stop();else[ix,iy,spd,mode]=HUG.steer()}
   if(MILL.looks){if(dg||me.cast>0||MILL.enough(spd))MILL.skip();else{spd=0;mode='idle'}}
   if(TALK.on()){if(dg||me.down||trip||climb||me.cast>0||TALK.enough(spd))TALK.stop();else[ix,iy,spd,mode]=TALK.steer()}
+  if(TUTOR.holds||TUTOR.no('stick')){spd=0;mode='idle'}
   if(me.cast>0||me.down||trip||climb){spd=0;mode=climb?'climb':'idle'}
   /* feet in a web. Rolling out still works */
   if(me.web>0){me.web-=dt;spd*=.4}
@@ -3011,11 +3087,12 @@ function update(dt,whole=dt){
     if(u>=1){dg=null;roll.rotation.x=0}}
   else{const rate=spd>vel.length()?9:15,a=1-Math.exp(-rate*dt);vel.x+=(wx*spd-vel.x)*a;vel.z+=(wz*spd-vel.z)*a}
   if(climb)climbStep(dt);
+  else if(TUTOR.rides)TUTOR.ride(dt);
   else{
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  HUG.step(dt);TALK.step(dt);if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
+  HUG.step(dt);TALK.step(dt);TUTOR.step(dt);if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
@@ -3029,7 +3106,7 @@ function update(dt,whole=dt){
   st.slop+=((mode==='winded'&&v>.5?1:0)-st.slop)*(1-Math.exp(-8*dt));
   const sl=st.slop*(.10+Math.sin(phase*2)*.010);rig.rotation.x+=sl*lf;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;
   phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop);
-  bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:HUG.s.lift;pose(dt,v,lf,ls);
+  bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:HUG.s.lift;pose(dt,v,lf,ls);if(TUTOR.on)TUTOR.wave(dt);
   tip.rotation.x=-lean*1.6-Math.abs(Math.sin(phase))*.08*Math.min(v/T.walk,1.5);tip.rotation.z=Math.sin(phase)*(.1+.02*st.slop)*Math.min(v/T.walk,1);
   if(sprinting){dustT-=dt;if(dustT<=0){dustT+=.083;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
   const drag=1-share(2/60,dt);for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
@@ -3040,7 +3117,7 @@ function update(dt,whole=dt){
   const inF=target&&target.mad?1:0;zoom+=(inF-zoom)*(1-Math.exp(-3*dt));
   const tx2=target?(target.g.position.x-P.position.x)*.35*zoom:0,tz2=target?(target.g.position.z-P.position.z)*.35*zoom:0;
   const tk=TALK.s.k,tm=tk*(TALK.on()?1:0),FAR=DIST*(1+.14*zoom)*(1-.47*tk)*(1+.24*MILL.s.k);
-  camT.lerp(new THREE.Vector3(lerp(P.position.x+vel.x*.22+tx2+MILL.s.x,TALK.s.x-F.x*.95,tm),P.position.y,lerp(P.position.z+vel.z*.22+tz2+MILL.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt));
+  camT.lerp(new THREE.Vector3(lerp(P.position.x+vel.x*.22+tx2+MILL.s.x+TUTOR.s.x,TALK.s.x-F.x*.95,tm),P.position.y,lerp(P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt));
   cam.position.copy(camT).addScaledVector(camDir,FAR);cam.lookAt(camT.x,camT.y+.6,camT.z);
   if(whole===null)return;
   art.frame(whole,camT,P.position,target?target.g.position:pet&&!room?pet.g.position:null,FAR,zoom);HERD.draw();
@@ -3326,7 +3403,7 @@ const DENS={0:[-87.7,32.5], 1:[-107.2,51.2], 2:[-124.3,76.9], 3:[-111.3,-19.7], 
 /* how near she can come before it goes for her */
 const GOES=8;
 const berserk={},quiet={},lastDen={};let fearT=0;
-function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}
+function fearStep(dt){if(TUTOR.on||(fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('Dark smoke means it has gone berserk. Swipe to cast, roll out of the red.',5.5)}if(MILL.state()<2&&!berserk.spider&&now2>=(quiet.spider||0))darken('spider');for(const k in NATURE)if(!berserk[k]&&now2>=(quiet[k]||0))darken(k)}
 /* another one has had too much: somewhere she isn't, and not where the last one was. The first Fire is an easy walk from home */
 function darken(kind){if(kind==='boss'&&sv.bound.includes(kind))return;let best=null,bs=-1;for(const g of packs){const den=WORRY.den(g,kind);if(!den||g.on||g.kinds[0]!==kind||den===DENS[g.i]&&g.i===lastDen[kind]&&packs.some(o=>o!==g&&o.kinds[0]===kind&&DENS[o.i]))continue;const[r,f]=den,x=RT.x*r+F.x*f,z=RT.z*r+F.z*f;let far=90;for(const k in berserk)if(berserk[k])far=Math.min(far,Math.hypot(berserk[k].x-x,berserk[k].z-z));
     const s=(den!==DENS[g.i]?9:0)+(far<40?-2:0)+far/90+dice()*.8+(g.i===16&&!sv.bound.length&&lastDen.fire===undefined?3:0);if(s>bs){bs=s;best={g,x,z,r,f,kind}}}
@@ -4164,7 +4241,7 @@ const WILD=(()=>{
   /* ================= every step ================= */
   function glance(d){const m=d.mind,r=dice(),l=others(d);m.eyeT=rnd(.9,3.2);m.eye=r<.34?null:r<.6&&l.length?at(any(l)):r<.74&&gapTo(at(d),her())<11?her():fly(d,rnd(-1.1,1.1),5)}
   function live(d,dt){const m=d.mind;m.dt=dt;if(m.was){m.was=false;start(d,comeDown(d),1)}
-    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!d.caught&&!me.down&&!trip&&!room&&gapTo(at(d),her())<MILL.wakes(d)&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
+    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!d.caught&&!me.down&&!trip&&!room&&gapTo(at(d),her())<(TUTOR.wakes(d)<0?MILL.wakes(d):TUTOR.wakes(d))&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
     m.meet-=dt;m.cur-=dt;if((m.eyeT-=dt)<0&&!d.fear)glance(d);if(target===d&&!m.busy&&m.deaf<1){m.eye=her();m.eyeT=.5}
     if(!d.fear)react(d);
     if(!m.play){m.wait-=dt;if(!m.run&&d.fear){m.run=fury(d,m,m.g);m.wait=0}else if(!m.run&&m.g.fear&&m.g.fear.h.d&&dice()<.45){pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=worry(d,m,m.g)}
@@ -4174,7 +4251,7 @@ const WILD=(()=>{
 
   /* ================= coming and going ================= */
   const takeBody=h=>{const l=spare[h.kind]||(spare[h.kind]=[]);if(!l.length)newBody(h);return l.pop()};
-  function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);if(h.g.fear&&h.g.fear.h===h){d.fear=1;d.dark.value=1}return d}
+  function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};d.easy=false;reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);if(h.g.fear&&h.g.fear.h===h){d.fear=1;d.dark.value=1}return d}
   /* she comes into the neighborhood: they are already there, in the middle of something */
   function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;const e=g.fear&&g.fear.h===h?g.fear:null;if(e){x=e.x;z=e.z}else for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,dice()*6.283)}
     /* sometimes she finds them fast asleep in a heap */
@@ -4247,25 +4324,25 @@ const WILD=(()=>{
   function wear(o){if(!o.mind){limbsOf(o);o.mind={pose:null,pt:9,pd:.3,idle:false,eye:null,ey:0,ex:0,deaf:0,air:0,flame:0,v:0,leap:null,N:NATURE[o.kind]||NATURE.brute}}return o.mind}
   const shudder=(s,t)=>{const k=Math.max(0,1-t/.75);s('up',0,SN(t*42)*.10*k,0);s('head',0,SN(t*42+1)*.16*k,-SN(t*42+.7)*.18*k);return 1};
 
-  return{live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_,vow:vow_}})();
+  return{do:{go,face:face_,leap,hold,send,jump},peek,live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_,vow:vow_}})();
 /* hit one and it fights back. Its friends decide for themselves, see hit() above */
 function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');if(d.fear)knock(d,n);wake(d);
-  if(d.hp<=0)stun(d);else if(d.fear&&!d.caught&&!d.rage&&d.hp<=d.max*T.rage)enrage(d)}
-function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
+  if(d.hp<=0)stun(d);else if(d.fear&&!d.caught&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage)enrage(d)}
+function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b||(any?TUTOR.aim(r):null)}
 function hurt(n,quick){
   if(dg||me.down||me.inv>(quick?.1:0)||busy())return;
   if(me.ward>0){me.ward=0;me.inv=.4;float(P.position.x,P.position.z,1.9,'Blocked','#7fd4ff');return}
   if(guard())return;
-  n*=T.edmg;me.hp-=n;me.inv=.55;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
+  n*=T.edmg*TUTOR.soft;me.hp-=n;me.inv=.55;me.hit=1;float(P.position.x,P.position.z,1.9,'-'+Math.round(n),'#ff8f9f');
   fall()}
-function fall(){if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;say('You went down. Back to the coven…')}}
+function fall(){if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;if(!TUTOR.down())say('You went down. Back to the coven…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#fff1d9')}
 const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x2fd0b4,cburn:0xff9524,cweb:0xf3e2c8};
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
 function cast(i){
-  if(me.down||me.cast>0||dg)return;
+  if(me.down||me.cast>0||dg||TUTOR.no('s'+i)||TUTOR.holds)return;
   if(me.cd[i]>0)return deny(i,'Not ready');
   if(me.mp<T['c'+i])return deny(i,'Low mana');
   if(i===2){me.mp-=T.c2;me.cd[2]=T.k2;me.ward=5;return}
@@ -4274,7 +4351,7 @@ function cast(i){
   if(dist2(target.g.position,P.position)>RANGE)return deny(i,'Too far');
   if(i===1){me.cast=.7;return}
   me.mp-=T['c'+i];me.cd[i]=T['k'+i];shoot(i===0?'bolt':'hex',target)}
-function land(s){const d=s.d,p=d.g.position;art.spark(p.x,d.k.h*.55,p.z,SPELL[s.kind],s.kind==='blast'?12:6,3.2,.075);
+function land(s){const d=s.d,p=d.g.position;art.spark(p.x,d.k.h*.55,p.z,SPELL[s.kind],s.kind==='blast'?12:6,3.2,.075);if(d.prop){TUTOR.hit(d,s.kind);return}
   if(s.kind==='bolt')harm(d,T.d0);
   else if(s.kind==='chex'){d.slow=Math.max(d.slow,3);harm(d,8)}
   else if(s.kind==='cburn'){d.burn=4;d.burnT=.4}
@@ -4295,7 +4372,7 @@ function combat(dt){
   for(let i=0;i<4;i++){me.cd[i]=Math.max(0,me.cd[i]-dt);me.bad[i]=Math.max(0,me.bad[i]-dt)}
   me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);if(me.web<=0)me.web=0;me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
   me.mp=Math.min(100,me.mp+T.regen*dt);
-  if(me.down>0){me.down=Math.max(.01,me.down-dt);if(me.down<.3)travel(()=>{me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;st.v=100;goHome()})}
+  if(me.down>0){me.down=Math.max(.01,me.down-dt);if(me.down<.3&&!TUTOR.up())travel(()=>{me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;st.v=100;goHome()})}
   const foes=demons.reduce((n,d)=>n+(d.mad&&!d.dead&&!d.stun?1:0),0),fighting=foes>0;
   if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+12*dt);
   if(target&&(target.dead||dist2(target.g.position,P.position)>LEASH))target=null;
@@ -4479,7 +4556,7 @@ const TOWN=(()=>{
 
   /* ---- what scares them: the devil that goes along with her, and any that has gone berserk ---- */
   function threat(p){let b=null,bd=1e9;const see=(d,mad)=>{const x=d.g.position.x-p.x,z=d.g.position.z-p.z,q=Math.hypot(x,z),own=d.kind===p.w.fear,big=(BESIDE.WIDE[d.kind]||.6)-.5,r=mad?8:big+(own?lerp(5.0,2.2,p.used):lerp(2.3,1.1,p.used));if(q-r<bd){bd=q-r;b={x,z,q,own,mad,r}}};
-    if(pet&&pet.g.visible&&pet.mode==='follow'&&!p.talk&&!LINES.brave(p))see(pet,false);for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
+    if(pet&&pet.g.visible&&pet.mode==='follow'&&!p.talk&&!LINES.brave(p)&&!TUTOR.on)see(pet,false);for(const d of demons)if(d.mad&&!d.dead&&!d.stun)see(d,true);return b&&b.q<b.r+(p.run?1.3:0)?b:null}
   /* the best way to get away from it */
   function away(p,d){const a=Math.atan2(-d.x,-d.z);let best=null,bl=0;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){let l=0;while(l<2.4&&free(p.x+S(a+o)*(l+.4),p.z+C(a+o)*(l+.4),.3))l+=.4;const v=l*(1-A(o)*.2);if(v>bl){bl=v;best=a+o}}return bl>.5?best:null}
 
@@ -4498,7 +4575,7 @@ const TOWN=(()=>{
 
   const move=(p,a,v,dt)=>{T.x=p.x+S(a)*v*dt;T.z=p.z+C(a)*v*dt;solid(T,.26);p.x=T.x;p.z=T.z};
   const turnTo=(p,a,k,dt)=>{p.yaw=wrap(p.yaw+wrap(a-p.yaw)*(1-Math.exp(-k*dt)))};
-  function think(p,dt){const h=P.position,hx=h.x-p.x,hz=h.z-p.z,q=Math.hypot(hx,hz),toHer=Math.atan2(hx,hz),hv=Math.hypot(vel.x,vel.z);let want=0,go=null;
+  function think(p,dt){if(p.led){p.led(p,dt);return}const h=P.position,hx=h.x-p.x,hz=h.z-p.z,q=Math.hypot(hx,hz),toHer=Math.atan2(hx,hz),hv=Math.hypot(vel.x,vel.z);let want=0,go=null;
     p.since+=dt;p.hi-=dt;p.wave=Math.max(0,p.wave-dt);
     const d=threat(p);
     /* it gets easier: after a while around it they only keep an eye on it */
@@ -4545,6 +4622,8 @@ const TOWN=(()=>{
     sell(t,o){const u=t%7;o.rx=-.42*beat(u,1,2.1);o.hx=.10*beat(u,1.2,1.7)+.10*beat(u,2.3,2.7);o.hy=.28*S(t*.55);if(u>1&&u<3.2)o.mood='happy'},
     /* outside her door: from one foot to the other, and is that a noise? */
     wait(t,o){const u=t%7.4;o.y=.035*A(S(t*2.1))*(u<3?1:0);o.hy=.55*S(t*.8);o.hx=.05;if(u>4&&u<6){o.mood='scared';o.ux=-.07;o.rx=-.35*beat(u,4,5.6)}},
+    /* the old witch, waiting for you. She doesn't mind */
+    stand(t,o){const u=t%9;o.hy=.12*S(t*.7);o.hx=.02+.03*S(t*1.3);o.y=.008*A(S(t*2.1));if(u>5&&u<7.6)o.mood='happy'},
     chat(t,o){const u=t%4.6;o.hx=.13*A(S(t*3.2))*beat(u,.2,2.0);o.rx=-.35*beat(u,.4,1.7);o.hy=.12*S(t*.8);if(u>3.2&&u<4.3)o.mood='happy'},
     sew(t,o){const u=t%9;o.hx=u<7?.24:-.02;o.rx=u<7?-.30*Math.max(0,S(t*3.3)):0;o.ux=u<7?.05:0;if(u>7.4&&u<8.6)o.mood='happy'},
     hang(t,o){const u=t%5.2,k=beat(u,.3,3.2);o.rx=-1.35*k+.10*k*S(t*6);o.hx=-.20*k;o.ux=-.03*k+.16*beat(u,3.7,4.7)},
@@ -4572,7 +4651,7 @@ const TOWN=(()=>{
     if(!p.run&&!p.path&&p.mate&&p.wave<=0&&p.v<.25&&q>2.5&&!/bake|dig|hang|pick/.test(p.act)){const T=3.2,n=Math.floor(now2/T),u=now2-n*T;W.hy*=.3;W.ux*=.4;if((n+(p.i<p.mate.i?1:0))%2){W.hx=.04+.10*A(S(u*4.5));W.rx=-.32*beat(u,.3,2.2);W.mood=u>2.2?'happy':'calm'}else{W.hx=.13*beat(u,1.2,1.6);W.rx=0;W.mood='calm'}}
     if(LINES.brave(p)&&!p.talk&&!p.run){const l=Math.hypot(pet.g.position.x-p.x,pet.g.position.z-p.z);if(l<4.2){W.mood='scared';W.ux-=.07;W.y+=.008*A(S(now2*34));W.hy=0}}
     if(pet&&!p.run&&p.used>.05&&p.used<1&&W.mood==='happy'&&Math.hypot(pet.g.position.x-p.x,pet.g.position.z-p.z)<4)W.mood='calm';
-    const e=1-Math.exp(-11*dt),a=p.a;for(const n of['ux','hx','hy','rx','lx','lz','y'])a[n]+=(W[n]-a[n])*(n==='y'?1-Math.exp(-30*dt):e);
+    if(p.wear)p.wear(W);const e=1-Math.exp(-11*dt),a=p.a;for(const n of['ux','hx','hy','rx','lx','lz','y'])a[n]+=(W[n]-a[n])*(n==='y'?1-Math.exp(-30*dt):e);
     const[bob,sway,step]=p.w.gait;p.phase+=v*dt*step;const s=S(p.phase),c=C(p.phase),b=S(now2*2.1+p.i*1.7);
     if(o.legs)o.legs.forEach((l,i)=>{const m=i?1:-1;l.rotation.x=m*c*.52*Math.min(k,1.2);l.position.y=l.userData.y+Math.max(0,-m*s)*.06*Math.min(k,1.2)});
     o.up.position.y=A(s)*bob*k+b*.005+a.y;o.up.rotation.set(a.ux+.04*k,0,s*sway*k);
@@ -4582,12 +4661,12 @@ const TOWN=(()=>{
     o.lean(C(p.yaw+o.head.rotation.y-YAW));
     /* faces: what they feel, and a blink every few seconds */
     p.next-=dt;if(p.next<0){p.shut=.13;p.next=1.8+die()*3.6}p.shut-=dt;o.show(p.shut>0&&W.mood!=='happy'?'blink':W.mood);
-    g.position.set(p.x,art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
+    g.position.set(p.x,p.floor?p.floor(p):art.lift(p.x,p.z),p.z);g.rotation.y=p.yaw}
 
-  return{folk,ACT,NODES,N,route,setOff,
+  return{folk,ACT,NODES,N,route,setOff,tools:{move,turnTo},one(p,dt){think(p,dt);pose(p,dt)},
     step(dt){track(dt);for(const p of folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say((/seamstress|farmer|girl|innkeeper/.test(p.kind)?'She has something on her mind. Tap her':'He has something on his mind. Tap him')+' to talk.',4.5)}think(p,dt);if(p.o){const v=q<34;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
-    send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
+    send(p,x,z,at,act='wait'){if(!p.far){p.far=p.day}p.day=[{x,z,at,act,t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act,t:1e9,since:0,stuck:0,v:0,hi:0})},
     back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk){if(!p.o)body(p);const stay=LINES.waits(p);if(stay&&!stay.includes(p.n)&&!p.run){const n=stay[0],s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:rnd(s.t0,s.t1),since:0,stuck:0})}}},
@@ -4645,7 +4724,7 @@ const WORRY=(()=>{
   const spot=p=>{const n=near(p)[0],s=p.day[n];return s};
   /* the places on their round that are close to the fountain */
   const near=p=>{const l=p.day.map((s,i)=>[Math.hypot(s.x,s.z),i]).sort((a,b)=>a[0]-b[0]);return now().st===2?[l[0][1]]:l.filter(([q],i)=>!i||q<12).map(q=>q[1])};
-  function step(dt){
+  function step(dt){if(TUTOR.on)return;
     /* once she has seen one with her own eyes she knows where it is */
     if((look-=dt)<=0){look=.4;if(!room){let c=false;for(const k in berserk){const b=berserk[k];if(!b||b.seen)continue;const d=b.h.d,p=d?d.g.position:null;if(p&&far(p.x,p.z)<13){b.seen=true;c=true}}if(MILL.state()===1&&berserk.spider&&!berserk.spider.told)berserk.spider.told=c=true;if(c)chartFear()}}
     const q=now();
@@ -4722,12 +4801,12 @@ const LINES=(()=>{
       ['Oh. This is silk. I’ve never seen any this fine. Who made it?',null,[[withIt()?'It did':'The one at the mill',()=>[...(withIt()?[]:[['The one with all the legs?','scared']]),['It sews better than I do.'],
         ['Give me your scarf. This is much too good for a drawer.','happy',[['Here you are',()=>{dress();return[['There. It suits you.','happy'],...(withIt()?[['And you. Thank you. Please stay over there.','scared']]:[]),['I touched spider silk. With my bare hands!','happy'],['Wait until I tell the others.','happy']]}]]]]]]]]};
   const fits={0:1,1:1,3:1},heard={};
-  function of(p){if(WORRY.mine(p))return fright(p);if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
+  function of(p){const t0=TUTOR.say(p);if(t0)return t0;if(WORRY.mine(p))return fright(p);if(p.kind==='seamstress'){if(fits[mill()])return QUEST[mill()]();if(withIt()&&dice()<.6){WILD.mark(pet,'heart');return[['It’s looking at my buttons.','scared'],['… It can have one.']]}}
     /* news once, then something else */
     const n=NEWS[p.kind],k=mill()<3?0:1,t=n&&heard[p.kind]!==k?n():null;if(t){heard[p.kind]=k;return t}
     const l=SMALL[p.kind],i=said[p.kind]=(said[p.kind]===undefined?-1:said[p.kind])+1;return l[i%l.length]}
   /* what the bubble over their head shows */
-  const about=p=>WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:p.kind!=='seamstress'?null:mill()===0?'web':mill()===3?'silk':null;
+  const about=p=>TUTOR.on?null:WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:p.kind!=='seamstress'?null:mill()===0?'web':mill()===3?'silk':null;
   /* she has something on her mind: she stays around the square, where you'll find her. Once you have the silk she waits in one place */
   const waits=p=>WORRY.mine(p)&&!p.far&&WORRY.now().st!==1?WORRY.near(p):p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
   /* it took her a spider's silk to get used to spiders. A bit */
@@ -4741,14 +4820,14 @@ const TALK=(()=>{
   const box=$('talk'),who=$('twho'),say_=$('tsay'),pick=$('tpick'),more=$('tmore');
   /* k: how close the camera is. x, z: what it looks at */
   const s={k:0,x:0,z:0,mood:'calm',speaks:0};let e=null;
-  const NAME={baker:'The baker',seamstress:'The seamstress',shepherd:'The shepherd',farmer:'The farmer',girl:'The little girl',digger:'The gravedigger',woodcutter:'The woodcutter',priest:'The priest',innkeeper:'The innkeeper'};
-  const free=(x,z,r)=>{const t={x,y:0,z};solid(t,r);return Math.hypot(t.x-x,t.z-z)<.04};
+  const NAME={elder:'The old witch',baker:'The baker',seamstress:'The seamstress',shepherd:'The shepherd',farmer:'The farmer',girl:'The little girl',digger:'The gravedigger',woodcutter:'The woodcutter',priest:'The priest',innkeeper:'The innkeeper'};
+  const free=(x,z,r)=>{const t={x,y:P.position.y,z};block(t,r);return Math.hypot(t.x-x,t.z-z)<.04};
   /* a straight way there */
   const clear=(a,b,r,end=0)=>{const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.25);for(let i=1;i<=n;i++)if(l*(1-i/n)>=end&&!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r))return false;return true};
   /* where she stands: beside them on the screen, so you can see both faces. Best is a place she can walk to right away */
   function place(p){const h=P.position,side=(h.x-p.x)*RT.x+(h.z-p.z)*RT.z<0?-1:1;let spare=null;for(const[a,b]of[[side,-.16],[-side,-.16],[side,-.7],[-side,-.7],[side,.4],[-side,.4],[side*.3,-1],[-side*.3,-1]]){const l=1.34/Math.hypot(a,b),q={x:p.x+(RT.x*a+F.x*b)*l,z:p.z+(RT.z*a+F.z*b)*l};if(!free(q.x,q.z,.3)||!clear(q,p,.2,.5))continue;if(clear(h,q,.29))return q;spare=spare||q}return spare||{x:p.x+(h.x-p.x)*.45,z:p.z+(h.z-p.z)*.45}}
   function ask(p){if(e||emb||me.down||trip||climb||dg||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
-  function open(){const l=LINES.of(e.p);e.ph='talk';e.t=0;vel.set(0,0,0);e.l=l;e.i=-1;who.textContent=NAME[e.p.kind];box.hidden=false;void box.offsetWidth;box.classList.remove('off');document.body.classList.add('talks');next()}
+  function open(){const l=LINES.of(e.p);TUTOR.talk(e.p);e.ph='talk';e.t=0;vel.set(0,0,0);e.l=l;e.i=-1;who.textContent=NAME[e.p.kind];box.hidden=false;void box.offsetWidth;box.classList.remove('off');document.body.classList.add('talks');next()}
   function line(q){const[t,mood,choices]=q;e.text=t;e.n=0;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','')}
   /* the next line, or all of this one if it's still being said */
   function next(){if(!e||e.ph!=='talk')return;if(e.i>=0&&e.n<e.text.length){e.n=e.text.length;write();return}if(e.i>=0&&e.pick)return;
@@ -4758,7 +4837,7 @@ const TALK=(()=>{
   function stop(){if(!e)return;const p=e.p,was=e.ph;e=null;p.talk=false;p.hi=rnd_(24,36);p.t=Math.max(p.t,2.5);s.speaks=0;if(was!=='talk')return;box.classList.add('off');document.body.classList.remove('talks');setTimeout(()=>{if(!e||e.ph!=='talk')box.hidden=true},260)}
   const rnd_=(a,b)=>a+dice()*(b-a);
   /* does the thumb end it now. Once they talk, the controls are gone anyway */
-  const enough=v=>{if(e.ph==='talk')return false;if(!(v>0)){e.hold=false;return false}return!e.hold};
+  const enough=v=>{if(e.ph==='talk'||TUTOR.keeps(e.p))return false;if(!(v>0)){e.hold=false;return false}return!e.hold};
   function steer(){const p=P.position,x=e.q.x-p.x,z=e.q.z-p.z,l=Math.hypot(x,z)||1;if(e.ph!=='go'||l<.09)return[0,0,0,'idle'];return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,Math.min(T.walk,.5+l*2.2),'walk']}
   /* face each other, but turned a little to the camera */
   const face=(x,z)=>{const a=Math.atan2(x,z);return a+lim(wrap(YAW-a),-.88,.88)};
@@ -4781,6 +4860,315 @@ const TALK=(()=>{
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-s.k*2.5;ctx.lineJoin='round';const g=()=>{ctx.beginPath();ctx.ellipse(0,-4,18,15.500,0,0,6.3);ctx.moveTo(6,8.500);ctx.lineTo(-1.500,18);ctx.lineTo(-5,9);ctx.closePath()};g();ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();g();ctx.fillStyle='#fff4d8';ctx.fill();ctx.translate(0,-4);PIC[k](ctx);ctx.restore()}}
   return{s,NAME,ask,stop,enough,steer,step,next,draw,on:()=>!!e,talks:()=>!!e&&e.ph==='talk',with:p=>!!e&&e.p===p,get partner(){return e&&e.p}}})();
 
+/* ================= the first five minutes =================
+   You're the new apothecary, and a boat brings you in. The old witch has done this for forty years. She meets you at the docks, walks you home, shows you around, introduces you
+   in the village and then sails away on the boat you came with. On the way you learn everything, one thing at a time, and nothing is on the screen before you need it.
+   It's a list of parts (PARTS). Each is a script that goes on until you've done what it is about. sv.tut is the one you're in, 99 means it's over. After a reload it starts at the beginning of that part.
+   Nothing can go wrong in here: if you go down she helps you up. And if you know your way around you can tell her so, any time.
+   It only begins with the first picture of a game that has nothing in it yet, see boot() */
+const TUTOR=(()=>{
+  const S=Math.sin,C=Math.cos,A=Math.abs,wrap=a=>Math.atan2(S(a),C(a)),lim=(v,a,b)=>v<a?a:v>b?b:v,ease=u=>{u=lim(u,0,1);return u*u*(3-2*u)};
+  const xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],at=(r,f)=>{const[x,z]=xz(r,f);return{x,z}},gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),way=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),you=P.position;
+  const $c=document.body.classList,box=$('shout'),poke=$('poke');
+  /* the road from the docks to the coven's door, every two metres: right, up. Where things happen on it, in metres from the docks */
+  const ROAD=/*ROAD*/[[52.4,-131],[52.1,-129],[51.7,-127.1],[51.3,-125.1],[50.8,-123.2],[50.3,-121.2],[49.8,-119.3],[49.2,-117.4],[48.5,-115.5],[47.7,-113.7],[46.9,-111.8],[46,-110],[45.1,-108.3],[44.1,-106.5],[43.1,-104.8],[42.1,-103.1],[41.1,-101.3],[40.1,-99.6],[39,-97.9],[38,-96.2],[37,-94.5],[35.9,-92.8],[34.9,-91.1],[33.1,-90.2],[31.3,-89.3],[29.5,-89.1],[27.6,-89.7],[25.7,-90.3],[23.8,-90.9],[21.8,-91.5],[19.9,-92],[18,-92.5],[16,-93],[14.1,-93.4],[12.1,-93.7],[10.1,-93.9],[8.1,-94],[6.1,-93.9],[4.1,-93.7],[2.1,-93.4],[0.2,-93.1],[-1.8,-92.6],[-3.7,-92.2],[-5.6,-91.7],[-7.6,-91.1],[-9.5,-90.6],[-11.4,-90],[-13.4,-89.5],[-15.3,-89],[-17.2,-88.5],[-19.2,-88.1],[-21.2,-87.8],[-23.2,-87.5],[-25.1,-87.3],[-27.1,-87.1],[-29.1,-86.9],[-31.1,-86.7],[-33.1,-86.5],[-35.1,-86.4],[-37.1,-86.3],[-39.1,-86.2],[-41.1,-86.1],[-43.1,-86.2],[-44.5,-87.4],[-46.3,-88.2],[-48.2,-89],[-50,-89.7],[-51.9,-90.5],[-53.7,-91.2],[-55.6,-92],[-57.4,-92.9],[-59.2,-93.6],[-61.2,-94],[-63.1,-94.4],[-65.1,-94.9],[-67.1,-95.2],[-69,-95.6],[-71,-95.8],[-73,-96],[-75,-96],[-77,-95.9],[-79,-95.7],[-81,-95.4],[-83,-95.1],[-84.9,-94.8],[-86.9,-94.5],[-88.4,-93.2],[-89.1,-91.5],[-89.2,-89.6]]/*END*/.map(([r,f])=>at(r,f)),LEN=(ROAD.length-1)*2,FANGS=62,PUMPS=104,BRIDGE=121,DOOR=LEN;
+  /* everything there is. While this is on, only what is in `has` is on the screen */
+  const ALL=['stick','map','stam','mana','heart','book','s0','s1','s2','s3'],has=new Set();
+  let on=false,part=0,run=null,wait=0,hold=false,rides=null,arms=0,rolls=0,talked=null,leaving=null,fresh=false,D=0;
+  const no=k=>on&&!has.has(k);
+  function dress(){for(const k of['map','stam','mana','heart','book'])$c.toggle('no-'+k,no(k))}
+  function give(...l){for(const k of l){if(has.has(k))continue;has.add(k);if(/^s\d/.test(k))pop.t[+k[1]]=1;if(k==='map')nudge('mapw');if(k==='book')nudge('bookb')}dress()}
+
+  /* ================= the old witch ================= */
+  let E=null;
+  /* how far along the road somebody is. Looks around where they were, and everywhere if that is far off */
+  function far(o,p,w=16){let b=0,bd=1e9;const look=(i0,i1)=>{for(let i=Math.max(0,i0);i<=Math.min(ROAD.length-2,i1);i++){const a=ROAD[i],c=ROAD[i+1],x=c.x-a.x,z=c.z-a.z,l=x*x+z*z||1,t=lim(((p.x-a.x)*x+(p.z-a.z)*z)/l,0,1),d=Math.hypot(p.x-a.x-x*t,p.z-a.z-z*t);if(d<bd){bd=d;b=(i+t)*2}}};
+    look(Math.floor((o.s-w)/2),Math.ceil((o.s+w)/2));if(bd>9)look(0,ROAD.length);o.s=b;o.d=bd;return b}
+  const on_=s=>{const k=lim(s/2,0,ROAD.length-1.001),i=k|0,t=k-i,a=ROAD[i],b=ROAD[i+1];return{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}};
+  const me_={s:0,d:0};
+  function old(){if(E)return E;
+    E={kind:'elder',i:3,w:{walk:1.5,gait:[.042,.060,4.7],fear:null},day:[{x:0,z:0,at:0,act:'stand',t0:9,t1:9,node:null}],n:0,x:0,z:0,yaw:0,v:0,t:99,path:null,k:0,side:0,act:'stand',since:0,phase:0,look:0,mood:'calm',hi:9,wave:0,stuck:0,scare:0,used:0,near:0,run:null,dodge:0,start:0,sx:0,sz:0,sv:0,shut:0,next:2,a:{ux:0,hx:0,hy:0,rx:0,lx:0,lz:0,y:0},
+      led,s:0,to:null,road:null,face:null,gives:null,foot:0,floor:p=>rides&&rides.old?rides.y+.05:room?coven.floor(p.x,p.z,0):art.lift(p.x,p.z),
+      /* what her arms do on top of what everybody does */
+      wear(W){if(E.gives)W.lx=-.78;if(E.throws)W.lx=-2.5*E.throws;if(E.points){W.rx=-.9;W.hx=0}}};
+    E.o=art.folk('elder');E.o.k={h:E.o.tall};scene.add(E.o.g);TOWN.folk.push(E);
+    /* what she gives you, in her left hand */
+    const h=new THREE.Group();h.position.set(-.080,-.315,.285);E.o.arms[0].add(h);E.hand=h;for(const n of['map','key']){const m=art.prop(n);m.visible=false;h.add(m);E['the_'+n]=m}E.the_map.rotation.set(.1,.1,Math.PI/2-.12);E.the_key.rotation.set(-.2,.35,.12);E.the_key.scale.setScalar(1.7);E.the_key.position.set(-.02,.10,.06);return E}
+  const show_=n=>{E.gives=n;E.the_map.visible=n==='map';E.the_key.visible=n==='key'};
+  function put(x,z,a){const p=old();Object.assign(p,{x,z,yaw:a,to:null,road:null,face:null,v:0,s:0,path:null,inside:room});far(p,p);p.o.g.position.set(x,p.floor(p),z);p.o.g.rotation.y=a;p.o.g.visible=true}
+  const pr=(r,f,a)=>{const[x,z]=xz(r,f);put(x,z,a)};
+  /* how she gets about. She's led by the script: to a spot (to), or along the road (road) a few steps ahead of you. She waits when you fall behind, and she's a lot faster than she looks */
+  function led(p,dt){const hx=you.x-p.x,hz=you.z-p.z,q=Math.hypot(hx,hz)||1e-3,toHer=Math.atan2(hx,hz),K=TOWN.tools;let want=0,go=null;p.since+=dt;p.hi=p.t=99;p.wave=Math.max(0,p.wave-dt);
+    if(p.talk);
+    else if(p.to){const x=p.to.x-p.x,z=p.to.z-p.z,l=Math.hypot(x,z);if(l<.12){if(p.to.a!==undefined)p.face=p.to.a;p.to=null}else{go=Math.atan2(x,z);want=Math.min(p.to.v||1.8,.4+l*2.6)}}
+    else if(p.road){far(p,p,8);const a=on_(p.s),b=on_(p.s+2),x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z)||1,side=A(x*RT.x+z*RT.z)/l,
+        /* she stays on the screen: closer when the road goes sideways and the phone is held upright */
+        L=lim(lerp(4.6,Math.tan(cam.fov*Math.PI/360)*cam.aspect*DIST*.62,side),2.1,6),lead=p.s-me_.s,hv=Math.max(0,(vel.x*x+vel.z*z)/l);
+      let v=lead>L+2.6?0:hv+(L-lead)*1.5+.8;/* almost there: she doesn't wait for you to push her the last few steps */if(p.road-p.s<5.5&&lead<9)v=Math.max(v,2.2);v=p.s>=p.road-.06?0:Math.min(v,8.4,(p.road-p.s)*2.4+.5);want=p.v>.1?(v<.15?0:v):v>.45?v:0;
+      if(want){const t=on_(Math.min(p.s+1.5,p.road)),up=(-z*F.x+x*F.z)/l>0?1:-1,o=.55*lim((p.road-p.s)/2,0,1);go=Math.atan2(t.x-z/l*up*o-p.x,t.z+x/l*up*o-p.z)}}
+    const f=p.talk?toHer+lim(wrap(YAW-toHer),-.80,.80):p.face!==null?p.face:toHer+lim(wrap(YAW-toHer),-.45,.45);K.turnTo(p,go===null?f:go,go===null?5:8,dt);
+    const u=wrap(toHer-p.yaw),n=p.talk?lim(u,-.5,.5)*.6:rides&&rides.old?.25:q<9&&A(u)<2.2?lim(u,-1,1)*(go===null?1:.75):0;p.look+=(n-p.look)*(1-Math.exp(-5*dt));
+    p.v+=(want-p.v)*(1-Math.exp(-(want>p.v?6:9)*dt));if(p.v<.02&&!want)p.v=0;p.path=p.v>.3?1:null;if(p.v>.02&&go!==null)K.move(p,go,p.v,dt);
+    if(q<.74&&!p.talk&&!rides)K.move(p,toHer+Math.PI,Math.min(2.2,(.74-q)*9),dt);
+    if(p.v>4&&(p.foot-=dt)<0){p.foot=.10;puff(p.x-S(p.yaw)*.3,p.z-C(p.yaw)*.3,-S(p.yaw)*.4,-C(p.yaw)*.4)}
+    /* you took another way, and she's nowhere to be seen: then she's simply ahead of you again */
+    if(p.road&&q>25&&me_.d<14){for(let s=Math.min(p.road,me_.s+5);s<=Math.min(p.road,me_.s+24);s+=1.5){const o=on_(s),[a,b]=onScreen(o.x,.8,o.z);if((a<-50||a>cw+50||b<-70||b>ch+90)&&unseen(p)){p.x=o.x;p.z=o.z;p.s=s;p.v=0;break}}}}
+  const unseen=p=>{const[a,b]=onScreen(p.x,.8,p.z);return a<-50||a>cw+50||b<-70||b>ch+90};
+
+  /* ================= what she says ================= */
+  let lines=null,sh=null;
+  /* in passing, over somebody's head */
+  function shout(p,t,T){sh={p,t:0,T:T||1.5+t.length*.052};box.textContent=t;box.hidden=false;sh.w=box.offsetWidth;sh.h=box.offsetHeight;box.classList.remove('off')}
+  const hush_=()=>{if(sh){sh=null;box.classList.add('off')}};
+  /* a proper talk. Ends when you've heard her out, or when you've had enough and closed it */
+  function*chat(l,off_){for(let late=0;;){while(gap(you,E)>3.4){if(off_&&off_())return;if(!me.down){const a=way(you,E);come((S(a)*RT.x+C(a)*RT.z)*1.9,(S(a)*F.x+C(a)*F.z)*1.9,3.4);/* something is in her way */if((late+=.25)>6){late=0;E.x=E.to.x;E.z=E.to.z}}yield .25}lines=l;while(!TALK.ask(E)){if(off_&&off_()){lines=null;return}yield .1}let heard=false;while(TALK.on()){if(TALK.talks())heard=true;yield 0}lines=null;if(heard)return;yield .3}}
+  const answer=(t,f)=>[t,()=>{if(f)f();return null}],quit=()=>[['Do you? Then I’ll catch the early boat. The key is under the pumpkin.','happy',[answer('Have a good trip!',skip),['No, stay',()=>[['I thought so.','happy']]]]]];
+  /* what they say while this is on. Tap her when she isn't in the middle of something and she'll remind you what you were doing */
+  const REMIND=['','Up here, dear!','Follow the lights. Or me, I’m the one with the better hat.','It only wants to play. Go on.','Pumpkins don’t hit back. Take your time.','','Wear it out first. Then we help it.','It isn’t far now.','Make yourself at home. It is your home.','Go on, say hello to somebody.','','' ];
+  const HELLO={baker:[['Welcome! If something smells burnt, that’s me.','happy'],['I don’t like to look into the oven.','scared']],seamstress:[['A new hat! I mean, a new witch. Welcome, dear.','happy']],shepherd:[['Welcome. It’s going to rain.','scared'],['No? That’s what they all say.']],
+    farmer:[['So you’re the new one. Good. You look like you can run.'],['Somebody took three pumpkins from my field this morning.','scared']],girl:[['Are you a real witch? Can you fly?','happy'],['No? You should practice.']],digger:[['Welcome! I’ve got a spot for everybody.','happy'],['No hurry.']],
+    woodcutter:[['You didn’t run away. That’s nice.','happy']],innkeeper:[['Welcome, love! The first soup is on the house.','happy'],['The second one, too, if you do the dishes.']],priest:[['The new apothecary. I haven’t been here long myself.'],['I’ll pray for you. You’ll need it.','scared']]};
+  function say_(p){if(!on)return null;if(p===E)return lines||[[REMIND[part]||'We’re almost there.','happy',[answer('All right'),['I know the rest',quit]]]];return part<9?[['You’re new here, aren’t you?'],['The old witch went down to the docks to meet you.']]:HELLO[p.kind]||null}
+
+  /* ================= what to do next ================= */
+  /* a few words, and a hand that shows how. Both are gone as soon as you've done it */
+  let tip_=null;
+  const hint=(text,g=null)=>{tip_={text,g,t:0,rest:.5,el:null};tipEl.classList.toggle('high',g===SHOW.run);say(text,1e9)},done=()=>{if(!tip_)return;tip_=null;if(sayT>1e6)sayT=.01;tipEl.classList.remove('high')};
+  const HAND=new Path2D('M19 31V8.5a5 5 0 0 1 10 0V24c.6-2 2-3.200 4.300-3.200 3 0 4.200 2.300 4.200 2.300s1.700-1.500 4.100-1.200c3 .4 3.600 3.500 3.600 3.500V38.500c0 9.500-6.200 15.500-15 15.500-8.200 0-11.700-3.700-14.700-8.800L8.900 36.400c-2-3.500 2.400-7.200 5.500-4.500z'),FOLD=new Path2D('M29 24v7M37.500 23.500V31');
+  function hand(x,y,al,down){ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);const k=down?1:1.10;if(down){ctx.beginPath();ctx.arc(0,0,15,0,6.3);ctx.strokeStyle='#ffd98a';ctx.lineWidth=3.500;ctx.stroke()}else ctx.translate(5,8);ctx.scale(k,k);ctx.translate(-24,-6);ctx.lineJoin=ctx.lineCap='round';ctx.fillStyle='#fff4d8';ctx.fill(HAND);ctx.strokeStyle=INK;ctx.lineWidth=3.200;ctx.stroke(HAND);ctx.lineWidth=2.400;ctx.stroke(FOLD);ctx.restore()}
+  /* where the finger has been */
+  function trace(p,al){if(p.length<2)return;ctx.save();ctx.globalAlpha=al;ctx.lineCap=ctx.lineJoin='round';for(const[w,c]of[[11,INK],[5.500,'#ffd98a']]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}ctx.restore()}
+  /* one stroke from here to there. t0, t1: when it moves, T: when it starts over */
+  function stroke(t,a,b,t0,t1,T,out=.25){const u=t%T,k=ease((u-t0)/(t1-t0)),x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,al=ease(u/.18)*(1-ease((u-T+out)/(out*.8)));trace([a,[x,y]],al*.9);hand(x,y,al,u>t0*.55&&u<T-out)}
+  const toward=o=>{const x=o.x-you.x,z=o.z-you.z,l=Math.hypot(x,z)||1;return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l]};
+  const SHOW={
+    /* the thumb on the stick: push towards her */
+    drag(t){const[x,y]=toward(E);stroke(t,[cx,cy],[cx+x*T.R*.74,cy+y*T.R*.74],.45,.95,2.3)},
+    run(t){if(pad.id!==null){/* it's down already: this much further */const a=pad.ang,R0=T.R+T.pop,u=(t*1.6)%1;ctx.save();ctx.lineCap='round';for(const[w,c]of[[9,INK],[4.500,'#ffd98a']]){ctx.beginPath();ctx.arc(cx,cy,R0,a-.42,a+.42);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}for(let i=0;i<3;i++){const r=T.R+10+((i+u)/3)*(T.pop-16),q=.13;ctx.globalAlpha=S(((i+u)/3)*Math.PI);ctx.beginPath();ctx.moveTo(cx+C(a-q)*(r-7),cy+S(a-q)*(r-7));ctx.lineTo(cx+C(a)*r,cy+S(a)*r);ctx.lineTo(cx+C(a+q)*(r-7),cy+S(a+q)*(r-7));ctx.lineWidth=8;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='#ffd98a';ctx.stroke()}ctx.restore();return}
+      const[x,y]=toward(E),r=T.R+T.pop+12;stroke(t,[cx,cy],[cx+x*r,cy+y*r],.45,1.05,2.4)},
+    /* quick, and off. Sideways, out of the way of whatever is coming */
+    flick(t){let x=1,y=0;const q=teles.find(q=>q.kind==='r');if(q){const a=q.o.rotation.y,r=C(a)*RT.x-S(a)*RT.z,f=C(a)*F.x-S(a)*F.z;x=r;y=-f;if(x<0){x=-x;y=-y}}const u=t%1.5,k=u<.4?0:lim((u-.4)/.13,0,1),r=T.R*1.25*k+(u>.53?Math.min(26,(u-.53)*150):0),al=ease(u/.16)*(1-ease((u-.60)/.25));trace([[cx+x*Math.max(0,r-70),cy+y*Math.max(0,r-70)],[cx+x*r,cy+y*r]],al);hand(cx+x*r,cy+y*r,al,u>.2&&u<.56)},
+    swipe:i=>t=>{const[x,y]=[[0,-1],[1,0],[0,1],[-1,0]][i],[a,b]=wh;stroke(t,[a-x*30,b-y*30],[a+x*36,b+y*36],.35,.62,1.7)},
+    /* on something out there */
+    tap(f,who){const g=t=>{const p=f();if(!p)return;const[x,y]=onScreen(p.x,(p.y||0)+(p.h||1)*.55,p.z),u=t%1.35,down=u>.38&&u<.62;if(x<20||x>cw-20||y<60||y>ch-60)return;if(u>.38){const k=(u-.38)/.5;if(k<1){ctx.save();ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x,y,12+k*24,0,6.3);ctx.lineWidth=7;ctx.strokeStyle=INK;ctx.stroke();ctx.lineWidth=3.500;ctx.strokeStyle='#ffd98a';ctx.stroke();ctx.restore()}}hand(x,y,1,down)};g.who=who;return g},
+    /* once around it */
+    circle:f=>Object.assign(t=>{const d=f();if(!d)return;const q=riteSpot(d),R=q.R*1.08,u=t%2.7,n=ease((u-.35)/1.35)*6.5,a0=-1.35,al=ease(u/.2)*(1-ease((u-2.2)/.35)),l=[];for(let i=0;i<=30;i++){const a=a0+n*i/30;l.push([q.x+C(a)*R,q.y+S(a)*R*.96])}trace(l,al*.95);hand(...l[30],al,u>.2&&u<2)},{ring:f})};
+  /* the hand on a button of the page. f gives [x, y] on the screen */
+  const press=f=>{const g=()=>{};g.el=f;return g},mid=id=>{const r=$(id).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.62]};
+  let poked=false;const showPoke=v=>{if(v!==poked){poked=v;poke.toggleAttribute('hidden',!v)}};
+  function draw(dt){if(!on)return;
+    let el=null;if(tip_&&tip_.g&&!TALK.on()&&!trip&&!hold){const g=tip_.g,win=!book.hidden||!chart.hidden,stick=g===SHOW.drag||g===SHOW.flick;
+      if(g.el)el=g.el();
+      else if(!win){/* it steps aside while your finger is down */const busy_=stick?pad.id!==null&&g!==SHOW.flick:g===SHOW.run?false:gest.size>0;tip_.rest=busy_?.9:Math.max(0,tip_.rest-dt);if(tip_.rest<=0){tip_.t+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);g(tip_.t);ctx.globalAlpha=1}else tip_.t=0}}
+    showPoke(!!el);if(el)poke.style.transform=`translate(${(el[0]-24).toFixed(1)}px,${(el[1]-6).toFixed(1)}px)`;
+    if(sh){const p=sh.p,[X,Y]=onScreen(p.x,p.o.g.position.y+p.o.tall+.42,p.z),w=sh.w/2+9,x=lim(X,w,cw-w),y=lim(Y,sh.h+(has.has('map')?100:20),ch-250);box.style.transform=`translate(${(x-sh.w/2).toFixed(1)}px,${(y-sh.h-12).toFixed(1)}px)`;box.style.setProperty('--at',lim(50+(X-x)/sh.w*100,12,88).toFixed(1)+'%');box.classList.toggle('far',A(X-x)>sh.w*.5||A(Y-y)>26)}}
+
+  /* ================= the camera ================= */
+  /* s: how far it has moved over */
+  const s={x:0,z:0};let look=null;
+  /* it shows you something, and you stand still for that */
+  function*see(o,secs,k=1){look={o,k};hold=true;yield secs;look=null;hold=false;yield .45}
+
+  /* ================= who takes part ================= */
+  /* a devil that is only here for this. fear: it's berserk, and that spot is where it stays */
+  const mine=[];
+  function guest(kind,r,f,fear){const[x,z]=xz(r,f),g={i:-1,n:1,top:1e9,kinds:[kind],x,z,R:7,on:false,spots:null,play:null,t:1e9,meet:0},h={kind,pack:98,g,j:0,x,z,d:null,on:false,back:0};if(fear)berserk[kind]=g.fear={g,h,x,z,r,f,kind,seen:true};WILD.settle(g,[h]);h.d.g.position.set(x,ground(x,z),z);h.d.home={x,z};mine.push(h);return h}
+  function away(h){if(h.g.fear){if(berserk[h.kind]===h.g.fear)berserk[h.kind]=null;h.g.fear=null}if(h.d)hush(h);const i=mine.indexOf(h);if(i>=0)mine.splice(i,1)}
+  /* the ones that live along the way stay out of it, so nobody runs into the middle of something */
+  const shy=[];function clear(v){if(v){for(const h of haunts)if(h.back<1e11&&ROAD.some((q,i)=>i<66&&gap(q,h.g)<23)){h.back=1e12;shy.push(h)}for(const g of packs)if(g.on)for(const h of haunts)if(h.g===g&&h.on&&h.back>1e11)hush(h)}else{for(const h of shy)h.back=0;shy.length=0}}
+
+  /* things she has set up */
+  const props={};
+  const prop=(k,n,r,f,a=0,y=0)=>{const m=props[k]||(props[k]=art.prop(n));if(!m.parent)scene.add(m);const[x,z]=xz(r,f);m.position.set(x,y,z);m.rotation.set(0,a,0);m.visible=true;return m},drop=k=>{const m=props[k];if(m){scene.remove(m);delete props[k]}};
+  /* the boat. It has a mind of its own and no oars. u: how far along its way it is */
+  const WATER=-.42,LAND=at(52.45,-141.75),NOSE=Math.PI+YAW;
+  function boat(x,z,a){const m=props.boat||(props.boat=art.prop('boat'));if(!m.parent)scene.add(m);m.visible=true;m.position.set(x,WATER,z);m.rotation.set(0,a,0);return m}
+  function rock(m,v){m.position.y=WATER+.02*S(now2*1.7)+.012*S(now2*2.9);m.rotation.z=.030*S(now2*1.3)*(1+v*.2);m.rotation.x=.014*S(now2*1.9)-.012*v}
+  /* two lines of foam run back from the bow, and now and then something splashes */
+  function foamOf(m){const P=[],Q=[],I=[],G=new THREE.BufferGeometry();for(const s of[-1,1]){const b=P.length/3;for(let i=0;i<=16;i++){const t=i/16,z=1.44-t*5.6,x=z>0?.62*Math.sqrt(Math.max(0,1-(z/1.55)**2*.92))+.02:.64-z*.17,w=.06+.13*t;P.push(s*x,.03,z,s*(x+w),.03,z);Q.push(t,0,t,1);if(i){const c=b+i*2;I.push(c-2,c-1,c,c-1,c+1,c)}}}
+    G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(Q,2));G.setIndex(I);
+    const f=new THREE.Mesh(G,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},k:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'varying vec2 q;uniform float t,k;void main(){float u=q.x,n=sin(u*24.-t*7.)*.5+sin(u*43.-t*12.6+q.y)*.3+sin(u*11.-t*3.2)*.4,a=(1.-smoothstep(.3,1.,abs(q.y*2.-1.)))*smoothstep(-.4,.35,n+.45-u)*smoothstep(0.,.06,u)*(1.-smoothstep(.5,1.,u));if(a*k<.02)discard;gl_FragColor=vec4(.94,.99,.98,a*k);}'}));f.renderOrder=7;m.add(f);return m.userData.foam=f}
+  function wake(m,v,dt){const f=(m.userData.foam||foamOf(m)).material.uniforms;f.t.value+=dt*v;f.k.value+=(Math.min(1,v/1.7)*.82-f.k.value)*(1-Math.exp(-4*dt));if(v<.4||dice()>v*16*dt)return;const a=m.rotation.y,s=dice()<.5?-1:1,b=1.1-dice()*.5;art.spark(m.position.x+S(a)*b+C(a)*s*.40,-.34,m.position.z+C(a)*b-S(a)*s*.40,dice()<.5?0xf2fbfa:0xbfe3e4,1,.8+v*.25,.085)}
+  /* while the boat has her. Called instead of walking */
+  function ride(dt){const q=rides;if(q.old)return;if(q.hop===undefined){const m=props.boat,p=m.position;you.set(p.x,p.y+.06,p.z);yaw=turn(yaw,q.face,1-Math.exp(-4*dt));return}
+    q.hop+=dt;const u=Math.min(1,q.hop/.52),b=q.b;you.set(lerp(q.a.x,b.x,u),lerp(q.a.y,ground(b.x,b.z),u)+S(u*Math.PI)*.62,lerp(q.a.z,b.z,u));roll.rotation.x=0;yaw=turn(yaw,Math.atan2(b.x-q.a.x,b.z-q.a.z),1-Math.exp(-14*dt));if(u>=1){for(let i=0;i<5;i++)puff(you.x,you.z,S(i*1.26)*1.2,C(i*1.26)*1.2);vel.set(0,0,0);rides=null}}
+
+  /* ---- something to aim at. For the spells these are devils, only that nobody is scared ---- */
+  const aims=[];let goal=null;
+  function pump(n,r,f,y,k,needs){const m=art.prop(n),[x,z]=xz(r,f);m.position.set(x,y,z);m.rotation.y=r*3;m.scale.setScalar(k);scene.add(m);const d={prop:1,kind:'pumpkin',g:m,k:{n:'',h:(y+.27*k)/.55},r:.36*k,dead:0,stun:false,mad:true,fear:0,bye:0,slow:0,y,s:k,needs,wob:0,r0:r,f0:f};aims.push(d);return d}
+  function burst(d){if(d.dead)return;d.dead=1;d.g.visible=false;const p=d.g.position,y=p.y+.25*d.s;for(const[c,n]of[[0xf08a2a,9],[0xffb650,6],[0xf8e6b0,5],[0x7c9a4a,2]])art.spark(p.x,y,p.z,c,n,3.6*Math.sqrt(d.s),.095);for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);if(target===d)target=null}
+  /* one of your spells got there */
+  function hit(d,kind){if(d.dead)return;if(d.needs&&d.needs!==kind){d.wob=1;float(d.g.position.x,d.g.position.z,d.k.h,d.needs==='hex'?'Missed!':'Too big!','#fff1d9');return}
+    if(kind==='hex'&&d.needs==='hex'){d.needs=null;d.slow=1;float(d.g.position.x,d.g.position.z,d.k.h,'Slow','#9bea86');return}burst(d)}
+  const aim=r=>{if(goal&&!goal.dead&&gap(goal.g.position,you)<r)return goal;let b=null,bd=r;for(const d of aims)if(!d.dead){const q=gap(d.g.position,you);if(q<bd){bd=q;b=d}}return b};
+  /* the fence is in the way */
+  function wall(p,r){const m=props.fence;if(!m||!m.visible)return;const x=p.x-m.position.x,z=p.z-m.position.z,a=x*RT.x+z*RT.z,b=x*F.x+z*F.z,w=r+.10;if(A(a)<1.95+r*.6&&A(b)<w){const k=(b<0?-w:w)-b;p.x+=F.x*k;p.z+=F.z*k}}
+  let thrown=null;
+  function toss(){const m=props.ball||(props.ball=art.prop('pumpkin'));if(!m.parent)scene.add(m);m.scale.setScalar(.62);m.visible=true;const h={slow:0,g:E.o.g};thrown={t:0,T:1.15,m,a:{x:E.x+S(E.yaw)*.3,y:E.o.g.position.y+1.5,z:E.z+C(E.yaw)*.3},b:{x:you.x,z:you.z},q:tele(h,'c',you.x,you.z,0,.95,0,1.15,.1),res:null}}
+
+  /* ================= every step ================= */
+  function step(dt){if(on)try{step_(dt)}catch(e){/* whatever went wrong in here, the game goes on */oops.push(String(e.stack||e));finish();if(!room&&art.waterAt(you.x,you.z)<.3&&!art.lift(you.x,you.z))goOut()}}
+  function step_(dt){D=dt;if(sh&&((sh.t+=dt)>sh.T||TALK.talks()||trip||!sh.p.o))hush_();far(me_,you);
+    if(E){if(!room!==!E.inside)E.o.g.visible=false;else if(room){E.o.g.visible=true;TOWN.one(E,dt)}}
+    for(let i=mine.length;i--;){const h=mine[i];if(h.d&&(h.d.dead>0||h.gone&&unseen(h.d.g.position)))away(h);else if(h.d&&h.soft&&h.d.max>h.soft){h.d.hp=h.d.hp/h.d.max*h.soft;h.d.max=h.soft}}
+    {const k=1-Math.exp(-3*dt),o=look&&look.o?look.o.g?look.o.g.position:look.o:null,/* the camera leans towards what you're aiming at by itself, that counts */l=o?gap(o,you):0,m=o?Math.min(Math.max(0,look.k-(target?.35*zoom:0)),(hold?14:4.6)/(l||1)):0;s.x+=((o?(o.x-you.x)*m:0)-s.x)*k;s.z+=((o?(o.z-you.z)*m:0)-s.z)*k;if(o&&look.k>.7)yaw=turn(yaw,Math.atan2(o.x-you.x,o.z-you.z),1-Math.exp(-5*dt))}
+    if(E&&E.throws)E.throws=Math.max(0,E.throws-dt*2.2);
+    if(props.boat&&props.boat.visible&&!rides)rock(props.boat,0);
+    for(const d of aims){if(d.dead)continue;const m=d.g;d.wob*=Math.exp(-5*dt);
+      if(d.rolls){d.t=(d.t||0)+dt*(d.slow?.20:1);const u=S(d.t*2.5)*1.5,a=-u/(.27*d.s);m.quaternion.setFromAxisAngle(F,a);const[x,z]=xz(d.r0+u,d.f0),h=.24*d.s;m.position.set(x+RT.x*S(a)*h*-1,d.y+h-C(a)*h+(d.hop||0),z+RT.z*S(a)*h*-1);if(d.slow&&dice()<9*dt)art.spark(x,d.y+.3,z,0x7fd36a,1,.7,.05)}
+      else m.rotation.z=S(now2*30)*.12*d.wob}
+    if(thrown){const q=thrown,m=q.m;q.t+=dt;const u=Math.min(1,q.t/q.T);if(u<.62){const k=1-Math.exp(-9*dt);q.b.x+=(you.x-q.b.x)*k;q.b.z+=(you.z-q.b.z)*k;q.q.o.position.x=q.b.x;q.q.o.position.z=q.b.z}m.position.set(lerp(q.a.x,q.b.x,u),lerp(q.a.y,.55,u)+S(u*Math.PI)*1.5,lerp(q.a.z,q.b.z,u));m.rotation.x+=dt*7;
+      if(u>=1){const near=gap(q.b,you)<1.25&&!dg,d={g:m,s:.62,dead:0,k:{h:1}};if(near&&me.ward>0){me.ward=0;q.res='ok';float(you.x,you.z,1.9,'Blocked','#7fd4ff')}else{q.res=near?'bonk':'miss';if(near){float(you.x,you.z,1.9,'Bonk!','#fff1d9');me.hit=.45}}burst(d);m.visible=false;thrown.over=1;last_=q.res;thrown=null}}
+    /* somebody else had something to say in between: the hint comes back */
+    if(tip_&&!TALK.on()&&!trip&&(sayT<=0||tipEl.classList.contains('gone')))say(tip_.text,1e9);
+    /* she's off, and you're home */
+    if(leaving&&!TALK.on()&&!trip){const f=leaving;leaving=null;travel(f)}
+    wait-=dt;for(let i=0;i<4&&run&&wait<=0;i++){const r=run.next();if(r.done){run=null;break}if(!r.value){wait=0;break}wait=Math.max(0,wait)+r.value}}
+  let last_=null;const oops=[];
+
+  /* ================= the parts ================= */
+  /* waits for you to get there. She tells you things on the way: [metres from the docks, what] */
+  function*along(to,say=[],near=4.6,off_){E.face=null;E.to=null;E.road=to;const l=say.slice();let lost=0;for(;;){if(l.length&&me_.s>l[0][0]&&!sh)shout(E,l.shift()[1]);if(E.s>to-.4&&gap(you,E)<near||off_&&off_())break;
+      /* you're off in the woods */
+      if(gap(you,E)>15&&me_.s<E.s){if((lost+=D)>5&&!sh){lost=0;shout(E,'This way, dear!')}}else if(Math.hypot(vel.x,vel.z)<.3&&!TALK.on()){if((lost+=D)>7&&!sh){lost=-6;shout(E,'Are you coming, dear?')}}else lost=0;yield 0}E.road=null}
+  const lights=()=>TRAIL.road(ROAD,-89.6,-88.6,'the coven');
+  /* a jump into the middle of it: where you are, and where she is, metres from the docks */
+  function stand(a,b){const p=on_(a),q=on_(b),n=on_(a+1);goOut(p.x,p.z,way(p,n));put(q.x,q.z,way(q,p));E.s=b;me_.s=a;lights();luggage()}
+  function luggage(){prop('trunk','trunk',53.3,-129.6,.35,0);boat(LAND.x,LAND.z,NOSE+Math.PI)}
+  /* she comes over to you, a little to the side */
+  const come=(r,f,v=2.4)=>{const p={x:you.x+RT.x*r+F.x*f,z:you.z+RT.z*r+F.z*f};solid(p,.35);E.road=null;E.face=null;E.to={x:p.x,z:p.z,v}};
+  /* a spot just off the screen, that somebody can come from */
+  function off(r,f){for(let l=6;l<26;l+=1)for(const a of[2.6,.5,2.2,.9,3.6,-.4]){const p=at(r+C(a)*l,f+S(a)*l),t={x:p.x,z:p.z};solid(t,.5);if(gap(t,p)<.03&&unseen(p))return[r+C(a)*l,f+S(a)*l]}return[r-3,f+16]}
+  const K=()=>WILD.POSE.imp,DO=()=>WILD.do;
+
+  /* Fangs waits for you to come closer. If you walk off it comes along, it has all day */
+  function*fond(d){const m=d.mind,p=d.g.position;WILD.peek(d,you,1e9);for(let t=0;;t+=m.dt){const q=gap(p,you);if(q>2.3){WILD.pose(d,null);DO().send(d,you.x,you.z,q>5?4.2:q>3.2?2.8:1.7,1.7)}else{m.go=null;m.aim=way(p,you);WILD.pose(d,t%4.4<2.4?K().wag:K().beg)}yield 0}}
+  /* and then it jumps at you, over and over, until you've rolled out of the way */
+  let caught=0,dodged=false;
+  function*tease(d){const m=d.mind,p=d.g.position;WILD.peek(d,you,1e9);for(let n=0;;n++){let b=null,bs=-1e9;
+      for(let i=0;i<16;i++){const a=dice()*6.283,l=3.3+dice()*.6,x=you.x+S(a)*l,z=you.z+C(a)*l,[X,Y]=onScreen(x,.6,z),t={x,z};solid(t,.5);if(gap(t,{x,z})>.03||X<46||X>cw-46||Y<150||Y>ch-240)continue;const v=dice()-gap(p,{x,z})*.2;if(v>bs){bs=v;b={x,z}}}
+      if(b){WILD.pose(d,null,.15);yield*DO().go(d,b.x,b.z,3.7,.35,2.4)}
+      m.go=null;m.aim=way(p,you);WILD.pose(d,K().crouch,.18);yield n?.35:.6;while(gap(p,you)>5.4||me.down||trip){m.aim=way(p,you);if(gap(p,you)>5.4)DO().send(d,you.x,you.z,4,3.6);yield 0}m.go=null;
+      /* red, and then it comes. Until shortly before that it keeps turning with you, like all of them do */
+      const w=n?1.3:1.8,l=Math.min(5,gap(p,you)+1.1),r0=rolls;let a=d.yaw=way(p,you);const q=tele(d,'r',p.x,p.z,a,1.1,l+d.r,w,.12);for(let t=0;t<w;t+=m.dt){if(t<w-.55){a=way(p,you);d.yaw=m.aim=a;q.o.rotation.y=a}yield 0}
+      let got=false;WILD.pose(d,null,.08);DO().jump(d,p.x+S(a)*l,p.z+C(a)*l,.52,.30,{face:a});while(m.leap){if(!got&&!dg&&gap(p,you)<d.r+.5)got=true;yield 0}
+      if(got){caught++;float(you.x,you.z,1.95,'Boop!','#ffd98a');WILD.mark(d,'heart');me.hit=.3}else{float(p.x,p.z,1.4,'Missed!','#fff1d9');if(rolls>r0){dodged=true;m.aim=way(p,you);WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1e9}}
+      m.aim=way(p,you);WILD.pose(d,K().wag,.2);yield .8}}
+  /* and off it goes */
+  function*bye_(d,h){const m=d.mind,p=d.g.position;WILD.mark(d,'heart');WILD.pose(d,K().bow,.2);yield 1;WILD.pose(d,null);const a=way(you,p);yield*DO().go(d,p.x+S(a)*2+F.x*24,p.z+C(a)*2+F.z*24,3.9,.6,9);h.gone=1;yield 1e9}
+
+  const PARTS=[
+    /* 0: the boat brings you in, and she's already waiting */
+    function*(){const a=at(57.2,-158),b=LAND,T=7.2,dir=way(a,b);goOut(a.x,a.z,dir);TRAIL.clear();pr(51.85,-131.1,YAW-.1);prop('trunk','trunk',53.3,-129.6,.35,0);const m=boat(a.x,a.z,dir);rides={y:WATER,face:dir};hold=true;let v=0;
+      for(let t=0,said=0;t<T;t+=D){const u=t/T,k=1-(1-u)*(1-u)*(1+.35*u),o=m.position,x=lerp(a.x,b.x,k),z=lerp(a.z,b.z,k);v=D>0?Math.hypot(x-o.x,z-o.z)/D:0;o.x=x;o.z=z;rock(m,v);wake(m,v,D);if(t>4.3&&!said){said=1;E.wave=1.5;shout(E,'There you are!',2.6)}if(t>5.9&&said<2){said=2;E.wave=1.5}yield 0}
+      rides.a={x:you.x,y:you.y,z:you.z};rides.b=at(52.4,-138.9);rides.hop=0;while(rides)yield 0;hold=false},
+    /* 1: up the dock to her. She gives you her map */
+    function*(){if(fresh){const p=at(52.4,-138.9);goOut(p.x,p.z,YAW+Math.PI);pr(51.85,-131.1,YAW-.1);luggage()}
+      give('stick');yield .25;hint('Drag to walk',SHOW.drag);let l=0;while(l<1.8){l+=Math.hypot(vel.x,vel.z)*D;yield 0}done();while(gap(you,E)>3.3)yield 0;
+      let took=false;const take=[['This is my map. I’ve marked the coven. The rest is more fun if you find it yourself.','calm',[answer('Take the map',()=>{took=true})]]];
+      yield*chat([['There you are! So you’re the new apothecary.','happy'],['I’ve done this for forty years. Now I’d like to look at something other than pumpkins.'],['But first I’ll walk you home. Or do you know your way around here?','calm',[['Show me around',()=>{show_('map');return take}],['I know my way around',()=>[...quit().map(([t,m,c])=>[t,m,[c[0],['No, show me',()=>{show_('map');return take}]]])]]]]]);
+      if(!on)return;show_(null);const p=E.hand.getWorldPosition(new THREE.Vector3());art.spark(p.x,p.y,p.z,0xffe2a0,8,2,.06);give('map');lights();yield .5},
+    /* 2: the way home. She's faster than she looks */
+    function*(){if(fresh)stand(3,7);give('stick','map');lights();shout(E,'Follow the lights. Or me, I’m the one with the better hat.');E.road=FANGS;while(me_.s<13)yield 0;while(sh&&sh.t<sh.T*.7)yield 0;
+      give('stam');shout(E,'Keep up, dear! I’m only seventy-nine!');hint('Push past the edge to run',SHOW.run);let t=0;while(t<.8){if(running)t+=D;yield 0}done();yield .5;shout(E,'There you go!')},
+    /* 3: somebody wants to play */
+    function*(){give('stick','map','stam');if(fresh)stand(FANGS-12,FANGS-8);yield*along(FANGS,[],6);const q=on_(FANGS),r=RT.x*q.x+RT.z*q.z,f=F.x*q.x+F.z*q.z,h=guest('imp',...off(r,f)),d=h.d;WILD.start(d,fond(d),4);WILD.mark(d,'!');shout(E,'Oh, look who’s here!');for(let t=0;t<6&&gap(d.g.position,you)>3;t+=D)yield 0;
+      {const o=d.g.position;come((o.x-you.x)*RT.x+(o.z-you.z)*RT.z>0?-2.4:2.4,1.4)}yield .5;shout(E,'Everybody runs from those teeth. You don’t have to. Go on, tap it.',4.5);hint('Tap it for a hug',SHOW.tap(()=>({...d.g.position,h:1.1}),()=>[[d,()=>HUG.ask(d,'wild')]]));
+      while(!(emb&&emb.o===d))yield 0;done();while(emb)yield 0;WILD.start(d,fond(d),4);yield .9;
+      shout(E,'And now it wants to play. Red means move!',3.4);dodged=false;WILD.start(d,tease(d),4);while(!teles.some(q=>q.d===d))yield 0;hint('Red means move. Flick to roll!',SHOW.flick);let said=false;
+      while(!dodged){if(caught>1&&!said&&!sh){said=true;shout(E,'Not with your legs, dear. Roll! Flick the stick.')}yield 0}done();yield .5;shout(E,'It could do that all day.');yield 1.6;WILD.start(d,bye_(d,h),4);yield 1.2},
+    /* 4: four spells, one at a time */
+    function*(){give('stick','map','stam');if(fresh)stand(PUMPS-14,PUMPS-10);const q=on_(PUMPS),r=RT.x*q.x+RT.z*q.z+.9,f=F.x*q.x+F.z*q.z,fy=f+4.9;prop('fence','fence',r,fy,YAW);for(const d of aims)scene.remove(d.g);aims.length=0;const T3=[pump('pumpkin',r-1.55,fy,.75,.72),pump('pumpkinB',r,fy,.75,1.22,'blast'),pump('pumpkin',r+1.55,fy,.75,.72)];
+      yield*along(PUMPS,[[FANGS+3,'They’re not bad, you know. People are afraid of teeth, so there are teeth.'],[FANGS+22,'Somebody has to be nice to them. That’s the job.']],3.4);
+      look={o:at(r-.4,f+3.2),k:.55};E.to={...at(r-2.95,fy+.15),v:3,a:YAW+.12};shout(E,'Now, magic. I’ve put up something to aim at. Don’t tell the farmer.',3.8);yield 1.6;give('mana','s0');
+      const until=function*(f){while(!f()){me.mp=Math.min(100,me.mp+7*D);yield 0}};
+      goal=T3[2];hint('Swipe up for a Bolt',SHOW.swipe(0));yield*until(()=>T3[2].dead||T3[0].dead);goal=T3[0].dead?T3[2]:T3[0];hint('And the other one!',SHOW.swipe(0));yield*until(()=>T3[0].dead&&T3[2].dead);done();yield .7;
+      goal=T3[1];if(!T3[1].dead){give('s1');shout(E,'The big one needs a bit more.',2.8);hint('Swipe right for a Blast. It takes a moment',SHOW.swipe(1));yield*until(()=>T3[1].dead)}done();yield .9;
+      /* this one won't sit still */
+      const w=goal=pump('pumpkin',r,fy,.60,.86,'hex');w.rolls=1;for(let i=0;i<6;i++)puff(w.g.position.x,w.g.position.z,S(i)*1.4,C(i)*1.4);give('s3');shout(E,'That one won’t sit still.',2.6);hint('Swipe left for a Hex. It slows things down',SHOW.swipe(3));yield*until(()=>w.slow);hint('Got it! Now finish it with a Bolt',SHOW.swipe(0));yield*until(()=>w.dead);done();goal=null;yield .9;
+      /* and now she throws them */
+      give('s2');shout(E,'And now I throw them at you.',2.6);E.face=null;hint('Swipe down for a Ward',SHOW.swipe(2));last_=null;let calm_=2.6;while(last_!=='ok'){me.mp=Math.min(100,me.mp+7*D);if(!thrown){calm_-=D;if((me.ward>.9||calm_<=0)&&gap(you,E)<12&&!dg){last_=null;E.throws=1;toss();calm_=3.4}}if(last_==='miss'&&!sh){last_=null;shout(E,'Stand still, dear. It’s for practice.')}yield 0}done();yield .6;look=null;shout(E,'You’re better at this than I was.');yield 1.9},
+    /* 5: what are you afraid of */
+    function*(){give('stick','map','stam','mana','s0','s1','s2','s3');if(fresh)stand(PUMPS-2,PUMPS+1);let k=null;const pick=(n,...l)=>()=>{k=n;return[...l,['Good to know.','happy']]};
+      yield*chat([['One more thing, before we cross the bridge.'],['Everybody is afraid of something. What about you?','calm',[['Sharp teeth',pick('imp',['Teeth! Very sensible.','happy'])],['Fire',pick('fire',['Fire. You’ll get along with the baker.'])],['The dark',pick('dark',['The dark. Me too, until I was sixty.'])]]]]);if(!on)return;sv.first=k||'dark'},
+    /* 6: and there it is */
+    function*(){give('stick','map','stam','mana','s0','s1','s2','s3');if(fresh)stand(BRIDGE-14,BRIDGE-10);const k=sv.first||'dark';
+      if(!owns(k)){const h=guest(k,-49.6,-89.6,true);h.soft=k==='imp'?130:150;h.d.easy=true;const d=()=>h.d;let ready=false;h.wakes=()=>ready?30:0;
+        /* some don't wait for an explanation */
+        const busy_=()=>!h.d||h.d.mad||h.d.stun||h.d.vow>0||owns(k);yield*along(BRIDGE,[],5,busy_);if(!busy_()){shout(E,'Ah.',1.6);E.face=way(E,{x:h.x,z:h.z});E.points=true;yield*see(h.d,2.5,.86);E.points=false;E.face=null;
+        yield*chat([['And there it is.','calm'],...(k==='imp'?[['The same teeth that jumped at you for fun a minute ago.']]:[]),['See the smoke? That’s fear. It drifts out of the village, and something out here soaks it up. Only witches can see it.'],['This one has had too much. It isn’t angry. It’s scared out of its mind.','scared'],['Wear it out, and then we help it.','calm',[answer('I’m ready')]]],busy_)}if(!on)return;
+        give('heart');ready=true;{const o=on_(BRIDGE-7);E.to={x:o.x+F.x*1.4,z:o.z+F.z*1.4,v:3}}
+        /* it has seen you, too */
+        if(!busy_()){shout(E,'Here it comes!',1.8);look={o:h.d,k:.45}}let red=false,low=false,st=0,hug=false,told_=false,seen_=0;
+        while(!owns(k)){const e=h.d;if(!e)break;/* it doesn't start anything before you've seen it, and had a moment to look at it */if(!told_&&e.mad&&!e.run&&(seen_+=D)<9)e.wait=Math.max(e.wait,.25);if(st===0&&!told_&&e.mad){const[X,Y]=onScreen(e.g.position.x,.8,e.g.position.z);if(X>24&&X<cw-24&&Y>80&&Y<ch-80){told_=true;if(!e.run)e.wait=2.6;hint('Tap it, and you won’t lose sight of it',SHOW.tap(()=>h.d&&{...h.d.g.position,h:h.d.k.h},()=>h.d&&!h.d.stun?[[h.d,()=>{target=h.d}]]:[]))}}if(st===0&&(target===e||e.hp<e.max)){st=1;done();look=null}
+          if(e.mad&&!e.stun){if(!red&&!sh&&teles.some(q=>q.d===e)){red=true;shout(E,'Red! Roll!',1.8)}if(!low&&!sh&&me.hp<55){low=true;shout(E,'Swipe down when it gets close!',2.8)}if(st===2){st=1;done();look=null}}
+          if(e.stun&&!e.bye&&!e.vow&&st<2){st=2;look={o:e,k:.45};shout(E,'That’s enough. Look, it can hardly stand.',3);hint('Draw a circle around it',SHOW.circle(()=>h.d&&h.d.stun&&!h.d.vow?h.d:null))}
+          if(e.vow&&st<3){st=3;done();look=null}if(st===3&&!hug&&HUG.on()){hug=true;shout(E,'See? It was only scared.',2.8)}
+          /* you went away, and it went back to its bridge */
+          if(st===1&&!e.mad&&!e.stun&&gap(you,h)>17&&!sh){shout(E,'Don’t leave it like that, dear!',2.4);yield .6}yield 0}
+        done();look=null;yield 1.2;while(sayT>.6&&!trip)yield 0}},
+    /* 7: over the bridge and home */
+    function*(){give('stick','map','stam','mana','s0','s1','s2','s3','heart');if(fresh)stand(BRIDGE+12,BRIDGE+16);E.points=false;yield*along(DOOR-3,[[BRIDGE+8,'The new priest calls that devil magic. I call it a hug.']],4);E.to={...at(-88.0,-90.1),a:null};show_('key');
+      yield*chat([['Here we are. Forty years, and I never once locked it.','happy'],['Take the key anyway. It’s a nice key.','calm',[answer('Take the key')]]]);if(!on)return;yield 0},
+    /* 8: the coven is yours */
+    function*(){give('stick','map','stam','mana','s0','s1','s2','s3','heart');let dark=true;const f=()=>{goHome(.4,2.2,0,YAW+.9);TRAIL.clear();put(1.55,1.62,YAW-.5);show_(null);dark=false};if(fresh)f();else travel(f);while(dark||trip)yield 0;yield .3;
+      const k=pet?pet.kind:null,n=k&&pet.k.n;yield*chat([['The pot, the books, the cat. All yours now. The cat sees it the other way round.','happy',[['Thank you',()=>[['And this is your grimoire. Everybody you take home gets a page in it.','calm',k?null:[answer('I’ll take care of it')]],...(k?[[n+' can sleep here for now. The village still has to get used to you.','calm',[['Sleep well',()=>{summon(null);return null}]]]]:[])]]]]]);if(!on)return;
+      if(pet)summon(null);give('book');yield .5;hint('Open your grimoire',press(()=>book.hidden?mid('bookb'):null));while(book.hidden)yield 0;done();while(!book.hidden)yield 0;yield .4;shout(E,'Call it from there whenever you need it.',3);yield 2.2;
+      while(sh)yield 0;shout(E,'Now the village. They’ll want to have a look at you.',3.4);yield 1.6;
+      const spot=()=>{const r=$('land').getBoundingClientRect();const q=$('sheet').getBoundingClientRect();/* while it's still unrolling there's nothing to point at */if(q.height<150)return null;return[r.left+CHART.X(2)/CHART.W*r.width,lim(r.top+CHART.Y(-3)/CHART.H*r.height,q.top+24,q.bottom-30)]},/* or you just go there */ok=()=>TRAIL.mark&&Math.hypot(TRAIL.mark.r,TRAIL.mark.f+4)<46||!room&&gap(you,at(0,-8))<75;
+      hint('Open the map and tap the village',press(()=>chart.hidden?mid('mapb'):spot()));while(!ok())yield 0;done();while(!chart.hidden)yield 0;hint('Follow the lights. The front door is down the curved stairs');shout(E,'You go ahead. I’m right behind you.',3);while(room)yield 0;done()},
+    /* 9: she introduces you */
+    function*(){give(...ALL);gather();const front=()=>{const p=at(-.1,-9.4);put(p.x,p.z,YAW)};if(fresh){goOut();TRAIL.set(0,-11,'the village')}front();while(gap(you,E)>13)yield 0;TRAIL.clear();E.wave=1.5;shout(E,'There you are! What took you so long?',2.6);while(gap(you,E)>3.6)yield 0;
+      yield*chat([['Everybody, this is your new apothecary!','happy'],['Be nice to her. She knows what goes into your cough syrup.','happy']]);if(!on)return;
+      const say1=(k,t,T)=>{const p=TOWN.folk.find(p=>p.kind===k);p.wave=1.5;shout(p,t,T)};for(const k of['baker','girl','seamstress'])TOWN.folk.find(p=>p.kind===k).wave=1.5;yield .2;say1('innkeeper','Welcome, love!',1.9);yield 2;say1('farmer','Has anybody seen my pumpkins?',2.4);yield 2.4;
+      talked=null;hint('Tap somebody to talk to them',SHOW.tap(()=>{let b=null,bd=9;for(const p of TOWN.folk){if(p===E||!p.o)continue;const q=gap(p,you);if(q<bd){bd=q;b=p}}return b&&{x:b.x,y:0,z:b.z,h:b.o.tall}},()=>TOWN.folk.filter(p=>p!==E&&p.o&&gap(p,you)<9).map(p=>[p.o,()=>TALK.ask(p)])));
+      while(!talked)yield 0;done();while(TALK.on())yield 0;yield .7},
+    /* 10: the priest is new here, too */
+    function*(){give(...ALL);if(fresh){gather();const a=at(-1.5,-10.4),b=at(-.1,-9.4);goOut(a.x,a.z,YAW+2.6);put(b.x,b.z,YAW)}const p=TOWN.folk.find(p=>p.kind==='priest');
+      shout(E,'And that over there is the priest.',2.6);yield 1;look={o:p,k:.92};hold=true;yield 1.5;shout(p,'Devils! In our woods! In our cellars!',2.6);yield 2.7;shout(p,'Fear God, and nothing else!',2.2);yield 2.3;look=null;hold=false;yield .6;
+      let walk=false;yield*chat([['He’s new here, too. Before he came, nobody called them devils. They called them “What was THAT?”'],['Now everybody is twice as scared. And you’ve seen where that goes.'],['Well. That’s all I know. Will you walk me to my boat?','calm',[answer('Of course',()=>{walk=true})]]]);if(!on)return},
+    /* 11: and off she goes */
+    function*(){give(...ALL);const p=at(52.4,-138.7),a=at(53.35,-142.5),b=at(50.6,-166),dir=way(a,b);let dark=true;const m=()=>props.boat,tow=()=>{const o=m().position,w=m().rotation.y;rides.y=o.y;E.x=o.x-S(w)*.05;E.z=o.z-C(w)*.05;/* you want to see her face, too */E.face=YAW-.80;const t=props.trunk;t.position.set(o.x+S(w)*.85,o.y+.10,o.z+C(w)*.85);t.rotation.y=w+Math.PI/2};
+      const f=()=>{leave();goOut(p.x,p.z,way(p,a));has.clear();dress();put(a.x,a.z,YAW-.80);const m=boat(a.x,a.z,dir),t=prop('trunk','trunk',0,0);rides={old:1,y:WATER};t.scale.setScalar(.62);dark=false;tow()};hold=true;if(fresh)f();else travel(f);
+      let v=0;const drift=function*(T,go){for(let t=0;t<T;t+=D){if(go){v=Math.min(2.3,v+.55*D);const o=m().position;o.x+=S(dir)*v*D;o.z+=C(dir)*v*D;wake(m(),v,D)}rock(m(),v);tow();if(go&&E.wave<=0&&t>1.6)E.wave=1.5;arms=go&&t>2?1:0;yield 0}};
+      while(dark||trip){if(!dark){rock(m(),0);tow()}yield 0}yield*drift(.5);shout(E,'Forty years, and I still don’t know what the cat is called.',3.6);yield*drift(3.7);look={o:E,k:.5};shout(E,'Listen to them. They’ll always tell you what it is.',4.2);yield*drift(7.6,true);
+      dark=true;travel(()=>{finish();const q=at(.4,-13.3);goOut(q.x,q.z,YAW+Math.PI);const w=TOWN.folk.find(p=>p.kind==='seamstress'),s=w.day[0];if(!sv.mill)Object.assign(w,{n:0,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:40,since:0});dark=false});while(dark)yield 0}];
+
+  /* everybody comes to the square to have a look at you, and the others listen to the priest */
+  const PLACE={baker:[-2.95,-7.7,'sell'],innkeeper:[-1.55,-6.5,'chat'],farmer:[-.1,-6.3,'look'],seamstress:[1.15,-6.9,'look'],girl:[1.62,-8.35,'hop'],priest:[6.4,-.4,'preach'],shepherd:[4.4,-2.5,'look'],woodcutter:[5.9,-3.1,'look'],digger:[4.2,-.6,'look']};
+  function gather(){const c=at(-1.2,-10.6),q=at(6.4,-.4),l=at(4.7,-2.1);for(const p of TOWN.folk){const o=PLACE[p.kind];if(!o)continue;const[x,z]=xz(o[0],o[1]);TOWN.send(p,x,z,way({x,z},p.kind==='priest'?l:/shepherd|woodcutter|digger/.test(p.kind)?q:c),o[2])}}
+  const leave=()=>{for(const p of TOWN.folk)if(p.far)TOWN.back(p)};
+
+  function*play(k){for(;on&&k<PARTS.length;k++){part=k;sv.tut=k;keep();yield*PARTS[k]();fresh=false}}
+  /* it's over: everything is there, and she isn't */
+  function finish(){if(!on)return;on=false;run=leaving=null;sv.tut=99;keep();hold=false;rides=null;look=null;arms=0;goal=null;thrown=null;lines=null;tip_=null;sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high');hush_();showPoke(false);dress();
+    for(const h of[...mine])away(h);for(const d of aims)scene.remove(d.g);aims.length=0;for(const k in props)drop(k);if(target&&target.prop)target=null;clear(false);leave();const i=TOWN.folk.indexOf(E);if(i>=0)TOWN.folk.splice(i,1);if(E){scene.remove(E.o.g);E=null}if(TRAIL.mark)TRAIL.clear();told=part>5?7:part>3?1:0;fearT=0}
+  /* she knows her way around */
+  function skip(){const f=()=>{finish();goHome();say('Welcome home. Take the curved stairs down, and the front door is on your left.',7)};if(on){run=null;done();leaving=f}}
+  function begin(k){on=true;told=15;tipHide=1;/* it's quiet out there for now */for(const q in berserk){if(berserk[q])berserk[q].g.fear=null;berserk[q]=null}chartFear();fresh=k>0;has.clear();dress();clear(true);old();$('tip').classList.add('gone');sayT=0;run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
+  return{s,no,step,draw,ride,wall,aim,hit,say:say_,skip,oops,begin,
+    get on(){return on},get holds(){return hold||!!rides},get rides(){return!!rides&&!rides.old},get part(){return part},get run(){return run},has,PARTS,get old(){return E},get mine(){return mine},get aims(){return aims},props,me:me_,
+    /* with the first picture. Nothing in the grimoire, nothing done yet: then it starts here */
+    boot(){if(sv.tut<99&&!on)begin(Math.min(sv.tut,PARTS.length-1))},
+    /* somebody jumps somewhere else, for testing */
+    stop:finish,
+    /* nobody goes in before she has given you the key */
+    locked(){if(!on||part>7)return false;if(part<7&&!sh&&E)say('It’s still her house. Better wait for her.',2.6);return true},
+    /* a tap goes to what the hint is about first, even if somebody else stands right behind it, and it doesn't have to be a perfect one */
+    tap(x,y){if(!on||!tip_||!tip_.g||!tip_.g.who)return false;let b=null,bd=1e9;for(const[o,f]of tip_.g.who()){const p=o.g.position,[a,c]=onScreen(p.x,p.y+o.k.h*o.g.scale.x*.5,p.z),q=Math.hypot(x-a,y-c);if(q<90&&q<bd){bd=q;b=f}}if(!b)return false;HUG.stop();b();return true},
+    /* on a small phone the worn-out devil is often right above the thumbstick. A finger next to it draws, unless it's on the stick itself */
+    draws(x,y){const d=on&&tip_&&tip_.g&&tip_.g.ring&&riteAt(x,y);if(!d)return false;const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+60&&Math.hypot(x-cx,y-cy)>T.R*1.15},
+    /* she's the one who wants to talk: then your thumb doesn't end it before it has begun */
+    keeps(p){return on&&p===E&&!!lines},
+    rolled(){if(on)rolls++},talk(p){if(on&&p!==E)talked=p},
+    /* nobody is hurt much in here, and nobody goes home beaten */
+    get soft(){return on?.5:1},
+    down(){if(!on)return false;shout(E||{o:null},'Up you get. That happens to all of us.',3);return true},
+    up(){if(!on)return false;me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;me.inv=2.2;st.v=100;return true},
+    wakes(d){if(on)for(const h of mine)if(h.d===d&&h.wakes)return h.wakes();return-1},
+    wave(dt){if(arms>0){const a=hero.arms[0],k=1-Math.exp(-9*dt);a.rotation.x+=(-.4-a.rotation.x)*k*3;a.rotation.z=lerp(a.rotation.z,-2.05-.45*S(now2*9),Math.min(1,k*5));hero.mood='happy'}}}})();
+
 /* right-hand gestures: tap a devil to lock on, swipe to cast */
 const V=new THREE.Vector3();
 function onScreen(x,y,z){V.set(x,y,z).project(cam);return[(V.x+1)/2*cw,(1-V.y)/2*ch]}
@@ -4797,7 +5185,7 @@ gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e
   if(!g||g.done||when(e)-g.t>450||inWheel(g.x,g.y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun||!d.fear&&!d.mad)continue;const q=tapOn(d,e.clientX,e.clientY);if(q<bd){bd=q;b=d}}
   if(b){if(dist2(b.g.position,P.position)>LEASH)say('Too far away to lock on.');else{HUG.stop();target=b===target?null:b;tipEl.classList.add('gone')}}
-  else if(room||!TOWN.tap(e.clientX,e.clientY))HUG.tap(e.clientX,e.clientY)});
+  else if(!TUTOR.tap(e.clientX,e.clientY)&&(room||!TOWN.tap(e.clientX,e.clientY)))HUG.tap(e.clientX,e.clientY)});
 gEl.addEventListener('pointercancel',e=>gest.delete(e.pointerId));
 addEventListener('keydown',e=>{const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0&&!e.repeat)cast(i)});
 
@@ -4823,9 +5211,9 @@ function drawCombat(dt){
   ctx.globalAlpha=1;WILD.draw(dt);TALK.draw(dt);
   const[wx,wy]=wh;
   /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
-  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172);
+  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');if(!TUTOR.no('s0')){ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}
   let aim=-1;for(const g of gest.values())if(!g.rite&&!g.done&&g.now){const[dx,dy]=g.now;if(Math.hypot(dx,dy)>7)aim=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
-  for(let i=0;i<4;i++){const cd=me.cd[i],ok=cd<=0&&me.mp>=T['c'+i],full=1-Math.min(1,cd/T['k'+i]);
+  for(let i=0;i<4;i++){if(TUTOR.no('s'+i))continue;const cd=me.cd[i],ok=cd<=0&&me.mp>=T['c'+i],full=1-Math.min(1,cd/T['k'+i]);
     if(cd>pop.cd[i]+.05)pop.t[i]=1;pop.cd[i]=cd;pop.t[i]=Math.max(0,pop.t[i]-dt*3.5);
     const p=pop.t[i],out=p*12+(aim===i?5:0),r0=11+out,r1=36+out,c=me.bad[i]>0?'#ff5a78':SP[i].c;
     ctx.save();ctx.translate(wx,wy);ctx.rotate(i*Math.PI/2);
@@ -4835,8 +5223,8 @@ function drawCombat(dt){
     const a=-Math.PI/2+i*Math.PI/2,x=wx+Math.cos(a)*(52+out),y=wy+Math.sin(a)*(52+out);
     ctx.fillStyle=c;if(cd>=1){ctx.globalAlpha=.95;words(Math.ceil(cd),x,y+1,'600 16px Fredoka,sans-serif',c,4.5)}else{ctx.globalAlpha=ok||p>0?1:.42;ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;icon(i,x,y,8.5+p*2)}
     ctx.globalAlpha=1}
-  ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill();
-  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);
+  if(!TUTOR.no('s0')){ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill()}
+  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);TUTOR.draw(dt);
 }
 
 /* ---------- pad drawing ---------- */
@@ -4852,6 +5240,7 @@ function drawPad(dt){
   const tkx=Math.cos(ang)*tl,tky=Math.sin(ang)*tl;
   for(let n=Math.ceil(dt/(1/240)),h=dt/n,i=0;i<n;i++){step(kX,tkx,1100,40,h);step(kY,tky,1100,40,h);step(rimS,trim,650,12,h);step(sqS,tsq,900,18,h)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  if(TUTOR.no('stick'))return;
   const on=pad.id!==null,fast=pad.mode==='sprint'&&on,t=fast?1:pad.ten,A=on?1:.88;
   /* the whole pad bulges where you push */
   const rim=q=>{ctx.beginPath();for(let i=0;i<72;i++){const a=i/72*Math.PI*2;let da=a-ang;da=Math.atan2(Math.sin(da),Math.cos(da));const r=R+q+rimS.p*Math.exp(-(da*da)/(2*.5*.5));ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.closePath()};
@@ -5302,6 +5691,8 @@ const TRAIL=(()=>{
   dust.frustumCulled=false;dust.renderOrder=7;dust.visible=false;scene.add(dust);
   /* it should catch the eye, not hold it: how strong the lights are */
   const FAINT=.76;
+  /* a road they stay on, instead of the shortest way */
+  let road=null;const onRoad=(x,z)=>{let k=0,b=FAR;road.forEach((q,i)=>{const d=(q.x-x)**2+(q.z-z)**2;if(d<b){b=d;k=i}});return[[x,z],...road.slice(k+2,k+26).map(q=>[q.x,q.z])]};
   const lights=[],leads=[],ways_=[];let free_=[...Array(M).keys()],due=0,mark=null,had=0;
   const light=o=>{if(free_.length){o.i=free_.pop();o.t=-(o.wait||0);lights.push(o)}};
   /* the lights keep their lead on her, not on the place they set out from: whatever she covers of the path herself is added to them. So when she runs, they run ahead */
@@ -5310,7 +5701,7 @@ const TRAIL=(()=>{
   /* one breath of it: it gathers around her, then streams away along the path and comes apart at the end. When she runs it stays a little closer, so it doesn't leave the screen */
   function breathe(){const p=P.position;let q,len,gap,more;const fast=Math.min(1,Math.hypot(vel.x,vel.z)/6);
     if(room){rooms();const L=up?LADDERS[p.z<-1.3?0:1].top:null;gap=.16;len=5;more=9;q=L?[[p.x,p.z],L]:pieces(indoors.g,indoors.D,IW,IH,(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],p.x,p.z,90,[HALL.x,HALL.z])}
-    else{gap=.5;len=12-4.5*fast;more=30;q=pieces(land,steps,NR,NF,cellOf,spot,p.x,p.z,40,goal)}
+    else{gap=.5;len=12-4.5*fast;more=30;q=road?onRoad(p.x,p.z):pieces(land,steps,NR,NF,cellOf,spot,p.x,p.z,40,goal)}
     if(!q||q.length<2)return;q=soften(q,len+more,gap);const full=(q.length-1)*gap,l=Math.min(len,full),way={q,l,full,gap,s:0,in:room};if(l<gap*2)return;ways_.push(way);
     const n=room?10:16,k0=Math.random()*6.283,T1=(room?1.5:1.15+fast*.45)+l*(room?.22:.135);
     for(let i=0;i<2;i++){const w=art.wisp(0,FAINT);w.position.set(p.x,p.y+.8,p.z);leads.push({m:w,t:-i*.16,way,T:T1*(.98+i*.1),a:k0+i*3.1,w:k0*2+i*2.6,side:i?.34:-.30,high:.78+i*.22,in:room})}
@@ -5323,7 +5714,8 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
   function glimmer(){const a=Math.random()*6.283;light({at:goal,T:1.7,a,w:a,s:.055+Math.random()*.075,hue:Math.random()<.36?1:0,star:Math.random()<.2?1:0})}
   function step(dt){
     if(mark){const p=P.position,fight=demons.some(d=>d.mad&&!d.dead&&!d.stun);due-=dt;
-      if(!room){const[i,j]=cellOf(p.x,p.z),c=near(land,NR,NF,i,j,4),far=c<0?FAR:steps[c]/5;
+      if(road&&!room){if(due<=0&&!fight&&!trip&&!me.down){due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}}
+      else if(!room){const[i,j]=cellOf(p.x,p.z),c=near(land,NR,NF,i,j,4),far=c<0?FAR:steps[c]/5;
         if(Math.hypot(p.x-goal[0],p.z-goal[1])<2.4||far<1.6)arrived();
         else{if(far<18&&(had-=dt)<0){had=.2;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}}}
       else if(due<=0&&!trip&&!climb){due=3.9;breathe()}}
@@ -5341,10 +5733,11 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
   const smooth3=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
   function arrived(){const p=P.position;for(let i=0;i<14;i++){const a=i/14*6.283,v=.8+Math.random()*.9;light({out:1,x:goal[0],y:ground(...goal)+.3+Math.random()*.5,z:goal[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,T:.9+Math.random()*.5,w:a,s:.07+Math.random()*.09,hue:i%3?0:1,star:i%3===0?1:0})}
     say(mark.n?'You’ve reached '+mark.n+'.':'You’re there.');clear()}
-  function clear(){mark=goal=steps=null;sv.mark=null;keep();cross()}
+  function clear(){mark=goal=steps=road=null;sv.mark=null;keep();cross()}
   return{step,clear,get mark(){return mark},get goal(){return goal},
     /* r right, f up from the village square. It lands on the closest place you can walk to */
-    set(r,f,n){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);steps=count(land,NR,c);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
+    road(l,r,f,n){clear();road=l;goal=spot(cellOf(RT.x*r+F.x*f,RT.z*r+F.z*f).reduce((i,j)=>j*NR+i));mark={r,f,n};due=.4;cross()},
+    set(r,f,n){road=null;look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);steps=count(land,NR,c);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
     /* for testing */
     dbg:()=>({leads,ways_,land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
 /* one window at a time. The scene goes dim behind it, and a tap out there puts it away */
@@ -5438,8 +5831,10 @@ if(sv.active)summon(sv.active);paintBook();
 for(const kind in NATURE)newBody({kind,pack:0,x:0,z:0})
 /* testing: jump straight to a place */
 const JUMPS=[['The coven'],['Outside the coven',-88.8,-90.1],['The village',.4,-7.9],['Churchyard',42.1,22.8],['Lakeside',51.6,-122.1],['Travelling show',94.9,-111.1],['Far farm',153.1,-25.7],['The meadow',117.9,67.9],['The gorge',49.4,50.4],['The mill',-48,77],['The mill quest, all over',.4,-13.5,()=>MILL.again()],['A small quest, the next one',.4,-7.5,()=>WORRY.again()],['Berry woods',-114.1,-15],['The marsh',-140.1,-74.1],['Standing stones',-182,200],['Ember fields',8,222],['Forgotten house',147,257.5],['Waterfall',-68.6,300.6]];
+const LESSONS=['The boat','The dock','The way home','Fangs','The pumpkins','The question','The bridge','The front door','The coven, first time','The square','The priest','The goodbye'];
+if(NEW)JUMPS.unshift(...LESSONS.map((n,i)=>['Tutorial: '+n.replace(/^The /,'the '),0,0,null,()=>{TUTOR.stop();if(i>6&&!sv.bound.length)sv.bound=['fire'];if(i<7){sv.bound=[];summon(null)}TUTOR.begin(i)}]));else JUMPS.push(['The tutorial, as a new player',0,0,null,()=>{location.href=location.pathname+'?tune&new'}]);
 $('go').innerHTML=JUMPS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
-$('go').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first]=JUMPS[b.dataset.i];showPanel(false);travel(()=>{if(first)first();if(r===undefined)goHome();else goOut(RT.x*r+F.x*f,RT.z*r+F.z*f,Math.PI/4)})});
+$('go').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||me.down)return;const[,r,f,first,go]=JUMPS[b.dataset.i];showPanel(false);if(go)return go();travel(()=>{TUTOR.stop();if(first)first();if(r===undefined)goHome();else goOut(RT.x*r+F.x*f,RT.z*r+F.z*f,Math.PI/4)})});
 
 /* ---------- loop ---------- */
 /* if a phone can't keep up, draw at a lower resolution, one step at a time. If a step doesn't help, undo it and leave things alone */
@@ -5453,8 +5848,8 @@ function keepPace(ms){
 /* another place can be heavier to draw, so it is measured again */
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
-let last=performance.now();
-function frame(now){keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
+let last=performance.now(),first=true;
+function frame(now){if(first){first=false;TUTOR.boot()}keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   for(let n=stepsIn(dt),i=1;i<=n;i++)update(dt/n,i===n?dt:null);
   drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
