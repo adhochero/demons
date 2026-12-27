@@ -17,10 +17,10 @@
     const flock=()=>HERD.all.filter(b=>b.k==='sheep').slice(0,9);
     /* the storms of the meadow keep out of it meanwhile. There's one that matters */
     const quiet_=g=>{const k=g.kinds[0],o=k==='storm'&&did('sheepAsk')&&!did('sheep')?FOLD:k==='dark'&&sv.ch===7&&!did('girl')?RING:null;return!!o&&Math.hypot(...RF(g).map((v,i)=>v-o[i]))<95};
-    function*sheep(){if(did('sheep'))return;if(!did('sheepAsk'))yield*hear('shepherd',SHEEP,{at:[1,2]});
+    function*sheep(){if(did('sheep'))return;const again_=did('sheepAsk');if(!again_)yield*hear('shepherd',SHEEP,{at:[1,2]});
       const p=lead('shepherd');{const q=from(p,8,20,0,false);if(!room&&gap(p,you)<26&&q)leaves(p,[q],2.2);else release('shepherd')}while(crew.shepherd)yield .3;
-      /* the flock, in three places. Only while she can't see any of it */
-      const L=flock(),line=[];let cloud=null,said=0;while(!room&&L.some((b,i)=>{const[r,f]=LOST[i/3|0][i%3];return gap(you,at(r,f))<30||gap(you,b)<30}))yield .5;
+      /* the flock, in three places. Only while she can't see any of it, or right away after a reload */
+      const L=flock(),line=[];let cloud=null,said=0;while(!again_&&!room&&L.some((b,i)=>{const[r,f]=LOST[i/3|0][i%3];return gap(you,at(r,f))<30||gap(you,b)<30}))yield .5;
       L.forEach((b,i)=>{const[r,f]=LOST[i/3|0][i%3],q=at(r,f);solid(q,.45);b.was=b.was||{...b.home};b.x=q.x;b.z=q.z;b.home={x:q.x,z:q.z};b.lost=1;b.gen=null;b.to=null;b.yaw=dice()*6});
       const E=lead('shepherd');{const q=at(FOLD[0]-.35,FOLD[1]+.35);put(E,q.x,q.z,YAW)}E.idle=()=>[['Nine of them! They can’t have gone far.','scared']];
       const join=b=>{b.lost=0;b.tame=true;line.push(b);const i=line.length-1;b.gen=b.own=(function*(){b.nodT=b.lieT=b.lookT=0;for(;;){const q=b.goal||behind(1.25+i*.72),l=gap(b,q);if(l>.35)b.to={x:q.x,z:q.z,v:lim(l*1.7,.7,7),near:.2};yield .12}})();b.wait=0};
@@ -51,7 +51,9 @@
     function keepBrew(k){const b=BAG.BOOK[k],has_=BAG.ready(k);if(sv.brew!==k&&!BAG.has(k)){sv.brew=k;keep()}want=room&&!NAVE.in&&has_?'pot':null;if(TRAIL.mark||!free_()||want)return;if(!has_){if(room||!near(b.at[0],b.at[1],8))goto_(...b.at)}else if(room||!near(...RF(PORCH),3))goto_(...RF(PORCH),'your pot')}
     function*thread(){/* the mill goes by itself */while(MILL.state()<4){if(MILL.state()===1)cur=cur||'mill';if(MILL.state()>2)cur='mill';yield .6}}
     /* who else needs something. Whoever is closest */
-    function*guide(){yield 1;let w=0;while(helped()<3){const k=cur;
+    /* what she has said yes to, and hasn't done yet */
+    const owed=()=>MILL.state()>0&&MILL.state()<4?'mill':did('sheepAsk')&&!did('sheep')?'sheep':did('burnAsk')&&!did('burn')?'burn':null;
+    function*guide(){yield 1;let w=0;while(helped()<3){/* after the second one the bell comes first */if(!cur&&!bell_&&(helped()<2||did('mass')))cur=owed();
         if(cur==='mill'&&MILL.state()>3||cur==='sheep'&&did('sheep')||cur==='burn'&&did('burn')){cur=null;yield 3.5}
         else if(!TRAIL.mark&&free_()&&!room){
           if(cur==='mill'){if(MILL.state()<2)LINES.show();else if(MILL.state()===3)toFolk('seamstress')}

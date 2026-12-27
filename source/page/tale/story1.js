@@ -31,7 +31,7 @@
     /* the screen goes dark, and when it gets light again everything is somewhere else */
     function*cut(f){while(trip)yield 0;let ok=false;travel(()=>{f();ok=true});while(!ok)yield 0;yield .12}
     /* somebody who is only here for this scene. kind, where, which way they look, how they feel, what they've brought */
-    const hire=(kind,r,f,a,mood='calm',mob=null)=>{const p=STAGE().one(kind,r,f,a,mood,mob);cast.push(p);return p},dismiss=(...l)=>{for(const p of l.length?l:[...cast]){if(p.o.g.parent)p.o.g.parent.remove(p.o.g);const i=cast.indexOf(p);if(i>=0)cast.splice(i,1)}};
+    const hire=(kind,r,f,a,mood='calm',mob=null)=>{const p=STAGE().one(kind,r,f,a,mood,mob);cast.push(p);return p},dismiss=(...l)=>{for(const p of l.length?l:[...cast]){if(p.o.g.parent)p.o.g.parent.remove(p.o.g);STAGE().wipe(p.o.g);const i=cast.indexOf(p);if(i>=0)cast.splice(i,1)}};
     /* a piece of scenery: made once, and there as long as the story needs it */
     const put_=(name,f)=>{let s=sets.find(s=>s.name===name);if(!s){s=STAGE().batch(f);s.name=name;sets.push(s)}s.show(true);return s},drop=name=>{const i=sets.findIndex(s=>s.name===name);if(i>=0){sets[i].drop();sets.splice(i,1)}};
     const face=(p,o,k=0)=>{const a=way(p,o);p.face=a+wrap(YAW-a)*k;return p.face},look_=(r,f,tr,tf,k=0)=>{const a=way(at(r,f),at(tr,tf));return a+wrap(YAW-a)*k};

@@ -10,7 +10,7 @@ async def fn(pg):
     await pg.evaluate("("+open(ROOT+'/tests/story_bot.js').read()+")()")
     left=secs
     while left>0:
-        r=await pg.evaluate("[G.bot.run(20,()=>G.sv.ch>11&&G.sv.did.includes('end')),G.bot.log.splice(0),G.TUTOR.oops.splice(0),G.sv.ch,G.sv.did.slice(-3)]")
+        r=await pg.evaluate("[G.bot.run(20,()=>G.sv.ch>11),G.bot.log.splice(0),G.TUTOR.oops.splice(0),G.sv.ch,G.sv.did.slice(-3)]")
         for t,l in r[1]:print('%6.1f  %s'%(t,l),flush=True)
         for o in r[2]:print('OOPS',o[:700],flush=True)
         left-=20

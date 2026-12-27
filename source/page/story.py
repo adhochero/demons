@@ -25,7 +25,7 @@ r("try{okSave(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){}","/* a 
 # ---- places
 r("const ground=(x,z)=>room?coven.floor(x,z,up):art.lift(x,z)","const ground=(x,z)=>room?NAVE.in?NAVE.floor(x,z):coven.floor(x,z,up):art.lift(x,z)")
 r("const block=(p,r)=>{if(room)coven.bump(p,Math.min(r,up?.15:.2),up);else solid(p,r)};","const block=(p,r)=>{if(room&&NAVE.in)NAVE.bump(p,Math.min(r,.24));else if(room)coven.bump(p,Math.min(r,up?.15:.2),up);else solid(p,r)};")
-r("function goHome(x=.95,z=1.75,u=0,a=.75){calm();","function goHome(x=.95,z=1.75,u=0,a=.75){NAVE.off();calm();")
+r("function goHome(x=.95,z=1.75,u=0,a=.75){calm();","function goHome(x=.95,z=1.75,u=0,a=.75){NAVE.off();if(trip){STAGE();TRAIL.early()}calm();")
 r("function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();","function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){NAVE.off();calm();")
 r("  if(!(told&1)&&!TUTOR.no('smoke'))","  if(!(told&1)&&!TUTOR.no('why')&&!TUTOR.tale.acts)")
 r("return;latch=null;\n  if(!room){","return;latch=null;if((!room||NAVE.in)&&NAVE.door(wx,wz))return;\n  if(!room){")
@@ -53,6 +53,9 @@ r("  pad.id=null;pad.mode='walk';pad.ten=0;pad.x=pad.y=0;pad.samples=[];\n}","  
 r("  function steer(){const p=P.position,x=e.q.x-p.x,z=e.q.z-p.z,","  const goal=()=>{const p=P.position,w=e.way;if(w){while(w.length&&Math.hypot(w[0].x-p.x,w[0].z-p.z)<.7){w.shift();e.best=1e9;e.stuck=0}if(w.length>1)return w[0]}return e.q};\n  function steer(){const p=P.position,g=goal(),x=g.x-p.x,z=g.z-p.z,")
 r("    if(e.ph==='go'){const q=Math.hypot(e.q.x-h.x,e.q.z-h.z);","    if(e.ph==='go'){const g=goal(),q=Math.hypot(g.x-h.x,g.z-h.z);")
 r("else if(e.stuck>.6||e.t>9){/* something is in between: they can talk across a fence, too */","else if(e.stuck>.35&&l>=2.1&&!e.way&&!room){e.way=TRAIL.way(h.x,h.z,RT.x*e.q.x+RT.z*e.q.z,F.x*e.q.x+F.z*e.q.z)||[];e.best=1e9;e.stuck=0}else if(e.stuck>.35&&e.way&&e.way.length>1&&(e.skip=(e.skip||0)+1)<6){e.way.shift();e.best=1e9;e.stuck=0}else if(e.stuck>.6||e.t>9){/* something is in between: they can talk across a fence, too */")
+# there can be several of the same person in the story. Their painted face is only made once
+r("  const make=(kind,mob=null)=>{const q={tris:0,kind,mob};let map,skin;","  const SHEETS={},make=(kind,mob=null)=>{const q={tris:0,kind,mob};let map,skin;")
+r("      map=sheet((p,l)=>{cells(p,l,o.W,q.TOP,q.LOW,m=>face(p,l,m,o.face));if(o.cloth){p.save();p.beginPath();p.rect(0,103,512,137);p.clip();o.cloth(p,l);p.restore()}});","      map=SHEETS[kind]=SHEETS[kind]||sheet((p,l)=>{cells(p,l,o.W,q.TOP,q.LOW,m=>face(p,l,m,o.face));if(o.cloth){p.save();p.beginPath();p.rect(0,103,512,137);p.clip();o.cloth(p,l);p.restore()}});")
 # ---- who is out there
 r("const out=h=>h.back>now2||h.kind==='boss'&&sv.bound.includes('boss')||","const out=h=>h.back>now2||h.kind==='boss'&&(sv.bound.includes('boss')||sv.ch<12)||TUTOR.tale.quiet(h.g)||")
 r("const over=g=>g.kinds[0]==='spider'&&MILL.state()>3&&(g.i!==1||owns('spider'));","const over=g=>TUTOR.tale.over(g.kinds[0])||g.kinds[0]==='spider'&&MILL.state()>3&&(g.i!==1||owns('spider'));")
@@ -107,7 +110,7 @@ r("  return{s,NAME,ask,stop,leave,last,","  return{s,NAME,ask,tell,stop,leave,la
 r("const on=!!e&&e.ph==='talk';s.k+=((on?1:0)-s.k)","const on=!!e&&e.ph==='talk';s.k+=((on&&!e.p.voice?1:0)-s.k)")
 # ---- the way there: all of it, for somebody who leads her
 r("    /* for testing */\n    dbg:()=>({leads,","""    /* the whole way from here to there, every two metres */
-    way(x,z,r,f){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1)),was=risk;dodge(...spot(c));const D=count(land,NR,c,more),q=pieces(land,D,NR,NF,cellOf,spot,x,z,2400,spot(c));if(was)risk=was;return q?soften(q,1e9,2).map(([x,z])=>({x,z})):null},
+    early(){look();plan()},\n    way(x,z,r,f){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1)),was=risk;dodge(...spot(c));const D=count(land,NR,c,more),q=pieces(land,D,NR,NF,cellOf,spot,x,z,2400,spot(c));if(was)risk=was;return q?soften(q,1e9,2).map(([x,z])=>({x,z})):null},
     /* for testing */
     dbg:()=>({leads,""")
 # ---- the map: where things grow

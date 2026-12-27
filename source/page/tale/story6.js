@@ -8,7 +8,9 @@
     function show_god(kind,r,f,{k=1.12,y=0,yaw=YAW}={}){hide_god();const o=art.demon(kind),q=at(r,f);o.g.position.set(q.x,ground(q.x,q.z)+y,q.z);o.g.rotation.y=yaw;o.g.scale.setScalar(k);scene.add(o.g);god={o,q:{calm:true},x:q.x,z:q.z};for(let i=0;i<30;i++)art.act(o,1/60,i/60,god.q);return god}
     const hide_god=()=>{if(god){scene.remove(god.o.g);god=null}};
     const crowd=(edge)=>{for(const[k,r,f,mob]of MOB){if(k==='priest')continue;const[a,b]=edge?EDGE_[k]:[r,f],p=hire(k,a,b,look_(a,b,...SKY,.4),'scared',mob);p.torch=mob==='torch'}};
-    function*mobs(){yield*cut(()=>{const q=at(...HERE_);goOut(q.x,q.z,look_(...HERE_,-89,-91,.3));EVE.now(.85,.10);dismiss();for(const[k,r,f,mob]of MOB){const p=hire(k,r+7.5,f-2.4,look_(r+7,f-2,...HERE_),'scared',mob);p.torch=mob==='torch';walks(p,[[r,f,look_(r,f,...HERE_,.40)]],k==='priest'?2.5:2+dice()*.4)}SCENE.at(-89.3,-91.6,.96,{cut:1})});
+    /* their shapes take a moment to make. Better while it's dark */
+    const ready_=()=>{for(const k of['angel','fallen','cherub'])art.demon(k)};
+    function*mobs(){yield*cut(()=>{ready_();const q=at(...HERE_);goOut(q.x,q.z,look_(...HERE_,-89,-91,.3));EVE.now(.85,.10);dismiss();for(const[k,r,f,mob]of MOB){const p=hire(k,r+7.5,f-2.4,look_(r+7,f-2,...HERE_),'scared',mob);p.torch=mob==='torch';walks(p,[[r,f,look_(r,f,...HERE_,.40)]],k==='priest'?2.5:2+dice()*.4)}SCENE.at(-89.3,-91.6,.96,{cut:1})});
       const pr=kin('priest'),fa=kin('farmer'),inn=kin('innkeeper'),L=cast.filter(p=>p!==pr);while(trip){torches();yield 0}for(let t=0;t<2.4;t+=D){torches();yield 0}
       yield*speaks(pr,'There she is!',1.7);yield*speaks(pr,'She’s a witch!',2);yield*speaks(inn,'A witch?',1.4);yield*speaks(fa,'But she’s our apothecary! My knees …',2.7);yield*speaks(pr,'She lives with devils. I saw it with my own eyes!',3.1);
       for(const p of L)p.panic=.35;const up_=()=>{const q=at(...SKY);return[q.x,ground(q.x,q.z)+3.4,q.z]};SCENE.at(-89.5,-90.4,1.08,{v:1.2});EVE.to(1,.35,.3);
@@ -41,7 +43,7 @@
     const SMALL_=[-89.3,-91.9];
     CH[11]=function*(){want=null;enters=null;for(const k of people)gone.add(k);locked='It’s locked.';if(owns('boss')||pet)SHADE.hide(true);
       if(!did('angel')){yield*calmly(0);yield*staged(mobs)}
-      if(!did('won')){if(room||!near(...SKY,20)){yield*cut(()=>{const q=at(...HERE_);goOut(q.x,q.z,YAW)});while(trip)yield 0}EVE.now(1,.3);const d=yield*fight();note('won');
+      if(!did('won')){if(room||!near(...SKY,20)){yield*cut(()=>{ready_();const q=at(...HERE_);goOut(q.x,q.z,YAW)});while(trip)yield 0}EVE.now(1,.3);const d=yield*fight();note('won');
         yield*staged(function*(){const q=d?{x:d.g.position.x,z:d.g.position.z}:at(...SMALL_);if(d){const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);fogOff(d);clearOf(d);d.g.visible=false;scene.remove(d.g)}
           for(let i=0;i<26;i++){const a=i*.2417,v=1.6+dice()*2;art.smoke(q.x+S(a)*.7,1+dice()*3,q.z+C(a)*.7,S(a)*v,.8+dice(),C(a)*v,.6+dice()*.4,1.2,.9);art.spark(q.x+S(a)*.5,1+dice()*3,q.z+C(a)*.5,0xffe6a0,1,2.4,.08)}
           const c=show_god('cherub',...RF(q),{k:1,y:1.2,yaw:YAW-.42}),b=at(...SMALL_),m=at(-90.85,-91.9);SCENE.at(-89.6,-91.4,.70,{v:1.4});for(const p of cast)p.torch=false;EVE.to(.55,0,.12);EVE.lights([{x:b.x,z:b.z,R:3.6,k:.5}]);
