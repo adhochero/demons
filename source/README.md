@@ -19,6 +19,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
+| Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
@@ -98,7 +99,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Hex in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
+- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
 

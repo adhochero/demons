@@ -1,0 +1,11 @@
+# the fourth spell is Frost: a snowflake on the wheel, a ball of ice, and the cold slows a devil down
+r("{n:'Hex',c:'#9bea86'}","{n:'Frost',c:'#ecfaff'}")
+r("['Hex (swipe left)']","['Frost (swipe left)']")
+r("const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,",rdw('frost.js')+"const SPELL={bolt:0x8f6dff,blast:0xff7a1c,frost:0x6fd0ff,")
+r("shoot(i===0?'bolt':'hex',target)}","shoot(i===0?'bolt':'frost',target)}")
+r("else if(s.kind==='hex'){d.slow=4;harm(d,4)}","else if(s.kind==='frost'){d.slow=4;COLD.on(d);harm(d,4)}")
+r("s.kind==='blast'||s.kind==='hex')){pet.mode='wind'","s.kind==='blast'||s.kind==='frost')){pet.mode='wind'")
+r("d.slow>0?0x1c4a14:x.userData.e);","d.slow>0?d.cold?0x143f58:0x1c4a14:x.userData.e);")
+r("\n  fogStep(dt);\n","\n  fogStep(dt);COLD.step(dt);\n")
+r("v=(s.kind==='blast'?11:15)*dt;","v=(s.kind==='blast'?11:15)*dt;if(s.kind==='frost')COLD.trail(s,dt);")
+r("else{ctx.arc(x,y,s*.9,.9,5.4);ctx.arc(x+s*.35,y,s*.62,5,1.3,true);ctx.closePath()}","else{flake(ctx,x,y,s*1.2);ctx.lineCap='round';ctx.lineWidth=6.2;ctx.stroke();ctx.lineWidth=2.3;ctx.strokeStyle=ctx.fillStyle;ctx.stroke();ctx.lineCap='butt';return}")

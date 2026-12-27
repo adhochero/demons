@@ -374,7 +374,7 @@ const TUTOR=(()=>{
     /* the other three spells: one at a time, each when it helps most */
     *blast(d){give('s1');me.mp=Math.max(me.mp,62);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe right for a Blast. It hits hard!',SHOW.swipe[1]);while(!(me.cast>0||me.cd[1]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
     *ward(t){give('s2');me.mp=Math.max(me.mp,30);me.cd[2]=0;const left=()=>t.dur-t.t;slow(()=>lim((left()-.12)*.35,0,.05),you);hint('Swipe down for a Ward. It blocks the next hit!',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down)yield 0;done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
-    *hex(d){give('s3');me.mp=Math.max(me.mp,35);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe left for a Hex. That slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
+    *frost(d){give('s3');me.mp=Math.max(me.mp,35);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe left for Frost. The cold slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
     /* the first one that nobody kills: something isn't right about that smoke */
     *smoke(d){let p=d.g.position;still=deep=true;yield .55;look={o:d,k:lean_(p,.5)};hold=true;yield .5;say('That smoke … it isn’t part of it.',2.7);yield 2.6;say('What if it comes off?',1.9);yield 1.7;hold=false;look={o:d,k:.35};still=false;goal=p;
       /* it has to be right in front of her */let near=null;while(!me.down){/* there's another one lying there, and she went to that one */const o=lies();if(o&&o!==d&&gap(o.g.position,you)<gap(p,you)-.8){d=o;p=d.g.position;goal=p;look={o:d,k:.35};near=null}
@@ -397,7 +397,7 @@ const TUTOR=(()=>{
       if(no('smoke')&&first_!==d&&d.max>190){first_=d;d.hp=d.hp/d.max*190;d.max=190}
       if(no('s1')){if(war>1.3&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.6))start(L.blast(d))}
       else if(no('s2')){const t=since>2.5&&me.cd[2]<=0&&teles.find(t=>t.dur-t.t<.42&&t.dur-t.t>.14&&under(t));if(t)start(L.ward(t))}
-      else if(no('s3')&&since>2.5&&(d.rage||d.hp<d.max*.5)&&me.cd[3]<=0&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.5))start(L.hex(d));return}
+      else if(no('s3')&&since>2.5&&(d.rage||d.hp<d.max*.5)&&me.cd[3]<=0&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.5))start(L.frost(d));return}
     if(room){if(no('home')){give('home');say(sv.mill?'Your new place. The cat was here first.':'Your new place. The cat was here first.'+(no('priest')?' And the priest is still waiting for you.':''),5)}else if(no('read')&&!no('book')&&calm_>2.5)start(L.read());return}
     const d=lies();if(d&&no('smoke'))return start(L.smoke(d));
     if(no('circle')){const o=stays();if(o)return start(L.circle(o))}

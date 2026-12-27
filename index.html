@@ -3180,7 +3180,7 @@ function update(dt,whole=dt){
 
 /* ---------- combat ---------- */
 /* spells: 0 up, 1 right, 2 down, 3 left */
-const SP=[{n:'Bolt',c:'#cdbcff'},{n:'Blast',c:'#ffb655'},{n:'Ward',c:'#8adcff'},{n:'Hex',c:'#9bea86'}];
+const SP=[{n:'Bolt',c:'#cdbcff'},{n:'Blast',c:'#ffb655'},{n:'Ward',c:'#8adcff'},{n:'Frost',c:'#ecfaff'}];
 const RANGE=11,LEASH=16,RAY=10;
 const me={hp:100,mp:100,cd:[0,0,0,0],bad:[0,0,0,0],inv:0,ward:0,cast:0,face:0,down:0,hit:0,web:0,sting:0};
 let target=null;
@@ -4410,7 +4410,21 @@ function hurt(n,quick){
   fall()}
 function fall(){if(me.hp<=0){me.hp=0;me.down=1.8;me.cast=0;target=null;if(!TUTOR.down())say('You went down. Back to the coven…')}}
 function deny(i,why){me.bad[i]=.35;float(P.position.x,P.position.z,1.9,why,'#fff1d9')}
-const SPELL={bolt:0x8f6dff,blast:0xff7a1c,hex:0x3fc457,chex:0x2fd0b4,cburn:0xff9524,cweb:0xf3e2c8};
+/* Frost: the cold slows a devil down. A snowflake of ice spreads on the ground under it, and now and then a flake comes off it.
+   flake: the sign itself, only lines. The one on the wheel is the same */
+const flake=(x,X,Y,R,forks=[.52])=>{for(let k=0;k<6;k++){const a=k*Math.PI/3,u=Math.sin(a),v=-Math.cos(a),at=(r,q)=>[X+(u*r-v*q)*R,Y+(v*r+u*q)*R];x.moveTo(X,Y);x.lineTo(...at(1,0));for(const f of forks)for(const s of[-1,1]){x.moveTo(...at(f,0));x.lineTo(...at(f+.34,s*.31))}}};
+const COLD=(()=>{const all=[];let map=null;
+  const ice=()=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=n/2,g=x.createRadialGradient(m,m,0,m,m,m);g.addColorStop(0,'rgba(190,236,255,.62)');g.addColorStop(.55,'rgba(170,226,252,.34)');g.addColorStop(1,'rgba(160,220,250,0)');x.fillStyle=g;x.fillRect(0,0,n,n);x.lineCap='round';for(const[w,s]of[[11,'rgba(118,200,238,.85)'],[5.5,'#f6fdff']]){x.lineWidth=w;x.strokeStyle=s;x.beginPath();flake(x,m,m,m*.86,[.24,.54]);x.stroke()}return new THREE.CanvasTexture(c)};
+  return{
+    on(d){d.cold=true;const p=d.g.position;art.spark(p.x,d.k.h*.55,p.z,0xffffff,7,2.6,.055);if(all.some(q=>q.d===d))return;
+      let q=all.find(q=>!q.d);if(!q){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:map||(map=ice()),transparent:true,depthWrite:false}));m.rotation.y=.7854;m.renderOrder=2;scene.add(m);all.push(q={m})}q.d=d;q.k=q.n=0},
+    step(dt){for(const q of all){const d=q.d;if(!d)continue;const p=d.g.position,cold=d.cold&&d.slow>0&&!d.stun&&!d.dead&&d.g.visible;q.k+=((cold?Math.min(1,d.slow/.5):0)-q.k)*(1-Math.exp(-13*dt));
+      if(!cold){d.cold=false;if(q.k<.03){q.m.visible=false;q.d=null;continue}}
+      const s=(d.r+.56)*2*(.6+.4*q.k);q.m.visible=true;q.m.position.set(p.x,ground(p.x,p.z)+.05,p.z);q.m.scale.set(s,1,s);q.m.material.opacity=q.k*.74;
+      if(cold&&(q.n-=dt)<0){q.n=.24;art.spark(p.x,p.y+d.k.h*.55,p.z,0xf2fbff,1,1.1,.04)}}},
+    /* the ball leaves a few flakes behind */
+    trail(s,dt){if((s.n=(s.n||0)-dt)<0){s.n=.045;const p=s.o.position;art.spark(p.x,p.y,p.z,0xeafaff,1,.5,.036)}}}})();
+const SPELL={bolt:0x8f6dff,blast:0xff7a1c,frost:0x6fd0ff,chex:0x2fd0b4,cburn:0xff9524,cweb:0xf3e2c8};
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
 function cast(i){
@@ -4422,17 +4436,17 @@ function cast(i){
   if(!target){say('No berserk devil close enough.');me.bad[i]=.35;return}
   if(dist2(target.g.position,P.position)>RANGE)return deny(i,'Too far');
   if(i===1){me.cast=.7;return}
-  me.mp-=T['c'+i];me.cd[i]=T['k'+i];shoot(i===0?'bolt':'hex',target)}
+  me.mp-=T['c'+i];me.cd[i]=T['k'+i];shoot(i===0?'bolt':'frost',target)}
 function land(s){const d=s.d,p=d.g.position;art.spark(p.x,d.k.h*.55,p.z,SPELL[s.kind],s.kind==='blast'?12:6,3.2,.075);
   if(s.kind==='bolt')harm(d,T.d0);
   else if(s.kind==='chex'){d.slow=Math.max(d.slow,3);harm(d,8)}
   else if(s.kind==='cburn'){d.burn=4;d.burnT=.4}
   else if(s.kind==='cweb'){d.held=2.6;snag(d);show('web','c',p.x,p.z,0,d.r+.8,d.r+.8,.1);float(p.x,p.z,d.k.h,'Stuck','#fff1d9')}
-  else if(s.kind==='hex'){d.slow=4;harm(d,4)}
+  else if(s.kind==='frost'){d.slow=4;COLD.on(d);harm(d,4)}
   else{for(const o of demons)if(!o.dead&&o!==d&&o.mad&&dist2(o.g.position,p)<1.8)harm(o,T.d1*.5);
     for(let i=0;i<8;i++)puff(p.x,p.z,Math.sin(i*.785)*2.5,Math.cos(i*.785)*2.5);harm(d,T.d1)}
   /* your spell landed: Knives adds a cut */
-  if(pet&&pet.kind==='knife'&&pet.cd<=0&&pet.mode==='follow'&&!d.dead&&!d.stun&&(s.kind==='bolt'||s.kind==='blast'||s.kind==='hex')){pet.mode='wind';pet.t=.14;pet.foe=d}}
+  if(pet&&pet.kind==='knife'&&pet.cd<=0&&pet.mode==='follow'&&!d.dead&&!d.stun&&(s.kind==='bolt'||s.kind==='blast'||s.kind==='frost')){pet.mode='wind';pet.t=.14;pet.foe=d}}
 
 const bubble=art.shield(1.12,0x62c8f5);bubble.position.y=.88;bubble.visible=false;P.add(bubble);
 const ring=art.lockRing();ring.position.y=.045;ring.visible=false;scene.add(ring);
@@ -4500,9 +4514,9 @@ function combat(dt){
     if(!d.dash&&!d.hop&&!dg&&!me.down&&!HUG.with(d)){const s=dist2(p,P.position),R=d.r+.3;if(s<R&&s>1e-3){P.position.x=p.x+(P.position.x-p.x)/s*R;P.position.z=p.z+(P.position.z-p.z)/s*R}}
     p.y=ground(p.x,p.z);d.g.rotation.y=d.yaw;d.sq+=((d.wind?1:0)-d.sq)*(1-Math.exp(-12*q));
     const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.mind&&d.mind.mood==='wind'?1:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.mind)WILD.dress(d,q);else if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
-    for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?0x1c4a14:x.userData.e);
+    for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?d.cold?0x143f58:0x1c4a14:x.userData.e);
   }
-  fogStep(dt);
+  fogStep(dt);COLD.step(dt);
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
     if(t.ride){const p=t.d.g.position;t.o.position.x=p.x;t.o.position.z=p.z;t.o.rotation.y=t.d.yaw}
     if(t.t>=t.dur+t.hold){dropTele(t);teles.splice(i,1)}}
@@ -4511,7 +4525,7 @@ function combat(dt){
     if(h.t>=h.o.userData.life){art.give(h.o);hits.splice(i,1);continue}
     if(h.from)lies(h,dt);
     art.blowStep(h.o,h.t)}
-  for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;
+  for(let i=shots.length;i--;){const s=shots[i],p=s.o.position,t=s.d.g.position,dx=t.x-p.x,dz=t.z-p.z,q=Math.hypot(dx,dz),v=(s.kind==='blast'?11:15)*dt;if(s.kind==='frost')COLD.trail(s,dt);
     const end=s.d.dead||q<v+s.d.r*.6;if(end){if(!s.d.dead)land(s);art.give(s.o);shots.splice(i,1)}
     else{p.x+=dx/q*v;p.z+=dz/q*v;p.y+=(s.d.k.h*.55-p.y)*share(.1,dt);if(Math.random()<42*dt)art.spark(p.x,p.y,p.z,SPELL[s.kind],1,.5,s.kind==='blast'?.09:.06)}}
   petStep(dt);tend(dt);wispStep(dt);gloomStep(dt);
@@ -5404,7 +5418,7 @@ const TUTOR=(()=>{
     /* the other three spells: one at a time, each when it helps most */
     *blast(d){give('s1');me.mp=Math.max(me.mp,62);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe right for a Blast. It hits hard!',SHOW.swipe[1]);while(!(me.cast>0||me.cd[1]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
     *ward(t){give('s2');me.mp=Math.max(me.mp,30);me.cd[2]=0;const left=()=>t.dur-t.t;slow(()=>lim((left()-.12)*.35,0,.05),you);hint('Swipe down for a Ward. It blocks the next hit!',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down)yield 0;done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
-    *hex(d){give('s3');me.mp=Math.max(me.mp,35);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe left for a Hex. That slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
+    *frost(d){give('s3');me.mp=Math.max(me.mp,35);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe left for Frost. The cold slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
     /* the first one that nobody kills: something isn't right about that smoke */
     *smoke(d){let p=d.g.position;still=deep=true;yield .55;look={o:d,k:lean_(p,.5)};hold=true;yield .5;say('That smoke … it isn’t part of it.',2.7);yield 2.6;say('What if it comes off?',1.9);yield 1.7;hold=false;look={o:d,k:.35};still=false;goal=p;
       /* it has to be right in front of her */let near=null;while(!me.down){/* there's another one lying there, and she went to that one */const o=lies();if(o&&o!==d&&gap(o.g.position,you)<gap(p,you)-.8){d=o;p=d.g.position;goal=p;look={o:d,k:.35};near=null}
@@ -5427,7 +5441,7 @@ const TUTOR=(()=>{
       if(no('smoke')&&first_!==d&&d.max>190){first_=d;d.hp=d.hp/d.max*190;d.max=190}
       if(no('s1')){if(war>1.3&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.6))start(L.blast(d))}
       else if(no('s2')){const t=since>2.5&&me.cd[2]<=0&&teles.find(t=>t.dur-t.t<.42&&t.dur-t.t>.14&&under(t));if(t)start(L.ward(t))}
-      else if(no('s3')&&since>2.5&&(d.rage||d.hp<d.max*.5)&&me.cd[3]<=0&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.5))start(L.hex(d));return}
+      else if(no('s3')&&since>2.5&&(d.rage||d.hp<d.max*.5)&&me.cd[3]<=0&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.5))start(L.frost(d));return}
     if(room){if(no('home')){give('home');say(sv.mill?'Your new place. The cat was here first.':'Your new place. The cat was here first.'+(no('priest')?' And the priest is still waiting for you.':''),5)}else if(no('read')&&!no('book')&&calm_>2.5)start(L.read());return}
     const d=lies();if(d&&no('smoke'))return start(L.smoke(d));
     if(no('circle')){const o=stays();if(o)return start(L.circle(o))}
@@ -5494,7 +5508,7 @@ function icon(i,x,y,s){ctx.beginPath();
   if(i===0){ctx.moveTo(x+s*.25,y-s);ctx.lineTo(x-s*.55,y+s*.15);ctx.lineTo(x,y+s*.15);ctx.lineTo(x-s*.25,y+s);ctx.lineTo(x+s*.55,y-s*.15);ctx.lineTo(x,y-s*.15);ctx.closePath()}
   else if(i===1){for(let k=0;k<16;k++){const a=k/16*6.283,r=k%2?s*.5:s;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath()}
   else if(i===2){ctx.moveTo(x,y-s);ctx.lineTo(x+s*.8,y-s*.6);ctx.quadraticCurveTo(x+s*.8,y+s*.5,x,y+s);ctx.quadraticCurveTo(x-s*.8,y+s*.5,x-s*.8,y-s*.6);ctx.closePath()}
-  else{ctx.arc(x,y,s*.9,.9,5.4);ctx.arc(x+s*.35,y,s*.62,5,1.3,true);ctx.closePath()}
+  else{flake(ctx,x,y,s*1.2);ctx.lineCap='round';ctx.lineWidth=6.2;ctx.stroke();ctx.lineWidth=2.3;ctx.strokeStyle=ctx.fillStyle;ctx.stroke();ctx.lineCap='butt';return}
   ctx.stroke();ctx.fill()}
 const pop={cd:[0,0,0,0],t:[0,0,0,0]};
 /* everything drawn over the world has a dark plum outline, so it reads on any ground */
@@ -5563,7 +5577,7 @@ const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,
   ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
-  ['Hex (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
+  ['Frost (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
   ['Ward (swipe down)'],['c2','Mana',0,60,1,''],['k2','Cooldown',1,20,.5,'s']];
 $('sl').innerHTML=S.map(([k,l,a,b,s])=>!l?`<h3>${k}</h3>`:`<label for="t-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}">`).join('');
 const SL=S.filter(q=>q[1]);
