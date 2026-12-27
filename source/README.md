@@ -16,6 +16,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Devils in the wild: where they live, what they do, how they take to her | `page/wild/` | `./build.sh` |
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
 | How it begins: the boat, the farmer, the Fangs, slow motion, the hunter, and everything you learn the first time it comes up | `page/tutor.py`, `page/wild/tutor.js`, `hunter.js`, `burn.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
+| The story after the first day: her place, gathering and brewing, the people she helps, the church, the girl, the ruin and how it ends | `page/story.py`, `page/story_tutor.py`, `page/tale/` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -91,18 +92,31 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 `page/wild/tutor.js` (`TUTOR`) has how it goes and what is said, and `page/tutor.py` puts it in. `hunter.js` is what the hunter looks like, `burn.js` how a devil burns up, `props.js` the boat, the luggage, the map and the stick.
 
-- You're the new apothecary. It's a list of eight parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, his map, following her the rest of the way home, and your place, where she sends you on to the village once you've seen it.
+- You're the new apothecary. It's a list of eight parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, both of them walking you home, and your place, where they tell you about the last apothecary and she asks for something for her knees. What has changed in here since there is a story is in `page/story_tutor.py`.
 - Whoever has something to say in there comes over to you and waits until you've heard it (`chat`). If you leave they stay where they are and a hint says to tap on them, and if you walk off they come after you.
-- She stays at your door to catch her breath until you're gone, so she can't be at her stall before you are. She's away for a while (`TOWN.late`) and then comes up the road to the village, never in front of your eyes (`comes` in `page/wild/town.js`).
 - The hunter's spear is a thing of its own (`gear` in `folk.js`). It goes along with his arm, except when he uses it: then `wield` puts it where the story wants it, and his hands and his body go along (`LOW`, `HIGH`, `BACK`, `IN`, `HELD`). `stab` has how it goes. Once it's in it stays where it is (`pin`), whatever he does.
-- `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part, and on the long way home close to where you were (`sv.road`). `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before all this knows everything already.
+- `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part, and on the long way home close to where you were (`sv.road`). `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before there was a story starts over, and a copy of it stays in `demons-before`.
 - What isn't in there isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
 - Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
-- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune&new` the "Go to" list has every part of it.
+- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it.
+
+## The story
+
+`page/tale/` has it, and `page/story.py` puts it in. `TALE` in `story1.js` to `story6.js` is what happens and what is said, `bag.js` (`BAG`) the bag, the recipes, what grows where, picking and the pot, `scene.js` the evening light (`EVE`), the camera in a scene (`SCENE`) and the church from the inside (`NAVE`), `stage.js` (`STAGE`) the people and things that only the story needs, and `angel.js` the angel.
+
+- It's twelve chapters (`CH`), each a script like in the beginning: 1 her place, 2 the river, 3 the pot, 4 the one that gets up again, 5 the farmer's knees, 6 the people who need help, 7 the girl, 8 the priest can't sleep, 9 the ruin, 10 the grave and the evening, 11 the village at her door and the angel, 12 after that.
+- `sv.ch` is the chapter she's in and `sv.did` what has happened in it (`did`, `note`). After a reload, or if a script runs into an error, the chapter starts again and leaves out what has already happened. Errors are in `TUTOR.oops`.
+- In chapter 6 everything goes on at the same time (`together_`): the seamstress and the mill, the shepherd's sheep, the baker's hand and, once two of them are done, the sermon. The girl always comes last.
+- `goto_` marks a place on the map, and the lights lead there. `keepUp` brings them back if she has gone somewhere else in between. `until` waits for something and says what to do every now and then.
+- `staged` is a scene: the controls are gone, the camera is the story's and nobody can hurt her. `cut` moves everything somewhere else while the screen is dark. `speaks` is a bubble, `tells` a voice in the paper, `thinks` what goes through her head, `talkTo` a talk with answers.
+- `lead(kind)` borrows somebody from the village, `release` gives them back. `hire` is somebody of the story's own. `gone` is who isn't in the village right now.
+- `devil(kind, r, f, o)` is one that belongs to the story, `tamed` whether she has slashed the smoke off it.
+- What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
+- `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
 
 ## The first quest: the mill
 
@@ -200,6 +214,8 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `face_test.py` checks that her face follows what happens to her
 - `talk_test.py` talks to everybody with a real finger, leaves at every line and comes back, and tries to get in the way of it, `mill_test.py` everything that can get in the way of it at the mill
 - `story_test.py` somebody who only does what the screen says plays from the boat until the mill turns again and writes down everything that's said. `begin_test.py` has that player, and the other tests of the beginning use it: `bot_test.py` at any frame rate and with whatever silly thing it should do in between (`bot_cases.txt` has a lot of them), `reload_test.py` closes the page in the middle of everything and opens old games, `psst_test.py` is about the square after the talk with the priest, `late_test.py` about when the farmer is back, `job_test.py` and `begin_look.py` take pictures
+- `story_play.py` somebody plays the story from any part on, walks where the lights lead, fights, picks, brews and talks, and everything that's said is written down (`story_bot.js` is that player). `story_jumps.py` goes to every part once, `story_reload.py` closes the page in every part and opens it again, `story_film.py` takes a picture whenever something is said, `story_first_day.py` the first day with a real finger
+- `story_touch.py`, `story_touch2.py` picking, cutting, stirring, the bag, the recipes, the leaves on the map and the church door with a real finger, `story_ui.py` the windows on phones of all sizes, `story_round.py` whether she gets around whatever is between her and somebody she wants to talk to, `story_old.py` a game from before there was a story, `story_real.py` the page exactly as published, every part from the list
 - `begin_real.py` plays the beginning in real time, exactly as published, with a real finger
 - `ask_test.py` plays the small quests from the first word to the last, all thirteen kinds, with a real finger. `small` on the smallest phone, `edge` everything that can get in between, `around` whether you can see what it was, whichever way she comes from
 - `herd_test.py` a few minutes with the animals at 20, 30, 60 and 120 pictures a second: do they stay where they belong, do they make way, does she get through as fast as without them

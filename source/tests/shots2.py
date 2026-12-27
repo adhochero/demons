@@ -13,7 +13,9 @@ import base64
 FD=ROOT+'/node_modules/@fontsource/'
 FONTS=''.join("@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode(open(FD+p+'/files/%s-latin-%d-normal.woff2'%(p,w),'rb').read()).decode()) for n,p,w in(('Fredoka','fredoka',400),('Fredoka','fredoka',600),('Almendra','almendra',700)))
 # a game in which everything has been learned already. The tests of the beginning bring their own
-KNOWS="if(!localStorage.getItem('demons-save'))localStorage.setItem('demons-save',JSON.stringify({bound:[],mill:0,tut:99}));"
+import os
+# ch: which part of the story it is. KNOWS_CH=12: after the end
+KNOWS="if(!localStorage.getItem('demons-save'))localStorage.setItem('demons-save',JSON.stringify({bound:[],mill:0,tut:99,ch:%s,did:[],know:['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why']}));"%os.environ.get('KNOWS_CH','12')
 async def session(html,fn,w=414,h=896,dpr=2,touch=True,init=KNOWS):
     s=open(html).read();three=open(ROOT+'/node_modules/three/build/three.min.js').read()
     a="goHome();requestAnimationFrame(frame);\n}";assert a in s;s=s.replace(a,"goHome();document.body.classList.remove('fresh');"+HOOK)
