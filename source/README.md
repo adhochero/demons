@@ -20,6 +20,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
+| Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
 | How the world or the coven is drawn on screen | `page/build.py`, `page/rt_*.js` | `./build.sh` |
@@ -205,6 +206,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from a berserk one and come back, does her familiar hide from them. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
+- `winded_test.py` how far a roll goes with and without breath, and how long she stumbles, at 20, 30, 60 and 120 pictures a second
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight

@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #bars{position:fixed;left:calc(env(safe-area-inset-left) + 13px);top:calc(env(safe-area-inset-top) + 16px);width:min(43vw,200px);display:grid;gap:5px;pointer-events:none}
 #bars div{position:relative;height:14px;margin-left:11px;border:2px solid var(--edge);border-radius:8px;background:#2c2142;box-shadow:0 2px 6px #3a1d3a4d}#bars i{display:block;height:100%;width:100%;border-radius:5px;background-image:linear-gradient(#ffffff66,#ffffff00 60%)}
 #bars svg{position:absolute;left:-13px;top:50%;width:21px;height:21px;transform:translateY(-50%);stroke:var(--edge);stroke-width:2.6;stroke-linejoin:round;overflow:visible}
-#hp{background-color:#e4546a}#mp{background-color:#8b8cf6}#sp{background-color:#f4cf72}#bars .out{background:#ff3b2a;animation:flash .4s ease-in-out infinite alternate}@keyframes flash{to{background:#4a0f12}}
+#hp{background-color:#e4546a}#mp{background-color:#8b8cf6}#sp{background-color:#f4cf72}#bars .out{background:#ff3b2a;animation:flash .4s ease-in-out infinite alternate}#bars .puffed{animation:puffed .36s ease-out}#bars .out.puffed{animation:flash .4s ease-in-out infinite alternate,puffed .36s ease-out}@keyframes puffed{30%{transform:scale(1.09,1.55)}}@keyframes flash{to{background:#4a0f12}}
 #bars #pet{height:11px;margin:9px 0 0 24px;width:62%}#bars #pet[hidden]{display:none}#petb{background-color:#e9d9b4}#pet.ready #petb{background-color:#ffb655}
 #petf{position:absolute;left:-27px;top:50%;width:30px;height:30px;margin-top:-15px;border:2px solid var(--edge);border-radius:50%;background:#5b4a80;box-shadow:0 2px 6px #3a1d3a4d}#bars #petf svg{position:static;width:100%;height:100%;padding:3px;transform:none;stroke:none}
 /* testing: only there when the address ends in ?tune */
@@ -197,7 +197,7 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 {
 const $=i=>document.getElementById(i);
 const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
-  drain:13,rest:23,rwait:2,dcost:20,tired:4.4,
+  drain:13,rest:23,rwait:2,dcost:20,tired:4.4,wroll:50,wstag:.5,
   swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
@@ -2968,7 +2968,7 @@ function travel(f){if(trip)return;trip={t:0,f}}
 function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=null;f();rearm()}const o=trip.t<.26?trip.t/.26:trip.t<.36?1:1-(trip.t-.36)/.32;veil.style.opacity=Math.max(0,o).toFixed(3);if(o<=0)trip=null}
 /* everything that belongs to a fight stops */
 function calm(){HUG.stop();MILL.finish();TALK.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o);wisps.length=0}
-function arrive(x,z,a){P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
+function arrive(x,z,a){stag.clear();P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
 function goHome(x=.95,z=1.75,u=0,a=.75){calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);settle();arrive(x,z,a)}
 function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();MILL.build();
   if(!(told&1)&&!TUTOR.no('smoke')){told|=1;say('The calm devils like a hug. Just tap one.',5)}}
@@ -3005,11 +3005,31 @@ const camT=new THREE.Vector3();let zoom=0,now2=0,running=false;
 /* stamina: it never blocks anything. Empty just means a slower run; any use restarts the wait before it refills */
 const st={v:100,wait:0,slop:0};
 function spend(n){st.v=Math.max(0,st.v-n);st.wait=st.v>0?0:T.rwait}
+/* ================= out of breath =================
+   While the stamina bar flashes red, a roll only goes part of the way, and then she stumbles for a moment: no rolling, no spells, and the thumb comes back bit by bit.
+   T.wroll: how much of a roll is left, in percent. 0: she doesn't roll at all. T.wstag: how long she stumbles.
+   A spell you swipe while she stumbles comes right after, so no swipe gets lost.
+   t: what's left of it. k: how much of it shows. bar: the stamina bar jumps, so it's clear why */
+const stag={t:0,len:1,x:0,z:0,k:0,w:0,bar:0,next:null,
+  /* u: how far along it is, 0 to 1 */
+  get u(){return 1-stag.t/stag.len},
+  /* how much of the thumb counts right now, and how fast she still trips forward */
+  get grip(){if(stag.t<=0)return 1;const q=Math.min(1,Math.max(0,(stag.u-.35)/.65));return q*q*(3-2*q)},
+  get trip(){return stag.t>0?1.5*(1-stag.u)**2:0},
+  no(){stag.bar=.36},
+  start(x,z){stag.bar=.36;if(!(T.wstag>0))return;stag.t=stag.len=T.wstag;stag.x=x;stag.z=z;stag.w=0;stag.next=null;const p=P.position;for(const q of[-1,0,1])puff(p.x+z*q*.22,p.z-x*q*.22,x*.9+z*q*.5,z*.9-x*q*.5);art.spark(p.x,p.y+1.3,p.z,0xc4ecff,3,1.7,.034)},
+  step(dt){stag.bar=Math.max(0,stag.bar-dt);if(stag.t>0&&(me.down||climb||trip)){stag.t=0;stag.next=null}if(stag.t>0){stag.t=Math.max(0,stag.t-dt);if(stag.t<=0&&stag.next&&now2-stag.next[1]<.4){const i=stag.next[0];stag.next=null;cast(i)}}
+    const to=stag.t>0?1-stag.u**3:0;stag.k+=(to-stag.k)*(1-Math.exp(-(to>stag.k?34:11)*dt));stag.w+=dt*17;if(stag.k<.002)stag.k=0},
+  clear(){stag.t=stag.k=0;stag.next=null},
+  /* bent over, arms out so she doesn't fall, her hat all over the place */
+  pose(){const K=stag.k,w=stag.w;if(!K)return;hero.up.rotation.x+=.26*K;hero.up.rotation.z+=Math.sin(w)*.15*K;hero.head.rotation.x+=.02*K;hero.head.rotation.z-=Math.sin(w+.7)*.15*K;hero.hat.rotation.x-=.16*K;
+    hero.arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.z+=(q*(1.28+.32*Math.sin(w+q))-a.rotation.z)*K;a.rotation.x+=(.32*Math.sin(w*.8+q)-.3-a.rotation.x)*K})}};
 function startDodge(sx,sy,facing){
   if(dg||cool>0||me.down||climb||trip||TALK.talks()||TUTOR.holds||TUTOR.aims||TUTOR.no('roll'))return;
+  const weak=st.v<=0;if(stag.t>0||weak&&!(T.wroll>0)){stag.no();return}
   TUTOR.rolled();me.cast=0;spend(T.dcost);
   let x,z;if(facing){x=Math.sin(yaw);z=Math.cos(yaw)}else{x=RT.x*sx+F.x*(-sy);z=RT.z*sx+F.z*(-sy);const d=Math.hypot(x,z);x/=d;z/=d}
-  dg={t:0,dur:.34,x,z};cool=.55;yaw=Math.atan2(x,z);
+  dg={t:0,dur:.34,x,z,weak,far:weak?Math.max(.1,T.dodge*T.wroll/100-.33):T.dodge};cool=.55;yaw=Math.atan2(x,z);
   for(let i=0;i<3;i++){const q=(i-1)*.45;art.gust(P.position.x+z*q,P.position.y+.3+i*.35,P.position.z-x*q,x,z,1.3);puff(P.position.x-x*.2+z*q*.6,P.position.z-z*.2-x*q*.6,-x*1.2,-z*1.2)}
   if(!tipHide){tipHide=1;tipEl.classList.add('gone')}
 }
@@ -3109,7 +3129,8 @@ function pose(dt,v,lf,ls){
   /* both arms around somebody, her head to one side, eyes shut */
   const hk=HUG.s.k,hs=HUG.s;hero.up.rotation.x=hs.bend*hk;hero.head.rotation.y=-.42*hs.side*hk;hero.hat.rotation.x=-.20-.34*hk;if(hk>0){hero.arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.x+=(hs.arm-a.rotation.x)*hk;a.rotation.z+=(q*hs.wrap-a.rotation.z)*hk});hero.head.rotation.z+=(-.20*hs.side+hs.rock)*hk;hero.head.rotation.x-=hs.bend*.5*hk;hero.up.rotation.z+=hs.rock*hk;
     if(hs.lift>.02)hero.legs.forEach((l,i)=>{l.rotation.x+=Math.sin(now2*11+i*2.6)*.55*Math.min(1,hs.lift*5)*e})}
-  hero.mood=hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
+  stag.pose();
+  hero.mood=hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5||stag.k>.3?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
   hero.lean(Math.cos(rig.rotation.y-YAW),hk)}
 /* whole: how much time passed since the last picture. null means more steps follow, so the light and the scenery can wait */
 function update(dt,whole=dt){
@@ -3129,15 +3150,16 @@ function update(dt,whole=dt){
   /* feet in a web. Rolling out still works */
   if(me.web>0){me.web-=dt;spd*=.4}
   if(mode==='sprint'&&!dg){spend(T.drain*dt);if(st.v<=0){spd=T.tired;mode='winded'}}
+  stag.step(dt);spd*=stag.grip;
   if(!dg&&(mode==='idle'||mode==='walk')){st.wait-=dt;if(st.wait<=0){st.v=Math.min(100,st.v+T.rest*dt)}}
   const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
   cool=Math.max(0,cool-dt);
   let far=0;
-  if(dg){const u0=dg.t/dg.dur;dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),sp=2*T.dodge/dg.dur*(1-u)+spd*u*.5;
-    far=.952*T.dodge*(u-u0)*(2-u-u0)+spd*.5*((u*u-u0*u0)*dg.dur/2+Math.max(0,dg.t-dg.dur));
+  if(dg){const u0=dg.t/dg.dur;dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),on=dg.weak?3.6:spd,sp=2*dg.far/dg.dur*(1-u)+on*u*.5;
+    far=.952*dg.far*(u-u0)*(2-u-u0)+on*.5*((u*u-u0*u0)*dg.dur/2+Math.max(0,dg.t-dg.dur));
     rollX=dg.x;rollZ=dg.z;vel.set(dg.x*sp,0,dg.z*sp);roll.rotation.x=u*Math.PI*2;mode='dodge';
-    if(u>=1){dg=null;roll.rotation.x=0}}
-  else{const rate=spd>vel.length()?9:15,a=1-Math.exp(-rate*dt);vel.x+=(wx*spd-vel.x)*a;vel.z+=(wz*spd-vel.z)*a}
+    if(u>=1){if(dg.weak)stag.start(dg.x,dg.z);dg=null;roll.rotation.x=0}}
+  else{const rate=spd>vel.length()?9:15,a=1-Math.exp(-rate*dt);b=stag.trip;vel.x+=(wx*spd+stag.x*b-vel.x)*a;vel.z+=(wz*spd+stag.z*b-vel.z)*a}
   if(climb)climbStep(dt);
   else if(TUTOR.rides)TUTOR.ride(dt);
   else{
@@ -3156,9 +3178,9 @@ function update(dt,whole=dt){
   rig.rotation.x=lean*lf;
   /* winded run: a little slumped, with a hint of a sway. Slower steps do the rest */
   st.slop+=((mode==='winded'&&v>.5?1:0)-st.slop)*(1-Math.exp(-8*dt));
-  const sl=st.slop*(.10+Math.sin(phase*2)*.010);rig.rotation.x+=sl*lf;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;
-  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop);
-  bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*.25:HUG.s.lift;pose(dt,v,lf,ls);
+  const sl=st.slop*(.10+Math.sin(phase*2)*.010);rig.rotation.x+=sl*lf+stag.k*.10;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;
+  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop)+stag.k*dt*15;
+  bob.position.y=dg?Math.sin(Math.min(dg.t/dg.dur,1)*Math.PI)*(dg.weak?.15:.25):HUG.s.lift;pose(dt,v,lf,ls);
   tip.rotation.x=-lean*1.6-Math.abs(Math.sin(phase))*.08*Math.min(v/T.walk,1.5);tip.rotation.z=Math.sin(phase)*(.1+.02*st.slop)*Math.min(v/T.walk,1);
   if(sprinting){dustT-=dt;if(dustT<=0){dustT+=.083;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
   const drag=1-share(2/60,dt);for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
@@ -4428,6 +4450,7 @@ const SPELL={bolt:0x8f6dff,blast:0xff7a1c,frost:0x6fd0ff,chex:0x2fd0b4,cburn:0xf
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
 function cast(i){
+  if(stag.t>0){stag.next=[i,now2];return}
   if(me.down||me.cast>0||dg||TALK.talks()||TUTOR.no('s'+i)||TUTOR.holds)return;
   if(me.cd[i]>0)return deny(i,'Not ready');
   if(me.mp<T['c'+i])return deny(i,'Low mana');
@@ -5314,7 +5337,7 @@ const TUTOR=(()=>{
   function answer(t,f){return[t,()=>{if(f)f();return null}]}
   /* the hunter is done with it */
   const AFTER=(took)=>{const map_=()=>{took();return[['She’ll take you home from here. Stay on the road, you two. They don’t like the roads.']]},rest=[['Here, take my map. Your place is on it.','happy',[['Take the map',map_]]]];
-    return[['It’s gone. That was a devil.'],['They’ve been a real problem lately. You handled yourself well, though.','happy',[['What was that smoke?',()=>[['They all have that. The priest says it’s the evil in them.'],...rest]],['Did it have to die?',()=>[['It’s a devil. It would have had your leg off.'],...rest]],['Thank you',()=>rest]]]]};
+    return[['It’s gone. That was a devil.'],['They’ve been a real problem lately. You handled yourself well, though.','happy',[['Did it have to die?',()=>[['It’s a devil. It would have had your leg off.'],...rest]],['Thank you',()=>rest]]]]};
   /* at your door, and when you've seen it */
   const HERE=()=>{const go=[['Go on, have a look. I’ll wait right here.','happy']];return[['Here we are! This is your place.','happy'],['It’s been empty for a while, so don’t mind the dust.',null,[['Thank you for bringing me',()=>[['I’d do it again. Well. Not the part with the teeth.','happy'],...go]],['Aren’t you coming in?',()=>[['Oh no. The cat doesn’t like me.','scared'],...go]]]]]};
   const NEXT=()=>{const next=[['Now, the priest wants to meet you. He’s in the village, by the fountain.'],['You go ahead. I’ll catch my breath here for a bit.','happy']];return[['And? Do you like it?','happy',[['It’s perfect',()=>[['I knew it!','happy'],...next]],['It’s very dusty',()=>[['Dust never hurt anybody. Look at me.','happy'],...next]]]]]};
@@ -5349,7 +5372,7 @@ const TUTOR=(()=>{
       /* a thumb that is out there already shouldn't be done before you've read it */
       yield*real(.9);give('run');while(!running){if(pad.id!==null)evalPad();yield 0}done();fast();q.go=true;
       /* roll */
-      while(q.ph!=='leaps')yield 0;give('roll');E.road=null;E.rush=0;E.eye=p;const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint('Flick to roll!',SHOW.flick);while(rolls===r0)yield 0;done();fast();while(q.ph!=='dizzy')yield 0;/* well in the picture, or nobody knows what to tap on */for(let t=0,w=0;!(inView(d)&&gap(p,you)>1.5||t>5&&sees(d))||gap(p,you)>5.4||dg;t+=D){/* it has lost her, or can't get to her from there */if(gap(p,you)<5.4){w=0;/* right there, but at the edge of the picture */if(t>2.5)look={o:d,k:.5}}else{look=null;if((w+=D)>5||gap(p,you)>13){w=0;again_(d)}}yield 0}
+      while(q.ph!=='leaps')yield 0;give('roll');/* the first one goes all the way */st.v=Math.max(st.v,60);E.road=null;E.rush=0;E.eye=p;const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint('Flick to roll!',SHOW.flick);while(rolls===r0)yield 0;done();fast();while(q.ph!=='dizzy')yield 0;/* well in the picture, or nobody knows what to tap on */for(let t=0,w=0;!(inView(d)&&gap(p,you)>1.5||t>5&&sees(d))||gap(p,you)>5.4||dg;t+=D){/* it has lost her, or can't get to her from there */if(gap(p,you)<5.4){w=0;/* right there, but at the edge of the picture */if(t>2.5)look={o:d,k:.5}}else{look=null;if((w+=D)>5||gap(p,you)>13){w=0;again_(d)}}yield 0}
       /* lock on, and attack */
       look={o:d,k:.5};yield .15;give('heart','mana');me.mp=100;slow(()=>.05,p);aims=true;const aim=()=>hint('Tap it to lock on',SHOW.tap(()=>({x:p.x,y:0,z:p.z,h:d.k.h}),()=>d.stun?[]:[[d,()=>{target=d}]]));target=null;aim();while(target!==d)yield 0;give('s0');hint('Swipe up to attack!',SHOW.swipe[0]);const sent=()=>me.cd[0]>0||shots.length>0||d.hp<d.max;
       while(!sent()){if(target!==d){aim();while(target!==d)yield 0;hint('Swipe up to attack!',SHOW.swipe[0])}yield 0}done();fast();look=null;ready=true;
@@ -5539,7 +5562,7 @@ function drawCombat(dt){
     ctx.fillStyle=c;if(cd>=1){ctx.globalAlpha=.95;words(Math.ceil(cd),x,y+1,'600 16px Fredoka,sans-serif',c,4.5)}else{ctx.globalAlpha=ok||p>0?1:.42;ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;icon(i,x,y,8.5+p*2)}
     ctx.globalAlpha=1}
   if(!TUTOR.no('s0')){ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill()}ctx.setTransform(dpr,0,0,dpr,0,0);
-  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=st.v<=0?'out':'';petHud(dt);TUTOR.draw(dt);
+  $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=(st.v<=0?'out':'')+(stag.bar>0?' puffed':'');petHud(dt);TUTOR.draw(dt);
 }
 
 /* ---------- pad drawing ---------- */
@@ -5573,7 +5596,7 @@ function drawPad(dt){
 
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
-  ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],
+  ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],['wroll','Winded dodge (0 = none)',0,100,5,'%'],['wstag','Winded stumble',0,1.5,.1,'s'],
   ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
