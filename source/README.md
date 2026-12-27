@@ -18,7 +18,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | How it begins: the boat, the farmer, the Fangs, slow motion, the hunter, and everything you learn the first time it comes up | `page/tutor.py`, `page/wild/tutor.js`, `hunter.js`, `burn.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
 | The story after the first day: her place, gathering and brewing, the people she helps, the church, the girl, the ruin and how it ends | `page/story.py`, `page/story_tutor.py`, `page/tale/` | `./build.sh` |
 | What came up while playing the story: magic only in a fight, several at once, one circle is enough, close to going down | `page/tuned.py` | `./build.sh` |
-| Her job: brewing, gathering, the recipe book, the people who need something | `page/job.py`, `page/tale/bag.js` | `./build.sh` |
+| Her job: brewing, gathering, the recipe book, the people who need something | `page/job.py`, `page/tale/bag.js`, `jobs.js`, `story7.js` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -108,7 +108,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 ## The story
 
-`page/tale/` has it, and `page/story.py` puts it in. `TALE` in `story1.js` to `story6.js` is what happens and what is said, `bag.js` (`BAG`) the bag, the recipes, what grows where, picking and the pot, `scene.js` the evening light (`EVE`), the camera in a scene (`SCENE`) and the church from the inside (`NAVE`), `stage.js` (`STAGE`) the people and things that only the story needs, and `angel.js` the angel.
+`page/tale/` has it, and `page/story.py` puts it in. `TALE` in `story1.js` to `story6.js` is what happens and what is said, `story7.js` and `jobs.js` the people who need something in between (see Her job), `bag.js` (`BAG`) the bag, the recipes, what grows where, picking and the pot, `scene.js` the evening light (`EVE`), the camera in a scene (`SCENE`) and the church from the inside (`NAVE`), `stage.js` (`STAGE`) the people and things that only the story needs, and `angel.js` the angel.
 
 - It's twelve chapters (`CH`), each a script like in the beginning: 1 her place, 2 the river, 3 the pot, 4 the one that gets up again, 5 the farmer's knees, 6 the people who need help, 7 the girl, 8 the priest can't sleep, 9 the ruin, 10 the grave and the evening, 11 the village at her door and the angel, 12 after that.
 - `sv.ch` is the chapter she's in and `sv.did` what has happened in it (`did`, `note`). After a reload, or if a script runs into an error, the chapter starts again and leaves out what has already happened. Errors are in `TUTOR.oops`.
@@ -123,6 +123,21 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new.
 - Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
+
+## Her job
+
+`page/tale/jobs.js` (`JOBS`) is who needs something, what helps, and what they say. `page/tale/story7.js` is how they come to her, `page/tale/bag.js` picking, the bag, the recipe book and the pot, and `page/job.py` puts it all in.
+
+- Anything that looks like it can be picked can be picked: `PICKS` in `job.py` finds the mushrooms, cattails, lavender, mallow and berries in the world, and `take` sinks one into the ground without building anything again. They grow back after a few minutes, once she's somewhere else (`grow`). Knitbone, willow bark, fireweed and skullcap have places of their own (`BEDS`).
+- One tap picks everything of a kind that stands together, but not more than she needs if she's looking for it (`next`, `wants`). She walks around fences and railings (`TRAIL.around`).
+- `missing` is what still has to be found for everything she's working on (`active`). It has a picture over it and a light on the ground (`lights`), and the map shows where there's a lot of it (`places`, `best`, `pins`).
+- `BOOK` is the recipe book: one page for each remedy, what it's for, what goes in. Where something grows is in `THINGS`. A new remedy needs a page there, a color (`DYE`) and a picture (`ICON` or `TUB`).
+- `ALL` in `jobs.js` is a list: `w` who, `k` which remedy, `ask` what's wrong, `thx` what they say when it has worked. A new one is one more line. Whoever is in the middle of something in the story doesn't come (`may`), and there are never two who need the same thing.
+- The first time somebody needs a remedy she has to look it up. The bag gets a dot, and nothing leads her anywhere before that (`unread`, `learn`). After that she knows it (`sv.read`).
+- At home they knock (`knocks`): her devils melt into puddles (`hideAll`, `denStep`), somebody comes up the stairs, and comes back later to pick it up. In the village they run after her (`stops`) and wait in their place closest to the fountain (`stop`), with a small bottle over their head once she has it. Whoever has had a fright (`WORRY`) and would wait outside comes in, too.
+- `lead_` sends the lights to whatever is missing, then home, then to whoever waits, as long as the story doesn't want to go anywhere itself.
+- They come in chapter 6, after the end, and in two breaks: before the girl goes missing and before the priest can't sleep. `work(n)` waits there until she has helped `n` times `T.jobs` people ("People to help before the story goes on" in the tuning window, 0 is no breaks). The sermon waits for the first of them (`due_`).
+- `tests/jobs_test.py` goes through one of them step by step, `jobs_run.py` plays the middle of the story with a test player and prints every line, `jobs_look.py` takes the pictures.
 
 ## The first quest: the mill
 

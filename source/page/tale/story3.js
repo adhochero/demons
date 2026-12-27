@@ -13,7 +13,7 @@
     /* which of the three she's busy with */
     let cur=null;
     /* after the second one the bell rings, and nothing else shows her the way until she has been to church */
-    const flock_=()=>did('sheepAsk')&&!did('sheep'),church_=()=>bell_||helped()>1&&!did('mass')&&!flock_();
+    const flock_=()=>did('sheepAsk')&&!did('sheep'),/* and she has to have helped a few others, too */due_=()=>helped()>1&&sv.cures>=T.jobs,church_=()=>bell_||due_()&&!did('mass')&&!flock_();
     /* where she has walked, so somebody can come after her */
     const steps_=[];const treads=()=>{const l=steps_[0];if(!l||Math.hypot(l.x-you.x,l.z-you.z)>.3){steps_.unshift({x:you.x,z:you.z});if(steps_.length>90)steps_.pop()}},behind=d=>steps_[Math.min(steps_.length-1,Math.round(d/.3))]||you;
     const flock=()=>HERD.all.filter(b=>b.k==='sheep').slice(0,9);
@@ -55,18 +55,19 @@
     /* who else needs something. Whoever is closest */
     /* what she has said yes to, and hasn't done yet */
     const owed=()=>MILL.state()>0&&MILL.state()<4?'mill':did('sheepAsk')&&!did('sheep')?'sheep':did('burnAsk')&&!did('burn')?'burn':null;
-    function*guide(){yield 1;let w=0;while(helped()<3){/* after the second one the bell comes first */if(!cur&&!bell_&&(helped()<2||did('mass')))cur=owed();
+    function*guide(){yield 1;let w=0;while(helped()<3){/* after the second one the bell comes first */if(!cur&&!bell_&&(!due_()||did('mass')))cur=owed();
         if(cur==='mill'&&MILL.state()>3||cur==='sheep'&&did('sheep')||cur==='burn'&&did('burn')){cur=null;yield 3.5}
         else if(!TRAIL.mark&&free_()&&!room){
           if(cur==='mill'){if(MILL.state()<2)LINES.show();else if(MILL.state()===3)toFolk('seamstress')}
-          else if(!cur&&!bell_){const l=[];if(MILL.state()<1)l.push(['seamstress','She can’t sleep']);if(!did('sheepAsk'))l.push(['shepherd','He has lost something']);if(!did('burnAsk')&&(MILL.state()>0||did('bakerTold')))l.push(['baker','He has burned his hand']);
+          else if(!cur&&!church_()){const l=[];if(MILL.state()<1)l.push(['seamstress','She can’t sleep']);if(!did('sheepAsk'))l.push(['shepherd','He has lost something']);if(!did('burnAsk')&&(MILL.state()>0||did('bakerTold')))l.push(['baker','He has burned his hand']);
             l.sort((a,b)=>gap(folk_(a[0]),you)-gap(folk_(b[0]),you));if(l.length&&gap(folk_(l[0][0]),you)>12){toFolk(l[0][0]);if((w-=1)<=0&&quietly()){w=20;say(helped()?'Somebody else needs an apothecary, too.':'The seamstress, the shepherd, the baker: they all need an apothecary.',4.6)}}}}
-        yield 1}}
+        yield 1}
+      cur=null}
     let bell_=false;
     /* after the second one he calls them all to church */
     const BENCH=[['baker',-1.0,1.42],['innkeeper',-2.15,1.42],['farmer',1.65,1.42],['shepherd',2.75,1.42],['woodcutter',-1.35,2.64],['digger',2.05,2.64],['hunter',3.1,2.64],['seamstress',-2.45,2.64]];
     const pulpit=(o={})=>{const p=STAGE().preacher(o);cast.push(p);p.still=true;p.nod=o.asleep?0:o.down===undefined?.22:o.down;if(o.asleep)p.asleep=true;return p},seat=(k,x,z,mood)=>{const C=NAVE.C,p=STAGE().inn(k,x,z-.08,Math.atan2(C.px-x,C.pz-z),mood,1.52);cast.push(p);return p};
-    function*mass(){if(did('mass'))return;const not=()=>helped()<2||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
+    function*mass(){if(did('mass'))return;const not=()=>!due_()||!!jr||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
       bell_=true;away_to=[NAVE.DOOR.r,NAVE.DOOR.f];for(const k of people)if(k!=='girl')gone.add(k);cur=null;goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');let L=null,pr=null;
       enters=()=>{L=BENCH.map(([k,x,z])=>seat(k,x,z,'scared'));pr=pulpit({mood:'scared'})};
       yield*until(()=>{if(!NAVE.in&&(!aim||aim[2]!=='the church'))goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');return NAVE.in},'The church bell is ringing. Everybody is going there.',{every:20,t:4.6});enters=null;unaim();while(trip)yield 0;
@@ -75,4 +76,4 @@
         yield*speaks(pr,'All of you. Every single night!',2.4);yield .3;yield*thinks('They were scared before. Now look at them.',3);
         yield*cut(()=>{dismiss();SCENE.free(true);NAVE.leave();for(const k of gone)if(crew[k]&&crew[k].off)release(k);gone.clear();for(const p of TOWN.folk)if(p.x>9e3||p.far)TOWN.back(p)})});
       note('mass');bell_=false;relapse();while(trip)yield 0;yield .5;yield*thinks('Some of them have gone wild again. All that fear has to go somewhere.',4.6)}
-    CH[6]=function*(){want=null;if(!did('people')){note('people')}yield*together_(thread(),sheep(),bread(),mass(),guide());yield 2;yield*calmly(1)};
+    CH[6]=function*(){want=null;if(!did('people')){note('people')}yield*together_(thread(),sheep(),bread(),mass(),guide());yield 2;yield*work(2);yield*calmly(1)};

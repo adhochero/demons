@@ -20,7 +20,7 @@ async def fn(pg):
     print('button:',await ev("[G.BAG.use.textContent,G.BAG.use.hidden]"));await tap(*await center('#use'));await ev("G.run(20)")
     print('open:',await ev("G.BAG.open"));await pg.wait_for_timeout(250);await tap(*await center('#pack .go'));await ev("G.run(60)");print('then',await ev("[G.BAG.open,G.sv.ch,G.sv.brew,JSON.stringify(G.sv.bag)]"))
     for k in range(3):
-        r=await ev("""()=>{const w=G.TUTOR.wants();if(!w)return null;const s=G.BAG.SPOTS[w];G.P.position.set(s.x,1.5,s.z);G.run(40);G.draw();return[w,G.BAG.use.hidden?'':G.BAG.use.textContent]}""");print('next at home',r)
+        r=await ev("""()=>{const w=G.TUTOR.wants();if(!w)return null;const s=G.BAG.SPOTS[w];G.P.position.set(s.x,1.5,s.z);G.run(150);G.draw();return[w,G.BAG.use.hidden?'':G.BAG.use.textContent]}""");print('next at home',r)
         if not r:break
         if r[1]:await tap(*await center('#use'));await ev("G.run(90)")
         await pg.wait_for_timeout(250)

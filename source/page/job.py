@@ -42,3 +42,48 @@ r("{const[k,h,l]=CARD[leaf1.s[i]];J.leaf.card(leaf1.x[i],leaf1.y[i],leaf1.z[i],l
 r("m.matrixAutoUpdate=m.frustumCulled=false;country.add(m);\n    let h=null;","m.matrixAutoUpdate=m.frustumCulled=false;country.add(m);geo[k]=g.geo;\n    let h=null;")
 r("seed=keepSeed;return{t,out,wet,r:r+TS/2,f:f+TS/2}}","seed=keepSeed;return{t,out,wet,pk,geo,r:r+TS/2,f:f+TS/2}}")
 r("survey,things,lift,near,patches,","survey,things,picks:PICKS,lift,near,patches,")
+
+# ---- the people who need something
+r("/* ================= what you pick, what you make of it, and your bag =================",open(ROOT+'/page/tale/jobs.js').read()+"\n/* ================= what you pick, what you make of it, and your bag =================")
+r("know:[],free:[],seen:[],vow:null,/* the story:","know:[],free:[],seen:[],vow:null,/* what people are waiting for, see JOBS */jobs:[],cures:0,heard:[],read:[],/* the story:")
+r("'home','priest','bag','odd','why'];","'home','priest','bag','odd','why','cure'];")
+r("for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','salve','burn','tea'])if(o.bag[k]>0)","for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','redcap','foxcap','bun','cattail','lavender','mallow','berries','salve','burn','tea','balm','plaster','rub','ache','sneeze','cough','broth'])if(o.bag[k]>0)")
+r("sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;","sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;sv.jobs=o.jobs;sv.cures=o.cures;sv.heard=o.heard;sv.read=o.read;")
+r("\n/* ================= what you pick, what you make of it, and your bag =================","\nJOBS.load(sv);\n/* ================= what you pick, what you make of it, and your bag =================")
+# what they say, and the bubble over their head
+r("const t0=TUTOR.say(p);if(t0)return t0;if(WORRY.mine(p))","const t0=TUTOR.say(p);if(t0)return t0;{const j=JOBS.says(p);if(j)return j}if(WORRY.mine(p))")
+r("TUTOR.on||p.led?null:TUTOR.tale.sign(p)?TUTOR.tale.sign(p):","TUTOR.on||p.led?null:TUTOR.tale.sign(p)?TUTOR.tale.sign(p):JOBS.sign(p)?JOBS.sign(p):")
+r("const waits=p=>TUTOR.tale.stays(p)?TUTOR.tale.stays(p):","const waits=p=>TUTOR.tale.stays(p)?TUTOR.tale.stays(p):!p.far&&JOBS.stop(p)>=0?[JOBS.stop(p)]:")
+r("  function draw(dt){if(s.k>.4||room)return;for(const p of TOWN.folk){const k=TUTOR.says(p)?null:LINES.about(p);","  function draw(dt){if(s.k>.4)return;for(const p of room?JOBS.s.guest&&!NAVE.in?[JOBS.s.guest]:[]:TOWN.folk){const k=TUTOR.says(p)?null:p.actor?JOBS.sign(p):LINES.about(p);")
+r("onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;","onScreen(p.x,p.o.tall+.34+(p.actor?p.y:0),p.z),y=y0-12+Math.sin(now2*2.6)*2.2;")
+r("    /* they want to hear how it went */\n","    /* she has what they need */\n    cure(c){c.lineWidth=1.700;c.strokeStyle='#5d3a5c';c.beginPath();c.moveTo(-3,-10);c.lineTo(3,-10);c.lineTo(3,-4);c.bezierCurveTo(8,-2,10,2,10,5);c.bezierCurveTo(10,10,5,11.5,0,11.5);c.bezierCurveTo(-5,11.5,-10,10,-10,5);c.bezierCurveTo(-10,2,-8,-2,-3,-4);c.closePath();c.fillStyle='#fff';c.fill();c.save();c.clip();c.fillStyle='#7fc46a';c.fillRect(-11,3,22,10);c.restore();c.stroke();c.fillStyle='#b9855a';c.fillRect(-3.500,-12.5,7,3.500);c.strokeRect(-3.500,-12.5,7,3.500)},\n    /* they want to hear how it went */\n")
+r("(room||!TOWN.tap(X,Y))","(room?!JOBS.tap(X,Y):!TOWN.tap(X,Y))")
+# her devils hide when somebody is in the house
+r("if(room){if(!trip){const k=who;who=null;summon(k)}return}","if(room){if(!trip&&!TUTOR.tale.company){const k=who;who=null;summon(k)}return}")
+r("for(const o of guests)see(o,'guest')","for(const o of guests)if(!o.hid)see(o,'guest')")
+r("if(near&&!climb&&q<R&&q>1e-3)","if(near&&!o.hid&&!climb&&q<R&&q>1e-3)")
+# a way through the room
+r("  /* the next metres of the way as a few straight pieces: follow the squares down, then pull the string tight */","  /* from one place in the room to another, every 30 cm */\n  function indoor(x,z,x1,z1){rooms();const cell=(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],at=c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],D=count(indoors.g,IW,near(indoors.g,IW,IH,...cell(x1,z1))),q=pieces(indoors.g,D,IW,IH,cell,at,x,z,900,[x1,z1]);return q?soften(q,1e9,.3):null}\n  /* the next metres of the way as a few straight pieces: follow the squares down, then pull the string tight */")
+r("  return{step,clear,inside,/* done before","  return{step,clear,inside,indoor,/* done before")
+# how much of it there is between the parts of the story
+r("last:2,","last:2,jobs:2,")
+r("  ['Bolt (swipe up)'],","  ['Her job'],['jobs','People to help before the story goes on',0,6,1,''],\n  ['Bolt (swipe up)'],")
+# a short way around whatever is in between
+r("  /* even steps along it, with the corners rounded off */","  /* a short way around whatever is in between, for something close by. Only the squares around her count. Empty: straight ahead. null: not from here */\n  function around(x,z,x1,z1){look();const W=30,[a,b]=cellOf((x+x1)/2,(z+z1)/2),I=a-W/2,J=b-W/2,g=new Uint8Array(W*W);for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const r=I+i,f=J+j;if(r>0&&f>0&&r<NR&&f<NF)g[j*W+i]=land[f*NR+r]}\n    const cell=(x,z)=>{const[r,f]=cellOf(x,z);return[r-I,f-J]},to=near(g,W,W,...cell(x1,z1),4);if(to<0)return null;const q=pieces(g,count(g,W,to),W,W,cell,c=>spot((Math.floor(c/W)+J)*NR+c%W+I),x,z,200);return q?q.slice(1,-1):null}\n  /* even steps along it, with the corners rounded off */")
+r("  return{step,clear,inside,indoor,/* done before","  return{step,clear,inside,indoor,around,/* done before")
+# somebody who waits for something stands where she can find them. They walk over there along the streets, like on any other day
+r("p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,","p.day=p.far;p.far=null;const w=JOBS.stop(p),n=w>=0?w:Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];if(w>=0&&p.x<9e3&&p.o&&p.o.g.visible){Object.assign(p,{run:null,scare:0,stuck:0,k:0});const k=nearest(p);if(k)setOff(p,w,k);else Object.assign(p,{n:w,since:0,path:[{x:s.x,z:s.z,end:true}]});return}Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,")
+r("if(kind==='farmer')TOWN.late(p,75)}","if(kind==='farmer'&&JOBS.stop(p)<0)TOWN.late(p,75)}")
+# somebody who is on the way somewhere because of the story doesn't get sent home by anything else
+r("function stop(){for(const p of TOWN.folk)if(p.far)TOWN.back(p);","function stop(){for(const p of TOWN.folk)if(p.far&&!p.led)TOWN.back(p);")
+r("p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p);","p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));if(p.path===1)p.path=null;TOWN.back(p);")
+# where the lights lead: counted a little at a time, from the goal outwards, so nothing stutters when she sets off
+r("  function look(){if(land)return;","  function*spread(D,g,w,from,more){const B=Array.from({length:64},()=>[]),S=ways(w);let left=1,k_=0;D[from]=0;B[0].push(from);\n    for(let d=0;left>0;d++){const b=B[d&63];while(b.length){const c=b.pop();left--;if(D[c]!==d)continue;if(++k_>1200){k_=0;yield}\n      for(let k=0;k<8;k++){const[s,q]=S[k],n=c+s;if(!g[n])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const e=d+q+(g[n]<2?q:0)+more(n,q);if(e<D[n]){D[n]=e;B[e&63].push(n);left++}}}}}\n  let counting=null;const counts=ms=>{const t=performance.now();while(counting&&performance.now()-t<ms)if(counting.next().done)counting=null};\n  function look(){if(land)return;")
+r("goal=spot(c);dodge(...goal);steps=count(land,NR,c,more);","goal=spot(c);dodge(...goal);steps=new Int32Array(N).fill(FAR);counting=spread(steps,land,NR,c,more);counts(3);")
+r("  function step(dt){\n    if(aimIn&&room&&!NAVE.in","  function step(dt){if(counting)counts(3);\n    if(aimIn&&room&&!NAVE.in")
+r("if(due<=0&&!fight&&!trip&&!me.down){due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}","if(due<=0&&!fight&&!trip&&!me.down){if(far>=FAR/5)due=.1;else{due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}}")
+r("function clear(){mark=goal=steps=null;","function clear(){mark=goal=steps=counting=null;")
+
+# whoever has had a fright and whoever needs something are two different people
+r("!p.led&&p.kind!==lastWho&&p.w.fear!==what&&","!p.led&&!JOBS.mine(p)&&p.kind!==lastWho&&p.w.fear!==what&&")
+r("p.actor?JOBS.sign(p):LINES.about(p);","p.actor?JOBS.sign(p)||LINES.about(p):LINES.about(p);")

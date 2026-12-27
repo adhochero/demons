@@ -63,7 +63,7 @@ r("    if(no('home')&&(no('book')||!no('read'))&&calm_>5&&MILL.state()>3&&!TRAIL
 # the tale has its own place in every step
 r("    if(!on&&sv.tut>=99)later(dt);\n","    if(!on&&sv.tut>=99){TALE.step(dt);later(dt)}\n")
 r("  function quit_(){run=null;hold=false;","  function quit_(){TALE.halt();run=null;hold=false;")
-r("  return{/* they're saying something in passing */says:",T_('story1.js')+T_('story2.js')+T_('story3.js')+T_('story4.js')+T_('story5.js')+T_('story6.js')+"\n  return{tale:TALE,offer:TALE.offer,uses:TALE.uses,wants:()=>TALE.want,church:TALE.church,inside:TALE.inside,/* they're saying something in passing */says:")
+r("  return{/* they're saying something in passing */says:",T_('story1.js')+T_('story2.js')+T_('story3.js')+T_('story4.js')+T_('story5.js')+T_('story7.js')+T_('story6.js')+"\n  return{tale:TALE,offer:TALE.offer,uses:TALE.uses,wants:()=>TALE.want,church:TALE.church,inside:TALE.inside,/* they're saying something in passing */says:")
 r("lose('s1','s2','s3','book','smoke','circle','hide','call','read','home','priest')}","lose('s1','s2','s3','book','smoke','circle','hide','call','read','home','priest','odd','why','bag','map')}")
 r("    down(){if(!on)return false;const E=crew.farmer;","    down(){if(!on){const t=TALE.revives();if(!t)return false;say(t,2.4);return true}const E=crew.farmer;")
 r("    up(){if(!on)return false;me.down=0;","    up(){if(!on&&!TALE.revive)return false;me.down=0;")

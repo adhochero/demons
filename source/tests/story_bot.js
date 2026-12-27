@@ -10,7 +10,9 @@
    if(T.talks()){B.rest();const say=document.getElementById('tsay').textContent,who=document.getElementById('twho').textContent;B.note(who+': '+say);if((B.talk-=dt)<=0){const o=[...document.querySelectorAll('#tpick button.in')];if(o.length){const i=B.answers?B.answers(o.map(q=>q.textContent)):0;B.note('   > '+o[i||0].textContent);o[i||0].click()}else T.next();B.talk=.25}return}
    if(T.on()){B.rest();return}
    if(!document.getElementById('chart').hidden||!document.getElementById('book').hidden){if((B.wait-=dt)<=0){document.getElementById('dim').click();B.wait=.6}return}
-   if(G.BAG.open){if((B.wait-=dt)<=0){const g=document.querySelector('#pack .go')||document.querySelector('#pack .x');g.click();B.wait=.6}return}
+   if(G.BAG.open){if((B.wait-=dt)<=0){const g=G.BAG.open==='bag'&&G.JOBS&&G.JOBS.unread().length?document.querySelector('#pack .bk'):document.querySelector('#pack .go:not([disabled])')||document.querySelector('#pack .x');g.click();B.wait=.6}return}
+   /* somebody needs something she has to look up first */
+   if(G.JOBS&&G.JOBS.unread().length&&!G.JOBS.s.guest&&!T.on()&&!G.room&&!G.unrest()&&(B.lk=(B.lk||0)+dt)>1.5){B.lk=0;document.getElementById('bagb').click();B.wait=.5;return}
    const q=G.BAG.cooking;if(q){if(q.ph==='toss'){if((B.wait-=dt)<=0){const e=document.querySelector('#cook .tray button:not(.gone)');if(e)e.click();B.wait=.4}}else if(q.ph==='stir'&&q.c){B.a=(B.a||0)+.35;const e=document.getElementById('cook'),x=q.c[0]+Math.cos(B.a)*q.R,y=q.c[1]+Math.sin(B.a)*q.R;e.dispatchEvent(new PointerEvent(B.dn?'pointermove':'pointerdown',{clientX:x,clientY:y,pointerId:5,bubbles:true}));B.dn=1}else B.dn=0;return}
    if(G.TUTOR.holds||G.trip||G.me.down||G.TUTOR.tale.path){B.rest();return}
    const g=G.TUTOR.tip&&G.TUTOR.tip.g;if(g&&g.who){if((B.wait-=dt)<=0){const l=g.who();if(l.length)l[0][1]();B.wait=.5}B.rest();return}
@@ -27,14 +29,15 @@
    if(G.BAG.going){B.rest();return}
    if(B.free&&B.free())return;
    /* picking */
-   if(!G.room){const n=G.BAG.nodes.filter(n=>n.b&&!n.gone&&G.BAG.wants(n.k)&&Math.hypot(n.x-P.x,n.z-P.z)<9).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(n&&(B.pick-=dt)<=0){B.pick=.6;const[x,y]=G.onScreen(n.x,n.y+n.top*.6,n.z);B.rest();G.BAG.tap(x,y);return}
+   if(!G.room){const n=(G.BAG.round||G.BAG.nodes).filter(n=>(n.b!==null)&&!n.gone&&G.BAG.wants(n.k)&&Math.hypot(n.x-P.x,n.z-P.z)<9&&(!G.TRAIL.around||G.TRAIL.around(P.x,P.z,n.x,n.z))).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(n&&(B.pick-=dt)<=0){B.pick=.6;const[x,y]=G.onScreen(n.x,n.y+n.top*.6,n.z);B.rest();G.BAG.tap(x,y);return}
      if(n){B.rest();return}}
    /* at home: over to whatever she wants */
    if(G.room&&!G.NAVE.in){const w=G.TUTOR.wants();if(w){const s=G.BAG.SPOTS[w];if(Math.hypot(P.x-s.x,P.z-s.z)>.5||Math.abs(P.y-1.5)>.4){P.set(s.x,1.5,s.z)}B.rest();if((B.wait-=dt)<=0){B.wait=.8;if(!G.BAG.use.hidden)G.BAG.use.click()}return}
-     const go=G.TUTOR.tale.aim;if(!go||/pot|place|home/.test(go[2])){B.rest();return}
+     const go=G.TUTOR.tale.aim;if(!go||/pot|place|home/.test(go[2])){/* out again, to look for something, or for somebody who is waiting. Otherwise she stays at home for a while */const j=G.JOBS&&!go&&!G.JOBS.s.guest&&(G.TRAIL.mark||G.BAG.active().length||G.JOBS.ready().some(j=>!j.door));if(!j||G.JOBS.ready().some(j=>j.door)){B.rest();return}}
      /* out of the door */if(G.up)G.up=0;if(P.y>0||Math.hypot(P.x+2.55,P.z-3.62)>1.4){P.set(-2.55,-1.2,4.6);B.rest();return}B.push(0,-1,false);return}
-   if(G.NAVE.in){const m=G.TRAIL.mark,want=G.TUTOR.tale.aim;if(want&&!/church/.test(want[2])){if(P.z<5.6){P.set(.4,1.5,6.0)}B.push(0,1,false)}else B.rest();return}
+   if(G.NAVE.in){const m=G.TRAIL.mark,want=G.TUTOR.tale.aim;if(want&&!/church/.test(want[2])||!want&&m&&!G.TUTOR.tale.acts){if(P.z<5.6){P.set(.4,1.5,6.0)}B.push(0,1,false)}else B.rest();return}
    /* people who have something to say */
+   if(G.JOBS)for(const p of G.TOWN.folk)if(G.JOBS.sign(p)==='cure'&&p.o&&p.o.g.visible&&gap(p,P)<9&&!G.TUTOR.tale.sign(p)){if(gap(p,P)>2.2){/* round whatever is in between */if((B.pq=(B.pq||0)-dt)<=0||!B.way_){B.pq=2.5;B.way_=G.TRAIL.way(P.x,P.z,...RF(p))||[{x:p.x,z:p.z}]}while(B.way_.length>1&&gap(B.way_[0],P)<1)B.way_.shift();B.push(B.way_[0].x-P.x,B.way_[0].z-P.z,false)}else{B.rest();if((B.wait-=dt)<=0){B.wait=.7;T.forget(p);T.ask(p)}}return}
    for(const p of G.TOWN.folk){const own=G.TUTOR.tale.sign(p),k=p.kind+G.MILL.state();if((own||G.sv.ch>5&&(p.kind==='seamstress'||p.kind==='baker')&&G.LINES.about(p)&&(B.asked[k]||0)<9)&&p.o&&p.o.g.visible&&gap(p,P)<6){if(gap(p,P)>2.3&&!T.on()){/* round whatever is in between */if((B.pq=(B.pq||0)-dt)<=0||!B.way_){B.pq=2.5;B.way_=G.TRAIL.way(P.x,P.z,...RF(p))||[{x:p.x,z:p.z}]}while(B.way_.length>1&&gap(B.way_[0],P)<1)B.way_.shift();B.near_=(B.near_||0)+dt;if(B.near_<6){B.push(B.way_[0].x-P.x,B.way_[0].z-P.z,false);return}if(B.near_>12)B.near_=0}if((B.wait-=dt)<=0){B.wait=.7;if(T.ask(p)&&!own)B.asked[k]=(B.asked[k]||0)+1}B.rest();return}}
    /* follow the farmer, walk to the door */
    const F_=G.TUTOR.crew.farmer;if(F_&&F_.road!==null&&F_.road!==undefined&&gap(F_,P)>1.2){const q=G.TUTOR.on_(G.TUTOR.me.s+1.8),far=G.TUTOR.me.d>2.5?G.TUTOR.on_(G.TUTOR.me.s):q;B.push(far.x-P.x,far.z-P.z,gap(F_,P)>5);return}
@@ -45,6 +48,9 @@
    const w=G.TUTOR.tale.aim;if(w){const[x,z]=G.at(w[0],w[1]);if(/church/.test(w[2])){const D=G.NAVE.DOOR,[dx,dz]=G.at(D.r,D.f),[ux,uz]=G.at(D.ur,D.uf);if(Math.hypot(dx-P.x,dz-P.z)>.8)B.push(dx-P.x,dz-P.z,false);else B.push(ux,uz,false);return}
      if(/pot|place|home/.test(w[2])){if(Math.hypot(P.x+2.9,P.z-125.52)>.75)B.push(-2.9-P.x,125.52-P.z,false);else B.push(-1,0,false);return}
      if(Math.hypot(x-P.x,z-P.z)>1.2){B.push(x-P.x,z-P.z,false);return}}
+   /* home with what she has found, or into the village when nobody has asked for anything */
+   if(G.JOBS&&(G.sv.ch===6||G.sv.ch===8||G.sv.ch===12)&&!m&&!w){const home=G.BAG.next()||G.JOBS.ready().some(j=>j.door);if(home){if(Math.hypot(P.x+2.9,P.z-125.52)<9){if(Math.hypot(P.x+2.9,P.z-125.52)>.75)B.push(-2.9-P.x,125.52-P.z,false);else B.push(-1,0,false);return}}
+     else if((B.idl=(B.idl||0)+dt)>4&&!Object.values(G.TUTOR.crew).some(p=>!p.off)){B.idl=0;if(Math.hypot(...RF(P))>12)G.TRAIL.set(0,-7,'the village')}}
    if(g&&g===undefined)return;
    if(B.idle)B.idle();else B.rest()},
   run(sec,until){for(let i=0;i<sec*60;i++){B.step();G.run(1);if(until&&until())return i/60}return sec}};return 1}

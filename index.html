@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #land{position:relative;container-type:inline-size}#ink{display:block;width:100%;height:100%}
 .rod{position:relative;z-index:2;display:block;height:19px;margin:0 -9px;border:2px solid var(--edge);border-radius:9px;background:linear-gradient(#b98d54,#f4e2b2 34%,#e2c587 60%,#a87c47)}.rod:first-child{margin-bottom:-3px}.rod.end{margin-top:-3px}
 .rod::before,.rod::after{content:"";position:absolute;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#7a5233 0 1.4px,#ecd6a2 1.9px 3.3px,#8a5f3a 3.8px 4.6px,#ecd6a2 5.1px)}.rod::before{left:0}.rod::after{right:0}
-#fears .grows{filter:none!important;animation:none!important;width:21px!important;height:21px!important}#fears svg{position:absolute;width:23px;height:23px;margin:-12px 0 0 -11px;overflow:visible;pointer-events:none;animation:rise 1.9s ease-in-out infinite alternate;filter:drop-shadow(0 0 1.5px #f6e4ba)}#fears svg:nth-child(2n){animation-duration:2.3s}@keyframes rise{to{translate:0 -3px}}#fears.many svg{width:18px;height:18px;margin:-9px 0 0 -9px;animation:none}@media(prefers-reduced-motion:reduce){#fears svg{animation:none}}
+#fears .grows{filter:none!important;animation:none!important;width:31px!important;height:31px!important}#fears svg{position:absolute;width:23px;height:23px;margin:-12px 0 0 -11px;overflow:visible;pointer-events:none;animation:rise 1.9s ease-in-out infinite alternate;filter:drop-shadow(0 0 1.5px #f6e4ba)}#fears svg:nth-child(2n){animation-duration:2.3s}@keyframes rise{to{translate:0 -3px}}#fears.many svg{width:18px;height:18px;margin:-9px 0 0 -9px;animation:none}@media(prefers-reduced-motion:reduce){#fears svg{animation:none}}
 #cross{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;overflow:visible;pointer-events:none}#land{cursor:pointer}
 #maphint{position:absolute;left:0;right:0;bottom:1.1%;margin:0;padding:0 14px;font-size:clamp(12.5px,3.5cqw,16px);line-height:1.15;color:#4b3450;text-align:center;pointer-events:none}
 #hat{position:absolute;width:34px;height:42px;margin:-40px 0 0 -17px;overflow:visible;pointer-events:none}#hat g{animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-3px)}}
@@ -203,20 +203,20 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 const $=i=>document.getElementById(i);
 const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:13,rest:23,rwait:2,dcost:20,tired:4.4,wroll:50,wstag:.5,
-  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,crowd:.5,back:45,last:2,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,crowd:.5,back:45,last:2,jobs:2,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns */
-const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null,/* the story: the chapter, what has happened, the bag, the recipe she's working on */ch:0,did:[],bag:{},brew:null};
+const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null,/* what people are waiting for, see JOBS */jobs:[],cures:0,heard:[],read:[],/* the story: the chapter, what has happened, the bag, the recipe she's working on */ch:0,did:[],bag:{},brew:null};
 /* everything there is to get and to learn, see TUTOR */
-const KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why'];
+const KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why','cure'];
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
 const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark','snake','spider','knife','storm'],now=k=>({wick:'fire',widow:'dark'})[k]||k,a=now(o.active);sv.bound=(Array.isArray(o.bound)?o.bound:[]).map(now).filter((k,i,q)=>K.includes(k)&&q.indexOf(k)===i);sv.active=sv.bound.includes(a)?a:null;sv.mill=o.mill===2?3:[1,3,4].includes(o.mill)?o.mill:0;sv.scarf=o.scarf==='silk'?'silk':null;sv.worry=o.worry||null;const nums=l=>Array.isArray(l)?l.filter(n=>Number.isInteger(n)&&n>=0&&n<4096):[];sv.free=nums(o.free);sv.seen=nums(o.seen);sv.road=o.road>0&&o.road<200?+o.road:0;
   /* a game from before you had to learn all this: whoever has done something in it knows it already. Whoever hasn't starts at the beginning */
   if(Array.isArray(o.know)){sv.know=o.know.filter(k=>KNOW.includes(k));sv.tut=isFinite(o.tut)&&o.tut!==null?+o.tut:0}else{const old=sv.bound.length||sv.mill||o.tut>=99;sv.know=old?[...KNOW]:[];sv.tut=old?99:0}
   /* a game from before there was a story: it begins at her place, and what that smoke is she has yet to find out */
-  if(o.ch>0||sv.tut<99)sv.ch=o.ch>0&&o.ch<13?Math.floor(o.ch):0;else{sv.ch=1;if(sv.mill<4)sv.mill=0;sv.know=sv.know.filter(k=>!['smoke','odd','why','home','bag','map'].includes(k))}sv.did=Array.isArray(o.did)?o.did.filter(k=>typeof k==='string'&&k.length<20).slice(0,99):[];sv.bag={};if(o.bag&&typeof o.bag==='object')for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','salve','burn','tea'])if(o.bag[k]>0)sv.bag[k]=Math.min(99,Math.floor(o.bag[k]));sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;
+  if(o.ch>0||sv.tut<99)sv.ch=o.ch>0&&o.ch<13?Math.floor(o.ch):0;else{sv.ch=1;if(sv.mill<4)sv.mill=0;sv.know=sv.know.filter(k=>!['smoke','odd','why','home','bag','map'].includes(k))}sv.did=Array.isArray(o.did)?o.did.filter(k=>typeof k==='string'&&k.length<20).slice(0,99):[];sv.bag={};if(o.bag&&typeof o.bag==='object')for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','redcap','foxcap','bun','cattail','lavender','mallow','berries','salve','burn','tea','balm','plaster','rub','ache','sneeze','cough','broth'])if(o.bag[k]>0)sv.bag[k]=Math.min(99,Math.floor(o.bag[k]));sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;sv.jobs=o.jobs;sv.cures=o.cures;sv.heard=o.heard;sv.read=o.read;
   /* the page was closed while she was binding this one. It has found its way to the coven */
   if(K.includes(o.vow)&&!sv.bound.includes(o.vow)){sv.bound.push(o.vow);for(const k of['book','circle'])if(!sv.know.includes(k))sv.know.push(k)}sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 /* ?new at the end of the address: a new game in a drawer of its own, the other one stays as it is. It starts over every time you open it, and goes on after a reload */
@@ -3102,7 +3102,7 @@ const NOOK={imp:[2.02,5.20,-3.80,.75,.95],fire:[.15,1.5,-1.00,.5,.9],snake:[3.62
 function settle(){if(NAVE.in)return;for(const o of guests)if(!pet||o!==pet)o.g.visible=false;guests.length=0;for(const k of sv.bound){if(k===sv.active||!NOOK[k])continue;const[x,y,z,a,s]=NOOK[k],o=pets[k]||(pets[k]=Object.assign(body(k),{kind:k,k:KINDS[k]}));if(o.mind){WILD.undress(o);o.mind=o.limbs=null}o.hop=null;o.spot=[x,y,z];o.g.scale.setScalar(s);o.g.position.set(x,y,z);o.b.position.y=0;o.b.scale.set(1,1,1);o.b.rotation.set(0,0,0);o.at=a;o.yaw=a;o.g.rotation.y=a;o.g.visible=true;guests.push(o)}}
 /* they look up when she comes near */
 function guestStep(dt){for(const o of guests){const p=o.g.position,x=P.position.x-p.x,z=P.position.z-p.z,q=Math.hypot(x,z),near=q<2.6&&Math.abs(p.y-P.position.y)<1.2;if(near&&!emb&&!(told&4)){told|=4;say('Tap it for a hug.',4)}if(o.mind)WILD.undress(o);HUG.hop(o,dt);const mine=HUG.with(o);o.yaw=turn(o.yaw,near||mine?Math.atan2(x,z):o.at,1-Math.exp(-(mine?13:4)*dt));o.g.rotation.y=o.yaw;art.act(o,dt,now2,{calm:!(o.mind&&o.mind.mood),wind:o.mind&&o.mind.mood==='wind'?1:0});const w=Math.sin(now2*3+p.z)*.02;o.b.scale.set(1-w*.5,1+w,1-w*.5);if(o.mind)WILD.dress(o,dt);if(mine||o.hop)continue;
-  const R=o.k.r*o.g.scale.x*.9+.2;if(near&&!climb&&q<R&&q>1e-3){P.position.x=p.x+x/q*R;P.position.z=p.z+z/q*R}}}
+  const R=o.k.r*o.g.scale.x*.9+.2;if(near&&!o.hid&&!climb&&q<R&&q>1e-3){P.position.x=p.x+x/q*R;P.position.z=p.z+z/q*R}}}
 /* what this part of the country is called: middle and how far it reaches. The first that fits counts */
 const PLACES=[['Churchyard',48,27,11],['Church',33,17,13],['The village',2,-3,42],['The coven',-92,-89,15],['The mill',-44,81,17],['The gorge',62,46,15],['Waterfall',-72,300,22],['Berry woods',-119,-8,19],['Travelling show',98,-105,18],['Lakeside',55,-128,20],['Far farm',157,-26,30],['Forgotten house',147,262,19],['Standing stones',-186,206,13],['The marsh',-155,-76,42],['The meadow',124,68,46],['Ember fields',-14,226,42],['Ember fields',42,230,42],['Ember fields',88,236,22],['Deep forest',-160,120,52],['Deep forest',-150,195,55],['Deep forest',-120,250,50],['Small homes',-41,-3,13],['Small homes',24,-46,14],['Small homes',47,-29,13],['Small homes',-17,39,13]];
 const placeAt=()=>{if(room)return NAVE.in?'Church':'The coven';const p=P.position,r=RT.x*p.x+RT.z*p.z,f=F.x*p.x+F.z*p.z;for(const[n,a,b,R]of PLACES)if(Math.hypot(r-a,f-b)<R)return n;return'The wilds'};
@@ -3272,7 +3272,7 @@ const HUG=(()=>{
   function hopStep_(o,dt){const h=o.hop,p=o.g.position;if(!h)return;if(!h.a)h.a=[p.x,p.y,p.z];const b=h.to||o.spot;h.t+=dt;const u=Math.min(1,h.t/.34);p.set(h.a[0]+(b[0]-h.a[0])*u,h.a[1]+(b[1]-h.a[1])*u+S(u*Math.PI)*.30,h.a[2]+(b[2]-h.a[2])*u);if(u>=1)o.hop=null}
   /* whoever she tapped on, if it is calm: out there, at home, or the one that comes along */
   function tap(x,y){let b=null,w='',bd=1e9;const see=(o,who)=>{const q=tapOn(o,x,y);if(q<bd){bd=q;b=o;w=who}};
-    if(room)for(const o of guests)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow&&!d.offer&&!d.chore)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
+    if(room)for(const o of guests)if(!o.hid)see(o,'guest');else for(const d of demons)if(d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow&&!d.offer&&!d.chore)see(d,'wild');if(pet&&pet.mode==='follow')see(pet,'pet');if(!b||fight())return;
     if(w==='wild'&&gone_(b)>11||w!=='wild'&&(gone_(b)>5||Math.abs(b.g.position.y-P.position.y)>1.3)){say('Go a little closer to hug it.');return}ask(b,w)}
   return{s,ask,from,stop,enough,steer,step,tap,hop:hopStep_,with:o=>!!emb&&emb.o===o,on:()=>!!emb&&emb.ph==='hug'}})();
 /* how far off a tap is from somebody, if it counts at all */
@@ -4978,7 +4978,7 @@ const TOWN=(()=>{
     step(dt){track(dt);for(const p of folk){if(p.late>0&&(p.led||(p.late-=dt)<=0&&!comes(p)))p.late=p.led?0:1;if(absent(p)){if(p.x<9e3){if(!p.far)p.far=p.day;p.x=p.z=1e4;p.path=null;if(p.o)p.o.g.visible=false}continue}if(p.x>9e3&&!p.led)this.back(p);const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>90)continue;if(!(told&8)&&q<6.5&&LINES.about(p)&&!TALK.on()){told|=8;say((/seamstress|farmer|girl|innkeeper/.test(p.kind)?'She has something on her mind. Tap her':'He has something on his mind. Tap him')+' to talk.',4.5)}think(p,dt);if(p.o){const v=q<34&&!p.hid;if(p.o.g.visible!==v)p.o.g.visible=v;if(v)pose(p,dt)}}},
     /* somebody goes to see her and waits outside her door. Nobody sees them walk there or back */
     send(p,x,z,at){if(!p.far){p.far=p.day}p.day=[{x,z,at,act:'wait',t0:1e9,t1:1e9,node:null}];Object.assign(p,{n:0,x,z,yaw:at,path:null,run:null,scare:0,act:'wait',t:1e9,since:0,stuck:0,v:0,hi:0})},
-    back(p){if(!p.far)return;p.day=p.far;p.far=null;const n=Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
+    back(p){if(!p.far)return;p.day=p.far;p.far=null;const w=JOBS.stop(p),n=w>=0?w:Math.floor(die()*p.day.filter(s=>!s.only).length),s=p.day[n];if(w>=0&&p.x<9e3&&p.o&&p.o.g.visible){Object.assign(p,{run:null,scare:0,stuck:0,k:0});const k=nearest(p);if(k)setOff(p,w,k);else Object.assign(p,{n:w,since:0,path:[{x:s.x,z:s.z,end:true}]});return}Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:rnd(3,s.t1),since:0,stuck:0,v:0});if(p.o)p.o.g.visible=false},
     /* she goes outside */
     arrive(){for(const p of folk){if(!p.o)body(p);const stay=LINES.waits(p);if(stay&&!stay.includes(p.n)&&!p.run){const n=stay[0],s=p.day[n];Object.assign(p,{n,x:s.x,z:s.z,yaw:s.at,path:null,act:s.act,t:rnd(s.t0,s.t1),since:0,stuck:0})}}},
     /* a tap on somebody: they say hello */
@@ -5021,7 +5021,7 @@ const WORRY=(()=>{
     if(!home&&last&&KINDS[last]&&die()<.34)for(const k in NOT){const o=NOT[k];if(far(...xz(o.r,o.f))>14){l.push([k,o,1]);sum++}}
     if(!l.length)for(const i in berserk){const b=berserk[i];if(b.guest||b.kind==='boss'||b.kind===last)continue;const v=(b.seen?.3:1)/(70+Math.min(Math.hypot(b.r,b.f),Math.hypot(b.r+92,b.f+89)))**2;l.push([b.kind,b,v]);sum+=v}
     if(!l.length)return false;let u=die()*sum,n=0;while(n<l.length-1&&(u-=l[n][2])>0)n++;
-    const[what,o]=l[n],no=NOT[what]?NOT[what].not:[],who=TOWN.folk.filter(p=>!/priest|hunter|baker|seamstress|shepherd/.test(p.kind)&&!p.led&&p.kind!==lastWho&&p.w.fear!==what&&!no.includes(p.kind)&&!p.run&&!TALK.with(p)),p=who[Math.floor(die()*who.length)];if(!p)return false;
+    const[what,o]=l[n],no=NOT[what]?NOT[what].not:[],who=TOWN.folk.filter(p=>!/priest|hunter|baker|seamstress|shepherd/.test(p.kind)&&!p.led&&!JOBS.mine(p)&&p.kind!==lastWho&&p.w.fear!==what&&!no.includes(p.kind)&&!p.run&&!TALK.with(p)),p=who[Math.floor(die()*who.length)];if(!p)return false;
     last=what;lastWho=p.kind;put({who:p.kind,what,i:o.g?o.g.i:-1,r:o.r,f:o.f,door:!!home,st:0});call(p);return true}
   /* they come to where she'll find them */
   function call(p){const q=now();if(q.door&&q.st===0){for(const[r,f]of STEPS){const[x,z]=xz(r,f),t={x,z};solid(t,.4);if(Math.hypot(t.x-x,t.z-z)<.02){const[a,b]=xz(-89.9,-87.7);TOWN.send(p,x,z,Math.atan2(a-x,b-z));return}}q.door=false}
@@ -5053,7 +5053,7 @@ const WORRY=(()=>{
     if(note>0&&q.st>1&&!room&&!trip&&!me.down&&!unrest()&&!emb&&(note-=dt)<=0){note=0;const s=spot(p);say(TALK.NAME[p.kind]+' will want to hear about this.',4.2);TRAIL.set(RT.x*s.x+RT.z*s.z,F.x*s.x+F.z*s.z,TALK.NAME[p.kind].replace('The ','the '))}}
   /* for testing: the next one right away */
   function again(){if(MILL.state()<4)MILL.set(4);stop();rest=1.5}
-  function stop(){for(const p of TOWN.folk)if(p.far)TOWN.back(p);put(null);TRAIL.clear();rest=9;note=stare=0}
+  function stop(){for(const p of TOWN.folk)if(p.far&&!p.led)TOWN.back(p);put(null);TRAIL.clear();rest=9;note=stare=0}
   return{NOT,step,yes,show,done,calmed,known,where,near,again,stop,now,mine:p=>{const q=now();return!!q&&q.who===p.kind},at:()=>{const q=now();return NOT[q.what]?NOT[q.what].at:where(q.r,q.f)},
     load:o=>o&&typeof o==='object'&&MILL.state()===4&&TOWN.folk.some(p=>p.kind===o.who&&!/priest|hunter/.test(p.kind))&&(NOT[o.what]||KINDS[o.what]&&berserk_(o.i))&&[0,1,2].includes(o.st)&&isFinite(o.r)&&isFinite(o.f)&&Number.isInteger(o.i)?{who:o.who,what:o.what,i:o.i,r:+o.r,f:+o.f,door:!!o.door,st:o.st}:null}})();
 sv.worry=WORRY.load(sv.worry);
@@ -5086,6 +5086,8 @@ const LINES=(()=>{
       girl:['I know, I know. I’m not supposed to go that far.','scared'],digger:['I thought my time had come. I’d already taken my hat off.','scared'],woodcutter:['For once it was me who ran.','scared'],innkeeper:['Sit down, love. No, wait. I’ll sit down.','scared']},
     /* they were waiting outside the coven */
     door:[['There you are. I didn’t want to knock.','scared'],['I’ve been standing here since it got light.'],['I came as fast as I could.','scared']],
+    /* they've come in */
+    inside:[['Shut the door! Quick!','scared'],['Can I come in? I’m already in.','scared'],['I came as fast as I could.','scared']],
     what:{imp:'There were teeth {at}. Just teeth, everywhere, and they were running.',fire:'Something was burning {at}. Then it turned around and looked at me.',hexer:'Somebody was laughing {at}. There was nobody there. And then there was.',
       brute:'A boulder stood up {at}. It had claws.',dark:'It got dark {at}. In the middle of the day.',snake:'A branch hissed at me {at}. It wasn’t a branch.',spider:'There were threads between the trees {at}. I touched one, and something pulled back.',
       knife:'Somebody bowed to me {at}. Very politely. Then came the knives.',storm:'A cloud came after me {at}. On the ground!',goose:'Something hissed at me {at}. All white, with a neck like this!',crow:'A man was standing {at}. He never moved. He just looked at me.',
@@ -5101,7 +5103,7 @@ const LINES=(()=>{
     was:{goose:'It was a goose',crow:'It was a scarecrow',cat:'It was a cat',wash:'It was the washing'},
     oh:{goose:[['A goose.'],['Let’s keep that between us.']],crow:[['A scarecrow.'],['That’s what it wants you to think.','scared']],cat:[['A cat. Of course.'],['It still looked at me funny.','scared']],wash:[['The washing.'],['Well … there were five of them.','scared']]}};
   function fright(p){const q=WORRY.now(),k=p.kind,at=t=>t.replace('{at}',WORRY.at()),devil=!FRIGHT.was[q.what];
-    if(q.st===0)return[...(q.door?[FRIGHT.door[(q.i+30)%3]]:[]),FRIGHT.open[k],[at(FRIGHT.what[q.what]),'scared'],/* they've come for something from an apothecary. The rest is up to her */['Do you have something for my nerves?','scared',[[YES,()=>{WORRY.yes();return[FRIGHT.yes[k]]}],[NO,()=>[['Tea. Yes. Tea is good.','scared']]]]]];
+    if(q.st===0)return[...(q.door?[(p.actor?FRIGHT.inside:FRIGHT.door)[(q.i+30)%3]]:[]),FRIGHT.open[k],[at(FRIGHT.what[q.what]),'scared'],/* they've come for something from an apothecary. The rest is up to her */['Do you have something for my nerves?','scared',[[YES,()=>{WORRY.yes();return[FRIGHT.yes[k]]}],[NO,()=>[['Tea. Yes. Tea is good.','scared']]]]]];
     if(q.st===1){WORRY.show();return[['It was '+WORRY.at()+'.','scared'],['I’m not going back there.','scared']]}
     const over_=l=>()=>{WORRY.done();return l};
     return[['And? Is it gone?','scared'],['What was it?',null,devil?[['It won’t bother you again',over_(FRIGHT.gone[k])],['It was only scared',over_(FRIGHT.back[k])]]:[[FRIGHT.was[q.what],over_(FRIGHT.oh[q.what])]]]]}
@@ -5134,15 +5136,15 @@ const LINES=(()=>{
   /* she couldn't wait, and has come up to the mill to see for herself */
   const visit=()=>[['The wheel is turning! I heard it all the way down the road.','happy'],['Did you get it?','scared',[['It won’t bother you again',()=>[['Oh, thank heavens.','happy'],...silk]],['It was only scared',()=>[['Scared? That big thing?'],['… Well. So was I.'],...silk]]]]];
   const heard={};
-  function of(p){const t0=TUTOR.say(p);if(t0)return t0;if(WORRY.mine(p))return fright(p);const j={priest:{0:priest,1:priest},baker:BAKER,seamstress:SEAMS}[p.kind],J=j&&(sv.ch>5||p.kind==='priest')&&j[mill()];if(J)return J();
+  function of(p){const t0=TUTOR.say(p);if(t0)return t0;{const j=JOBS.says(p);if(j)return j}if(WORRY.mine(p))return fright(p);const j={priest:{0:priest,1:priest},baker:BAKER,seamstress:SEAMS}[p.kind],J=j&&(sv.ch>5||p.kind==='priest')&&j[mill()];if(J)return J();
     if(!met[p.kind]&&mill()<3&&HELLO[p.kind]){met[p.kind]=1;return HELLO[p.kind]}
     /* news once, then something else */
     const n=NEWS[p.kind],k=mill()<3?0:1,t=n&&heard[p.kind]!==k?n():null;if(t){heard[p.kind]=k;return t}
     const l=SMALL[p.kind],i=said[p.kind]=(said[p.kind]===undefined?-1:said[p.kind])+1;return l[i%l.length]}
   /* what the bubble over their head shows */
-  const about=p=>TUTOR.on||p.led?null:TUTOR.tale.sign(p)?TUTOR.tale.sign(p):WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:p.kind==='priest'&&mill()<2&&TUTOR.no('priest')?'talk':(p.kind==='baker'&&!TUTOR.no('priest')||p.kind==='seamstress')&&mill()===0&&sv.ch>5?'web':p.kind==='seamstress'&&mill()===3?'silk':null;
+  const about=p=>TUTOR.on||p.led?null:TUTOR.tale.sign(p)?TUTOR.tale.sign(p):JOBS.sign(p)?JOBS.sign(p):WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:p.kind==='priest'&&mill()<2&&TUTOR.no('priest')?'talk':(p.kind==='baker'&&!TUTOR.no('priest')||p.kind==='seamstress')&&mill()===0&&sv.ch>5?'web':p.kind==='seamstress'&&mill()===3?'silk':null;
   /* who has something on their mind stays around the square, where you'll find them */
-  const waits=p=>TUTOR.tale.stays(p)?TUTOR.tale.stays(p):WORRY.mine(p)&&!p.far&&WORRY.now().st!==1?WORRY.near(p):p.kind==='priest'?mill()<2?[TUTOR.no('priest')?3:4]:null:p.kind==='baker'?mill()<1?[TUTOR.no('priest')?4:5]:null:/* and nobody stands in front of them */p.kind==='shepherd'?mill()<1?[0,1,3,4]:null:p.kind==='woodcutter'?mill()<1?[0,1,3]:null:p.kind==='girl'?mill()<1?[0,1,3,4,5]:null:p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
+  const waits=p=>TUTOR.tale.stays(p)?TUTOR.tale.stays(p):!p.far&&JOBS.stop(p)>=0?[JOBS.stop(p)]:WORRY.mine(p)&&!p.far&&WORRY.now().st!==1?WORRY.near(p):p.kind==='priest'?mill()<2?[TUTOR.no('priest')?3:4]:null:p.kind==='baker'?mill()<1?[TUTOR.no('priest')?4:5]:null:/* and nobody stands in front of them */p.kind==='shepherd'?mill()<1?[0,1,3,4]:null:p.kind==='woodcutter'?mill()<1?[0,1,3]:null:p.kind==='girl'?mill()<1?[0,1,3,4,5]:null:p.kind==='seamstress'?mill()<3?[0,2,3]:mill()===3?[0]:null:null;
   return{of,about,waits,visit,show}})();
 /* ================= talking =================
    Tap somebody. She walks up to them, they turn to each other, the camera comes closer, and they talk. A tap on the paper goes on to the next line, a tap anywhere else leaves.
@@ -5211,11 +5213,13 @@ const TALK=(()=>{
     smoke(c){c.translate(-12.6,-12.6);c.scale(1.05,1.05);c.fillStyle='#5f43a8';c.strokeStyle='#3a2350';c.lineWidth=1.6;const p=new Path2D('M2.500 17c0 2.900 2.300 5 5.300 5 4 0 5.900-2.300 7.500-5 1.300-2.200 2.700-3.500 5.700-3.400-1.300-1.500-3.300-1.900-5.400-1 2.700-1.900 2.600-5 6-7-3.900-.6-6.700 1.200-8.300 4.100C13.600 7 13.200 4.400 15.700 2c-4.600.7-6.800 3.800-7.300 7.300C7.900 12.900 2.500 12.700 2.500 17Z');c.fill(p);c.stroke(p)},
     /* they'd like a word with her */
     talk(c){c.fillStyle='#5d3a5c';for(const x of[-7,0,7]){c.beginPath();c.arc(x,0,2.500,0,6.3);c.fill()}},
+    /* she has what they need */
+    cure(c){c.lineWidth=1.700;c.strokeStyle='#5d3a5c';c.beginPath();c.moveTo(-3,-10);c.lineTo(3,-10);c.lineTo(3,-4);c.bezierCurveTo(8,-2,10,2,10,5);c.bezierCurveTo(10,10,5,11.5,0,11.5);c.bezierCurveTo(-5,11.5,-10,10,-10,5);c.bezierCurveTo(-10,2,-8,-2,-3,-4);c.closePath();c.fillStyle='#fff';c.fill();c.save();c.clip();c.fillStyle='#7fc46a';c.fillRect(-11,3,22,10);c.restore();c.stroke();c.fillStyle='#b9855a';c.fillRect(-3.500,-12.5,7,3.500);c.strokeRect(-3.500,-12.5,7,3.500)},
     /* they want to hear how it went */
     ask(c){c.font='700 25px Almendra,serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#5d3a5c';c.fillText('?',0,1.5)},
     web(c){c.lineWidth=1.500;c.strokeStyle='#5d3a5c';for(let i=0;i<4;i++){const a=i*.785+.2;c.beginPath();c.moveTo(Math.cos(a)*10.5,Math.sin(a)*10.5);c.lineTo(-Math.cos(a)*10.5,-Math.sin(a)*10.5);c.stroke()}c.lineWidth=1.4;for(const r of[4.6,8.7]){c.beginPath();for(let i=0;i<=8;i++){const a=i*.785+.2,b=a-.39;if(i)c.quadraticCurveTo(Math.cos(b)*r*.74,Math.sin(b)*r*.74,Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}},
     silk(c){c.translate(-1.5,-.5);c.fillStyle='#cbbaf7';c.strokeStyle='#5d3a5c';c.lineWidth=1.9;c.beginPath();c.moveTo(6,6);c.quadraticCurveTo(10,9.5,13,5.500);c.stroke();c.beginPath();c.arc(0,0,8.6,0,6.3);c.fill();c.save();c.clip();c.lineWidth=1.5;for(const[x,y,r]of[[-9,-7,9],[-9,-7,12.5],[-9,-7,16],[11,-5,8],[11,-5,11.5]]){c.beginPath();c.arc(x,y,r,0,6.3);c.stroke()}c.restore();c.beginPath();c.arc(0,0,8.6,0,6.3);c.stroke()}};
-  function draw(dt){if(s.k>.4||room)return;for(const p of TOWN.folk){const k=TUTOR.says(p)?null:LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run&&p.run.own)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
+  function draw(dt){if(s.k>.4)return;for(const p of room?JOBS.s.guest&&!NAVE.in?[JOBS.s.guest]:[]:TOWN.folk){const k=TUTOR.says(p)?null:p.actor?JOBS.sign(p)||LINES.about(p):LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run&&p.run.own)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34+(p.actor?p.y:0),p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-s.k*2.5;ctx.lineJoin='round';const g=()=>{ctx.beginPath();ctx.ellipse(0,-4,18,15.500,0,0,6.3);ctx.moveTo(6,8.500);ctx.lineTo(-1.500,18);ctx.lineTo(-5,9);ctx.closePath()};g();ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();g();ctx.fillStyle='#fff4d8';ctx.fill();ctx.translate(0,-4);PIC[k](ctx);ctx.restore()}}
   return{s,NAME,ask,tell,stop,leave,last,enough,steer,step,next,draw,on:()=>!!e,talks,with:p=>!!e&&e.p===p,/* the last talk with them is over, and she knows everything they had to say */heard:p=>out_===p,/* she left in the middle of it */cut:p=>left.has(p),/* something new to tell her, from the start */forget(p){left.delete(p);if(out_===p)out_=null},get partner(){return e&&e.p}}})();
 
@@ -5259,7 +5263,7 @@ const SHADE=(()=>{
       if(u>=1){m.visible=false;if(!q.up){o.g.visible=false;o.g.position.y=q.y}slip=null}}
     if((look-=dt)>0)return;look=.12;const q=eyes();
     if(pet&&!room&&q<NEAR&&!vowing()){hide(!!trip);return}
-    if(!who)return;if(room){if(!trip){const k=who;who=null;summon(k)}return}
+    if(!who)return;if(room){if(!trip&&!TUTOR.tale.company){const k=who;who=null;summon(k)}return}
     /* she's alone when nobody has been near for a moment */
     wait=q>ALONE?wait+.12:0;const v=q>ALONE&&(open||wait>1.1);if(v!==open){open=v;show_()}}
   btn.addEventListener('click',()=>call());
@@ -5519,60 +5523,183 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   const t=new T.DataTexture(d,W,Hh,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t};
  return S}})();
 
+/* ================= the people who need something =================
+   That's her job. Somebody knocks while she's at home, or stops her in the village: they've cut themselves, they can't sleep, they fell out of a tree. She looks it up in the recipe book, finds what goes in, brews it and hands it over.
+   Whoever came to her door comes back to pick it up. Whoever asked in the village is somewhere around the square. If she already has it in her bag they get it right away, so it's a good idea to have a few things at home.
+   sv.jobs: i: which one of these, st: 0 they're about to ask, 1 she said yes, door: they came to her place. sv.cures: how many she has helped so far. sv.heard: which ones she had already.
+   sv.read: the pages of the recipe book she has seen. The first time she has to look up what helps, after that she knows
+   w: who, k: what helps, ask: what's wrong, thx: what they say when it works */
+const JOBS=(()=>{
+  const ALL=[
+    {w:'farmer',k:'balm',ask:[['A pumpkin fell on my foot. A big one.','scared'],['It wasn’t an accident. It was looking at me.']],thx:[['Oh, that’s better!','happy'],['Now I’ll go and have a word with that pumpkin.']]},
+    {w:'farmer',k:'rub',ask:[['My back and I aren’t talking anymore.'],['I say up, and it says no.','scared']],thx:[['It says yes! Quick, where are my carrots?','happy']]},
+    {w:'woodcutter',k:'plaster',ask:[['Do you have something for a cut?'],['I was fighting with a tree. The tree won.','scared']],thx:[['Thank you. I’ll go and tell the tree it’s a draw.','happy']]},
+    {w:'woodcutter',k:'broth',ask:[['I ate something in the woods. It was red, and it had dots.','scared'],['It was pretty!']],thx:[['Is there any more of that?','happy'],['My belly’s fine. It just tastes good.']]},
+    {w:'shepherd',k:'sneeze',ask:[['Achoo! Sorry. It’s the wool.'],['Please don’t tell the sheep.','scared']],thx:[['I can smell again! I can smell the …','happy'],['Oh. So that’s what sheep smell like.']]},
+    {w:'shepherd',k:'tea',ask:[['I can’t sleep. So I count my sheep.'],['But there’s always one missing. And then I have to get up and look for it.','scared']],thx:[['Tonight I’ll count something else.','happy'],['Not clouds, though.']]},
+    {w:'baker',k:'sneeze',ask:[['Achoo! It’s the flour. Every single time.','scared'],['And I’m a baker!']],thx:[['Not one sneeze! That’ll be good for the bread.','happy'],['You didn’t hear that.']]},
+    {w:'baker',k:'ache',ask:[['My head! Somebody’s been hammering since five in the morning.','scared'],['It was me. It was the dough.']],thx:[['It’s so quiet in there now.','happy'],['I’ll be gentle with the dough tomorrow.']]},
+    {w:'seamstress',k:'plaster',ask:[['I’ve pricked my finger, dear. Eleven times.','scared'],['It’s a very difficult button.']],thx:[['Oh, it’s sticky! I like it.','happy'],['I’m going back in. That button won’t win.']]},
+    {w:'seamstress',k:'ache',ask:[['All those tiny stitches, dear. My poor head.'],['I see them when I close my eyes.','scared']],thx:[['The stitches are gone!','happy'],['Oh no. The stitches are gone! Where did I put that dress?','scared']]},
+    {w:'girl',k:'balm',ask:[['I fell out of a tree. I was being a bird.'],['I was really good at it. Until the end.','scared']],thx:[['It doesn’t hurt anymore!','happy'],['I’m going to be a squirrel now. They hold on better.']]},
+    {w:'girl',k:'broth',ask:[['My belly hurts. I only ate the berries.','scared'],['And the other berries. And the ones the cat didn’t want.']],thx:[['Can I have that every day?','happy']]},
+    {w:'digger',k:'rub',ask:[['Forty years of digging. You feel it in your back.'],['The others never complain about theirs.']],thx:[['I feel like I’m sixty again!','happy']]},
+    {w:'digger',k:'cough',ask:[['It’s so dusty down there.','scared'],['Don’t worry. I always come back up.']],thx:[['Listen! Nothing. Not even a wheeze.','happy'],['It’s almost a bit too quiet now.','scared']]},
+    {w:'innkeeper',k:'plaster',ask:[['Somebody broke a glass, love.'],['It was me. I was showing somebody how not to drop it.']],thx:[['Good as new! Come by later, the soup’s on me.','happy'],['I mean it’s free. I won’t spill it.']]},
+    {w:'innkeeper',k:'ache',ask:[['They sang until three in the morning, love.','scared'],['I sang until three in the morning.']],thx:[['Oh, that’s lovely.','happy'],['I think I’ll sing again tonight.']]},
+    {w:'hunter',k:'balm',ask:[['It’s nothing.'],['Well. It’s my elbow. And the other elbow. And my knee.','scared']],thx:[['I would’ve been fine.'],['… Thank you.','happy']]},
+    {w:'hunter',k:'tea',ask:[['You wouldn’t have something to help me sleep?'],['I’m not scared or anything. I just keep thinking about how they look at me.','scared']],thx:[['I’ll try it tonight.'],['Don’t tell anybody, all right?']]}];
+  const OK={farmer:'Oh, thank you, dear!',woodcutter:'That’s kind of you.',shepherd:'You’re the best!',baker:'You’re a lifesaver!',seamstress:'You’re a treasure, dear.',girl:'Yay!',digger:'Good. I’m in no hurry.',innkeeper:'You’re the best, love.',hunter:'If you insist.'},
+    BACK={girl:'Is it done? Is it done?',digger:'I was just passing by.',hunter:'I was in the area.',innkeeper:'Is it ready, love?',seamstress:'Is it ready, dear?',farmer:'Is it ready, dear?'};
+  const l=()=>sv.jobs,job=j=>ALL[j.i],names=k=>TALK.NAME[k].replace('The ','the ');
+  /* guest: whoever is in her house right now. rest: how long until somebody else needs something */
+  const s={guest:null,rest:9};
+  /* the ones she still has to brew. Two people can need the same thing */
+  const recipes=()=>{const left={...sv.bag},o=[];for(const j of l())if(j.st){const k=job(j).k;if(left[k]>0)left[k]--;else o.push(k)}return o};
+  const knows=k=>sv.read.includes(k),/* leafing through it doesn't count, only when somebody needs it */learn=k=>{if(!knows(k)&&recipes().includes(k)){sv.read.push(k);keep()}},unread=()=>recipes().filter(k=>!knows(k));
+  const waits=k=>{const q=l().filter(j=>j.st&&job(j).k===k);return q.length?'For '+q.map(j=>names(job(j).w)).join(' and '):''};
+  const of=p=>l().find(j=>job(j).w===p.kind&&(p.actor?p===s.guest:!j.door||j.st));
+  function drop(j){const i=l().indexOf(j);if(i>=0)l().splice(i,1);keep()}
+  function done(j,p){const q=job(j);BAG.add(q.k,-1);sv.cures++;if(!sv.heard.includes(j.i))sv.heard.push(j.i);drop(j);const g=p.o&&p.o.g.position;if(g)for(let i=0;i<3;i++)art.spark(g.x,g.y+1,g.z,[0xffe9a0,0xffb0d8,0xd7f0b0][i],4,1.7,.06);s.rest=Math.max(s.rest,room?16:10);return q.thx}
+  /* what they say to her */
+  function says(p){const j=of(p);if(!j)return null;const q=job(j),ready=BAG.has(q.k);
+    if(j.st){if(!ready)return j.door&&!p.actor?null:[['Take your time.'+(p.kind==='seamstress'||p.kind==='farmer'?' I’m not going anywhere, dear.':'')]];return[[BACK[p.kind]||'Is it ready?','happy',[['Here you are',()=>done(j,p)]]]]}
+    const yes=ready?['I’ve got just the thing',()=>done(j,p)]:['I’ll make you something',()=>{j.st=1;keep();return[[OK[p.kind],'happy'],[j.door?'I’ll come by later and pick it up.':p.kind==='digger'?'You’ll find me in the churchyard.':'You’ll find me by the fountain.']]}];
+    const last=q.ask[q.ask.length-1];return[...q.ask.slice(0,-1),[last[0],last[1]||null,[yes,['Not right now',()=>{drop(j);s.rest=Math.max(s.rest,60);return[['Oh. Another time, then.']]}]]]]}
+  const sign=p=>{const j=of(p);return j&&!(j.st&&(j.door&&!p.actor||!BAG.has(job(j).k)))?j.st?'cure':'talk':null};
+  /* somebody new. who: whether they can come at all. Never the same remedy twice at the same time, and first the ones she hasn't heard yet */
+  function next(who){const busy_=l().map(j=>job(j).k),mine=l().map(j=>job(j).w),o=ALL.map((q,i)=>i).filter(i=>!busy_.includes(ALL[i].k)&&!mine.includes(ALL[i].w)&&who(ALL[i].w)),n=o.filter(i=>!sv.heard.includes(i)),p=n.length?n:o;if(!p.length)return null;const i=p[Math.floor(dice()*p.length)],j={i,st:0,door:false};l().push(j);return j}
+  const load=(o)=>{sv.jobs=(Array.isArray(o.jobs)?o.jobs:[]).filter(j=>j&&Number.isInteger(j.i)&&ALL[j.i]&&j.st===1).slice(0,3).map(j=>({i:j.i,st:1,door:!!j.door}));/* a game from before there was any of this: nobody has to catch up */sv.cures=o.cures===undefined?T.jobs*(sv.ch>7?3:sv.ch>6||sv.did.includes('mass')?2:0):o.cures>0?Math.min(999,Math.floor(o.cures)):0;sv.heard=(Array.isArray(o.heard)?o.heard:[]).filter(i=>Number.isInteger(i)&&ALL[i]);sv.read=(Array.isArray(o.read)?o.read:[]).filter(k=>typeof k==='string').slice(0,20)};
+  /* where somebody waits for it: the one place of theirs that is closest to the fountain. -1: they aren't waiting for anything */
+  const stop=p=>{if(!l().some(j=>j.st&&!j.door&&job(j).w===p.kind))return-1;let b=-1,bd=1e9;(p.far||p.day).forEach((s,i)=>{const q=Math.hypot(s.x,s.z);if(!s.only&&q<bd){bd=q;b=i}});return b};
+  return{ALL,s,job,recipes,unread,stop,knows,learn,waits,of,says,sign,next,drop,done,load,mine:p=>!!of(p),open:()=>l().filter(j=>j.st),ready:()=>l().filter(j=>j.st&&BAG.has(job(j).k)),
+    /* a tap on whoever is in her house */
+    tap(x,y){const p=s.guest;if(!p||!p.o.g.visible||tapOn({g:p.o.g,k:{h:p.o.tall}},x,y)>1e8)return false;return TALK.ask(p)}}})();
+
+JOBS.load(sv);
 /* ================= what you pick, what you make of it, and your bag =================
-   Things grow in a few places. What you can use glimmers a little. One tap, and she walks over and picks it. They grow back while you're somewhere else.
+   Mushrooms, flowers, berries and cattails can be picked wherever they stand, and a few rarer things have places of their own. One tap, and she walks over and picks it, and whatever stands right next to it. They grow back while you're somewhere else.
    The recipes are on the table with the herbs, and the pot is where it always was: you throw everything in, and then you stir. It can't go wrong.
    sv.bag: what's in it and how much of it. sv.brew: the recipe you're working on */
 const BAG=(()=>{
   const S=Math.sin,C=Math.cos,A=Math.abs,lim=(v,a,b)=>v<a?a:v>b?b:v,xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],wrap=a=>Math.atan2(S(a),C(a));
   const EDGE='#251b38',P_=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,L_=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`,OUT=`stroke="${EDGE}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-  /* what there is: its name, and what it says about it in the bag */
-  const THINGS={knitbone:['Knitbone','It grows wherever your feet get wet.'],bark:['Willow bark','From a young willow by the water.'],wax:['Beeswax','There was still some on your shelf.'],fireweed:['Fireweed','It only grows where there has been a fire.'],skullcap:['Skullcap','Small and blue. It likes the shade of the woods.'],honey:['Honey','There was still some on your shelf.'],
-    salve:['Knee salve','For the farmer’s knees.'],burn:['Burn salve','For the baker’s hand.'],tea:['Sleep tea','For somebody who can’t sleep.']};
+  /* what there is: its name, what it says about it in the bag, and where it grows (in the recipe book) */
+  const THINGS={knitbone:['Knitbone','It grows wherever your feet get wet.','By the water'],bark:['Willow bark','From a young willow by the water.','Willows by the water'],fireweed:['Fireweed','It only grows where there has been a fire.','Where something burned'],skullcap:['Skullcap','Small and blue. It likes the shade.','In the shade of the woods'],
+    redcap:['Red caps','Pretty. Don’t eat them.','In the woods'],foxcap:['Fox caps','Orange like a fox. They smell of apricots.','Under the trees'],bun:['Penny buns','They really do look like the baker made them.','By stumps and logs'],cattail:['Cattails','Pull at one and it turns into a cloud.','In the reeds'],
+    lavender:['Lavender','It makes the whole bag smell good.','On the meadow'],mallow:['Mallow','Pink, and soft like a blanket.','By fences and paths'],berries:['Elderberries','They stain everything. Everything.','In the berry woods'],wax:['Beeswax','There’s always some on your shelf.','On your shelf'],honey:['Honey','There’s always some on your shelf.','On your shelf'],
+    salve:['Knee salve','For stiff, sore knees.'],burn:['Burn salve','For burns.'],tea:['Sleep tea','For somebody who can’t sleep.'],balm:['Bruise balm','For bumps and bruises.'],plaster:['Honey plaster','For cuts and scrapes.'],rub:['Back rub','For backs. Not for eating.'],ache:['Headache drops','For a head full of hammers.'],sneeze:['Sneeze drops','For itchy noses.'],cough:['Cough syrup','For a cough that keeps the house awake.'],broth:['Belly broth','For upset bellies.']};
+  const THIN=`stroke="${EDGE}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"`,DOT=(x,y,r,f,o=OUT)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+  const spike=(x,y,n,c,d)=>L_(`M${x} ${y+2}V61`,EDGE,6.500)+L_(`M${x} ${y+2}V61`,'#7ba05c',3)+Array.from({length:n},(_,i)=>{const v=y+i*6.4,w=3.600+Math.min(i,3)*.9;return`<ellipse cx="${x-w*.62}" cy="${v}" rx="${w}" ry="3.900" fill="${c}" ${THIN}/><ellipse cx="${x+w*.62}" cy="${v}" rx="${w}" ry="3.900" fill="${d}" ${THIN}/>`}).join('');
+  const bottle=(c,l,tall)=>P_(tall?'M24 12h16v10c5 2 8 6 8 12v20c0 4-3 7-7 7H23c-4 0-7-3-7-7V34c0-6 3-10 8-12Z':'M25 12h14v9c8 3 14 10 14 20 0 12-9 20-21 20S11 53 11 41c0-10 6-17 14-20Z','#e6f3f1',OUT)+P_(tall?'M17.500 36h29v18c0 3-2 5.500-5.500 5.500H23c-3.500 0-5.500-2.500-5.500-5.500Z':'M13 40h38c0 12-8 19.500-19 19.500S13 52 13 40Z',c)+P_(tall?'M22 41h20v11H22Z':'M20 33c-3 3-4.500 6-4 11','none',tall?'':`stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"`)+(tall?P_('M21 41h22v12H21Z','#fff3d6',THIN)+P_('M32 43.500c3 2 4 5 0 8-4-3-3-6 0-8Z',l):DOT(38,49,2.600,l,'')+DOT(30,53,1.800,l,''))+P_('M23 4h18v10H23Z','#b9855a',OUT);
   const ICON={honey:P_('M12 22h40l-2 30c-.4 5-3 7-8 7H22c-5 0-7.600-2-8-7Z','#f2a52e',OUT)+P_('M15 24h9l1.500 33H22c-3.500 0-5-1.500-5.300-5Z','#ffd36a')+P_('M10 12h44v10H10Z','#8a5f48',OUT)+P_('M13 14h16v3H13Z','#b98a66')+P_('M25 33h20v15H25Z','#fff3d6',`stroke="${EDGE}" stroke-width="2.200" stroke-linejoin="round"`)+P_('M35 36l5 3v4l-5 3-5-3v-4Z','#f2a52e'),
     fireweed:L_('M32 61C32 44 31 28 32 8',EDGE,7.500)+L_('M32 61C32 44 31 28 32 8','#a8504e',3)+P_('M31 55C21 55 14 50 11 42c10 0 18 4 20 13ZM33 51c3-8 10-11 19-10-3 7-10 11-19 10Z','#5f9a5c',OUT)+[[22,37,5.4],[42,35,5.4],[24,27,4.8],[40,25,4.8],[27,18,4],[37,16.500,4],[32,9,3.200]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f07cc0" ${OUT}/><circle cx="${x-1}" cy="${y-1.200}" r="${r*.42}" fill="#ffd0ec"/>`).join(''),
-    tea:P_('M50 30c12-3 14 16-1 17l-1.500-5c7 0 6-8 1.500-7Z','#8dbdb0',OUT)+P_('M9 26h42c1 17-5 30-14 30H23C14 56 8 43 9 26Z','#6f9f94',OUT)+P_('M13 29h8c0 11 3 20 8 25h-5c-7 0-12-11-11-25Z','#a9d3c8')+`<ellipse cx="30" cy="26" rx="21" ry="6" fill="#8dbdb0" ${OUT}/><ellipse cx="30" cy="26.500" rx="16" ry="3.600" fill="#8a4f2c"/>`+L_('M23 17c-4-5 3-7 0-12M35 17c-4-5 3-7 0-12','#fff1d9',3)};
-  const pic=n=>{const I=STAGE().ICON;return ICON[n]||(n==='burn'?I.salve.replace('#f7b53c','#f07cc0').replace('#ffe39a','#ffd0ec'):I[n])},svg=(n,w,x='')=>`<svg viewBox="0 0 64 64" width="${w}" height="${w}" style="overflow:visible;display:block;${x}" aria-hidden="true">${pic(n)}</svg>`;
-  const TICK='<svg viewBox="0 0 25 24" width="19" height="18" style="margin-left:auto;overflow:visible" aria-hidden="true">'+L_('M4 13l6 6.500L21 5',EDGE,8)+L_('M4 13l6 6.500L21 5','#5fbf7a',4)+'</svg>';
-  /* need: what goes in. have: what's still on the shelf at home. at: where the rest of it grows */
-  const BOOK={salve:{n:'Knee salve',tale:'Good for anybody<br>who had to run.',hint:'Look wherever<br>your feet get wet.',need:[['knitbone',3],['bark',1]],have:['wax'],at:[-57.2,-84.3,'the river']},
-    burn:{n:'Burn salve',tale:'Takes the fire<br>out of a burn.',hint:'It grows where<br>there has been a fire.',need:[['fireweed',3]],have:['wax'],at:[-31.2,-61.2,'the burnt ground']},
-    tea:{n:'Sleep tea',tale:'For a night<br>without dreams.',hint:'It likes the shade<br>of the big woods.',need:[['skullcap',3]],have:['honey'],at:[-121.5,24,'the skullcap']}};
+    tea:P_('M50 30c12-3 14 16-1 17l-1.500-5c7 0 6-8 1.500-7Z','#8dbdb0',OUT)+P_('M9 26h42c1 17-5 30-14 30H23C14 56 8 43 9 26Z','#6f9f94',OUT)+P_('M13 29h8c0 11 3 20 8 25h-5c-7 0-12-11-11-25Z','#a9d3c8')+`<ellipse cx="30" cy="26" rx="21" ry="6" fill="#8dbdb0" ${OUT}/><ellipse cx="30" cy="26.500" rx="16" ry="3.600" fill="#8a4f2c"/>`+L_('M23 17c-4-5 3-7 0-12M35 17c-4-5 3-7 0-12','#fff1d9',3),
+    redcap:P_('M25 36c0 9-2 15-4 21 6 3 16 3 22 0-2-6-4-12-4-21Z','#fff3dc',OUT)+P_('M6 36C5 18 17 7 32 7s27 11 26 29c-9 6-43 6-52 0Z','#dc4030',OUT)+P_('M12 30c2-10 8-17 17-18-7 4-11 11-12 20Z','#ff7a5c')+DOT(24,22,4.400,'#fff8ec','')+DOT(38,17,4.800,'#fff8ec','')+DOT(48,29,3.800,'#fff8ec','')+DOT(33,31,3.200,'#fff8ec',''),
+    foxcap:P_('M40 38c1 8 1 14-1 19h12c-2-6-2-12 0-19Z','#ffd9a0',OUT)+P_('M29 40C31 29 38 25 45 25s15 5 16 15c-7 5-25 5-32 0Z','#e87f28',OUT)+P_('M17 31c2 11 1 19-3 27h17c-4-8-5-16-2-27Z','#ffe2b0',OUT)+P_('M3 30C5 15 13 8 23 8s19 8 20 22c-9 6-31 6-40 0Z','#f7952f',OUT)+P_('M9 25c2-7 6-11 12-12-4 4-7 8-7 14Z','#ffc06e'),
+    bun:P_('M20 35c-4 8-6 16-2 23 8 4 20 4 28 0 4-7 2-15-2-23Z','#f5e3c2',OUT)+P_('M6 34C5 17 17 8 32 8s27 9 26 26c-9 7-43 7-52 0Z','#8f5c39',OUT)+P_('M12 28c2-9 9-14 18-15-6 4-11 9-12 17Z','#c68e5e'),
+    cattail:L_('M22 60V30M42 60V24',EDGE,7)+L_('M22 60V30M42 60V24','#86a35c',3)+P_('M31 61C29 42 16 38 7 33c9-2 22 1 27 20 2-9 8-14 17-16-6 6-12 14-13 24Z','#6f9a5a',OUT)+P_('M16 11c0-8 12-8 12 0v18c0 7-12 7-12 0Z','#8a5236',OUT)+P_('M19 11c0-3 3-4 3-1v18c0 2-3 2-3 0Z','#c08a62')+P_('M36 8c0-7 12-7 12 0v18c0 7-12 7-12 0Z','#8a5236',OUT)+P_('M39 8c0-3 3-4 3-1v18c0 2-3 2-3 0Z','#c08a62'),
+    lavender:spike(17,24,5,'#a884e6','#8a63cf')+spike(47,20,5,'#a884e6','#8a63cf')+spike(32,8,7,'#b896f2','#9470da')+P_('M22 50h20v7H22Z','#eeb062',OUT),
+    mallow:L_('M32 34C31 45 30 52 31 61',EDGE,7)+L_('M32 34C31 45 30 52 31 61','#6f9a5a',3)+P_('M30 57C20 58 13 53 11 44c10-1 17 4 19 13Z','#7fb266',OUT)+[0,1,2,3,4].map(i=>{const a=-1.5708+i*1.2566;return DOT((32+13*C(a)).toFixed(1),(24+13*S(a)).toFixed(1),10.500,i%2?'#e79fd0':'#d983c4')}).join('')+[0,1,2,3,4].map(i=>{const a=-1.5708+i*1.2566;return L_(`M${(32+6*C(a)).toFixed(1)} ${(24+6*S(a)).toFixed(1)}L${(32+17*C(a)).toFixed(1)} ${(24+17*S(a)).toFixed(1)}`,'#a8458f',2)}).join('')+DOT(32,24,5.500,'#fff0b8'),
+    berries:L_('M33 27C35 18 39 11 46 5',EDGE,7)+L_('M33 27C35 18 39 11 46 5','#8a5f48',3)+P_('M36 20C24 21 14 16 11 6c12-1 22 4 25 14Z','#7fb266',OUT)+[[20,32],[33,29],[45,33],[26,43],[39,43],[32,54]].map(([x,y])=>DOT(x,y,8.200,'#4b3391')+DOT(x-2.600,y-3,2.300,'#a994e8','')).join(''),
+    plaster:P_('M9 45L42 9a10 10 0 0 1 14 14L23 58a10 10 0 0 1-14-13Z','#fbe3bd',OUT)+P_('M21 32L36 16l13 13-15 16Z','#f2a52e',OUT)+P_('M27 31l8-9 4 4-8 9Z','#ffd98a')+[[15,47],[20,52],[47,14],[52,19]].map(([x,y])=>DOT(x,y,1.900,'#c79a6a','')).join(''),
+    ache:bottle('#86c06a','#d3f0b4'),sneeze:bottle('#9a68d8','#e0c8ff'),cough:bottle('#e0587c','#e0587c',1),
+    broth:L_('M22 18c-5-5 4-7 0-13M34 18c-5-5 4-7 0-13M46 18c-5-5 4-7 0-13','#fff1d9',3.500)+P_('M5 29h54c0 17-11 30-27 30S5 46 5 29Z','#7a8fc4',OUT)+P_('M10 33h9c1 10 5 18 12 23-12 0-20-10-21-23Z','#a9bbe6')+`<ellipse cx="32" cy="29" rx="27" ry="7.500" fill="#a9bbe6" ${OUT}/><ellipse cx="32" cy="30" rx="21.500" ry="4.800" fill="#ffb04a"/>`+DOT(25,29.500,2.600,'#e87f28','')+DOT(38,30.500,2.600,'#8f5c39','')};
+  /* the ones that come in a small tub, each in its own color */
+  const TUB={burn:['#f07cc0','#ffd0ec'],balm:['#8f86ea','#d6d1ff'],rub:['#e2573d','#ffb29c']};
+  const pic=n=>{const I=STAGE().ICON;return ICON[n]||(TUB[n]?I.salve.replace('#f7b53c',TUB[n][0]).replace('#ffe39a',TUB[n][1]):I[n])},svg=(n,w,x='')=>`<svg viewBox="0 0 64 64" width="${w}" height="${w}" style="overflow:visible;display:block;${x}" aria-hidden="true">${pic(n)}</svg>`;
+  const TICK='<svg viewBox="0 0 25 24" width="19" height="18" style="margin-left:auto;flex:none;overflow:visible" aria-hidden="true">'+L_('M4 13l6 6.500L21 5',EDGE,8)+L_('M4 13l6 6.500L21 5','#5fbf7a',4)+'</svg>';
+  /* the recipes. need: what goes in. have: what's always on the shelf at home. at: where the story sends her for it */
+  const BOOK={salve:{n:'Knee salve',tale:'For knees that have walked too far.',need:[['knitbone',3],['bark',1]],have:['wax'],at:[-57.2,-84.3,'the river']},
+    burn:{n:'Burn salve',tale:'Takes the fire out of a burn.',need:[['fireweed',3]],have:['wax'],at:[-31.2,-61.2,'the burnt ground']},
+    tea:{n:'Sleep tea',tale:'For nights that won’t end.',need:[['skullcap',3]],have:['honey'],at:[-121.5,24,'the skullcap']},
+    balm:{n:'Bruise balm',tale:'For bumps, bruises, and falling out of trees.',need:[['knitbone',2],['mallow',2]],have:['wax']},
+    plaster:{n:'Honey plaster',tale:'For cuts and scrapes. Sticky, but it works.',need:[['cattail',2],['mallow',1]],have:['honey']},
+    rub:{n:'Back rub',tale:'For a back that says no. Rub it in. Don’t eat it!',need:[['redcap',3],['bark',1]],have:['wax']},
+    ache:{n:'Headache drops',tale:'For a head full of hammers.',need:[['bark',1],['lavender',2]],have:[]},
+    sneeze:{n:'Sneeze drops',tale:'For itchy noses and eyes that won’t stop.',need:[['berries',3],['foxcap',1]],have:[]},
+    cough:{n:'Cough syrup',tale:'For a cough that keeps the whole house awake.',need:[['mallow',2],['berries',2]],have:['honey']},
+    broth:{n:'Belly broth',tale:'For upset bellies. The only one that tastes good.',need:[['foxcap',2],['bun',2]],have:[]}};
+  const DYE={salve:0xf0a03a,burn:0xf078bc,tea:0x52b39f,balm:0x8d86ea,plaster:0xf2a52e,rub:0xe0583f,ache:0x86c06a,sneeze:0x9a5ed0,cough:0xe8607f,broth:0xffa03a};
   const count=k=>sv.bag[k]||0,has=(k,n=1)=>count(k)>=n,ready=k=>BOOK[k].need.every(([i,n])=>has(i,n));
-  function add(k,n=1){sv.bag[k]=Math.max(0,count(k)+n);if(!sv.bag[k])delete sv.bag[k];keep();if(n>0){TUTOR.give('bag');nudge('bagb')}}
+  function add(k,n=1){sv.bag[k]=Math.max(0,count(k)+n);if(!sv.bag[k])delete sv.bag[k];keep();missT=0;if(n>0){TUTOR.give('bag');nudge('bagb')}}
+  /* everything she's working on: the recipe of the story, and whatever people are waiting for. And what's still missing for all of that together */
+  let miss={},missT=0,chosen=null;const active=()=>[...new Set([...(sv.brew&&!has(sv.brew)?[sv.brew]:[]),...(chosen?[chosen]:[]),...JOBS.recipes().filter(JOBS.knows)])];
+  /* what goes into the pot next: what she picked in the book, then what the story needs, then what people are waiting for */
+  const next_=()=>[chosen,sv.brew&&!has(sv.brew)?sv.brew:null,...JOBS.recipes().filter(JOBS.knows)].find(k=>k&&ready(k))||null;
+  function missing(l=active()){const left={...sv.bag},m={};for(const k of l)for(const[i,n]of BOOK[k].need){const h=Math.min(n,left[i]||0);left[i]=(left[i]||0)-h;if(h<n)m[i]=(m[i]||0)+n-h}return m}
+  const wants=k=>!!miss[k];
 
-  /* ---- where things grow: right and up from the village, how big, which one ---- */
-  const BEDS={knitbone:[[-56.8,-84.7,1.15,7],[-57.4,-82.4,1.05,9],[-59.0,-86.2,1.1,4],[-64.6,-60.8,1.1,5],[-66.7,-58.9,1.05,6]],bark:[[-59.4,-83.6,1.0,3]],fireweed:[[-31.3,-59.7,1.25,2],[-30.4,-60.9,1.1,6],[-32.3,-60.7,1.15,8],[-31.9,-58.7,1.05,12],[13.3,232.7,1.25,3],[13.95,233.55,1.1,4],[14.75,233.35,1.15,5],[12.75,233.65,1.05,7],[14.95,234.05,1.1,9]],skullcap:[[-121.5,24.4,1.2,5],[-119.6,22.8,1.1,6],[-123.4,23.1,1.15,8],[-120.9,26.6,1.1,9]]};
-  /* the ground there is still black */const BURNT=[[-31.4,-60.1,2.3],[14.2,233.3,2.4]].map(([r,f,R])=>{const[x,z]=xz(r,f);return{r,f,R,x,z,b:null}});const nodes=[];for(const k in BEDS)for(const[r,f,s,i]of BEDS[k]){const[x,z]=xz(r,f);nodes.push({k,r,f,x,z,s,i,b:null,gone:0,far:false})}
-  const DYE={salve:0xf0a03a,burn:0xf078bc,tea:0x52b39f};const wants=k=>{const b=sv.brew&&BOOK[sv.brew],q=b&&b.need.find(q=>q[0]===k);return!!q&&count(k)<q[1]};
-  function plant(n){const T=STAGE();n.b=T.batch(()=>{const g=n.k==='bark'?T.willow(n.r,n.f,n.s,n.i):T[n.k](n.r,n.f,n.s,n.i),y=ground(n.x,n.z),h={knitbone:.42,bark:1.05,fireweed:.75,skullcap:.36}[n.k]*n.s;
-      n.top=h;n.y=y;n.glow=[[.17,1.05,.40],[-.25,.62,.22],[.27,.40,.18],[-.05,1.45,.15]].map(([a,q,k])=>{const o=new THREE.Sprite(T.glintM());o.position.set(n.x+RT.x*a-F.x*.4,y+h*q+.12,n.z+RT.z*a-F.z*.4);o.userData.k=k*(n.k==='bark'?1.2:1);o.userData.y=o.position.y;o.renderOrder=9;scene.add(o);T.mine.push(o);return o});return g})}
+  /* ---- where things grow. Four of them have places of their own: right and up from the village, how big, which one. The rest stands around everywhere, see PICKS: mushrooms, cattails, lavender, mallow, berries ---- */
+  const BEDS={knitbone:[[-55.6,-86.4,1.5,7],[-57.6,-81.2,1.4,9],[-60.4,-86.9,1.45,4],[-64.6,-60.8,1.4,5],[-66.7,-58.9,1.35,6]],bark:[[-59.4,-83.6,1.0,3]],fireweed:[[-31.3,-59.7,1.4,2],[-30.4,-60.9,1.3,6],[-32.3,-60.7,1.35,8],[-31.9,-58.7,1.25,12],[13.3,232.7,1.4,3],[13.95,233.55,1.3,4],[14.75,233.35,1.35,5],[12.75,233.65,1.25,7],[14.95,234.05,1.3,9]],skullcap:[[-121.5,24.4,1.6,5],[-119.6,22.8,1.5,6],[-123.4,23.1,1.55,8],[-120.9,26.6,1.5,9]]};
+  /* the ground there is still black */const BURNT=[[-31.4,-60.1,2.3],[14.2,233.3,2.4]].map(([r,f,R])=>{const[x,z]=xz(r,f);return{r,f,R,x,z,b:null}});const nodes=[];for(const k in BEDS)for(const[r,f,s,i]of BEDS[k]){const[x,z]=xz(r,f);nodes.push({k,r,f,x,z,s,i,b:null,gone:0})}
+  function plant(n){const T=STAGE();n.b=T.batch(()=>{const g=n.k==='bark'?T.willow(n.r,n.f,n.s,n.i):T[n.k](n.r,n.f,n.s,n.i);n.top={knitbone:.42,bark:1.05,fireweed:.75,skullcap:.36}[n.k]*n.s;n.y=ground(n.x,n.z);return g})}
+  /* what's around her right now, the closest first. grow: what comes back later, once she's somewhere else */
+  let round_=[],roundT=0;const grow=[],gapTo=n=>Math.hypot(n.x-P.position.x,n.z-P.position.z);
+  function look(dt){if((missT-=dt)<=0){missT=.5;miss=missing()}if((roundT-=dt)>0)return;roundT=.2;const p=P.position;
+    round_=[...nodes.filter(n=>n.b&&!n.gone&&gapTo(n)<18),...art.picks.near(p.x,p.z,18)].filter(n=>gapTo(n)<11||wants(n.k)).map(n=>{n.d=gapTo(n)-(wants(n.k)?30:0);return n}).sort((a,b)=>a.d-b.d);
+    for(let i=grow.length;i--;)if(now2>grow[i].t&&gapTo(grow[i])>58){art.picks.back(grow[i].n);grow.splice(i,1)}}
   let go=null,bend=0;
-  /* something is in the way: the ruin, a wall. Right in front of it is enough */
-  function steer(){const n=go.n,x=n.x-P.position.x,z=n.z-P.position.z,l=Math.hypot(x,z)||1;if(go.pick||l<go.near)return[0,0,0,'idle'];return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,Math.min(T.walk*1.15,.6+l*2),'walk']}
-  function pick(n){if(n.gone)return;n.gone=now2+45;n.far=false;for(const m of n.glow)m.visible=false;if(n.k!=='bark')n.b.v.visible=false;const q=[0xffe9a0,0xffd35a,0xbfe09a];for(let i=0;i<3;i++)art.spark(n.x,n.y+n.top*.7,n.z,q[i],4,1.7,.055);add(n.k);float(n.x,n.z,n.top+.5,'+1 '+THINGS[n.k][0],'#fff1d9')}
+  const NEAR_={bark:.95,cattail:1.0,lavender:.6,mallow:.6};
+  /* around whatever is in between: a fence, the railing of a bridge. When it can't be reached, right in front of it is enough */
+  function steer(){const n=go.n,w=go.way,p=P.position;while(w.length&&Math.hypot(w[0][0]-p.x,w[0][1]-p.z)<.5)w.shift();if(go.pick||gapTo(n)<go.near)return[0,0,0,'idle'];const[a,b]=w[0]||[n.x,n.z],x=a-p.x,z=b-p.z,l=Math.hypot(x,z)||1;return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,w.length?T.walk*1.25:Math.min(T.walk*1.25,.6+l*2.4),'walk']}
+  const left_=()=>{let x=P.position.x,z=P.position.z,l=0;for(const[a,b]of go.way){l+=Math.hypot(a-x,b-z);x=a;z=b}return l+Math.hypot(go.n.x-x,go.n.z-z)};
+  function pick(n){if(n.gone)return;const q=[0xffe9a0,0xffd35a,0xbfe09a],y=(n.y||0)+n.top*.7;if(n.b!==undefined){n.gone=now2+45;if(n.k!=='bark')n.b.v.visible=false}else{n.gone=0;art.picks.take(n.n);grow.push({n:n.n,x:n.x,z:n.z,t:now2+260+dice()*120})}
+    for(let i=0;i<3;i++)art.spark(n.x,y,n.z,q[i],4,1.7,.055);const was=wants(n.k);add(n.k);miss=missing();float(n.x,n.z,(n.y||0)+n.top+.5,'+1 '+THINGS[n.k][0],was?'#ffe08a':'#fff1d9');round_=round_.filter(o=>o!==n);
+    if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));say(l.length&&!Object.keys(miss).length?'That’s everything. Home, to the pot!':THINGS[n.k][0]+': that’s enough.',2.8)}}
+  /* one after the other: if there's more of the same right next to it she goes on, until there's a thumb that wants to go somewhere */
+  const next=n=>round_.filter(o=>o.k===n.k&&!o.gone&&o!==n&&Math.hypot(o.x-n.x,o.z-n.z)<2.4).sort((a,b)=>gapTo(a)-gapTo(b))[0];
+  /* the way there. null: there's water in between, or a wall */
+  const reach=n=>TRAIL.around(P.position.x,P.position.z,n.x,n.z);
+  const goTo=(n,k=0)=>({n,want:wants(n.k),way:reach(n)||[],t:0,near:NEAR_[n.k]||.72,best:1e9,stuck:0,hold:!k,k});
   function step(dt){bend+=((go&&go.pick?1:0)-bend)*(1-Math.exp(-14*dt));if(bend<.002)bend=0;
     if(go){const n=go.n,x=n.x-P.position.x,z=n.z-P.position.z,l=Math.hypot(x,z);go.t+=dt;if(room||me.down||unrest()||trip||go.t>9)go=null;
-      else if(go.pick){go.pick+=dt;yaw=turn(yaw,Math.atan2(x,z),1-Math.exp(-14*dt));if(go.pick>.42&&!go.done){go.done=true;pick(n)}if(go.pick>.75)go=null}
-      else if(l<go.near)go.pick=dt;else{if(l<go.best-.02){go.best=l;go.stuck=0}else if((go.stuck+=dt)>.6){if(l<2.2)go.pick=dt;else go=null}}}
-    if(room)return;const quiet=unrest(),t=now2;for(const o of BURNT){const q=Math.hypot(o.x-P.position.x,o.z-P.position.z);if(q<44&&!o.b)o.b=STAGE().batch(()=>STAGE().burnt(o.r,o.f,o.R));else if(o.b&&(q>70)!==!!o.off){o.off=q>70;o.b.show(!o.off)}}
-    for(const n of nodes){const q=Math.hypot(n.x-P.position.x,n.z-P.position.z);if(q>46){if(n.gone&&now2>n.gone)n.gone=0;if(n.b&&q>70)n.b.show(false);continue}if(!n.b)plant(n);else if(!n.b.v.visible&&!n.gone)n.b.show(true);
-      const on=!n.gone&&!quiet&&!TUTOR.on;n.glow.forEach((m,i)=>{m.visible=on&&q<20;if(!m.visible)return;const w=wants(n.k)?1:.5,s=.5+.5*S(t*(2.2+i*.7)+i*1.9+n.i);m.scale.setScalar(m.userData.k*w*(i?.35+.75*s:.7+.35*s));m.position.y=m.userData.y+(i>1?.10*S(t*.9+i):0)})}}
-  /* what the map shows: where whatever the recipe still needs grows */
-  const pins=()=>{const b=sv.brew&&BOOK[sv.brew],l=[];if(b&&!has(sv.brew))for(const[k,n]of b.need)if(count(k)<n){for(const q of BEDS[k])if(!l.some(p=>Math.hypot(p.r-q[0],p.f-q[1])<14))l.push({r:q[0],f:q[1],n:THINGS[k][0].toLowerCase()})}return l};
-  /* the closest one to a finger */
-  function tap(x,y){if(room||unrest()||TUTOR.on)return false;let b=null,bd=62;for(const n of nodes){if(!n.b||n.gone)continue;const q=Math.hypot(n.x-P.position.x,n.z-P.position.z);if(q>11)continue;const[a,c]=onScreen(n.x,n.y+n.top*.6,n.z),d=Math.hypot(a-x,c-y);if(d<bd){bd=d;b=n}}if(!b)return false;/* a devil right there comes first */for(const o of[...demons,pet])if(o&&!o.dead&&o.g.visible&&tapOn(o,x,y)<bd)return false;HUG.stop();target=null;go={n:b,t:0,near:b.k==='bark'?.95:.72,best:1e9,stuck:0,hold:true};tipEl.classList.add('gone');return true}
+      else if(go.pick){go.pick+=dt;yaw=turn(yaw,Math.atan2(x,z),1-Math.exp(-14*dt));if(go.pick>.30&&!go.done){go.done=true;pick(n)}if(go.pick>.56){const o=go.k<4&&(!go.want||wants(n.k))&&next(n);go=o&&reach(o)?goTo(o,go.k+1):null}}
+      else if(l<go.near)go.pick=dt;else{const q=left_();if(q<go.best-.02){go.best=q;go.stuck=0}else if((go.stuck+=dt)>.6){if(l<2.2)go.pick=dt;else go=null}}}
+    if(room){lights(false);return}look(dt);for(const o of BURNT){const q=Math.hypot(o.x-P.position.x,o.z-P.position.z);if(q<44&&!o.b)o.b=STAGE().batch(()=>STAGE().burnt(o.r,o.f,o.R));else if(o.b&&(q>70)!==!!o.off){o.off=q>70;o.b.show(!o.off)}}
+    for(const n of nodes){const q=gapTo(n);if(q>46){if(n.gone&&now2>n.gone)n.gone=0;if(n.b&&q>70)n.b.show(false);continue}if(!n.b)plant(n);else if(!n.b.v.visible&&!n.gone)n.b.show(true)}
+    lights(!unrest()&&!TUTOR.on&&!trip)}
+  /* ---- you can see what can be picked: a glint on it when she's close. What she's looking for shines from further away, stands in a small light, and has its picture over it ---- */
+  const GL=14,TG=4;let gl=null;const tags=[];
+  function lights(on){if(!gl){if(!on)return;const T=STAGE();gl=Array.from({length:GL},()=>{const o=new THREE.Sprite(T.glintM());o.renderOrder=9;o.visible=false;scene.add(o);return o});gl.floor=Array.from({length:TG},()=>{const m=pool_();m.visible=false;return m});for(let i=0;i<TG;i++){const e=document.createElement('div');e.className='seek';e.hidden=true;document.body.append(e);tags.push(e)}}
+    const l=on?round_:[],t=now2;for(let i=0;i<GL;i++){const o=gl[i],n=l[i];if(!n||n.gone&&n.b!==undefined){o.visible=false;continue}const w=wants(n.k),h=n.n?n.n%97:n.i*13,s=w?.62+.16*S(t*4+h):Math.pow(Math.max(0,S(t*1.25+h*2.4)),7)*.46;o.visible=s>.02;if(!o.visible)continue;o.position.set(n.x-F.x*.35+RT.x*.12,(n.y||0)+n.top*(w?.75:.9)+.10,n.z-F.z*.35+RT.z*.12);o.scale.setScalar(s)}
+    const quiet=on&&!busy()&&!SCENE.busy&&!TALK.on()&&!emb,q=[];if(quiet)for(const n of l)if(q.length<TG&&wants(n.k)&&!q.some(o=>Math.hypot(o.x-n.x,o.z-n.z)<1.7))q.push(n);for(let i=0;i<TG;i++){const e=tags[i],m=gl.floor[i],n=q[i];if(!n){if(!e.hidden)e.hidden=true;m.visible=false;continue}m.visible=true;m.position.set(n.x,(n.y||0)+.05,n.z);m.scale.setScalar(1.5+.12*S(t*4+i));
+      const[a,b]=onScreen(n.x,(n.y||0)+n.top+.55,n.z);if(a<-20||a>cw+20||b<60||b>ch+20||go&&go.n===n){e.hidden=true;continue}if(e.k!==n.k){e.k=n.k;e.innerHTML=svg(n.k,27)}e.hidden=false;e.style.transform=`translate(${a.toFixed(1)}px,${(b+S(t*4.2+i)*3).toFixed(1)}px)`}}
+  /* a round, warm light on the ground */
+  let poolT=null;function pool_(){if(!poolT){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,62);g.addColorStop(0,'rgba(255,216,130,.75)');g.addColorStop(.55,'rgba(255,196,96,.38)');g.addColorStop(1,'rgba(255,190,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128);x.strokeStyle='rgba(255,236,180,.95)';x.lineWidth=5;x.beginPath();x.arc(64,64,42,0,6.3);x.stroke();poolT=new THREE.CanvasTexture(c)}
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=8;scene.add(m);return m}
+  /* ---- where it's worth looking for something: the closest places with a lot of it. Worked out once for each kind, in squares of 14 metres ---- */
+  const SPOTS_={};function places(k){if(SPOTS_[k])return SPOTS_[k];let l=[];if(BEDS[k])for(const[r,f]of BEDS[k]){const b=nodes.find(n=>n.k===k&&n.r===r&&n.f===f),p=l.find(p=>Math.hypot(p.r-r,p.f-f)<14);if(p)p.b.push(b);else l.push({r,f,n:4,b:[b]})}
+    else{const G=new Map();for(const o of art.picks.kinds[k]||[]){const r=o.x*RT.x+o.z*RT.z,f=o.x*F.x+o.z*F.z,key=Math.floor(r/14)+','+Math.floor(f/14),g=G.get(key)||{r:0,f:0,n:0,l:[]};g.r+=r;g.f+=f;g.n++;g.l.push([r,f,o.n]);G.set(key,g)}
+      for(const g of G.values()){const r=g.r/g.n,f=g.f/g.n,b=g.l.sort((a,c)=>Math.hypot(a[0]-r,a[1]-f)-Math.hypot(c[0]-r,c[1]-f))[0];if(g.n>=(k==='mallow'?3:4))l.push({r:b[0],f:b[1],n:g.n,m:g.l.map(q=>q[2])})}}
+    return SPOTS_[k]=l}
+  /* what she has picked there doesn't count until it has grown back */
+  const still=p=>p.m?p.m.reduce((a,n)=>a+(art.picks.taken.has(n)?0:1),0)>1:p.b.some(n=>!n.gone);
+  /* a lot of it is better than very close, up to a point */
+  function best(k,m=2,from=RFP()){const l=places(k).filter(still).map(p=>({...p,s:Math.hypot(p.r-from[0],p.f-from[1])+30-Math.min(12,p.n)*2.5})).sort((a,b)=>a.s-b.s),o=[];for(const p of l){if(o.length>=m)break;if(!o.some(q=>Math.hypot(q.r-p.r,q.f-p.f)<40))o.push(p)}return o}
+  const RFP=()=>{const p=room?PORCH:P.position;return[p.x*RT.x+p.z*RT.z,p.x*F.x+p.z*F.z]};
+  /* what the map shows: where to find whatever is still missing */
+  const pins=()=>{const l=[];for(const k in missing())if(THINGS[k][2]!=='On your shelf')for(const p of best(k))l.push({r:p.r,f:p.f,k,n:THINGS[k][0].toLowerCase()});return l};
+  /* the closest one to a finger. Somebody standing there comes first, and so does a devil */
+  function tap(x,y){if(room||unrest()||TUTOR.on)return false;let b=null,bd=1e9;for(const n of round_){if(n.b!==undefined&&(!n.b||n.gone)||gapTo(n)>11)continue;const[a,c]=onScreen(n.x,(n.y||0)+n.top*.6,n.z),w=wants(n.k),d=Math.hypot(a-x,c-y);if(d<(w||n.b!==undefined?64:40)&&d-(w?20:0)<bd){bd=d-(w?20:0);b=n}}if(!b)return false;for(const o of[...demons,pet])if(o&&!o.dead&&o.g.visible&&tapOn(o,x,y)<Math.max(bd,30))return false;if(gapTo(b)>2.3&&!reach(b)){say('You can’t get there from here.',2.6);return true}HUG.stop();target=null;go=goTo(b);tipEl.classList.add('gone');return true}
   const enough=v=>{if(go.pick)return false;if(!(v>0)){go.hold=false;return false}return!go.hold};
 
   /* ---- the windows: the bag, the recipes, and the pot ---- */
   const css=document.createElement('style');css.textContent=`
   #pack{position:fixed;inset:0;z-index:30;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;background:#140b26a8;font-family:Fredoka,sans-serif;color:#3d2a45;opacity:1;transition:opacity .18s}#pack[hidden]{display:none}#pack.off{opacity:0}
-  #pack .w{position:relative;flex:none;transform:scale(var(--k,1))}#pack h2{font:700 26px/1 Almendra,serif;margin:0}
-  #pack .cell{position:relative;width:62px;height:62px;box-sizing:border-box;padding:0;background:#f3e2b9;border:2px solid ${EDGE};border-radius:12px;box-shadow:inset 0 3px 0 #0000001c;display:grid;place-items:center}#pack .cell.no{background:#5a3a4c;box-shadow:inset 0 3px 0 #0003}#pack .cell.on{background:#fff3d4;box-shadow:0 0 0 3px #ffd98a}
+  #pack .w{position:relative;flex:none;transform:translateY(var(--y,0px)) scale(var(--k,1))}#pack h2{font:700 26px/1 Almendra,serif;margin:0}
+  #pack .cell{position:relative;width:54px;height:54px;box-sizing:border-box;padding:0;background:#f3e2b9;border:2px solid ${EDGE};border-radius:12px;box-shadow:inset 0 3px 0 #0000001c;display:grid;place-items:center}#pack .cell.no{background:#5a3a4c;box-shadow:inset 0 3px 0 #0003}#pack .cell.on{background:#fff3d4;box-shadow:0 0 0 3px #ffd98a}
   #pack .n{position:absolute;right:-5px;bottom:-6px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#eeb062;border:2px solid ${EDGE};font:600 12.5px/16px Fredoka,sans-serif;color:#2b1c3d;text-align:center}
-  #pack .row{display:flex;align-items:center;gap:7px;font:500 14px/1.1 Fredoka,sans-serif;margin:0 0 9px}#pack .row b{margin-left:auto;font-weight:600;color:#8a4a6a}#pack .tale{font:700 15.5px/1.16 Almendra,serif;color:#8a4a6a;text-align:center;margin:0}
+  #pack .row{display:flex;align-items:center;gap:8px;min-height:44px;font:600 14.5px/1.1 Fredoka,sans-serif;margin:0 0 7px}#pack .row small{display:block;font:500 11.5px/1.15 Fredoka,sans-serif;color:#8a6a62;margin-top:2px}#pack .row b{margin-left:auto;flex:none;font-weight:600;color:#b03a5c}#pack .row>svg:first-child{flex:none}#pack .row.ok span{color:#6f6a52}#pack .tale{font:700 15.5px/1.16 Almendra,serif;color:#8a4a6a;text-align:center;margin:0}
+  #pack .pg{position:absolute;top:26px;height:302px;box-sizing:border-box}#pack .pg.l{left:16px;width:166px;display:flex;flex-direction:column;align-items:center;padding:14px 8px 0;gap:9px}#pack .pg.l h2{font-size:23px;color:#6a3557;text-align:center}#pack .pg.r{left:192px;width:164px;padding:14px 5px 0 6px}#pack .pg .go{left:4px;right:6px;bottom:4px}
+  #pack .note{position:relative;margin-top:auto;margin-bottom:42px;background:#fff3d4;border:2px solid ${EDGE};border-radius:4px 8px 5px 7px;padding:6px 10px;font:600 12.5px/1.2 Fredoka,sans-serif;text-align:center;rotate:-2deg;box-shadow:0 3px 6px #2a143a44}#pack .note.mine{background:none;border:0;box-shadow:none;color:#5f8f52;rotate:none;margin-bottom:44px}#pack .note i{position:absolute;left:50%;top:-8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#cf4a72;border:2px solid ${EDGE};box-sizing:border-box}
+  #pack .tabs{position:absolute;left:10px;right:42px;top:-25px;height:46px;display:flex;justify-content:space-between}#pack .tabs button{position:relative;width:31px;height:46px;padding:5px 0 0;border:2px solid ${EDGE};border-bottom:0;border-radius:9px 9px 0 0;background:#8fb58d;display:grid;justify-items:center;align-items:start;transition:transform .12s}#pack .tabs button.on{background:#f7ecc9;transform:translateY(-8px)}#pack .tabs u{position:absolute;right:-5px;top:-6px;width:13px;height:13px;border-radius:50%;background:#ffc046;border:2px solid ${EDGE};box-sizing:border-box}
+  #pack .tn{position:absolute;bottom:14px;width:44px;height:44px;padding:0;border:0;background:none;display:none;place-items:center}#pack .book_ .tn{display:grid}#pack .tn.b{left:12px}#pack .tn.f{left:142px}
+  #pack .book_{perspective:1100px}#pack .lf{position:absolute;left:186px;top:22px;width:172px;height:312px;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}#pack .lf[hidden]{display:none}#pack .lf i{position:absolute;inset:0;background:linear-gradient(90deg,#d9c08c,#f7ecc9 22%);border:2px solid ${EDGE};border-radius:0 6px 6px 0;backface-visibility:hidden}#pack .lf i+i{transform:rotateY(180deg);background:linear-gradient(270deg,#d9c08c,#f7ecc9 22%)}
+  #pack .bk{position:absolute;left:12px;top:-37px;padding:0;border:0;background:none;filter:drop-shadow(0 4px 4px #1a0d2a59)}#pack .bk:active{transform:translateY(-3px)}#pack .bk u{position:absolute;right:-6px;top:-5px;width:17px;height:17px;border-radius:50%;background:#ffc046;border:2px solid ${EDGE};box-sizing:border-box}
+  #bagb{position:relative}#bagb.new::after{content:'';position:absolute;right:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#ffc046;border:2px solid ${EDGE};box-sizing:border-box}
   #pack .go{position:absolute;left:12px;right:16px;bottom:16px;min-height:44px;border:2px solid ${EDGE};border-radius:12px;background:linear-gradient(#4f4069,#3b2e55);box-shadow:inset 0 1.5px 0 #ffffff33;color:#fff1d9;font:600 15px Fredoka,sans-serif}#pack .go:active{filter:brightness(1.15)}#pack .go[disabled]{opacity:.45}
-  #pack .slip{position:absolute;background:#fff3d4;border:2px solid ${EDGE};border-radius:4px 9px 5px 8px;padding:7px 11px 8px;font:500 12.5px/1.45 Fredoka,sans-serif;box-shadow:0 4px 9px #2a143a59;rotate:-3deg}#pack .slip b{display:block;font:700 16px/1.1 Almendra,serif;color:#6a3557;margin-bottom:2px}#pack .slip s{color:#8a7a72;text-decoration-thickness:1.5px}#pack .slip i{position:absolute;left:50%;top:-8px;width:13px;height:13px;margin-left:-7px;border-radius:50%;background:#cf4a72;border:2px solid ${EDGE};box-sizing:border-box}
+  #pack .slip{position:absolute;bottom:calc(100% - 22px);z-index:1;margin:0;color:#3d2a45;text-align:left;background:#fff3d4;border:2px solid ${EDGE};border-radius:4px 9px 5px 8px;padding:9px 9px 8px;font:500 12px/1.38 Fredoka,sans-serif;box-shadow:0 4px 9px #2a143a59}#pack .slip b{display:block;font:700 15px/1.05 Almendra,serif;color:#6a3557;margin-bottom:3px}#pack .slip s{color:#8a7a72;text-decoration-thickness:1.5px}#pack .slip em{display:block;margin-top:4px;font:600 11.5px/1.1 Fredoka,sans-serif;color:#b03a5c}#pack .slip i{position:absolute;left:50%;top:-8px;width:13px;height:13px;margin-left:-7px;border-radius:50%;background:#cf4a72;border:2px solid ${EDGE};box-sizing:border-box}
   #pack .x{position:absolute;width:46px;height:46px;padding:0;border:0;background:none}
   #use{position:fixed;left:0;top:0;z-index:12;margin:0;min-height:46px;padding:8px 20px;font-size:16px;white-space:nowrap;box-shadow:0 5px 14px #1a0d2a80,inset 0 1.5px 0 #ffffff33;animation:nudge .8s ease-in-out infinite alternate}#use[hidden]{display:none}body.talks #use{display:none}
   body.cooks #tip,body.cooks #pad,body.cooks #kit{opacity:0!important;pointer-events:none}#cook{position:fixed;inset:0;z-index:28;touch-action:none}#cook[hidden]{display:none}#cook *{pointer-events:none}#cook>svg{position:absolute;overflow:visible}#cook p{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(calc(100vw - 32px),358px);box-sizing:border-box;margin:0;padding:13px 16px;border:2px solid ${EDGE};border-radius:14px;background:linear-gradient(#4f4069,#3b2e55);color:#fff1d9;font:500 16px/1.3 Fredoka,sans-serif;text-align:center}
@@ -5580,6 +5707,7 @@ const BAG=(()=>{
   #cook .tray .dish{position:absolute;left:50%;top:50px;margin-left:-42px}#cook .tray i{position:absolute;left:50%;top:4px;margin-left:-27px;filter:drop-shadow(0 3px 3px #1a0d2a66);animation:offer 1.5s ease-in-out var(--d) infinite alternate}@keyframes offer{to{transform:translateY(-6px)}}#cook .tray button:active i{transform:scale(1.12);animation:none}
   #cook .tray span{position:absolute;right:6px;top:46px;min-width:23px;height:23px;box-sizing:border-box;padding:0 5px;border-radius:12px;background:#eeb062;border:2px solid ${EDGE};color:#2b1c3d;font:600 14px/19px Fredoka,sans-serif}#cook .tray b{position:absolute;left:-6px;right:-6px;top:90px;font:600 13.5px/1.1 Fredoka,sans-serif;text-shadow:0 0 4px ${EDGE},0 1px 3px ${EDGE},0 0 2px ${EDGE}}
   #cook .fly{position:absolute;left:0;top:0;width:54px;height:54px;filter:drop-shadow(0 4px 4px #1a0d2a66)}#cook .prize{position:absolute;left:0;top:0;width:0;height:0;--o:1}#cook .prize svg{position:absolute;left:-48px;top:-48px;filter:drop-shadow(0 5px 6px #1a0d2a80)}#cook .prize i{position:absolute;left:-110px;top:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#ffe9a0cc 0,#ffd98a66 34%,#ffd98a00 68%);opacity:var(--o)}#cook .prize b{position:absolute;left:-110px;width:220px;top:54px;text-align:center;font:700 25px/1 Almendra,serif;color:#fff1d9;text-shadow:0 0 5px ${EDGE},0 2px 4px ${EDGE},0 0 3px ${EDGE};opacity:var(--o)}
+  .seek{position:fixed;left:0;top:0;z-index:9;width:40px;height:40px;margin:-44px 0 0 -20px;box-sizing:border-box;border-radius:50%;background:#fff1d9;border:2.500px solid ${EDGE};display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 3px #ffd98a,0 4px 8px #1a0d2a66}.seek[hidden]{display:none}.seek::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-5px;border:5px solid transparent;border-top:7px solid ${EDGE};border-bottom:0}body.talks .seek{display:none}
   #goal{position:fixed;left:0;top:0;z-index:11;width:64px;height:64px;margin:-32px;pointer-events:none;filter:drop-shadow(0 5px 7px #1a0d2a80);--t:0deg}#goal[hidden]{display:none}body.talks #goal,body.cooks #goal{display:none}#goal svg{position:absolute;inset:0;overflow:visible}#goal .tail{rotate:var(--t);transform-origin:32px 32px}#goal::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:4px solid #ffd98a;animation:ping 1.5s ease-out infinite}@keyframes ping{0%{transform:scale(.86);opacity:.95}100%{transform:scale(1.65);opacity:0}}`;document.head.append(css);
   const mkEl=(t,id,cls)=>{const e=document.createElement(t);e.id=id;if(cls)e.className=cls;e.hidden=true;document.body.append(e);return e};
   const pack=mkEl('div','pack'),use=mkEl('button','use','call'),pot=mkEl('div','cook');
@@ -5588,27 +5716,45 @@ const BAG=(()=>{
   let open_=null,then_=null;
   function shut(v){if(!open_)return;const f=then_;open_=then_=null;pack.classList.add('off');setTimeout(()=>{if(!open_)pack.hidden=true},190);const b=$('bagb');if(b)b.setAttribute('aria-expanded','false');if(f)f(v===true)}
   /* w, h: how big it is drawn. It gets smaller on small screens */
-  function show_(what,w,h,html,x,y){open_=what;pack.innerHTML=`<div class="w" style="width:${w}px;height:${h}px">${html}<button class="x" aria-label="Close" style="left:${x}px;top:${y}px">${SEAL}</button></div>`;const fit=()=>pack.firstChild.style.setProperty('--k',Math.min(1.12,(innerWidth-26)/w,(innerHeight-70)/(h+70)).toFixed(3));fit();pack.hidden=false;void pack.offsetWidth;pack.classList.remove('off');pack.querySelector('.x').onclick=shut;HUG.stop();return pack.firstChild}
+  function show_(what,w,h,html,x,y,up=35){open_=what;pack.innerHTML=`<div class="w" style="width:${w}px;height:${h}px">${html}<button class="x" aria-label="Close" style="left:${x}px;top:${y}px">${SEAL}</button></div>`;const fit=()=>{const k=Math.min(1.12,(innerWidth-20)/w,(innerHeight-28)/(h+up+24));pack.firstChild.style.setProperty('--k',k.toFixed(3));pack.firstChild.style.setProperty('--y',((up-24)/2*k).toFixed(1)+'px')};fit();pack.hidden=false;void pack.offsetWidth;pack.classList.remove('off');pack.querySelector('.x').onclick=shut;HUG.stop();return pack.firstChild}
   pack.addEventListener('click',e=>{if(e.target===pack)shut()});addEventListener('keydown',e=>{if(e.code==='Escape'&&open_)shut()});
-  /* what's in the bag. The recipe you're working on is pinned to it */
-  function bag(sel){const l=Object.keys(THINGS).filter(k=>has(k)),b=sv.brew&&BOOK[sv.brew],n=Math.max(8,Math.ceil(l.length/4)*4),cells=Array.from({length:n},(_,i)=>{const k=l[i];return k?`<button class="cell${k===sel?' on':''}" data-k="${k}" aria-label="${THINGS[k][0]}">${svg(k,44)}<span class="n">${count(k)}</span></button>`:'<div class="cell no"></div>'}).join('');
-    const w=show_('bag',360,330,`<svg viewBox="0 0 360 330" width="360" height="330" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><defs><linearGradient id="bg1" x2="0" y2="1"><stop offset="0" stop-color="#b87a4e"/><stop offset="1" stop-color="#7d4c34"/></linearGradient><linearGradient id="bg2" x2="0" y2="1"><stop offset="0" stop-color="#8f5c3f"/><stop offset="1" stop-color="#a86d47"/></linearGradient></defs>
-      <path d="M44 78C30-34 330-34 316 78" fill="none" stroke="${EDGE}" stroke-width="21"/><path d="M44 78C30-34 330-34 316 78" fill="none" stroke="#7d4c34" stroke-width="15"/><path d="M41 70C36-28 324-28 319 70" fill="none" stroke="#a86d47" stroke-width="4"/>
-      <path d="M30 66C34 40 60 34 90 34H270c30 0 56 6 60 32l8 44H22Z" fill="url(#bg2)" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/><path d="M16 92C16 80 26 76 38 76H322c12 0 22 4 22 16l8 190c1 26-14 40-38 40H46c-24 0-39-14-38-40Z" fill="url(#bg1)" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M24 96c0-7 6-11 14-11H322c8 0 14 4 14 11" fill="none" stroke="#d9a070" stroke-width="3" stroke-linecap="round"/><path d="M30 118c0-9 6-14 15-14H315c9 0 15 5 15 14l6 152c1 20-9 30-27 30H51c-18 0-28-10-27-30Z" fill="#3b2540" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M162 302h36v18c0 6-4 9-9 9h-18c-5 0-9-3-9-9Z" fill="#eeb062" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/></svg>
-      <h2 style="position:absolute;left:0;right:0;top:45px;text-align:center;color:#fff1d9;font-size:27px">Your bag</h2><div style="position:absolute;left:43px;top:120px;display:grid;grid-template-columns:repeat(4,62px);gap:11px 9px">${cells}</div>
-      <div style="position:absolute;left:30px;right:30px;top:266px;text-align:center;font:500 14px/1.2 Fredoka,sans-serif;color:#fff1d9">${sel?THINGS[sel][1]:l.length?'':'Nothing in it yet.'}</div>
-      ${b?`<div class="slip" style="left:-4px;top:-58px;width:150px;box-sizing:border-box"><b>${b.n}</b>${b.need.map(([k,n])=>{const t=n+' '+THINGS[k][0].toLowerCase();return has(k,n)?`<s>${t}</s>`:t+` (${count(k)})`}).join('<br>')}<br><s>${b.have.map(k=>THINGS[k][0].toLowerCase()).join(', ')}</s><i></i></div>`:''}`,318,54);
-    w.querySelectorAll('.cell[data-k]').forEach(e=>e.onclick=()=>bag(e.dataset.k));$('bagb').setAttribute('aria-expanded','true')}
-  /* the recipe book, open at one page. go: what the button says, f: what it does */
-  function recipe(k,go_,f){const b=BOOK[k],rows=b.need.map(([i,n])=>`<div class="row">${svg(i,30)}<span>${THINGS[i][0]}</span>${has(i,n)?TICK:`<b>${count(i)}/${n}</b>`}</div>`).join('')+b.have.map(i=>`<div class="row">${svg(i,30)}<span>${THINGS[i][0]}</span>${TICK}</div>`).join('');
-    const w=show_('recipe',370,330,`<svg viewBox="0 0 370 330" width="370" height="330" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><defs><linearGradient id="pgl" x2="1"><stop offset="0" stop-color="#f7ecc9"/><stop offset=".86" stop-color="#ecd9a8"/><stop offset="1" stop-color="#c9ae78"/></linearGradient><linearGradient id="pgr" x1="1" x2="0"><stop offset="0" stop-color="#f7ecc9"/><stop offset=".86" stop-color="#ecd9a8"/><stop offset="1" stop-color="#c9ae78"/></linearGradient></defs>
-      <path d="M185 320l-9 24 9-6 9 6Z" fill="#cf4a72" ${OUT}/><rect x="2" y="8" width="366" height="316" rx="15" fill="#4b7a5a" ${OUT}/><path d="M12 24C60 12 140 12 185 24V314C140 304 60 304 12 314Z" fill="url(#pgl)" ${OUT}/><path d="M358 24C310 12 230 12 185 24V314C230 304 310 304 358 314Z" fill="url(#pgr)" ${OUT}/>
-      ${[[2,8,1,1],[368,8,-1,1],[2,324,1,-1],[368,324,-1,-1]].map(([x,y,a,c])=>`<path transform="translate(${x} ${y}) scale(${a} ${c})" d="M0 24V8Q0 0 8 0H24Z" fill="#eeb062" ${OUT}/>`).join('')}</svg>
-      <div style="position:absolute;left:16px;top:24px;width:166px;height:286px;display:grid;align-content:center;justify-items:center;gap:20px">${svg(k,104)}<p class="tale">${b.tale}</p></div>
-      <div style="position:absolute;left:190px;top:24px;width:164px;height:286px"><h2 style="color:#6a3557;margin:12px 0 14px 10px;font-size:24px">${b.n}</h2><div style="padding:0 14px 0 8px">${rows}</div><p class="tale" style="font-size:14.5px;padding:2px 8px 0 0">${ready(k)?'':b.hint}</p>${go_?`<button class="go">${go_}</button>`:''}</div>`,336,-16);
-    then_=f||null;const g=w.querySelector('.go');if(g)g.onclick=()=>shut(true)}
+  /* what's in the bag: what she has picked, and what she has made. The recipes she's working on are pinned to it, and the recipe book sticks out of it */
+  const slip=(k,i,tight)=>{const b=BOOK[k],who=JOBS.waits(k);return`<button class="slip" data-r="${k}" style="left:${76+i*(tight?92:140)}px;width:${tight?101:136}px;rotate:${[-2.5,1.5,-1.5][i%3]}deg"><b>${b.n}</b>${b.need.map(([q,m])=>{const t=m+' '+THINGS[q][0].toLowerCase();return has(q,m)?`<s>${t}</s>`:t}).join('<br>')}${who?`<em>${who}</em>`:''}<i></i></button>`};
+  /* on its side a phone is wide and low, so is the bag */
+  function bag(sel){const wide=innerWidth>innerHeight*1.25,c=wide?9:5,d=(c-5)*59,all=Object.keys(THINGS).filter(k=>has(k)),raw=all.filter(k=>!BOOK[k]),made=all.filter(k=>BOOK[k]),r1=Math.max(wide?1:2,Math.ceil(raw.length/c)),r2=Math.max(1,Math.ceil(made.length/c)),W=360+d,H=212+(r1+r2)*64,q=active().slice(0,3),
+    cells=(l,r)=>Array.from({length:r*c},(_,i)=>{const k=l[i];return k?`<button class="cell${k===sel?' on':''}" data-k="${k}" aria-label="${THINGS[k][0]}">${svg(k,40)}<span class="n">${count(k)}</span></button>`:'<div class="cell no"></div>'}).join(''),grid=(y,l,r)=>`<div style="position:absolute;left:35px;top:${y}px;display:grid;grid-template-columns:repeat(${c},54px);gap:10px 5px">${cells(l,r)}</div>`,
+    ring=`M44 78C30-34 ${330+d}-34 ${316+d} 78`;
+    const w=show_('bag',W,H,`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><defs><linearGradient id="bg1" x2="0" y2="1"><stop offset="0" stop-color="#b87a4e"/><stop offset="1" stop-color="#7d4c34"/></linearGradient><linearGradient id="bg2" x2="0" y2="1"><stop offset="0" stop-color="#8f5c3f"/><stop offset="1" stop-color="#a86d47"/></linearGradient></defs>
+      <path d="${ring}" fill="none" stroke="${EDGE}" stroke-width="21"/><path d="${ring}" fill="none" stroke="#7d4c34" stroke-width="15"/><path d="M41 70C36-28 ${324+d}-28 ${319+d} 70" fill="none" stroke="#a86d47" stroke-width="4"/>
+      <path d="M30 66C34 40 60 34 90 34H${270+d}c30 0 56 6 60 32l8 44H22Z" fill="url(#bg2)" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/><path d="M16 92C16 80 26 76 38 76H${322+d}c12 0 22 4 22 16l8 ${H-140}c1 26-14 40-38 40H46c-24 0-39-14-38-40Z" fill="url(#bg1)" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 96c0-7 6-11 14-11H${322+d}c8 0 14 4 14 11" fill="none" stroke="#d9a070" stroke-width="3" stroke-linecap="round"/><path d="M30 118c0-9 6-14 15-14H${315+d}c9 0 15 5 15 14l6 ${H-178}c1 20-9 30-27 30H51c-18 0-28-10-27-30Z" fill="#3b2540" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M${162+d/2} ${H-28}h36v18c0 6-4 9-9 9h-18c-5 0-9-3-9-9Z" fill="#eeb062" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h2 style="position:absolute;left:0;right:0;top:45px;text-align:center;color:#fff1d9;font-size:27px">Your bag</h2>${grid(116,raw,r1)}${grid(126+r1*64,made,r2)}
+      <div style="position:absolute;left:30px;right:30px;top:${H-66}px;text-align:center;font:500 14px/1.2 Fredoka,sans-serif;color:#fff1d9">${sel?`<b style="font-weight:600;color:#ffd98a">${THINGS[sel][0]}.</b> ${THINGS[sel][1]}`:all.length?'':'Nothing in it yet.'}</div>
+      <button class="bk" aria-label="Recipes">${COVER}${JOBS.unread().length?'<u></u>':''}</button>${q.map((k,i)=>slip(k,i,q.length>2&&!wide)).join('')}`,318+d,54,!q.length?36:q.length>2&&!wide?96:78);
+    w.querySelectorAll('.cell[data-k]').forEach(e=>e.onclick=()=>bag(e.dataset.k));w.querySelectorAll('.slip').forEach(e=>e.onclick=()=>recipe(e.dataset.r));w.querySelector('.bk').onclick=()=>recipe(JOBS.unread()[0]||q[0]||page_);$('bagb').setAttribute('aria-expanded','true')}
+  /* the green book, shut */
+  const COVER=`<svg viewBox="0 0 64 72" width="58" height="65" style="overflow:visible;display:block" aria-hidden="true"><g transform="rotate(-6 32 36)">${P_('M8 8c0-4 3-6 7-6h38c3 0 5 2 5 5v56c0 3-2 5-5 5H15c-4 0-7-3-7-7Z','#4b7a5a',OUT)}${P_('M13 60h45v6c0 1-1 2-2 2H16c-3 0-5-2-5-4s1-4 2-4Z','#f7ecc9',`stroke="${EDGE}" stroke-width="2"`)}${P_('M13 5h5v54h-5c-2 0-3 0-4 1V9c0-2 2-4 4-4Z','#3a6248')}${P_('M25 40c-2-14 5-24 20-27 3 15-3 26-15 27l-6 7Z','#a9d38a',`stroke="${EDGE}" stroke-width="2.400" stroke-linejoin="round"`)}${L_('M27 41C31 33 35 27 41 20','#5f8f52',2)}</g></svg>`;
+  /* ---- the recipe book: a page for each remedy. On the left what it's for, on the right what goes in and where that grows. You can leaf through it, and it finds the way for you ---- */
+  let page_='salve',own=null,flip=0;const ALL=Object.keys(BOOK);
+  function pageL_(k){const b=BOOK[k],who=JOBS.waits(k);return`${svg(k,96)}<h2>${b.n}</h2><p class="tale">${b.tale}</p>${who?`<div class="note"><i></i>${who}</div>`:has(k)?`<div class="note mine">In your bag: ${count(k)}</div>`:''}`}
+  function pageR_(k){const b=BOOK[k],row=(i,n)=>{const ok=!n||has(i,n);return`<div class="row${ok?' ok':''}">${svg(i,34)}<span>${THINGS[i][0]}<small>${THINGS[i][2]}</small></span>${ok?TICK:`<b>${count(i)}/${n}</b>`}</div>`},[t,on]=act_(k);return b.need.map(([i,n])=>row(i,n)).join('')+b.have.map(i=>row(i,0)).join('')+(t?`<button class="go"${on?'':' disabled'}>${t}</button>`:'')}
+  /* what the button on a page does */
+  function act_(k){if(own&&own.k===k)return own.go?[own.go,1]:['',0];const m=missing([k]);if(!Object.keys(m).length)return room&&!NAVE.in?['Brew it',1]:['You have everything',0];return TUTOR.no('map')?['',0]:['Show me where',1]}
+  function press(){const k=page_;if(own&&own.k===k)return shut(true);if(room&&ready(k)){chosen=k;own=null;then_=null;shut();return}
+    const m=missing([k]),i=BOOK[k].need.map(q=>q[0]).filter(q=>m[q]).map(q=>[q,best(q,1)[0]]).filter(q=>q[1]).sort((a,b)=>a[1].s-b[1].s)[0];if(!i)return;own=null;then_=null;shut();TRAIL.set(i[1].r,i[1].f,THINGS[i[0]][0].toLowerCase().replace(/^/,'the '));if(!active().includes(k))chosen=k;say('It’s on your map. Follow the lights.',3)}
+  function recipe(k,go_,f){own=go_||f?{k,go:go_}:null;page_=k;
+    const w=show_('recipe',372,356,`<div class="tabs">${ALL.map(q=>`<button data-r="${q}" aria-label="${BOOK[q].n}">${svg(q,25)}${JOBS.waits(q)?'<u></u>':''}</button>`).join('')}</div><svg viewBox="0 0 372 356" width="372" height="356" style="position:absolute;inset:0;overflow:visible;pointer-events:none" aria-hidden="true"><defs><linearGradient id="pgl" x2="1"><stop offset="0" stop-color="#f7ecc9"/><stop offset=".86" stop-color="#ecd9a8"/><stop offset="1" stop-color="#c9ae78"/></linearGradient><linearGradient id="pgr" x1="1" x2="0"><stop offset="0" stop-color="#f7ecc9"/><stop offset=".86" stop-color="#ecd9a8"/><stop offset="1" stop-color="#c9ae78"/></linearGradient></defs>
+      <path d="M186 346l-9 24 9-6 9 6Z" fill="#cf4a72" ${OUT}/><rect x="2" y="8" width="368" height="342" rx="15" fill="#4b7a5a" ${OUT}/><path d="M12 24C60 12 140 12 186 24V340C140 330 60 330 12 340Z" fill="url(#pgl)" ${OUT}/><path d="M360 24C312 12 232 12 186 24V340C232 330 312 330 360 340Z" fill="url(#pgr)" ${OUT}/>
+      ${[[2,8,1,1],[370,8,-1,1],[2,350,1,-1],[370,350,-1,-1]].map(([x,y,a,c])=>`<path transform="translate(${x} ${y}) scale(${a} ${c})" d="M0 24V8Q0 0 8 0H24Z" fill="#eeb062" ${OUT}/>`).join('')}</svg>
+      <div class="pg l"></div><div class="pg r"></div><div class="lf" hidden><i></i><i></i></div><button class="tn b" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 4L7 12l8 8" fill="none" stroke="#8a5f48" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="tn f" aria-label="Next"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 4l8 8-8 8" fill="none" stroke="#8a5f48" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`,338,-16,44);
+    w.classList.add('book_');paint_(w);then_=f||null;w.querySelectorAll('.tabs button').forEach(e=>e.onclick=()=>turn_(e.dataset.r));w.querySelector('.tn.b').onclick=()=>turn_(ALL[(ALL.indexOf(page_)+ALL.length-1)%ALL.length],-1);w.querySelector('.tn.f').onclick=()=>turn_(ALL[(ALL.indexOf(page_)+1)%ALL.length],1);
+    /* a swipe turns the page, too */
+    let sx=null;w.addEventListener('pointerdown',e=>{sx=[e.clientX,e.clientY]});w.addEventListener('pointerup',e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1];sx=null;if(A(x)>42&&A(x)>A(y)*1.4)w.querySelector(x<0?'.tn.f':'.tn.b').click()})}
+  function paint_(w,k=page_,side='lr'){/* now she knows what goes into it */JOBS.learn(page_);missT=0;if(side.includes('l'))w.querySelector('.pg.l').innerHTML=pageL_(k);if(side.includes('r')){const r=w.querySelector('.pg.r');r.innerHTML=pageR_(k);const g=r.querySelector('.go');if(g)g.onclick=press}w.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e.dataset.r===page_))}
+  function turn_(k,d){const w=pack.firstChild;if(!w||k===page_||flip)return;const f=d||(ALL.indexOf(k)>ALL.indexOf(page_)?1:-1);page_=k;if(lazy.matches){paint_(w);return}
+    /* the page lifts, and what's under it is already the next one */
+    const lf=w.querySelector('.lf');flip=1;paint_(w,k,f>0?'r':'l');lf.hidden=false;const an=lf.animate([{transform:`rotateY(${f>0?0:-180}deg)`},{transform:`rotateY(${f>0?-180:0}deg)`}],{duration:340,easing:'cubic-bezier(.45,.05,.4,1)',fill:'both'});setTimeout(()=>{if(pack.firstChild===w)paint_(w,k)},190);an.onfinish=()=>{flip=0;lf.hidden=true;an.cancel()}}
 
   /* ---- the pot. Everything goes in, one tap each, and then you stir. The spoon goes wherever your finger goes, and it can't go wrong ---- */
   let brew_=null;const POT=[-1.92,2.965,-.50],UB=art.U.uBrew.value;
@@ -5651,7 +5797,7 @@ const BAG=(()=>{
     else if(q.ph==='stir'){ring_();const v=A(ladle.w);if(v>1.5){const p=ladle.top;if(dice()<dt*v*3.2)art.spark(p.x,p.y+.03,p.z,[0xe3c8ff,0xfff1d9][dice()*2|0],1,.7,.05);if(dice()<dt*v*2.4)art.spark(ladle.g.position.x,POT[1]+.05,ladle.g.position.z,DYE[q.k]||0xd9b2f4,1,1.3,.055)}
       if(q.turn>=3){q.ph='end';q.t=0;q.from=q.last=null;pot.innerHTML=`<div class="prize"><i></i>${svg(q.k,96)}<b>${THINGS[q.k][0]}</b></div>`;for(let i=0;i<6;i++)art.spark(POT[0],POT[1]+.15,POT[2],[0xffe9a0,0xfff7e0,DYE[q.k]||0xe3c8ff][i%3],8,3.2,.085);UB.w=1.4;try{navigator.vibrate&&navigator.vibrate([16,40,26])}catch(v){}}}
     else if(q.ph==='end'){/* up it comes, and into the bag */const p=pot.firstChild,b=$('bagb').getBoundingClientRect(),u=lim(q.t/.55,0,1),w=lim((q.t-1.55)/.42,0,1),o=1-(1-u)**3,k=(.25+1.0*o+.18*S(u*Math.PI))*(1-w*.68),x=lerp(c[0],b.left+b.width/2||cw-60,w*w),y=lerp(c[1]-o*Math.min(140,c[1]-130)+3*S(q.t*4),b.top+b.height/2||40,w*w)-S(w*Math.PI)*24;
-      p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;p.style.setProperty('--o',(1-w*2.4).toFixed(2));if(w>=1){const r=BOOK[q.k];brew_=null;potOff();for(const[i,n]of r.need)add(i,-n);add(q.k);if(sv.brew===q.k)sv.brew=null;keep();SCENE.free();q.done&&q.done()}else if(w>0&&!q.back){q.back=true;SCENE.free()}}}
+      p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;p.style.setProperty('--o',(1-w*2.4).toFixed(2));if(w>=1){const r=BOOK[q.k];brew_=null;potOff();for(const[i,n]of r.need)add(i,-n);add(q.k);if(sv.brew===q.k)sv.brew=null;if(chosen===q.k)chosen=null;keep();SCENE.free();q.done&&q.done()}else if(w>0&&!q.back){q.back=true;SCENE.free()}}}
 
   /* ---- things to use at home: where she stands next to them, and what the button says ---- */
   const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map'},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
@@ -5669,8 +5815,7 @@ const BAG=(()=>{
     if(want!==seen_&&(free||!want)){seen_=want;if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
     if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null}}
     const on=free&&(!SCENE.busy||look_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
-    if(!lamp&&on){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,62);g.addColorStop(0,'rgba(255,216,130,.75)');g.addColorStop(.55,'rgba(255,196,96,.38)');g.addColorStop(1,'rgba(255,190,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128);x.strokeStyle='rgba(255,236,180,.95)';x.lineWidth=5;x.beginPath();x.arc(64,64,42,0,6.3);x.stroke();
-      const T_=new THREE.CanvasTexture(c),mk=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:T_,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=8;scene.add(m);return m},h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:mk(),b:mk(),h}}
+    if(!lamp&&on){const h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:pool_(),b:pool_(),h}}
     if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){const u=now2/1.5%1;lamp.a.position.set(s.x,1.53,s.z);lamp.a.scale.setScalar(1.75+.12*S(now2*4.2));lamp.b.position.set(s.x,1.535,s.z);lamp.b.scale.setScalar(1.2+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
     const show=on&&!here;if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
     if(tag.k!==want){tag.k=want;tag.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tail" d="M19 54L32 76L45 54Z" fill="#fff1d9" ${OUT}/><circle cx="32" cy="32" r="30" fill="#fff1d9" stroke="${EDGE}" stroke-width="3.500"/><path class="tail" d="M20 52L32 71L44 52Z" fill="#fff1d9"/><g transform="translate(12.500 12.500) scale(.61)">${TAG[want]}</g></svg>`}
@@ -5687,7 +5832,7 @@ const BAG=(()=>{
   const btn=document.createElement('button');btn.id='bagb';btn.setAttribute('aria-label','Bag');btn.setAttribute('aria-expanded','false');btn.innerHTML=`<svg viewBox="0 0 66 68" aria-hidden="true"><g ${OUT}>${L_('M13 27C10 2 56 2 53 27',EDGE,8.500)}${L_('M13 27C10 2 56 2 53 27','#a86d47',3.200)}${P_('M8 27C8 22 12 20 17 20H49c5 0 9 2 9 7l3 28c.5 6-3 9-9 9H14c-6 0-9.500-3-9-9Z','#9c6442')}${P_('M8 26C9 20.500 13 19 17 19H49c4 0 8 1.500 9 7 1 10-10 19-25 19S7 36 8 26Z','#c08355')}${P_('M27.500 40h11v11.500c0 2-1.500 3.500-3.500 3.500h-4c-2 0-3.500-1.500-3.500-3.500Z','#eeb062')}</g>${L_('M14 24.500C22 22.500 44 22.500 52 24.500','#e3b083',2)}</svg>`;
   $('kit').prepend(btn);btn.addEventListener('click',()=>{if(open_)shut();else if(!SCENE.busy)bag()});
   addEventListener('resize',()=>{if(open_)shut()});
-  return{THINGS,BOOK,nodes,pins,count,has,add,ready,wants,step,tap,steer,enough,bag,recipe,cook,shut,svg,get going(){return!!go},stop(){go=null},get bend(){return bend},get open(){return open_},get cooking(){return brew_},indoors(dt){cookStep(dt);spoonStep(dt);useStep(dt)},/* where her hands go while she's at the pot */get reach(){return ladle},/* the camera is having a look, she waits */get looks(){return!!look_},quit(){brew_=null;potOff();use.hidden=true;near_=null;shut()},SPOTS,use}})();
+  return{THINGS,BOOK,nodes,pins,count,has,add,ready,wants,step,tap,steer,enough,bag,recipe,cook,shut,svg,get going(){return!!go},stop(){go=null},get bend(){return bend},get open(){return open_},get cooking(){return brew_},best,active,missing,next:next_,get chosen(){return chosen},get round(){return round_},pic,get page(){return page_},indoors(dt){cookStep(dt);spoonStep(dt);useStep(dt)},/* where her hands go while she's at the pot */get reach(){return ladle},/* the camera is having a look, she waits */get looks(){return!!look_},quit(){brew_=null;potOff();use.hidden=true;near_=null;shut()},SPOTS,use}})();
 
 /* ================= how it begins =================
    You're the new apothecary, and a boat brings you in. The farmer has volunteered to walk you to your place. On the way a Fangs comes running with its stick. She gets scared,
@@ -5736,7 +5881,7 @@ const TUTOR=(()=>{
     return crew[kind]=p}
   function put(p,x,z,a){Object.assign(p,{x,z,yaw:a,to:null,then:null,road:null,v:0,path:null});far(p,p);p.o.g.position.set(x,art.lift(x,z),z);p.o.g.rotation.y=a;p.o.g.visible=true}
   /* back to what they do all day. Nobody sees that */
-  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));TOWN.back(p);/* she was out of breath a moment ago, so she can't be at her stall before you are */if(kind==='farmer')TOWN.late(p,75)}
+  function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;if(p.hand)p.hand.visible=false;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));if(p.path===1)p.path=null;TOWN.back(p);/* she was out of breath a moment ago, so she can't be at her stall before you are */if(kind==='farmer'&&JOBS.stop(p)<0)TOWN.late(p,75)}
   /* they walk off, and are gone once they're off the screen */
   function leaves(p,l,v){p.waits=false;p.road=null;p.eye=p.face=null;p.off={v,t:0,n:0,x:p.x,z:p.z};p.then=l.map(q=>({x:q.x,z:q.z,v}));p.to=p.then.shift()}
   /* something is in the way, or she has come after them and they're still on the screen: then they go somewhere else. If there's no way at all they walk through whatever it is */
@@ -6259,7 +6404,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* which of the three she's busy with */
     let cur=null;
     /* after the second one the bell rings, and nothing else shows her the way until she has been to church */
-    const flock_=()=>did('sheepAsk')&&!did('sheep'),church_=()=>bell_||helped()>1&&!did('mass')&&!flock_();
+    const flock_=()=>did('sheepAsk')&&!did('sheep'),/* and she has to have helped a few others, too */due_=()=>helped()>1&&sv.cures>=T.jobs,church_=()=>bell_||due_()&&!did('mass')&&!flock_();
     /* where she has walked, so somebody can come after her */
     const steps_=[];const treads=()=>{const l=steps_[0];if(!l||Math.hypot(l.x-you.x,l.z-you.z)>.3){steps_.unshift({x:you.x,z:you.z});if(steps_.length>90)steps_.pop()}},behind=d=>steps_[Math.min(steps_.length-1,Math.round(d/.3))]||you;
     const flock=()=>HERD.all.filter(b=>b.k==='sheep').slice(0,9);
@@ -6301,18 +6446,19 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* who else needs something. Whoever is closest */
     /* what she has said yes to, and hasn't done yet */
     const owed=()=>MILL.state()>0&&MILL.state()<4?'mill':did('sheepAsk')&&!did('sheep')?'sheep':did('burnAsk')&&!did('burn')?'burn':null;
-    function*guide(){yield 1;let w=0;while(helped()<3){/* after the second one the bell comes first */if(!cur&&!bell_&&(helped()<2||did('mass')))cur=owed();
+    function*guide(){yield 1;let w=0;while(helped()<3){/* after the second one the bell comes first */if(!cur&&!bell_&&(!due_()||did('mass')))cur=owed();
         if(cur==='mill'&&MILL.state()>3||cur==='sheep'&&did('sheep')||cur==='burn'&&did('burn')){cur=null;yield 3.5}
         else if(!TRAIL.mark&&free_()&&!room){
           if(cur==='mill'){if(MILL.state()<2)LINES.show();else if(MILL.state()===3)toFolk('seamstress')}
-          else if(!cur&&!bell_){const l=[];if(MILL.state()<1)l.push(['seamstress','She can’t sleep']);if(!did('sheepAsk'))l.push(['shepherd','He has lost something']);if(!did('burnAsk')&&(MILL.state()>0||did('bakerTold')))l.push(['baker','He has burned his hand']);
+          else if(!cur&&!church_()){const l=[];if(MILL.state()<1)l.push(['seamstress','She can’t sleep']);if(!did('sheepAsk'))l.push(['shepherd','He has lost something']);if(!did('burnAsk')&&(MILL.state()>0||did('bakerTold')))l.push(['baker','He has burned his hand']);
             l.sort((a,b)=>gap(folk_(a[0]),you)-gap(folk_(b[0]),you));if(l.length&&gap(folk_(l[0][0]),you)>12){toFolk(l[0][0]);if((w-=1)<=0&&quietly()){w=20;say(helped()?'Somebody else needs an apothecary, too.':'The seamstress, the shepherd, the baker: they all need an apothecary.',4.6)}}}}
-        yield 1}}
+        yield 1}
+      cur=null}
     let bell_=false;
     /* after the second one he calls them all to church */
     const BENCH=[['baker',-1.0,1.42],['innkeeper',-2.15,1.42],['farmer',1.65,1.42],['shepherd',2.75,1.42],['woodcutter',-1.35,2.64],['digger',2.05,2.64],['hunter',3.1,2.64],['seamstress',-2.45,2.64]];
     const pulpit=(o={})=>{const p=STAGE().preacher(o);cast.push(p);p.still=true;p.nod=o.asleep?0:o.down===undefined?.22:o.down;if(o.asleep)p.asleep=true;return p},seat=(k,x,z,mood)=>{const C=NAVE.C,p=STAGE().inn(k,x,z-.08,Math.atan2(C.px-x,C.pz-z),mood,1.52);cast.push(p);return p};
-    function*mass(){if(did('mass'))return;const not=()=>helped()<2||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
+    function*mass(){if(did('mass'))return;const not=()=>!due_()||!!jr||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
       bell_=true;away_to=[NAVE.DOOR.r,NAVE.DOOR.f];for(const k of people)if(k!=='girl')gone.add(k);cur=null;goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');let L=null,pr=null;
       enters=()=>{L=BENCH.map(([k,x,z])=>seat(k,x,z,'scared'));pr=pulpit({mood:'scared'})};
       yield*until(()=>{if(!NAVE.in&&(!aim||aim[2]!=='the church'))goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');return NAVE.in},'The church bell is ringing. Everybody is going there.',{every:20,t:4.6});enters=null;unaim();while(trip)yield 0;
@@ -6321,7 +6467,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
         yield*speaks(pr,'All of you. Every single night!',2.4);yield .3;yield*thinks('They were scared before. Now look at them.',3);
         yield*cut(()=>{dismiss();SCENE.free(true);NAVE.leave();for(const k of gone)if(crew[k]&&crew[k].off)release(k);gone.clear();for(const p of TOWN.folk)if(p.x>9e3||p.far)TOWN.back(p)})});
       note('mass');bell_=false;relapse();while(trip)yield 0;yield .5;yield*thinks('Some of them have gone wild again. All that fear has to go somewhere.',4.6)}
-    CH[6]=function*(){want=null;if(!did('people')){note('people')}yield*together_(thread(),sheep(),bread(),mass(),guide());yield 2;yield*calmly(1)};
+    CH[6]=function*(){want=null;if(!did('people')){note('people')}yield*together_(thread(),sheep(),bread(),mass(),guide());yield 2;yield*work(2);yield*calmly(1)};
 
     /* a proper talk with somebody who is right there. It goes on once she has heard them out */
     function*talkTo(p,l){TALK.forget(p);const was=hold;hold=false;try{for(let w=0;;){lines=l;talker=p;if(!TALK.on()&&(w-=D)<=0){if(!TALK.ask(p)){w=.1;yield 0;continue}}while(TALK.on())yield 0;if(TALK.heard(p))break;w=1.2;yield 0}}finally{lines=talker=null;hold=was}}
@@ -6372,7 +6518,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* she goes up to him, and he talks down to her */
     function*atPulpit(l){const C=NAVE.C;yield*goes(C.px+1.45,-.10,2.4,6);for(let t=0;t<.35;t+=D){turnsTo({x:C.px,z:C.pz});yield 0}SCENE.shot({x:-.62,y:2.1,z:-1.0,k:.60,v:2});yield .7;yield*tells('priest',l)}
     CH[8]=function*(){want=null;const D_=NAVE.DOOR;
-      if(!did('sent')){yield*calmly(5);while(room&&!did('knock')){if(quietly()){note('knock');say('Somebody is outside.',3);{const q=at(-89.3,-89.6),p=lead('digger');put(p,q.x,q.z,way(q,PORCH))}}yield .5}while(room)yield .3;const p=crew.digger||lead('digger');if(gap(p,you)>9){const q=from(you,9,20,.2);put(p,q.x,q.z,way(q,you))}while(trip)yield 0;shout(p,'Apothecary!',1.8);deep=true;yield*chat(p,DIG());deep=false;note('sent');yield .2;{const q=from(p,8,20);leaves(p,[q],1.5)}}
+      if(!did('sent')){yield*work(3);yield*calmly(5);while(room&&!did('knock')){if(quietly()){note('knock');say('Somebody is outside.',3);{const q=at(-89.3,-89.6),p=lead('digger');put(p,q.x,q.z,way(q,PORCH))}}yield .5}while(room)yield .3;const p=crew.digger||lead('digger');if(gap(p,you)>9){const q=from(you,9,20,.2);put(p,q.x,q.z,way(q,you))}while(trip)yield 0;shout(p,'Apothecary!',1.8);deep=true;yield*chat(p,DIG());deep=false;note('sent');yield .2;{const q=from(p,8,20);leaves(p,[q],1.5)}}
       let pr=null;const up_=o=>{enters=()=>{dismiss();pr=pulpit(o)};if(NAVE.in)enters()};
       if(!did('teaAsk')){up_({mood:'scared',down:.30});goto_(D_.or,D_.of,'the church');yield*until(()=>NAVE.in,'The priest wants something to help him sleep.',{every:22});unaim();while(trip)yield 0;yield*staged(function*(){yield*atPulpit(AWAKE())});if(!did('teaAsk')){note('teaAsk');sv.brew='tea';keep()}}
       if(!did('slept')){up_({mood:'scared',down:.30});while(!BAG.has('tea')){keepBrew('tea');yield .4}want=null;if(!NAVE.in){goto_(D_.or,D_.of,'the church');yield*until(()=>NAVE.in,'The tea is for the priest.',{every:22})}unaim();while(trip)yield 0;
@@ -6457,6 +6603,84 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
           yield .25}}
       unaim();note('home2');later_.push(function f(){if(!room&&near(...C_,60))later_.push(f);else drop('grave')})};
 
+    /* ================= her job: what happens around it =================
+       jobs_: whether anybody comes at all right now. Not while the story needs everybody, and not before she knows what she's doing */
+    let gate_=false,company_=false,jr=null,jw=0,cool_=0,led_=null,hint_=26;
+    const jobs_=()=>!on&&!acts&&sv.tut>=99&&(sv.ch>=12||gate_||sv.ch===6&&did('people')&&!bell_);
+    /* she helps people for a while before the story goes on. n: which time this is */
+    function*work(n){const to=n*T.jobs;if(sv.cures>=to)return;gate_=true;/* nobody makes her wait for long */hint_=8;JOBS.s.rest=Math.min(JOBS.s.rest,5);try{while(sv.cures<to||jr)yield .5}finally{gate_=false}yield 1.5}
+    const may=k=>{const p=folk_(k);return!!p&&!crew[k]&&!gone.has(k)&&!TOWN.absent(p)&&!talks[k]&&!WORRY.mine(p)&&!TALK.with(p)&&!(k==='hunter'&&sv.ch>=9&&sv.ch<12)&&(sv.ch!==6||MILL.state()>3||!/baker|seamstress/.test(k))&&(sv.ch!==6||k!=='shepherd'||did('sheep'))&&(sv.ch!==6||k!=='baker'||did('burn'))};
+
+    /* ---- at home ----
+       Two knocks. Her devils are gone at once: each one melts into a puddle on the floor, and now and then two eyes look out of it. Then the door opens and somebody comes up the stairs */
+    const DEN=[];
+    function puddle_(o){const G=new THREE.CircleGeometry(1,26);G.rotateX(-Math.PI/2);const m=new THREE.Mesh(G,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},k:{value:0}},vertexShader:'varying vec2 q;void main(){q=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'varying vec2 q;uniform float t,k;void main(){float a=atan(q.y,q.x),d=length(q)+.045*sin(a*3.+t*2.)+.035*sin(a*5.-t*3.1),e=1.-smoothstep(.90,.96,d);if(e<.02)discard;vec3 c=mix(vec3(.075,.040,.17),vec3(.20,.10,.42),smoothstep(.25,.85,d));c=mix(c,vec3(.80,.64,1.),smoothstep(.83,.90,d));gl_FragColor=vec4(c,e*k*.95);}'}));
+      const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');for(const X of[38,90]){x.fillStyle='#fff6d8';x.beginPath();x.ellipse(X,32,19,23,0,0,6.3);x.fill();x.fillStyle='#251b38';x.beginPath();x.ellipse(X,33,8,13,0,0,6.3);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(X-3,26,4,0,6.3);x.fill()}
+      const e=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.renderOrder=3;e.renderOrder=10;scene.add(m);scene.add(e);return{o,m,e,y:o.g.position.y,t:-dice()*.55,k:0,up:false,peek:1.2+dice()*3,look:0}}
+    function hideAll(){company_=true;if(pet)SHADE.hide();HUG.stop();for(const o of guests)if(!DEN.some(d=>d.o===o)&&o.g.visible){float(o.g.position.x,o.g.position.z,o.g.position.y+o.k.h*o.g.scale.x+.2,'!','#ff7d9a');DEN.push(puddle_(o))}}
+    const comeOut=()=>{company_=false;for(const d of DEN){d.up=true;d.t=Math.max(0,1-d.k)*.5-dice()*.8}};
+    function wipeDen(){company_=false;for(const d of DEN){scene.remove(d.m);scene.remove(d.e);d.m.geometry.dispose();d.m.material.dispose();d.e.material.map.dispose();d.e.material.dispose();if(d.o.g){d.o.g.position.y=d.y;d.o.hid=false}}DEN.length=0}
+    function denStep(dt){for(let i=DEN.length;i--;){const d=DEN[i],o=d.o,s=o.g.scale.x,R=(o.k.r+.40)*s;if(!guests.includes(o)){scene.remove(d.m);scene.remove(d.e);DEN.splice(i,1);continue}d.t+=dt;if(d.t<0&&!d.up)continue;const u=Math.max(0,Math.min(1,d.t/.55));d.k=d.up?1-u:u;const k=d.k,e=ease(k);
+        o.hid=k>.02;d.m.position.set(o.g.position.x,d.y+.075,o.g.position.z);d.m.material.uniforms.t.value=now2;d.m.material.uniforms.k.value=ease(Math.min(1,k*3));d.m.scale.setScalar(Math.max(.01,R*(d.up?ease(Math.min(1,k*2.6)):ease(Math.min(1,u*3)))));
+        o.g.position.y=d.y-o.k.h*s*1.1*ease((k-.12)/.82);if(!d.up&&u<1)o.g.rotation.y+=dt*3*u;o.g.visible=k<.99;if(u<1&&dice()<40*dt){const a=dice()*6.283;art.spark(o.g.position.x+S(a)*R,d.y+.08,o.g.position.z+C(a)*R,[0xc9a2ff,0x9a6bff,0xe9d8ff][dice()*3|0],1,1.4,.05)}
+        /* two eyes, for a moment */
+        d.peek-=dt;if(k>.98&&d.peek<0&&d.look<=0){d.look=1.5+dice()*.8;d.peek=3+dice()*5}d.look=Math.max(0,d.look-dt);const h=d.look>0&&k>.9?Math.min(1,d.look*6)*(d.look%0.9<.08?.12:1):0;d.e.visible=h>.02;if(d.e.visible){d.e.position.set(o.g.position.x-F.x*.1,d.y+.20*h+.04,o.g.position.z-F.z*.1);d.e.scale.set(.52,.26*h,1)}
+        if(d.up&&u>=1){o.g.position.y=d.y;o.g.visible=true;o.hid=false;scene.remove(d.m);scene.remove(d.e);d.m.geometry.dispose();d.m.material.dispose();d.e.material.map.dispose();d.e.material.dispose();DEN.splice(i,1)}}}
+    const lower=()=>coven.floor(HALL.x,HALL.z,0);
+    /* the visitor walks: along the way through the room, on the floor, stairs included */
+    function*walkIn(p,x,z,v,stop=0){const l=TRAIL.indoor(p.x,p.z,x,z);if(!l)return;let n=l.length-1;while(n>1&&stop&&Math.hypot(l[n][0]-x,l[n][1]-z)<stop)n--;p.then=l.slice(1,n+1).filter((_,i,a)=>i%2===1||i===a.length-1).map(([x,z])=>({x,z,v}));p.to=p.then.shift()||null;for(let t=0;t<16&&p.to&&room;t+=D){if(stop&&Math.hypot(p.x-you.x,p.z-you.z)<stop&&A(p.y-you.y)<.5)break;yield 0}p.to=null;p.then=null}
+    function drop_(p){if(!p)return;if(TALK.with(p))TALK.stop();if(p.o.g.parent)p.o.g.parent.remove(p.o.g);STAGE().wipe(p.o.g);if(JOBS.s.guest===p)JOBS.s.guest=null}
+    /* on the way out. Nobody has seen a thing */
+    const PUDDLE=['Did that puddle just blink?','Your roof is leaking. There’s a puddle.','You’ve got a puddle over there. Several, actually.','Careful, it’s wet over there.'];let puddle__=0,came_=null;
+    /* j: what they need. Without it somebody has had a fright, see WORRY */
+    function*knocks(j){const q0=WORRY.now(),J=j?JOBS.job(j):{w:q0.who},hall={x:HALL.x,z:HALL.z,o:{tall:1.7,g:{position:new THREE.Vector3(HALL.x,lower(),HALL.z),visible:true}}},open_=()=>j?!j.st:WORRY.now()===q0;
+      say(j&&j.st?'Somebody’s at the door again.':'Somebody’s at the door!',2.6);shout(hall,j?'Knock, knock!':'Knock knock knock knock!',1.7);yield .45;hideAll();yield 1.7;if(!room)return;
+      /* not right on top of her */for(let t=0;t<5&&room&&Math.hypot(you.x-HALL.x,you.z-HALL.z)<1.5&&A(you.y-lower())<.9;t+=D)yield 0;if(!room)return;
+      const p=STAGE().inn(J.w,HALL.x,HALL.z,Math.PI,j?'calm':'scared',lower());JOBS.s.guest=p;p.still=false;p.act='look';p.o.g.scale.setScalar(.01);for(let t=0;t<.22;t+=D){p.o.g.scale.setScalar(Math.min(1,.2+t*4));yield 0}p.o.g.scale.setScalar(1);
+      yield*walkIn(p,up?.6:you.x,up?1.6:you.z,j?2.3:3,1.75);p.face=null;p.wave=1.5;TALK.forget(p);
+      /* they wait for her. If she stands right there they start by themselves */
+      let near_=0,ok=false;for(let t=0;t<60&&room&&!ok;t+=D){p.face=way(p,you);const q=gap(p,you),same=A(p.y-you.y)<.6;near_=same&&q<2.7&&!TALK.on()&&!busy()&&!trip&&!climb&&!emb&&!BAG.cooking&&!BAG.open?near_+D:0;if(near_>.55){near_=-3;TALK.ask(p)}if(TALK.with(p)){/* to each other, but turned a little to the camera */while(TALK.on()&&room){const a=way(p,you);p.face=a+lim(wrap(YAW-a),-.85,.85);yield 0}if(TALK.heard(p)){ok=true;break}TALK.forget(p)}else if(q>3.4&&t%7<D)p.wave=1.4;yield 0}
+      if(!room){drop_(p);if(j&&!j.st)JOBS.drop(j);return}
+      if(!ok&&open_()){shout(p,j?'I’ll come back later.':'I’ll wait outside.',2);if(j)JOBS.drop(j);yield 1.2}yield .35;p.face=null;
+      if(ok&&DEN.length&&(puddle__++)%3===0){const t=PUDDLE[(puddle__/3|0)%PUDDLE.length];yield*together_(walkIn(p,HALL.x,HALL.z,2.1),(function*(){yield .7;shout(p,t,2.6);yield 2.6})())}else yield*walkIn(p,HALL.x,HALL.z,2.5);
+      if(room)for(let t=0;t<.2;t+=D){p.o.g.scale.setScalar(Math.max(.01,1-t*5));yield 0}drop_(p);yield .5;comeOut();yield .9;
+      if(j&&j.st&&sv.jobs.includes(j))look_up()}
+
+    /* ---- in the village: somebody comes running after her ---- */
+    function*stops(j){const J=JOBS.job(j),p=lead(J.w);let said=false,ok=false;p.idle=()=>JOBS.says(p)||[['Thank you!','happy']];/* not now, there's something with teeth */const scare_=()=>unrest()||demons.some(d=>d.mad&&!d.dead&&!d.stun&&gap(d.g.position,p)<9.5);try{
+      for(let t=0;t<15&&!room&&!scare_()&&!trip;t+=D){const q=gap(p,you);if(q>32)break;if(!said&&q<12&&!unseen(p)){said=true;p.wave=1.5;shout(p,JOBS.job(j).w==='girl'?'Apothecary! Hey!':'Apothecary!',1.9)}if(q<2.3){p.to=null;break}const l=q||1,x=you.x+(p.x-you.x)/l*1.8,z=you.z+(p.z-you.z)/l*1.8;p.to={x,z,v:q>7?3.9:2.8};yield 0}
+      p.to=null;TALK.forget(p);
+      if(gap(p,you)<5&&!room&&!scare_())for(let t=0,n=0;t<16&&!ok&&!room&&!scare_()&&gap(p,you)<9;t+=D){p.face=way(p,you);if(!TALK.on()&&free_()&&Math.hypot(vel.x,vel.z)<3.6&&gap(p,you)<3.6&&(n-=D)<=0){n=5;TALK.ask(p)}if(TALK.with(p)){while(TALK.on())yield 0;if(TALK.heard(p))ok=true;else TALK.forget(p)}yield 0}
+      if(!ok&&!j.st){JOBS.drop(j);JOBS.s.rest=Math.max(JOBS.s.rest,45)}p.face=null;p.idle=null;if(crew[J.w]===p){/* over to where they'll wait, or simply off */if(room||JOBS.stop(p)>=0||scare_())release(J.w);else leaves(p,[from(p,6,26)],1.9)}
+      if(j.st&&sv.jobs.includes(j)){yield .6;look_up()}}finally{p.idle=null}}
+    /* the first time she has to look up what helps */
+    const look_up=()=>{if(!JOBS.unread().length)return;nudge('bagb');if(!has.has('cure')){give('cure');say(room?'Something for that has to be in the recipe book.':'Something for that has to be in the recipe book. It’s in your bag.',4.2)}};
+
+    /* ---- what comes next ---- */
+    const calm__=()=>!trip&&!climb&&!me.down&&!TALK.on()&&!unrest()&&!emb&&!vowing()&&!busy()&&!run&&!dg&&!BAG.cooking&&!BAG.open&&!SCENE.busy&&!TUTOR.holds;
+    let dot_=false;
+    function jobStep(dt){const s=JOBS.s,q_=JOBS.unread().length>0;/* there's a page she hasn't seen yet */if(q_!==dot_){dot_=q_;$('bagb').classList.toggle('new',q_)}denStep(dt);if(s.guest){const p=s.guest;STAGE().act([p],dt);p.y+=(coven.floor(p.x,p.z,0)-p.y)*(1-Math.exp(-14*dt));p.o.g.position.y=p.y}
+      if(jr){jw-=dt;for(let i=0;i<4&&jr&&jw<=0;i++){const r=jr.next();if(r.done){jr=null;break}if(!r.value){jw=0;break}jw+=r.value}if(!jr&&!room&&DEN.length)wipeDen();return}
+      if(DEN.length&&!s.guest)comeOut2();if(!jobs_())return;const ok=calm__();if(!ok){s.rest=Math.max(s.rest,room?2.2:1.2);return}
+      if((s.rest-=dt)<=0){const open=sv.jobs.length,go=(j,g)=>{jr=g;jw=0};
+        const fr=WORRY.now();if(!room)came_=null;
+        if(room&&!NAVE.in&&fr&&fr.door&&fr.st===0&&came_!==fr.who+fr.i){/* somebody who has had a fright, and won't stay outside */came_=fr.who+fr.i;s.rest=20+dice()*14;go(null,knocks(null))}
+        else if(room&&!NAVE.in){/* somebody comes to pick it up, or somebody new */const b=JOBS.ready().find(j=>j.door&&may(JOBS.job(j).w));if(b){s.rest=20+dice()*12;go(b,knocks(b))}else if(open<(sv.ch===6&&!gate_?2:3)){const j=JOBS.next(may);if(j){j.door=true;s.rest=26+dice()*18;go(j,knocks(j))}else s.rest=12}else s.rest=10}
+        else if(!room&&near(0,0,34)&&open<(sv.ch===6&&!gate_?2:3)){const c=k=>{const p=folk_(k),q=gap(p,you);return may(k)&&q<24&&q>4&&!p.run},j=JOBS.next(c);if(j){s.rest=30+dice()*25;go(j,stops(j))}else s.rest=5}
+        else s.rest=4}
+      lead_(dt)}
+    const comeOut2=()=>{if(DEN.some(d=>!d.up))comeOut()};
+    /* the lights help, unless the story or she herself wants to go somewhere: to what's missing, home to the pot, or to whoever is waiting for it */
+    const set=(r,f,n,k)=>{led_={r,f,n,k};TRAIL.set(r,f,n)};
+    function lead_(dt){if(room||aim||(cool_-=dt)>0)return;const m=TRAIL.mark;if(led_){if(m&&m.n===led_.n){/* somebody who has walked on */if(led_.k){const p=folk_(led_.k);if(p.x<9e3&&gap(p,you)>12&&Math.hypot(...RF(p).map((v,i)=>v-[led_.r,led_.f][i]))>6)set(...RF(p),led_.n,led_.k)}return}/* she took it off the map herself */if(!m&&!near(led_.r,led_.f,7)){led_=null;cool_=75;return}led_=null;cool_=1.6;return}if(m){cool_=2;return}cool_=1;
+      const d=JOBS.ready().find(j=>!j.door);if(d){const p=folk_(JOBS.job(d).w);if(p.x<9e3&&gap(p,you)>9)return set(...RF(p),TALK.NAME[p.kind].replace('The ','the '),p.kind);return}
+      const l=JOBS.recipes().filter(JOBS.knows);if(!l.length){if(JOBS.unread().length){if((hint_-=1)<0){hint_=30;nudge('bagb');say('What helps against that? It has to be in the recipe book.',4)}return}if(JOBS.ready().length){if(!near(...RF(PORCH),6))set(...RF(PORCH),'your place');return}if((gate_||sv.ch===6&&helped()>2)&&(hint_-=1)<0){hint_=40;say(sv.cures?'Who else needs something? Somebody will be at your door, or in the village.':'People need an apothecary. Somebody will be at your door, or in the village.',4.6);if(!near(0,0,30))set(0,-7.5,'the village')}return}
+      const q=BAG.missing(l),b=Object.keys(q).map(k=>[k,BAG.best(k,1)[0]]).filter(v=>v[1]).sort((x,y)=>x[1].s-y[1].s)[0];if(!b){if(!near(...RF(PORCH),6))set(...RF(PORCH),'your pot');return}if(!near(b[1].r,b[1].f,8)||!TRAIL.around(you.x,you.z,at(b[1].r,b[1].f).x,at(b[1].r,b[1].f).z))set(b[1].r,b[1].f,'the '+BAG.THINGS[b[0]][0].toLowerCase())}
+    /* where she should go at home: to the book the first time, and to the pot as soon as there's something she can make */
+    const jobWant=()=>(jobs_()||BAG.chosen)&&!JOBS.s.guest?JOBS.unread().length?'herbs':BAG.next()?'pot':null:null;
+    const jobHalt=()=>{const g=jr;jr=null;jw=0;if(g)try{g.return()}catch(e){}gate_=false;led_=null;if(JOBS.s.guest)drop_(JOBS.s.guest);JOBS.s.rest=9;sv.jobs=sv.jobs.filter(j=>j.st);wipeDen()};
+
     /* ================= the village at her door =================
        He has brought them all. And everything they're afraid of becomes one, the biggest there has ever been */
     const HERE_=[-92.1,-89.9],SKY=[-89.7,-88.9],MOB=[['priest',-89.75,-90.7,null],['farmer',-88.5,-89.35,'fork'],['baker',-87.15,-90.5,'torch'],['shepherd',-88.1,-92.0,'fork'],['innkeeper',-86.6,-88.75,'torch'],['digger',-89.15,-93.3,'fork'],['woodcutter',-86.4,-92.4,'torch']],
@@ -6501,7 +6725,8 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     const SMALL_=[-89.3,-91.9];
     CH[11]=function*(){want=null;enters=null;for(const k of people)gone.add(k);locked='It’s locked.';if(owns('boss')||pet)SHADE.hide(true);
       if(!did('angel')){yield*calmly(0);yield*staged(mobs)}
-      if(!did('won')){if(room||!near(...SKY,20)){yield*cut(()=>{ready_();const q=at(...HERE_);goOut(q.x,q.z,YAW)});while(trip)yield 0}EVE.now(1,.3);const d=yield*fight();note('won');
+      let d=null;if(!did('won')){if(room||!near(...SKY,20)){yield*cut(()=>{ready_();const q=at(...HERE_);goOut(q.x,q.z,YAW)});while(trip)yield 0}EVE.now(1,.3);d=yield*fight();note('won')}
+      if(!did('small')){/* closed in the middle of it: they're all still there */if(room||!cast.length||!near(...SKY,24)){yield*cut(()=>{ready_();const q=at(...HERE_);goOut(q.x,q.z,YAW);EVE.now(1,.3)});while(trip)yield 0;if(!cast.length){crowd(true);hire('girl',-87.6,-95.4,YAW,'scared')}}
         yield*staged(function*(){const q=d?{x:d.g.position.x,z:d.g.position.z}:at(...SMALL_);if(d){const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);fogOff(d);clearOf(d);d.g.visible=false;scene.remove(d.g)}
           for(let i=0;i<26;i++){const a=i*.2417,v=1.6+dice()*2;art.smoke(q.x+S(a)*.7,1+dice()*3,q.z+C(a)*.7,S(a)*v,.8+dice(),C(a)*v,.6+dice()*.4,1.2,.9);art.spark(q.x+S(a)*.5,1+dice()*3,q.z+C(a)*.5,0xffe6a0,1,2.4,.08)}
           const c=show_god('cherub',...RF(q),{k:1,y:1.2,yaw:YAW-.42}),b=at(...SMALL_),m=at(-90.85,-91.9);SCENE.at(-89.6,-91.4,.70,{v:1.4});for(const p of cast)p.torch=false;EVE.to(.55,0,.12);EVE.lights([{x:b.x,z:b.z,R:3.6,k:.5}]);
@@ -6525,9 +6750,9 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     let again=0;
     function*all(){while(CH[sv.ch]){const c=sv.ch;yield*CH[c]();unaim();if(sv.ch===c){sv.ch=c+1;keep();tries=0}}}
     /* everything the story has put anywhere goes away */
-    function halt(){const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
+    function halt(){const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
       for(let i=demons.length;i--;)if(demons[i].kind==='fallen'){const d=demons[i];fogOff(d);clearOf(d);scene.remove(d.g);demons.splice(i,1);if(target===d)target=null}for(const b of HERD.all)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=b.goal=null;b.tame=false;b.lost=0;b.gen=b.to=null}}
-    function step(dt){step2(dt);leaving_()}
+    function step(dt){step2(dt);jobStep(dt);leaving_()}
     function step2(dt){if(cast.length){for(const p of cast)if(p.mouth>0)p.mouth-=dt;STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
       if(later_.length)for(const f of later_.splice(0))f();
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
@@ -6537,16 +6762,16 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-58,-87.2]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke'],['river'],{salve:1},0,[2.4,-10.5]],
       ['Who needs help?',6,ALL,THREE_.slice(0,4),{},0,[.4,-9]],['The shepherd’s sheep',6,ALL,[...THREE_.slice(0,4),'sheepAsk'],{},4,[108,66]],['The baker’s hand',6,ALL,[...THREE_.slice(0,4),'bakerTold'],{},4,[-13,-9]],['The sermon',6,ALL,[...THREE_.slice(0,7)],{},4,[26,10.4]],['The girl is missing',7,ALL,[...THREE_,'mass'],{},4,[8,-9]],['Her lantern',7,ALL,[...THREE_,'mass','missing'],{},4,[-150,112]],['The Dark at the standing stones',7,ALL,[...THREE_,'mass','missing','lamp'],{},4,[-181,193]],['“It isn’t evil!”',7,ALL,[...THREE_,'mass','missing','lamp','dark'],{},4,[0,-14]],
       ['The priest can’t sleep',8,ALL,[...SEVEN,'sent'],{},4,[29.5,12.8]],['The sleep tea',8,ALL,[...SEVEN,'sent','teaAsk'],{tea:1},4,[29.5,12.8]],['The old ruin',9,ALL,NINE,{},4,[141,226]],['The old apothecary',9,ALL,[...NINE,'calmed'],{},4,[146.4,254.5]],['The priest, and why he did it',9,ALL,[...NINE,'calmed','bones'],{},4,[146.4,254.5]],['The grave',10,ALL,[...NINE,'calmed','bones','why2','truth'],{},4,[146.4,254.5]],['The village at your door',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2'],{},4,[-84,-89]],['The angel',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel'],{},4,[-91.4,-92.4]],['After the end',12,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel','won','small'],{},4,[.4,-9]]];
-    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
+    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=T.jobs*(ch>7?3:ch>6?2:d.includes('sheep')&&!d.includes('mass')?1:0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
 
-    return{step,halt,jump,PARTS:PARTS_,did,note,get acts(){return acts},get want(){return want},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return sv.brew&&!BAG.has(sv.brew)&&BAG.ready(sv.brew)?'Brew':null;return null},
+    return{step,halt,jump,PARTS:PARTS_,did,note,get acts(){return acts},get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return BAG.next()?'Brew':null;return null},
       /* she uses something at her place */
       uses(k){const p=P.position;
         if(k==='map'){give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);openWin(chart)}
-        else if(k==='herbs'){const n=sv.brew&&!BAG.has(sv.brew)?sv.brew:did('teaAsk')&&!did('slept')?'tea':did('burnAsk')&&!did('burn')?'burn':'salve',b=BAG.BOOK[n],busy_=BAG.has(n)||n==='salve'&&did('knees')||n==='burn'&&did('burn')||n==='tea'&&did('slept');BAG.recipe(n,busy_||BAG.ready(n)?null:sv.brew===n&&!no('map')?'Show me where':'Find these',(g)=>{if(sv.brew!==n&&!busy_){sv.brew=n;keep()}if(g&&!no('map')&&!BAG.ready(n))goto_(...b.at)})}
-        else if(k==='pot'){const n=sv.brew;want=null;hold=true;BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9')})}},
+        else if(k==='herbs'){const j=JOBS.unread()[0],n=sv.brew&&!BAG.has(sv.brew)?sv.brew:did('teaAsk')&&!did('slept')&&!BAG.has('tea')?'tea':did('burnAsk')&&!did('burn')&&!BAG.has('burn')?'burn':!did('knees')&&!BAG.has('salve')?'salve':null,b=n&&BAG.BOOK[n];if(j||!n){BAG.recipe(j||JOBS.recipes()[0]||BAG.page);return}BAG.recipe(n,BAG.ready(n)?null:sv.brew===n&&!no('map')?'Show me where':'Find these',(g)=>{if(sv.brew!==n){sv.brew=n;keep()}if(g&&!no('map')&&!BAG.ready(n))goto_(...b.at)})}
+        else if(k==='pot'){const n=BAG.next();if(!n)return;want=null;hold=true;BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9');/* whoever wants to pick it up doesn't make her wait for long */if(JOBS.ready().some(j=>j.door))JOBS.s.rest=Math.min(JOBS.s.rest,5)})}},
       church(){if(locked){if(sayT<=0||tipEl.textContent!==locked)say(locked,3);return false}return true},inside(){if(enters)enters()},
-      says(p){if(p.actor)return null;if(talks[p.kind])return talks[p.kind]();if(sv.ch>=12&&THEN[p.kind]){const l=THEN[p.kind],i=turn_[p.kind]=(turn_[p.kind]===undefined?-1:turn_[p.kind])+1;return l[i%l.length]}return null},
+      says(p){if(p.actor)return null;if(talks[p.kind])return talks[p.kind]();if(sv.ch>=12&&THEN[p.kind]){/* somebody who needs something says that first */const j=JOBS.says(p);if(j)return j;const l=THEN[p.kind],i=turn_[p.kind]=(turn_[p.kind]===undefined?-1:turn_[p.kind])+1;return l[i%l.length]}return null},
       sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides,off:p=>gone.has(p.kind)&&!!p.off&&!p.off.stay,/* nobody runs inside while the angel is after her */shut:()=>!!revive,quiet:quiet_,get calm(){return all_calm||sv.ch>=12},
       /* what nobody is afraid of any more */
       over:k=>all_calm||sv.ch>=12||k==='storm'&&did('sheep')||k==='fire'&&did('burn')||k==='dark'&&did('girl'),
@@ -6599,7 +6824,7 @@ function tapAt(X,Y){
   if(TUTOR.slow&&TUTOR.tap(X,Y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun||!d.fear&&!d.mad)continue;const q=tapOn(d,X,Y);if(q<bd){bd=q;b=d}}
   if(b){if(dist2(b.g.position,P.position)>LEASH)say('Too far away to lock on.');else{HUG.stop();target=b===target?null:b;tipEl.classList.add('gone')}}
-  else if(!TUTOR.tap(X,Y)&&(room||!TOWN.tap(X,Y))&&!BAG.tap(X,Y))HUG.tap(X,Y)}
+  else if(!TUTOR.tap(X,Y)&&(room?!JOBS.tap(X,Y):!TOWN.tap(X,Y))&&!BAG.tap(X,Y))HUG.tap(X,Y)}
 gEl.addEventListener('pointercancel',e=>gest.delete(e.pointerId));
 addEventListener('keydown',e=>{const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0&&!e.repeat)cast(i)});
 
@@ -6674,6 +6899,7 @@ function drawPad(dt){
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],['wroll','Winded dodge (0 = none)',0,100,5,'%'],['wstag','Winded stumble',0,1.5,.1,'s'],
   ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['last','The last third of your health lasts',1,4,.25,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Her job'],['jobs','People to help before the story goes on',0,6,1,''],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
   ['Frost (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
@@ -7080,6 +7306,10 @@ const TRAIL=(()=>{
     for(let d=0;left>0;d++){const b=B[d&63];while(b.length){const c=b.pop();left--;if(D[c]!==d)continue;
       for(let k=0;k<8;k++){const[s,q]=S[k],n=c+s;if(!g[n])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const e=d+q+(g[n]<2?q:0)+(more?more(n,q):0);if(e<D[n]){D[n]=e;B[e&63].push(n);left++}}}}
     return D}
+  function*spread(D,g,w,from,more){const B=Array.from({length:64},()=>[]),S=ways(w);let left=1,k_=0;D[from]=0;B[0].push(from);
+    for(let d=0;left>0;d++){const b=B[d&63];while(b.length){const c=b.pop();left--;if(D[c]!==d)continue;if(++k_>1200){k_=0;yield}
+      for(let k=0;k<8;k++){const[s,q]=S[k],n=c+s;if(!g[n])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const e=d+q+(g[n]<2?q:0)+more(n,q);if(e<D[n]){D[n]=e;B[e&63].push(n);left++}}}}}
+  let counting=null;const counts=ms=>{const t=performance.now();while(counting&&performance.now()-t<ms)if(counting.next().done)counting=null};
   function look(){if(land)return;land=art.survey(R1,F1,NR,NF);for(let i=0;i<NR;i++)land[i]=land[N-NR+i]=0;for(let j=0;j<NF;j++)land[j*NR]=land[j*NR+NR-1]=0;
     /* whatever can't be reached from the front door doesn't count */
     const D=count(land,NR,near(land,NR,NF,...cellOf(PORCH.x+1.2,PORCH.z)));for(let c=0;c<N;c++)if(D[c]>=FAR)land[c]=0}
@@ -7094,6 +7324,8 @@ const TRAIL=(()=>{
   const Q=.15,IW=88,IH=84,IX=-4.9,IZ=-5.4;
   function rooms(){if(indoors)return;const g=new Uint8Array(IW*IH);for(let j=1;j<IH-1;j++)for(let i=1;i<IW-1;i++){const d=coven.room(IX+(i+.5)*Q,IZ+(j+.5)*Q,0);g[j*IW+i]=d>.36?2:d>.19?1:0}
     indoors={g,D:count(g,IW,near(g,IW,IH,Math.floor((HALL.x-IX)/Q),Math.floor((HALL.z+.35-IZ)/Q)))}}
+  /* from one place in the room to another, every 30 cm */
+  function indoor(x,z,x1,z1){rooms();const cell=(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],at=c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],D=count(indoors.g,IW,near(indoors.g,IW,IH,...cell(x1,z1))),q=pieces(indoors.g,D,IW,IH,cell,at,x,z,900,[x1,z1]);return q?soften(q,1e9,.3):null}
   /* the next metres of the way as a few straight pieces: follow the squares down, then pull the string tight */
   function pieces(g,D,w,h,cell,at,x,z,max,end){const c0=near(g,w,h,...cell(x,z),5);if(c0<0||D[c0]>=FAR)return null;const risk0=w===NR&&risk&&risk[c0];const S=ways(w),C=[c0];let c=c0;
     while(D[c]>0&&C.length<max){let b=-1,bd=FAR;for(let k=0;k<8;k++){const n=c+S[k][0];if(!g[n]||D[n]>=D[c])continue;if(k>3){const v=k<6?w:-w;if(!g[c+v]||!g[n-v])continue}const d=D[n]+S[k][1]*(g[n]<2?2:1)+(w===NR&&wild?more(n,S[k][1]):0);if(d<bd){bd=d;b=n}}if(b<0)break;C.push(c=b)}
@@ -7101,6 +7333,9 @@ const TRAIL=(()=>{
     const clear=(a,b,may)=>{let o=0;const l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(l/(w===NR?.4:.06));for(let i=1;i<m;i++){const t=i/m,[u,v]=cell(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);if(g[v*w+u]<1)return false;if(w===NR&&wild){if(risk[v*w+u]&&!risk0)return false;if(wild[v*w+u]&&(o+=l/m)>may)return false}}return true};
     const out=[[x,z]];let k=0;while(k<C.length-1){let m=C.length-1;while(m>k+1&&!clear(out[out.length-1],at(C[m]),w===NR&&wild?off[m]-off[k]+1.3:0))m--;out.push(at(C[m]));k=m}
     if(D[C[C.length-1]]===0&&end){if(out.length>1)out.pop();out.push(end)}return out}
+  /* a short way around whatever is in between, for something close by. Only the squares around her count. Empty: straight ahead. null: not from here */
+  function around(x,z,x1,z1){look();const W=30,[a,b]=cellOf((x+x1)/2,(z+z1)/2),I=a-W/2,J=b-W/2,g=new Uint8Array(W*W);for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const r=I+i,f=J+j;if(r>0&&f>0&&r<NR&&f<NF)g[j*W+i]=land[f*NR+r]}
+    const cell=(x,z)=>{const[r,f]=cellOf(x,z);return[r-I,f-J]},to=near(g,W,W,...cell(x1,z1),4);if(to<0)return null;const q=pieces(g,count(g,W,to),W,W,cell,c=>spot((Math.floor(c/W)+J)*NR+c%W+I),x,z,200);return q?q.slice(1,-1):null}
   /* even steps along it, with the corners rounded off */
   function soften(P,len,gap){const o=[P[0]];let left=gap,L=0;for(let i=0;i<P.length-1&&L<len;i++){const[a,b]=P[i],dx=P[i+1][0]-a,dz=P[i+1][1]-b,l=Math.hypot(dx,dz);let t=left;for(;t<=l&&L<len;t+=gap){o.push([a+dx*t/l,b+dz*t/l]);L+=gap}left=t-l}
     for(let n=0;n<3;n++)for(let i=1;i<o.length-1;i++)o[i]=[(o[i-1][0]+o[i][0]*2+o[i+1][0])/4,(o[i-1][1]+o[i][1]*2+o[i+1][1])/4];return o}
@@ -7138,12 +7373,12 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
       X=A[0]+dx*f-dz/h*w,Z=A[1]+dz*f+dx/h*w,x=rx+(X-rx)*g,z=rz+(Z-rz)*g;return[x,ground(x,z)+(o.high+Math.sin(d*(o.in?3:1.4)+o.w*2)*.13)*(o.in?.85:1)+(1-g)*.25+u*u*.35,z]}
   /* the spot itself: when she gets close, a little dust turns above it */
   function glimmer(){const a=Math.random()*6.283;light({at:goal,T:1.7,a,w:a,s:.055+Math.random()*.075,hue:Math.random()<.36?1:0,star:Math.random()<.2?1:0})}
-  function step(dt){
+  function step(dt){if(counting)counts(3);
     if(aimIn&&room&&!NAVE.in&&!trip&&!climb&&(dueIn-=dt)<=0){dueIn=2.4;breathe(aimIn)}
     if(mark){const p=P.position,fight=demons.some(d=>d.mad&&!d.dead&&!d.stun);due-=dt;
       if(!room){const[i,j]=cellOf(p.x,p.z),c=near(land,NR,NF,i,j,4),far=c<0?FAR:steps[c]/5;
         if(Math.hypot(p.x-goal[0],p.z-goal[1])<2.4||far<1.6)arrived();
-        else{if(far<18&&(had-=dt)<0){had=.2;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}}}
+        else{if(far<18&&(had-=dt)<0){had=.2;glimmer()}if(due<=0&&!fight&&!trip&&!me.down){if(far>=FAR/5)due=.1;else{due=3.9-Math.min(1.1,Math.hypot(vel.x,vel.z)*.18);breathe()}}}}
       else if(!NAVE.in&&!aimIn&&due<=0&&!trip&&!climb){due=3.9;breathe()}}
     for(let n=ways_.length;n--;){const w=ways_[n];if(w.in!==room||!leads.some(o=>o.way===w)&&!lights.some(o=>o.way===w))ways_.splice(n,1);else keepUp(w,dt)}
     for(let n=leads.length;n--;){const o=leads[n];o.t+=dt;const u=Math.max(0,o.t/o.T);if(u>=1||o.in!==room){o.m.userData.fade=.001;leads.splice(n,1);continue}const[x,y,z]=along(o,u);o.m.position.set(x,y,z)}
@@ -7159,10 +7394,10 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
   const smooth3=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
   function arrived(){const p=P.position;for(let i=0;i<14;i++){const a=i/14*6.283,v=.8+Math.random()*.9;light({out:1,x:goal[0],y:ground(...goal)+.3+Math.random()*.5,z:goal[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,T:.9+Math.random()*.5,w:a,s:.07+Math.random()*.09,hue:i%3?0:1,star:i%3===0?1:0})}
     say(mark.n?'You’ve reached '+mark.n+'.':'You’re there.');clear()}
-  function clear(){mark=goal=steps=null;sv.mark=null;keep();cross()}
-  return{step,clear,inside,/* done before the first picture, so nothing stutters when she needs it for the first time */ready:plan,get mark(){return mark},get goal(){return goal},
+  function clear(){mark=goal=steps=counting=null;sv.mark=null;keep();cross()}
+  return{step,clear,inside,indoor,around,/* done before the first picture, so nothing stutters when she needs it for the first time */ready:plan,get mark(){return mark},get goal(){return goal},
     /* r right, f up from the village square. It lands on the closest place you can walk to */
-    set(r,f,n){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);dodge(...goal);steps=count(land,NR,c,more);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
+    set(r,f,n){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1));goal=spot(c);dodge(...goal);steps=new Int32Array(N).fill(FAR);counting=spread(steps,land,NR,c,more);counts(3);mark={r:c%NR+.5+R1,f:Math.floor(c/NR)+.5+F1,n:n||''};sv.mark=[mark.r,mark.f,mark.n];keep();due=.4;cross()},
     /* the whole way from here to there, every two metres */
     early(){look();plan()},
     way(x,z,r,f){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1)),was=risk;dodge(...spot(c));const D=count(land,NR,c,more),q=pieces(land,D,NR,NF,cellOf,spot,x,z,2400,spot(c));if(was)risk=was;return q?soften(q,1e9,2).map(([x,z])=>({x,z})):null},
@@ -7245,9 +7480,9 @@ function openMap(again){const[W,H,L,roll]=inkMap();$('sheet').style.width=W+'px'
 function mapStep(){if(chart.hidden)return;const p=P.position,r=room?NAVE.in?33:-91:RT.x*p.x+RT.z*p.z,f=room?NAVE.in?17:-88:F.x*p.x+F.z*p.z,s=$('hat').style;s.left=CHART.X(r)/CHART.W*100+'%';s.top=(CHART.Y(f)-(room?25:0))/CHART.H*100+'%'}
 /* dark smoke over the places where one has gone berserk, as far as she knows. It moves aside a little where a name would be under it */
 function chartFear(){const l=Object.values(berserk).filter(b=>WORRY.known(b)&&!b.guest),q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
-  $('fears').className=l.length>9?'many':'';$('fears').innerHTML=l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')+BAG.pins().map(p=>`<svg class="grows" viewBox="0 0 24 24" style="left:${(CHART.X(p.r)/CHART.W*100).toFixed(2)}%;top:${(CHART.Y(p.f)/CHART.H*100).toFixed(2)}%"><path d="M4 21C5 9 11 4 21 3c0 10-5 16-14 15M4 21C8 14 12 11 16 8" fill="#7fb06a" stroke="#251b38" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`).join('')}
+  $('fears').className=l.length>9?'many':'';$('fears').innerHTML=l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')+BAG.pins().map(p=>`<svg class="grows" viewBox="-7 -7 78 78" style="left:${(CHART.X(p.r)/CHART.W*100).toFixed(2)}%;top:${(CHART.Y(p.f)/CHART.H*100).toFixed(2)}%"><circle cx="32" cy="32" r="36" fill="#fff1d9" stroke="#251b38" stroke-width="4"/><g transform="translate(8 8) scale(.75)">${BAG.pic(p.k)}</g></svg>`).join('')}
 /* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place, and so does the smoke */
-function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=BAG.pins().length&&!TUTOR.tale.did('river')?'The little leaves show where things grow.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(Object.values(berserk).some(b=>WORRY.known(b)&&!b.guest)?', or follow the dark smoke.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
+function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=BAG.pins().length&&!m?'The pictures show where things grow. Tap one to go there.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(Object.values(berserk).some(b=>WORRY.known(b)&&!b.guest)?', or follow the dark smoke.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
 $('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of Object.values(berserk))if(f.on&&WORRY.known(f)&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');for(const p of BAG.pins())if(Math.hypot(x-CHART.X(p.r),y-CHART.Y(p.f))*b.width/CHART.W<20)return TRAIL.set(p.r,p.f,p.n);const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* the letters are drawn too, so it waits for their font. Then it is ready before she first unrolls it */
 try{document.fonts.load('700 20px "Almendra"').then(()=>{inked=0;chart.hidden?inkMap():openMap(true)})}catch(e){}

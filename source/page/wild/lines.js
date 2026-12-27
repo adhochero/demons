@@ -29,6 +29,8 @@ const LINES=(()=>{
       girl:['I know, I know. I’m not supposed to go that far.','scared'],digger:['I thought my time had come. I’d already taken my hat off.','scared'],woodcutter:['For once it was me who ran.','scared'],innkeeper:['Sit down, love. No, wait. I’ll sit down.','scared']},
     /* they were waiting outside the coven */
     door:[['There you are. I didn’t want to knock.','scared'],['I’ve been standing here since it got light.'],['I came as fast as I could.','scared']],
+    /* they've come in */
+    inside:[['Shut the door! Quick!','scared'],['Can I come in? I’m already in.','scared'],['I came as fast as I could.','scared']],
     what:{imp:'There were teeth {at}. Just teeth, everywhere, and they were running.',fire:'Something was burning {at}. Then it turned around and looked at me.',hexer:'Somebody was laughing {at}. There was nobody there. And then there was.',
       brute:'A boulder stood up {at}. It had claws.',dark:'It got dark {at}. In the middle of the day.',snake:'A branch hissed at me {at}. It wasn’t a branch.',spider:'There were threads between the trees {at}. I touched one, and something pulled back.',
       knife:'Somebody bowed to me {at}. Very politely. Then came the knives.',storm:'A cloud came after me {at}. On the ground!',goose:'Something hissed at me {at}. All white, with a neck like this!',crow:'A man was standing {at}. He never moved. He just looked at me.',
@@ -44,7 +46,7 @@ const LINES=(()=>{
     was:{goose:'It was a goose',crow:'It was a scarecrow',cat:'It was a cat',wash:'It was the washing'},
     oh:{goose:[['A goose.'],['Let’s keep that between us.']],crow:[['A scarecrow.'],['That’s what it wants you to think.','scared']],cat:[['A cat. Of course.'],['It still looked at me funny.','scared']],wash:[['The washing.'],['Well … there were five of them.','scared']]}};
   function fright(p){const q=WORRY.now(),k=p.kind,at=t=>t.replace('{at}',WORRY.at()),devil=!FRIGHT.was[q.what];
-    if(q.st===0)return[...(q.door?[FRIGHT.door[(q.i+30)%3]]:[]),FRIGHT.open[k],[at(FRIGHT.what[q.what]),'scared'],/* they've come for something from an apothecary. The rest is up to her */['Do you have something for my nerves?','scared',[[YES,()=>{WORRY.yes();return[FRIGHT.yes[k]]}],[NO,()=>[['Tea. Yes. Tea is good.','scared']]]]]];
+    if(q.st===0)return[...(q.door?[(p.actor?FRIGHT.inside:FRIGHT.door)[(q.i+30)%3]]:[]),FRIGHT.open[k],[at(FRIGHT.what[q.what]),'scared'],/* they've come for something from an apothecary. The rest is up to her */['Do you have something for my nerves?','scared',[[YES,()=>{WORRY.yes();return[FRIGHT.yes[k]]}],[NO,()=>[['Tea. Yes. Tea is good.','scared']]]]]];
     if(q.st===1){WORRY.show();return[['It was '+WORRY.at()+'.','scared'],['I’m not going back there.','scared']]}
     const over_=l=>()=>{WORRY.done();return l};
     return[['And? Is it gone?','scared'],['What was it?',null,devil?[['It won’t bother you again',over_(FRIGHT.gone[k])],['It was only scared',over_(FRIGHT.back[k])]]:[[FRIGHT.was[q.what],over_(FRIGHT.oh[q.what])]]]]}
