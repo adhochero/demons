@@ -11,12 +11,14 @@
   live([['position',flame.p,3],['tint',flame.c,3],['k',flame.k,3]],null,{},`attribute vec3 tint,k;varying vec3 c;
 /* k: how far up the flame, its rhythm, how far it leans */
 void main(){float t=uTime*7.5+k.y,w=k.x*k.x*k.z;vec3 p=position;p.x+=(sin(t)+.6*sin(t*2.3+1.))*w;p.z+=(cos(t*1.2)+.5*sin(t*2.9))*w;p.y+=(sin(t*1.6)+.7*sin(t*3.3+2.))*w*1.9;c=tint*(1.+.05*sin(t*1.9));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,PLAIN,1);
-  /* the brew: three shades that turn slowly and well up in the middle */
+  /* the brew: three shades that turn slowly and well up in the middle. uBrew: how far it has been stirred round, how hard it's going round right now, how much of the new color (uBrewC) is in it, and the splash when something drops in */
   {const[HX,,HZ]=Q.brew,HY=2.965,AT=`const vec3 AT=vec3(${HX.toFixed(3)},${HY.toFixed(3)},${HZ.toFixed(3)});`,p=[],ix=[],R0=[0,.12,.24,.36,.48,.585],N=18;R0.forEach((r,j)=>{for(let i=0;i<N;i++){const a=i/N*Math.PI*2;p.push(Math.sin(a)*r,0,Math.cos(a)*r);if(j){const b=(i+1)%N,u=(j-1)*N,v=j*N;ix.push(u+i,v+i,v+b,u+i,v+b,u+b)}}});
-    live([['position',p,3]],ix,{tNoise:U.tNoise},AT+`varying vec2 q;void main(){q=position.xz;float r=length(q);gl_Position=projectionMatrix*viewMatrix*vec4(AT+vec3(q.x,.016*(1.-smoothstep(.40,.58,r))*(sin(uTime*3.1+q.x*13.)+sin(uTime*2.6-q.y*15.+q.x*5.)),q.y),1.);}`,
-      `uniform float uTime;uniform sampler2D tNoise;varying vec2 q;void main(){float r=length(q),a=uTime*.42-r*2.6,s=sin(a),c=cos(a);vec2 m=mat2(c,s,-s,c)*q;
+    live([['position',p,3]],ix,{tNoise:U.tNoise,uBrew:U.uBrew,uBrewC:U.uBrewC},AT+`uniform vec4 uBrew;varying vec2 q;void main(){q=position.xz;float r=length(q);gl_Position=projectionMatrix*viewMatrix*vec4(AT+vec3(q.x,.016*(1.-smoothstep(.40,.58,r))*(sin(uTime*3.1+q.x*13.)+sin(uTime*2.6-q.y*15.+q.x*5.))+uBrew.y*(.13*smoothstep(.05,.58,r)-.10)+uBrew.w*.05*sin(r*24.-uTime*17.)*(1.-smoothstep(.45,.58,r)),q.y),1.);}`,
+      `uniform float uTime;uniform sampler2D tNoise;uniform vec4 uBrew;uniform vec3 uBrewC;varying vec2 q;vec3 tone(vec3 a,float w){return mix(a,mix(uBrewC,vec3(1.),w),uBrew.z);}
+void main(){float r=length(q),a=uTime*.42+uBrew.x-r*(2.6+uBrew.y*5.),s=sin(a),c=cos(a);vec2 m=mat2(c,s,-s,c)*q;
   float n=texture2D(tNoise,m*.42+uTime*vec2(.016,-.021)).r*.6+texture2D(tNoise,m*1.05-uTime*vec2(.038,.027)).g*.4-.5,k=r+n*.62;
-  vec3 o=mix(vec3(.984,.894,1.),vec3(.918,.706,1.),smoothstep(.20,.225,k));gl_FragColor=vec4(mix(o,vec3(.780,.478,.961),smoothstep(.385,.41,k)),1.);}`,1);
+  vec3 o=mix(tone(vec3(.984,.894,1.),.82),tone(vec3(.918,.706,1.),.42),smoothstep(.20,.225,k));o=mix(o,tone(vec3(.780,.478,.961),.04),smoothstep(.385,.41,k));
+  /* while it's being stirred: foam in long curls */float f=sin(atan(m.y,m.x)*3.+r*9.+n*5.);o=mix(o,vec3(1.,.98,1.),smoothstep(.80,.88,f)*uBrew.y*.75*smoothstep(.05,.16,r));gl_FragColor=vec4(o,1.);}`,1);
     /* bubbles swell up, tremble and burst into a ring, each time somewhere else. A few small ones come loose and float up */
     const v=[],b=[],t=[],jx=[],add=(kind,id,rings)=>{let was=-1;const M=7;for(const[r,y,e,c]of rings){const at=v.length/3;for(let i=0;i<M;i++){const a=i/M*Math.PI*2;v.push(Math.sin(a)*r,y,Math.cos(a)*r);b.push(kind,id,e);t.push(...c)}if(was>=0)for(let i=0;i<M;i++){const j=(i+1)%M;jx.push(was+i,was+j,at+i,was+j,at+j,at+i)}was=at}},LO=[.95,.80,1.],HI=[1.,.95,1.];
     for(let i=0;i<17;i++){add(0,i,[[1,0,0,LO],[.82,.92,0,HI],[.42,1.32,0,HI],[0,1.46,0,HI]]);add(1,i,[[1,0,-1,HI],[1,0,1,HI]])}for(let i=0;i<7;i++)add(2,i,[[0,-1,0,LO],[.86,-.5,0,LO],[.86,.5,0,HI],[0,1,0,HI]]);

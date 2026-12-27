@@ -61,3 +61,29 @@ r("['ehp','Devil health',.3,3,.1,'×'],","['ehp','Devil health',.3,3,.1,'×'],['
 
 # the door stays shut while the angel is after her: running inside used to count as beating it
 r("locked(){if(!on||open_)return false;","locked(){if(TALE.shut())return true;if(!on||open_)return false;")
+
+# ---- close to going down: you feel it before it happens. Hits cost half as much again, but the last part of her health lasts longer than it looks. So she gets into trouble often, and still rarely goes down
+r("crowd:.5,back:45,","crowd:.5,back:45,last:2,")
+r("['edmg','Enemy damage',0,2,.1,'×'],","['edmg','Enemy damage',0,2,.1,'×'],['last','The last third of your health lasts',1,4,.25,'×'],")
+r("function hurt(n,quick){","""const HARD=1.5,LAST=32;
+function wound(n){const a=Math.min(n,Math.max(0,me.hp-LAST));me.hp-=a+(n-a)/T.last}
+/* k: how bad it is, 0 at 42 and 1 at 12. The heart goes faster, with every beat it gets darker around the edges, the colors go, and she drags one leg */
+const LOW={k:0,ph:0,beat:0,
+  step(dt){const to=me.down>0?1:Math.max(0,Math.min(1,(42-me.hp)/30));this.k+=(to-this.k)*(1-Math.exp(-(to>this.k?9:2)*dt));if(this.k<.004)this.k=0;
+    this.ph=this.k?(this.ph+dt*(1.05+.8*this.k))%1:0;const b=(t,w)=>{const x=(this.ph-t)/w;return x<0?0:x*Math.exp(1-x)};this.beat=this.k?Math.min(1,b(0,.07)+.65*b(.25,.07)):0;art.U.uLow.value=this.k*.7},
+  draw(){const e=$('low'),k=this.k;if(!k){if(!e.hidden){e.hidden=true;$('hp').nextElementSibling.style.transform=''}return}e.hidden=false;e.style.opacity=(Math.min(1,k*1.5)*(lazy.matches?.7:.52+.48*this.beat)).toFixed(3);$('hp').nextElementSibling.style.transform=`scale(${(1+.38*k*this.beat).toFixed(3)})`}};
+function hurt(n,quick){""")
+r("n*=T.edmg*TUTOR.soft;me.hp-=n;me.inv=.55;","n*=HARD*T.edmg*TUTOR.soft;wound(n);me.inv=.55;")
+r("me.hp-=4*T.edmg;me.hit=Math.max(me.hit,.6);","wound(4*T.edmg);me.hit=Math.max(me.hit,.6);")
+# it takes a while to catch her breath again
+r("if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+12*dt);","if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+8*dt);LOW.step(dt);")
+r("""<div id="vig"></div>\n""","""<div id="vig"></div>\n<div id="low" hidden></div>\n""")
+r("\n#vig{position:fixed;inset:0;","\n#low{position:fixed;inset:0;pointer-events:none;background:radial-gradient(88% 66% at 50% 46%,#4a051800 36%,#4a051894 72%,#1d0210e8 100%)}\n#vig{position:fixed;inset:0;")
+r("petHud(dt);TUTOR.draw(dt);\n","petHud(dt);LOW.draw();TUTOR.draw(dt);\n")
+r("uIn:{value:0},tGlow:","uIn:{value:0},uLow:{value:0},tGlow:")
+r("uniform float uTime,uFar,uFlick;uniform vec3 uSun;","uniform float uTime,uFar,uFlick,uLow;uniform vec3 uSun;")
+r("vec3 far(vec3 c,vec3 p){float d=distance(cameraPosition,p)/uFar;","vec3 far(vec3 c,vec3 p){float d=distance(cameraPosition,p)/uFar;/* close to going down the colors go */c=mix(c,vec3(dot(c,vec3(.30,.59,.11)))*vec3(1.03,.95,.99),uLow);")
+# one leg is slower than the other, and she leans to that side
+r("+stag.k*.10;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;","+stag.k*.10+LOW.k*.10*lf;const limp=LOW.k*Math.min(1,v/2)*Math.max(0,Math.sin(phase));rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls+limp*.15;")
+r("  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop)+","  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop)*(1-.45*limp)+")
+r("||st.slop>.5||stag.k>.3?'hurt'","||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt'")

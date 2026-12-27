@@ -17,7 +17,8 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
 | How it begins: the boat, the farmer, the Fangs, slow motion, the hunter, and everything you learn the first time it comes up | `page/tutor.py`, `page/wild/tutor.js`, `hunter.js`, `burn.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
 | The story after the first day: her place, gathering and brewing, the people she helps, the church, the girl, the ruin and how it ends | `page/story.py`, `page/story_tutor.py`, `page/tale/` | `./build.sh` |
-| What came up while playing the story: magic only in a fight, several at once, one circle is enough | `page/tuned.py` | `./build.sh` |
+| What came up while playing the story: magic only in a fight, several at once, one circle is enough, close to going down | `page/tuned.py` | `./build.sh` |
+| Her job: brewing, gathering, the recipe book, the people who need something | `page/job.py`, `page/tale/bag.js` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -119,6 +120,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
+- At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new.
+- Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
 
 ## The first quest: the mill
@@ -189,6 +192,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Worn down to half, a berserk one goes wild (`enrage`): it roars, more smoke comes off it, and its bar turns red. From then on it rests less, is a little quicker, sometimes attacks again right away, and uses its trick.
 - The lesser ones in a home can take half as much and don't go wild.
 - Several at once are weaker, each of them (`thin` in `page/tuned.py`): two have two thirds of their health, three have half. Nobody goes wild as long as there are others. And each one that goes down while the others go on gives her back the mana for the next Blast (`giveBack`). One alone is as tough as ever. `tests/bunch.py` measures one against two and three.
+- A hit costs half as much again as in `base.html` (`HARD`), but the last third of her health wears down half as fast (`wound`). Under 42 the heart starts to beat, the edges get dark, the colors go and she limps (`LOW`).
 - The compass is only there, and swipes only cast, while something is after her or she has locked on to one (`DUEL`).
 - All of it is on sliders in the Tune panel, among them: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
 - `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute. `tests/homes.py` does the same in real homes, with everybody who lives there.

@@ -1,4 +1,4 @@
-# finds the pieces of the packed coven that move by themselves: the brew with its bubbles, the fire under the pot, the candle flames and the cat. Written down as [first triangle, how many]
+# finds the pieces of the packed coven that move by themselves: the brew with its bubbles, the spoon, the fire under the pot, the candle flames and the cat. Written down as [first triangle, how many]
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import json,zlib,numpy as np
@@ -31,7 +31,12 @@ def parts(meta,blob):
     for l in pieces(glow&~brew&~fire):
         s=hi[l].max(0)-lo[l].min(0)
         if s[0]<.075 and s[2]<.075 and .08<s[1]<.20:candle+=[[int(l.min()),len(l)]];assert l.max()-l.min()+1==len(l)
-    return dict(brew=runs(brew),fire=runs(fire),candle=sorted(candle),cat=runs(cat))
+    # the spoon: the only thing that stands up out of the brew and leans on the rim
+    spoon=[]
+    for l in pieces((d<.75)&(y>2.85)&(y<3.80)&~glow):
+        if lo[l].min(0)[1]<2.95 and hi[l].max(0)[1]>3.55:spoon+=l.tolist()
+    spoon=np.isin(np.arange(len(I)),spoon)
+    return dict(brew=runs(brew),spoon=runs(spoon),fire=runs(fire),candle=sorted(candle),cat=runs(cat))
 if __name__=='__main__':
     D=ROOT+'/page/';p=parts(open(D+'coven.meta.json').read(),zlib.decompress(open(D+'coven.bin','rb').read(),-15))
     for k,v in p.items():print(k,len(v),'runs',sum(n for _,n in v),'triangles',v[:8])

@@ -1,4 +1,4 @@
-/* somebody who plays the story, for testing: walks where the lights lead, fights, picks, brews, talks. god: can't go down */
+/* somebody who plays the story, for testing: walks where the lights lead, fights, picks, throws things in the pot and stirs, talks. god: can't go down */
 ()=>{const RF=p=>{const R=G.at(1,0),F=G.at(0,1);return[p.x*R[0]+p.z*R[1],p.x*F[0]+p.z*F[1]]},P=G.P.position,W=G.THREE?0:0,gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const B=G.bot={god:true,log:[],t:0,wait:0,speed:'run',pick:0,stuck:0,last:null,said:new Set(),talk:0,slow:0,answers:null,free:null,asked:{},
   push(x,z,run=true){/* the thumb, towards this direction in the world */const R=G.at(1,0),F=G.at(0,1),l=Math.hypot(x,z)||1,r=(x*R[0]+z*R[1])/l,f=(x*F[0]+z*F[1])/l,k=run&&G.st.v>2?G.T.R+G.T.pop+14:G.T.R*.98;G.pad.id=9;G.pad.x=r*k;G.pad.y=-f*k;const d=Math.hypot(G.pad.x,G.pad.y);G.pad.ang=Math.atan2(G.pad.y,G.pad.x);G.pad.mode=run&&d>G.T.R+G.T.pop&&!G.TUTOR.no('run')?'sprint':'walk'},
@@ -11,7 +11,7 @@
    if(T.on()){B.rest();return}
    if(!document.getElementById('chart').hidden||!document.getElementById('book').hidden){if((B.wait-=dt)<=0){document.getElementById('dim').click();B.wait=.6}return}
    if(G.BAG.open){if((B.wait-=dt)<=0){const g=document.querySelector('#pack .go')||document.querySelector('#pack .x');g.click();B.wait=.6}return}
-   const q=G.BAG.cooking;if(q){if(q.ph==='cut'){if((B.wait-=dt)<=0){const e=document.getElementById('cook'),[x,y,w,h]=q.box,s=(t,a,b)=>e.dispatchEvent(new PointerEvent(t,{clientX:a,clientY:b,pointerId:5,bubbles:true}));s('pointerdown',x+w*.2,y+h*.2);s('pointermove',x+w*.5,y+h*.6);s('pointermove',x+w*.6,y+h*.8);s('pointerup',x+w*.6,y+h*.8);B.wait=.3}}else if(q.ph==='stir'&&q.c){B.a=(B.a||0)+.35;const e=document.getElementById('cook'),x=q.c[0]+Math.cos(B.a)*q.R,y=q.c[1]+Math.sin(B.a)*q.R;e.dispatchEvent(new PointerEvent(B.dn?'pointermove':'pointerdown',{clientX:x,clientY:y,pointerId:5,bubbles:true}));B.dn=1}else B.dn=0;return}
+   const q=G.BAG.cooking;if(q){if(q.ph==='toss'){if((B.wait-=dt)<=0){const e=document.querySelector('#cook .tray button:not(.gone)');if(e)e.click();B.wait=.4}}else if(q.ph==='stir'&&q.c){B.a=(B.a||0)+.35;const e=document.getElementById('cook'),x=q.c[0]+Math.cos(B.a)*q.R,y=q.c[1]+Math.sin(B.a)*q.R;e.dispatchEvent(new PointerEvent(B.dn?'pointermove':'pointerdown',{clientX:x,clientY:y,pointerId:5,bubbles:true}));B.dn=1}else B.dn=0;return}
    if(G.TUTOR.holds||G.trip||G.me.down||G.TUTOR.tale.path){B.rest();return}
    const g=G.TUTOR.tip&&G.TUTOR.tip.g;if(g&&g.who){if((B.wait-=dt)<=0){const l=g.who();if(l.length)l[0][1]();B.wait=.5}B.rest();return}
    {const t=tip.classList.contains('gone')?'':tip.textContent;if(/Swipe right/.test(t)){G.cast(1)}else if(/Swipe down/.test(t)){G.cast(2)}else if(/Swipe left/.test(t)){G.cast(3)}else if(/Swipe up/.test(t)){G.cast(0)}}

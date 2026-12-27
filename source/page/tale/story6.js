@@ -86,7 +86,7 @@
       uses(k){const p=P.position;
         if(k==='map'){give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);openWin(chart)}
         else if(k==='herbs'){const n=sv.brew&&!BAG.has(sv.brew)?sv.brew:did('teaAsk')&&!did('slept')?'tea':did('burnAsk')&&!did('burn')?'burn':'salve',b=BAG.BOOK[n],busy_=BAG.has(n)||n==='salve'&&did('knees')||n==='burn'&&did('burn')||n==='tea'&&did('slept');BAG.recipe(n,busy_||BAG.ready(n)?null:sv.brew===n&&!no('map')?'Show me where':'Find these',(g)=>{if(sv.brew!==n&&!busy_){sv.brew=n;keep()}if(g&&!no('map')&&!BAG.ready(n))goto_(...b.at)})}
-        else if(k==='pot'){const n=sv.brew;p.x=BAG.SPOTS.pot.x;p.z=BAG.SPOTS.pot.z;yaw=way(p,{x:-2.05,z:-.75});want=null;hold=true;SCENE.shot({x:-2.0,y:1.7,z:-.35,k:.62});BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9')})}},
+        else if(k==='pot'){const n=sv.brew;want=null;hold=true;BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9')})}},
       church(){if(locked){if(sayT<=0||tipEl.textContent!==locked)say(locked,3);return false}return true},inside(){if(enters)enters()},
       says(p){if(p.actor)return null;if(talks[p.kind])return talks[p.kind]();if(sv.ch>=12&&THEN[p.kind]){const l=THEN[p.kind],i=turn_[p.kind]=(turn_[p.kind]===undefined?-1:turn_[p.kind])+1;return l[i%l.length]}return null},
       sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides,off:p=>gone.has(p.kind)&&!!p.off&&!p.off.stay,/* nobody runs inside while the angel is after her */shut:()=>!!revive,quiet:quiet_,get calm(){return all_calm||sv.ch>=12},

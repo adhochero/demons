@@ -1,4 +1,4 @@
-# picking, cutting, stirring, the bag, the recipes, the map table and the church door, with a real finger. python3 story_touch.py page.html [WxH]
+# picking, throwing in, stirring, the bag, the recipes, the map table and the church door, with a real finger. python3 story_touch.py page.html [WxH]
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys,math;sys.path.insert(0,ROOT+'/tests')
@@ -37,9 +37,9 @@ async def fn(pg):
         print('pick',q[2],'from %.1f m'%q[3],'took %.1f s'%s,b,'->',await ev("JSON.stringify(G.sv.bag)"));await ev("G.run(40)")
     print('oops',await ev("G.TUTOR.oops"))
     # the pot
-    await ev("G.TUTOR.tale.jump(2);G.run(60);(()=>{const s=G.BAG.SPOTS.pot;G.P.position.set(s.x,1.5,s.z);G.run(40);G.draw()})()");print('button:',await ev("G.BAG.use.textContent"));await tap(*await center('#use'));await ev("G.run(20)")
+    await ev("G.TUTOR.tale.jump(2);G.run(300);(()=>{const s=G.BAG.SPOTS.pot;G.P.position.set(s.x,1.5,s.z);G.run(40);G.draw()})()");print('button:',await ev("G.BAG.use.textContent"));await tap(*await center('#use'));await ev("G.run(20)")
     for k in range(3):
-        x,y,w,h=await ev("G.BAG.cooking.box");await drag(c,[(x+w*.2+w*.5*i/6,y+h*.25+h*.45*i/6) for i in range(7)]);await ev("G.run(20)");print('cut',k+1,await ev("[G.BAG.cooking.ph,G.BAG.cooking.n]"))
+        r=await ev(f"(()=>{{const r=document.querySelector('#cook .tray button[data-j=\"{k}\"]').getBoundingClientRect();return[r.left+r.width/2,r.top+30]}})()");await drag(c,[r]);await ev('G.run(30)');print('thrown in',k+1,await ev('[G.BAG.cooking.ph,G.BAG.cooking.n]'))
     await ev("G.run(110)");print('now',await ev("G.BAG.cooking.ph"))
     x,y=await ev("G.BAG.cooking.c");R=await ev("G.BAG.cooking.R")
     pts=[(x+R*math.sin(a/10*2*math.pi/1.6),y-R*.86*math.cos(a/10*2*math.pi/1.6)) for a in range(56)]
