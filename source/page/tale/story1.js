@@ -48,6 +48,15 @@
     function*stream(a,b,T=1.6,{n=40,up=1.1,s=.42,w=.22}={}){let q=0;for(let t=0;t<T;t+=D){q+=D*n;while(q>1){q--;const u=Math.min(1,dice()*Math.min(1,t/T*1.9)),A_=a(),B=b(),h=S(u*Math.PI)*up,e=.02,x=v=>lerp(A_[0],B[0],v),y=v=>lerp(A_[1],B[1],v)+S(v*Math.PI)*up,z=v=>lerp(A_[2],B[2],v);art.smoke(x(u)+(dice()-.5)*w,y(u)+(dice()-.5)*w,z(u)+(dice()-.5)*w,(x(u+e)-x(u))/e*.55,(y(u+e)-y(u))/e*.55,(z(u+e)-z(u))/e*.55,s*(.7+.5*u),.8+dice()*.4,.92)}yield 0}}
     const head=(p,h=1.55)=>()=>{const o=p.o?p.o.g.position:p.g?p.g.position:p;return[o.x,o.y+h,o.z]};
 
+    /* ---- who isn't around ---- */
+    /* whoever she can see right then walks off first: to where they're all going, or simply out of sight. The others are gone already */
+    let away_to=null;const left_=new Set();
+    const seen_=p=>!room&&!trip&&p.x<9e3&&!!p.o&&p.o.g.visible&&!unseen(p);
+    const hides=p=>sv.ch>=12&&p.kind==='priest'||gone.has(p.kind)&&(left_.has(p.kind)||!seen_(p));
+    function leaving_(){if(!gone.size){left_.clear();away_to=null;return}for(const k of left_)if(!gone.has(k))left_.delete(k);if(room||trip)return;
+      const l=[];for(const k of gone){const p=folk_(k),c=crew[k];if(left_.has(k)){/* through the door, and in */if(c&&c.off&&away_to&&gap(c,at(...away_to))<.95)release(k);continue}if(c&&!(c.off&&c.off.stay))continue;left_.add(k);if(seen_(p))l.push(p)}
+      if(!l.length)return;const W=away_to?TRAIL.ways(l,...away_to):[];l.forEach((p,i)=>{const c=lead(p.kind),w=W[i];c.idle=null;c.fear=0;leaves(c,w&&w.length?[...w.slice(1),at(...away_to)]:[from(c,6,26)],p.kind==='girl'?3:2+(i*.37)%.7)})}
+
     /* ---- devils ---- */
     const alive=h=>!!h&&!!h.d&&mine.includes(h),wild=h=>alive(h)&&h.d.fear>0&&!h.d.stun,/* she has taken it off. Only that counts */tamed=h=>alive(h)&&!!h.friend&&!h.d.fear&&!h.d.stun;
     /* one that is here because of the story. fear: it has gone berserk. hp: how much it can take */

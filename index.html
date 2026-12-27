@@ -167,6 +167,7 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 <svg id="poke" viewBox="0 0 54 56" aria-hidden="true" hidden><circle cx="24" cy="6" r="21" fill="none" stroke="#ffd98a" stroke-width="4"/><g><path d="M19 31V8.500a5 5 0 0 1 10 0V24c.6-2 2-3.200 4.300-3.200 3 0 4.200 2.300 4.200 2.300s1.700-1.500 4.100-1.200c3 .4 3.600 3.500 3.600 3.500V38.500c0 9.500-6.200 15.500-15 15.500-8.200 0-11.700-3.700-14.700-8.800L8.900 36.400c-2-3.500 2.400-7.200 5.500-4.500z" fill="#fff4d8" stroke="#251b38" stroke-width="3.200" stroke-linejoin="round"/><path d="M29 24v7M37.500 23.500V31" stroke="#251b38" stroke-width="2.400" stroke-linecap="round" fill="none"/></g></svg>
 <style>
 #panel{position:fixed;right:calc(env(safe-area-inset-right) + 12px);--top:calc(env(safe-area-inset-top) + 106px);top:var(--top);width:min(330px,calc(100vw - 24px));max-height:calc(100% - var(--top) - env(safe-area-inset-bottom) - 24px);display:flex;flex-direction:column;overflow:hidden;background:var(--plate);border:2px solid var(--edge);border-radius:20px;padding:0 20px 20px;box-shadow:inset 0 1.5px 0 #ffffff26,0 12px 40px #2a143a8c}#panel[hidden]{display:none}#tunes{margin:0 -20px;padding:17px 20px 14px}
+#tunes{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;--fade:linear-gradient(#000 calc(100% - 34px),#0000);-webkit-mask-image:var(--fade);mask-image:var(--fade)}#tunes::-webkit-scrollbar{display:none}
 #panel h2{margin:0 0 4px;font:700 27px/1.15 var(--title);color:var(--gold)}
 #panel p{margin:0 0 10px;font-size:13px;opacity:.8}
 #sl label{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
@@ -200,7 +201,7 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 const $=i=>document.getElementById(i);
 const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:13,rest:23,rwait:2,dcost:20,tired:4.4,wroll:50,wstag:.5,
-  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,crowd:.5,back:45,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
@@ -3573,7 +3574,7 @@ function body(kind){const o=art.demon(kind);scene.add(o.g);return o}
 function spawn(kind,pack,x,z){
   const k=KINDS[kind],o=body(kind);
   demons.push(Object.assign(o,{k,kind,pack,home:{x,z},r:k.r,max:k.hp*T.ehp,later:[]}));reset(demons[demons.length-1])}
-function reset(d){d.hp=d.max=tough(d);d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.hp=d.max=tough(d);d.whole=d.many=0;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
 /* ================= devils in the wild =================
    Every group has a home: a piece of country it keeps to, with the trees, stones and bushes that happen to stand there. Nobody walks a route.
    Each kind has habits, small things it does by itself with whatever is around, and now and then the group does something together.
@@ -3642,7 +3643,7 @@ const berserk={},SEEN=new Set(sv.seen);let fearT=0;
 const over=g=>TUTOR.tale.over(g.kinds[0])||g.kinds[0]==='spider'&&MILL.state()>3&&(g.i!==1||owns('spider'));
 /* how many of those in there still have too much of it */
 const restless=g=>!TUTOR.on&&!TUTOR.tale.quiet(g)&&!!DENS[g.i]&&!QUIET.has(g.i)&&!over(g),ragers=g=>restless(g)?g.who.filter(h=>!h.free):[];
-function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('That one has gone berserk. Swipe to cast, roll out of the red.',5.5)}for(const g of packs)moodOf(g)}
+function fearStep(dt){if((fearT-=dt)>0)return;fearT=.5;if(!(told&2))for(const d of demons)if(d.fear&&d.mad&&!d.stun&&dist2(d.g.position,P.position)<12.5){told|=2;say('That one has gone berserk. Swipe to cast, roll out of the red.',5.5)}for(const g of packs)moodOf(g)}
 /* what it's like at one of their homes right now */
 function moodOf(g){const l=ragers(g),b=g.fear;if(b&&b.guest)return;
   if(!l.length){if(b){g.fear=null;delete berserk[g.i];for(const h of g.who){const d=h.d;if(d&&d.fear&&!d.stun&&!d.vow)WILD.relieve(d)}chartFear();WORRY.calmed(g.i)}return}
@@ -4533,7 +4534,7 @@ const WILD=(()=>{
   function*goBack(d){const m=d.mind,g=m.g;pose(d,null);m.aim=null;if(gapTo(at(d),g)>g.R*.6)yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),m.N.walk*1.5,1,24);const o=others(d).filter(e=>!e.mind.busy&&!e.fear).sort((a,b)=>gapTo(at(a),at(d))-gapTo(at(b),at(d)))[0];if(!o)return;if(gapTo(at(o),at(d))>2.4)yield*go(d,at(o).x,at(o).z,m.N.walk*1.5,o.r+d.r+.5,8);m.aim=way(at(d),at(o));peek(d,at(o),2);peek(o,at(d),2);mark(o,'heart');yield .7;mark(d,'heart');yield .8}
   /* it's calm again, and there's none like it with her yet. It would come along. How long it stays there: a while, but not if she walks off */
   function*offer(d){const m=d.mind,H=her(),p=at(d),K=POSE[d.kind],look={imp:K.wag,fire:K.open,hexer:K.wave,brute:K.sit,snake:K.sway,spider:K.wait,knife:K.stand,dark:K.sway,storm:K.stare,boss:K.tilt}[d.kind];
-    d.offer=1;pose(d,look,.35);let left=TUTOR.no('circle')?40:16,far=0;while(left>0&&far<1.2){/* that wasn't quite a circle. It gives her time */if(d.tried){d.tried=0;left=Math.max(left,16)}const q=gapTo(p,H);m.aim=way(p,H);peek(d,H,3);/* nobody asks while there's still somebody after her */if(!unrest()&&!me.down)left-=m.dt;far=q>10||me.down?far+m.dt:0;
+    d.offer=1;pose(d,look,.35);let left=TUTOR.no('circle')?40:16,far=0;while(left>0&&far<1.2&&!owns(d.kind)&&sv.vow!==d.kind){/* that wasn't quite a circle. It gives her time */if(d.tried){d.tried=0;left=Math.max(left,16)}const q=gapTo(p,H);m.aim=way(p,H);peek(d,H,3);/* nobody asks while there's still somebody after her */if(!unrest()&&!me.down)left-=m.dt;far=q>10||me.down?far+m.dt:0;
       /* a little closer, so you see that it means her */if(q>d.r+2.3&&q<8&&!unrest()){pose(d,null,.2);send(d,H.x,H.z,m.N.walk*1.5,d.r+1.7)}else{m.go=null;pose(d,look,.3)}yield 0}
     m.go=null;d.offer=0;pose(d,null,.3)}
   /* the mill's Spider sees what it has done. In it all comes, web by web, until it's a ball of silk. The sacks go next to the door, the wheel turns again, and the silk is for her */
@@ -4562,7 +4563,7 @@ const WILD=(()=>{
   function vow_(d){d.offer=0;d.vow=1;sv.vow=d.kind;keep();d.mind.was=false;start(d,vow(d),4)}
   function freed_(d){const h=d.mind.h;h.friend=true;eased(h);d.mind.was=false;start(d,thanks(d),3)}
   /* nobody is afraid of its kind any more: the smoke just goes */
-  function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);if(d.mad){d.mad=false;d.run=null;d.wind=0;clearOf(d)}if(d.mind){d.mind.was=false;start(d,hold(d,POSE[d.kind].shake||shudder,.8,.1),2)}}
+  function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);d.whole=d.many=0;if(d.mad){d.mad=false;d.run=null;d.wind=0;clearOf(d)}if(d.mind){d.mind.was=false;start(d,hold(d,POSE[d.kind].shake||shudder,.8,.1),2)}}
   /* it doesn't forget who helped it */
   function*greet(d){const m=d.mind,H=her();peek(d,H,9);m.aim=way(at(d),H);mark(d,'heart');pose(d,d.kind==='imp'?POSE.imp.wag:null);yield .4;pose(d,null);for(let t=0;t<5;t+=m.dt){const q=gapTo(at(d),H);if(q<1.6||gapTo(at(d),m.g)>m.g.R+8)break;send(d,H.x,H.z,q>3.5?m.N.run*.8:m.N.walk*1.6,1.35);yield 0}m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE[d.kind].thanks,1.9)}
   /* she wants to hug it: it comes to her. The shy ones need a moment */
@@ -4576,8 +4577,16 @@ const WILD=(()=>{
   return{offer,do:{go,face:face_,leap,hold,send,jump},peek,live,dress,undress,leave,settle,away,moveIn,hit,calmed,gone:gone_,nudge,step,draw,marks,POSE,HABIT,MEET,PLAY,oops,start,quit,stop,pose,mates,begin,mark,wear,invite,freed:freed_,relieve,vow:vow_}})();
 /* hit one and it fights back. Its friends decide for themselves, see hit() above */
 function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.pack===d.pack&&!o.mind&&!d.mind)&&!o.dead&&!o.mad){o.mad=true;o.wait=.4+Math.random()*.7;float(o.g.position.x,o.g.position.z,o.k.h+.3,'!','#ff7d9a')}if(first)WILD.hit(d)}
+/* two of them: two thirds of their health each. Three: half of it. d.whole: how much it can take on its own, d.many: with how many it has been at her so far */
+function thin(d,n){const full=d.whole||(d.whole=d.max),m=Math.min(full,d.k.hp*T.ehp*(n>2?T.crowd:(1+2*T.crowd)/3));d.many=n;if(m<d.max){d.hp*=m/d.max;d.max=m}}
+/* and each one that goes down while the others go on gives her back what the next Blast costs. It flies over to her */
+const gifts=[];
+function giveBack(d){if(T.back>0)for(let i=0;i<7;i++)gifts.push({x:d.g.position.x,y:d.g.position.y+d.k.h*.6,z:d.g.position.z,t:-i*.07,a:i*2.4,n:T.back/7})}
+function giftStep(dt){for(let i=gifts.length;i--;){const g=gifts[i],h=P.position;g.t+=dt/.5;if(g.t<0)continue;const u=Math.min(1,g.t),k=u*u*(3-2*u),w=Math.sin(u*Math.PI)*.75;
+  if(dice()<dt*48)art.spark(g.x+(h.x-g.x)*k+Math.sin(g.a)*w,g.y+(h.y+1.05-g.y)*k+w*.8,g.z+(h.z-g.z)*k+Math.cos(g.a)*w,i%2?0x9fb2ff:0xd8ddff,1,.4,.095);
+  if(u>=1){gifts.splice(i,1);if(!me.down)me.mp=Math.min(100,me.mp+g.n);art.spark(h.x,h.y+1.05,h.z,0xc3ceff,2,1.5,.06)}}}
 function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;float(d.g.position.x,d.g.position.z,d.k.h,String(Math.round(n)),v?'#d9f77a':'#fff');if(d.fear)knock(d,n);wake(d);
-  if(d.hp<=0)stun(d);else if(d.fear&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage)enrage(d)}
+  if(d.hp<=0)stun(d);else if(d.fear&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage&&/* only the last one goes wild */!demons.some(o=>o!==d&&o.mad&&!o.dead&&!o.stun))enrage(d)}
 function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 function hurt(n,quick){
   if(dg||me.down||me.inv>(quick?.1:0)||busy())return;
@@ -4604,14 +4613,21 @@ const COLD=(()=>{const all=[];let map=null;
 const SPELL={bolt:0x8f6dff,blast:0xff7a1c,frost:0x6fd0ff,chex:0x2fd0b4,cburn:0xff9524,cweb:0xf3e2c8};
 function shoot(kind,d,from){const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;
   o.position.set(q.x,.9,q.z);shots.push({o,kind,d});if(!from)me.face=.3}
+/* is she in a fight? Something is after her, or she has locked on to one. left: the compass stays a moment longer, so it doesn't flicker. k: how much of it you see */
+const DUEL={left:0,k:0,
+  get on(){return !!target&&!target.dead&&!target.stun||demons.some(d=>d.mad&&!d.dead&&!d.stun)},
+  step(dt){this.left=this.on?.8:Math.max(0,this.left-dt)},
+  show(dt){const to=this.left>0||this.on?1:0;this.k=dt>0?Math.max(0,Math.min(1,this.k+(to?dt/.16:-dt/.35))):to;return this.k}};
 function cast(i){
+  /* no fight, no magic: no bubble in the middle of the village because a finger slipped */
+  if(!DUEL.on)return;
   if(stag.t>0){stag.next=[i,now2];return}
   if(me.down||me.cast>0||dg||TALK.talks()||TUTOR.no('s'+i)||TUTOR.holds)return;
   if(me.cd[i]>0)return deny(i,'Not ready');
   if(me.mp<T['c'+i])return deny(i,'Low mana');
   if(i===2){me.mp-=T.c2;me.cd[2]=T.k2;me.ward=5;return}
   if(!target)target=nearest(RANGE,1);
-  if(!target){say('No berserk devil close enough.');me.bad[i]=.35;return}
+  if(!target)return deny(i,'Too far');
   if(dist2(target.g.position,P.position)>RANGE)return deny(i,'Too far');
   if(i===1){me.cast=.7;return}
   me.mp-=T['c'+i];me.cd[i]=T['k'+i];shoot(i===0?'bolt':'frost',target)}
@@ -4637,7 +4653,8 @@ function combat(dt){
   me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);if(me.web<=0)me.web=0;me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
   me.mp=Math.min(100,me.mp+T.regen*dt);
   if(me.down>0){me.down=Math.max(.01,me.down-dt);if(me.down<.3&&!TUTOR.up())travel(()=>{TUTOR.next();me.down=0;me.hp=me.mp=100;me.cd.fill(0);me.ward=0;st.v=100;goHome()})}
-  const foes=demons.reduce((n,d)=>n+(d.mad&&!d.dead&&!d.stun?1:0),0),fighting=foes>0;
+  const foes=demons.reduce((n,d)=>n+(d.mad&&!d.dead&&!d.stun?1:0),0),fighting=foes>0;DUEL.step(dt);giftStep(dt);
+  if(foes>1)for(const d of demons)if(d.mad&&!d.dead&&!d.stun&&(d.many||1)<Math.min(3,foes))thin(d,Math.min(3,foes));
   if(!fighting&&!me.down)me.hp=Math.min(100,me.hp+12*dt);
   if(target&&(target.dead||dist2(target.g.position,P.position)>LEASH))target=null;
   if(me.cast>0){me.cast-=dt;me.face=.2;
@@ -4661,7 +4678,7 @@ function combat(dt){
     if(d.hop)hopStep(d,q);else if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-9*dt);
     if(d.held>0)d.held-=dt;
     if(d.mad&&!me.down){
-      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;d.hp=d.max;d.rage=0;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);WILD.calmed(d)}
+      if(gap>LEASH+3||Math.hypot(p.x-d.home.x,p.z-d.home.z)>LEASH+4){d.mad=false;if(d.whole){d.max=d.whole;d.whole=d.many=0}d.hp=d.max;d.rage=0;d.run=null;d.wind=0;d.dash=d.rush=null;d.later.length=0;clearOf(d);unhop(d);WILD.calmed(d)}
       for(let i=d.later.length;i--;){const l=d.later[i];l.t-=q;if(l.t<=0){d.later.splice(i,1);l.f()}}
       if(d.dash){const s=d.dash,h=Math.min(q,s.t);p.x+=Math.sin(s.a)*s.spd*h;p.z+=Math.cos(s.a)*s.spd*h;s.t-=q;if(s.t<=1e-4)d.dash=null}
       if(d.rush)rushStep(d,q);
@@ -5123,7 +5140,7 @@ const TALK=(()=>{
   const clear=(a,b,r,end=0)=>{const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.25);for(let i=1;i<=n;i++)if(l*(1-i/n)>=end&&!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r))return false;return true};
   /* where she stands: beside them on the screen, so you can see both faces. Best is a place she can walk to right away */
   function place(p){const h=P.position,side=(h.x-p.x)*RT.x+(h.z-p.z)*RT.z<0?-1:1;let spare=null;for(const[a,b]of[[side,-.16],[-side,-.16],[side,-.7],[-side,-.7],[side,.4],[-side,.4],[side*.3,-1],[-side*.3,-1]]){const l=1.34/Math.hypot(a,b),q={x:p.x+(RT.x*a+F.x*b)*l,z:p.z+(RT.z*a+F.z*b)*l};if(!free(q.x,q.z,.3)||!clear(q,p,.2,.5))continue;if(clear(h,q,.29))return q;spare=spare||q}return spare||{x:p.x+(h.x-p.x)*.45,z:p.z+(h.z-p.z)*.45}}
-  function ask(p){if(e||emb||me.down||trip||climb||dg||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
+  function ask(p){if(e||emb||me.down||trip||climb||dg||TUTOR.tale.off(p)||demons.some(d=>d.mad&&!d.dead&&!d.stun))return false;const q=place(p);HUG.stop();target=null;e={p,q,ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;p.wave=0;tipEl.classList.add('gone');return true}
   const talks=()=>!!e&&e.ph==='talk';
   /* only the voice of somebody: they stay where they are, and so does she. A tap anywhere goes on */
   function tell(kind,l){if(e)stop();const h=P.position,p={kind,voice:true,tell:l,x:h.x+.9,z:h.z+.9,o:{tall:1.7,g:{position:new THREE.Vector3(h.x+.9,h.y,h.z+.9),scale:{x:1}}}};HUG.stop();target=null;e={p,q:{x:h.x,z:h.z},ph:'go',t:0,best:1e9,stuck:0,hold:true};p.talk=true;tipEl.classList.add('gone');open()}
@@ -6071,6 +6088,15 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     function*stream(a,b,T=1.6,{n=40,up=1.1,s=.42,w=.22}={}){let q=0;for(let t=0;t<T;t+=D){q+=D*n;while(q>1){q--;const u=Math.min(1,dice()*Math.min(1,t/T*1.9)),A_=a(),B=b(),h=S(u*Math.PI)*up,e=.02,x=v=>lerp(A_[0],B[0],v),y=v=>lerp(A_[1],B[1],v)+S(v*Math.PI)*up,z=v=>lerp(A_[2],B[2],v);art.smoke(x(u)+(dice()-.5)*w,y(u)+(dice()-.5)*w,z(u)+(dice()-.5)*w,(x(u+e)-x(u))/e*.55,(y(u+e)-y(u))/e*.55,(z(u+e)-z(u))/e*.55,s*(.7+.5*u),.8+dice()*.4,.92)}yield 0}}
     const head=(p,h=1.55)=>()=>{const o=p.o?p.o.g.position:p.g?p.g.position:p;return[o.x,o.y+h,o.z]};
 
+    /* ---- who isn't around ---- */
+    /* whoever she can see right then walks off first: to where they're all going, or simply out of sight. The others are gone already */
+    let away_to=null;const left_=new Set();
+    const seen_=p=>!room&&!trip&&p.x<9e3&&!!p.o&&p.o.g.visible&&!unseen(p);
+    const hides=p=>sv.ch>=12&&p.kind==='priest'||gone.has(p.kind)&&(left_.has(p.kind)||!seen_(p));
+    function leaving_(){if(!gone.size){left_.clear();away_to=null;return}for(const k of left_)if(!gone.has(k))left_.delete(k);if(room||trip)return;
+      const l=[];for(const k of gone){const p=folk_(k),c=crew[k];if(left_.has(k)){/* through the door, and in */if(c&&c.off&&away_to&&gap(c,at(...away_to))<.95)release(k);continue}if(c&&!(c.off&&c.off.stay))continue;left_.add(k);if(seen_(p))l.push(p)}
+      if(!l.length)return;const W=away_to?TRAIL.ways(l,...away_to):[];l.forEach((p,i)=>{const c=lead(p.kind),w=W[i];c.idle=null;c.fear=0;leaves(c,w&&w.length?[...w.slice(1),at(...away_to)]:[from(c,6,26)],p.kind==='girl'?3:2+(i*.37)%.7)})}
+
     /* ---- devils ---- */
     const alive=h=>!!h&&!!h.d&&mine.includes(h),wild=h=>alive(h)&&h.d.fear>0&&!h.d.stun,/* she has taken it off. Only that counts */tamed=h=>alive(h)&&!!h.friend&&!h.d.fear&&!h.d.stun;
     /* one that is here because of the story. fear: it has gone berserk. hp: how much it can take */
@@ -6169,6 +6195,8 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     const BURNT=()=>[['Is that it? It smells just like his.',null,[['Give me your hand',()=>{BAG.add('burn',-1);note('burn');const p=folk_('baker');art.spark(p.x,p.o.g.position.y+.8,p.z,0xffb0d8,8,1.8,.06);return[['Ow. Ow! … Oh.'],['It doesn’t hurt any more!','happy'],['You know, he always said that fire is only afraid of going out.'],['I never knew what he meant by that.'],['I think I’ll go and sit by my oven for a while.','happy']]}]]]];
     /* which of the three she's busy with */
     let cur=null;
+    /* after the second one the bell rings, and nothing else shows her the way until she has been to church */
+    const flock_=()=>did('sheepAsk')&&!did('sheep'),church_=()=>bell_||helped()>1&&!did('mass')&&!flock_();
     /* where she has walked, so somebody can come after her */
     const steps_=[];const treads=()=>{const l=steps_[0];if(!l||Math.hypot(l.x-you.x,l.z-you.z)>.3){steps_.unshift({x:you.x,z:you.z});if(steps_.length>90)steps_.pop()}},behind=d=>steps_[Math.min(steps_.length-1,Math.round(d/.3))]||you;
     const flock=()=>HERD.all.filter(b=>b.k==='sheep').slice(0,9);
@@ -6189,20 +6217,20 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
         for(const b of line)if(b.gen!==b.own)b.gen=b.own;
         /* and there's one more, at the very end of the line */
         if(tamed(cloud)&&line.length>=1&&!cloud.joined&&line.includes(L[6])){cloud.joined=true;yield 1.4;if(alive(cloud)){const d=cloud.d,i=line.length;WILD.start(d,(function*(){const m=d.mind,p=d.g.position;for(;;){const q=cloud.goal||behind(1.25+i*.72+.5),l=gap(p,q);if(l>.5)WILD.do.send(d,q.x,q.z,lim(l*1.7,.7,7),.3);else{m.go=null;if(cloud.goal)m.aim=YAW-.25}yield 0}})(),4)}}
-        if(cur==='sheep'||!cur){const g=[0,1,2].find(g=>L.slice(g*3,g*3+3).some(b=>b.lost));if(g!==undefined&&!TRAIL.mark&&free_()&&!room){const o=[0,1,2].filter(g=>L.slice(g*3,g*3+3).some(b=>b.lost)).sort((a,b)=>gap(you,at(...LOST[a][0]))-gap(you,at(...LOST[b][0])))[0];if(!near(...LOST[o][0],9))goto_(...LOST[o][0],'some of the sheep')}else if(g===undefined)keepUp()}
+        if(!bell_&&(cur==='sheep'||!cur)){const g=[0,1,2].find(g=>L.slice(g*3,g*3+3).some(b=>b.lost));if(g!==undefined&&!TRAIL.mark&&free_()&&!room){const o=[0,1,2].filter(g=>L.slice(g*3,g*3+3).some(b=>b.lost)).sort((a,b)=>gap(you,at(...LOST[a][0]))-gap(you,at(...LOST[b][0])))[0];if(!near(...LOST[o][0],9))goto_(...LOST[o][0],'some of the sheep')}else if(g===undefined){if(!aim||aim[2]!=='the shepherd')goto_(...FOLD,'the shepherd');else keepUp()}}
         if(line.length===9&&near(...FOLD,5.2)&&free_())break;yield 0}
       /* he counts them */
       unaim();yield*staged(function*(){const c=tamed(cloud)&&gap(cloud.d.g.position,you)<26,SP=[[.95,1.75],[2.05,1.55],[3.05,1.0],[.55,-.55],[3.0,-.75],[1.45,-1.45],[2.45,-1.95],[3.9,.2],[1.3,2.6]];line.forEach((b,i)=>{b.goal=at(FOLD[0]+SP[i][0],FOLD[1]+SP[i][1])});if(c)cloud.goal=at(FOLD[0]+1.75,FOLD[1]+.15);
         SCENE.at(FOLD[0]+1.0,FOLD[1]+.1,.86);E.to={...at(...FOLD),v:2.4};for(const t of['One … two … three …','Four … stand still! … five …','Six, seven …'])yield*speaks(E,t,1.7);if(c)WILD.mark(cloud.d,'note');SCENE.free();hold=false;TALK.forget(E);lines=COUNT(c?10:9);talker=E;while(!TALK.on()&&!TALK.ask(E))yield .1;while(TALK.on())yield 0;lines=talker=null});
-      note('sheep');for(const b of line){b.tame=false;b.goal=null;b.gen=b.to=null;b.home=at(...RF(b))}sheepHome();E.idle=()=>[['Ten sheep and no storm. What a day!','happy']];if(alive(cloud)){cloud.d.home={x:cloud.d.g.position.x,z:cloud.d.g.position.z};fades(cloud)}fearT=0;yield 2;
-      while(!room&&gap(E,you)<30)yield .5;release('shepherd')}
+      note('sheep');for(const b of line){b.tame=false;b.goal=null;b.gen=b.to=null;b.home=at(...RF(b))}sheepHome();E.idle=()=>[['Ten sheep and no storm. What a day!','happy']];if(alive(cloud)){cloud.d.home={x:cloud.d.g.position.x,z:cloud.d.g.position.z};fades(cloud)}fearT=0;
+      /* he stays with them until she's out of sight. Nothing has to wait for that */if(crew.shepherd===E)E.off={stay:true};yield 2}
     /* back to where they always graze, once she's gone */
     const sheepHome=()=>{const f=()=>{const L=flock();if(L.some(b=>gap(b,you)<40)&&!room){later_.push(f);return}for(const b of L)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=null;b.gen=b.to=null;b.lost=0}};later_.push(f)};
     function*bread(){if(did('burn'))return;
       /* the mill is all he can think of, until he has told her about it */
       while(MILL.state()<1&&!did('bakerTold')){if(!no('priest')&&TALK.heard(folk_('baker')))note('bakerTold');yield .5}while(TALK.on())yield .2;
       if(!did('burnAsk'))yield*hear('baker',BURN,{at:[0,1]});
-      while(!BAG.has('burn')){if(cur==='burn'||!cur)keepBrew('burn');yield .4}
+      while(!BAG.has('burn')){if(!bell_&&(cur==='burn'||!cur&&!church_()))keepBrew('burn');else if(want==='pot')want=null;yield .4}
       cur='burn';want=null;while(BAG.cooking||!free_())yield .1;toFolk('baker');yield .3;say('A burn salve. It smells awful. The baker is waiting for it.',4);yield*hear('baker',BURNT,{at:[0,1],seek:true});unaim();fearT=0;yield 2}
     /* pick it, bring it home, put it in the pot */
     function keepBrew(k){const b=BAG.BOOK[k],has_=BAG.ready(k);if(sv.brew!==k&&!BAG.has(k)){sv.brew=k;keep()}want=room&&!NAVE.in&&has_?'pot':null;if(TRAIL.mark||!free_()||want)return;if(!has_){if(room||!near(b.at[0],b.at[1],8))goto_(...b.at)}else if(room||!near(...RF(PORCH),3))goto_(...RF(PORCH),'your pot')}
@@ -6221,14 +6249,14 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* after the second one he calls them all to church */
     const BENCH=[['baker',-1.0,1.42],['innkeeper',-2.15,1.42],['farmer',1.65,1.42],['shepherd',2.75,1.42],['woodcutter',-1.35,2.64],['digger',2.05,2.64],['hunter',3.1,2.64],['seamstress',-2.45,2.64]];
     const pulpit=(o={})=>{const p=STAGE().preacher(o);cast.push(p);p.still=true;p.nod=o.asleep?0:o.down===undefined?.22:o.down;if(o.asleep)p.asleep=true;return p},seat=(k,x,z,mood)=>{const C=NAVE.C,p=STAGE().inn(k,x,z-.08,Math.atan2(C.px-x,C.pz-z),mood,1.52);cast.push(p);return p};
-    function*mass(){if(did('mass'))return;const not=()=>helped()<2||!free_()||room||!!crew.shepherd||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
-      bell_=true;for(const k of people)if(k!=='girl')gone.add(k);cur=null;goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');let L=null,pr=null;
+    function*mass(){if(did('mass'))return;const not=()=>helped()<2||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
+      bell_=true;away_to=[NAVE.DOOR.r,NAVE.DOOR.f];for(const k of people)if(k!=='girl')gone.add(k);cur=null;goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');let L=null,pr=null;
       enters=()=>{L=BENCH.map(([k,x,z])=>seat(k,x,z,'scared'));pr=pulpit({mood:'scared'})};
       yield*until(()=>{if(!NAVE.in&&(!aim||aim[2]!=='the church'))goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');return NAVE.in},'The church bell is ringing. Everybody is going there.',{every:20,t:4.6});enters=null;unaim();while(trip)yield 0;
       yield*staged(function*(){const C=NAVE.C;SCENE.shot({x:-.55,y:1.6,z:-.05,k:.92,v:1.5});yield 1.3;yield*speaks(pr,'You’re afraid. I can see it from up here.',2.9);yield*speaks(pr,'And you should be!',1.9);
         yield*together_(speaks(pr,'It’s your own fear that brings the devils here!',3.6),...L.map((p,i)=>(function*(){yield .5+i*.16;yield*stream(head(p,1.5),()=>[C.wx+.1,C.y+2.9,[-.2,2.1,4.4][i%3]],3.1,{n:15,up:.55,s:.34,w:.18})})()));
         yield*speaks(pr,'All of you. Every single night!',2.4);yield .3;yield*thinks('They were scared before. Now look at them.',3);
-        yield*cut(()=>{dismiss();SCENE.free(true);NAVE.leave();gone.clear();for(const p of TOWN.folk)if(p.x>9e3||p.far)TOWN.back(p)})});
+        yield*cut(()=>{dismiss();SCENE.free(true);NAVE.leave();for(const k of gone)if(crew[k]&&crew[k].off)release(k);gone.clear();for(const p of TOWN.folk)if(p.x>9e3||p.far)TOWN.back(p)})});
       note('mass');bell_=false;relapse();while(trip)yield 0;yield .5;yield*thinks('Some of them have gone wild again. All that fear has to go somewhere.',4.6)}
     CH[6]=function*(){want=null;if(!did('people')){note('people')}yield*together_(thread(),sheep(),bread(),mass(),guide());yield 2;yield*calmly(1)};
 
@@ -6398,10 +6426,10 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     function*fight(){let d=null;if(!cast.length)crowd(true);EVE.to(1,.30,.3);torches();const start=()=>{const g=god,q=g?{x:g.x,z:g.z}:at(...SKY);spawn('fallen',97,q.x,q.z);d=demons[demons.length-1];d.fear=1;d.home={x:q.x,z:q.z};if(g)d.yaw=g.o.g.rotation.y;for(let i=0;i<18;i++){const a=i*.35;art.smoke(q.x+S(a)*.9,ground(q.x,q.z)+.6+dice()*3,q.z+C(a)*.9,S(a)*2.4,.4+dice(),C(a)*2.4,.8+dice()*.4,1.3,.95)}hide_god();wake(d);d.wait=1.4;target=d};
       revive=()=>['Get up! Please!','Don’t stop now!','You can do it!'][calls++%3];start();if(!kin('girl')){const g=hire('girl',-87.6,-95.4,YAW,'scared');g.panic=.6}yield .6;shout(kin('innkeeper')||kin('farmer'),'It’s coming for us!',2);
       const said=[[.72,'girl','It’s only scared! Just like all of you!',['girl']],[.50,'farmer','Leave her alone, you overgrown goose!',['farmer','shepherd']],[.27,'baker','We … we’re not afraid of you!',['baker','innkeeper','digger','woodcutter']]];let n=0;
-      for(;;){if(!demons.includes(d))break;const p=d.g.position;if(!d.fear)break;d.home.x=p.x;d.home.z=p.z;torches();
-        /* it doesn't let her go, and neither does the story */
-        if(room){const q=at(...HERE_);yield*cut(()=>goOut(q.x,q.z,YAW));start();n=0}
-        else if(gap(p,you)>15.5&&!d.run&&!d.stun){const a=way(p,you),l=gap(p,you)-7;for(let i=0;i<10;i++)art.smoke(p.x,p.y+1+i*.3,p.z,S(i)*2,1,C(i)*2,.8,1,.9);p.x+=S(a)*l;p.z+=C(a)*l;solid(p,1)}
+      for(;;){/* it doesn't let her go, and neither does the story. Going inside isn't winning */
+        if(room){const q=at(...HERE_);yield*cut(()=>goOut(q.x,q.z,YAW));start();n=0;yield 0;continue}
+        if(!demons.includes(d)||!d.fear)break;const p=d.g.position;d.home.x=p.x;d.home.z=p.z;torches();
+        if(gap(p,you)>15.5&&!d.run&&!d.stun){const a=way(p,you),l=gap(p,you)-7;for(let i=0;i<10;i++)art.smoke(p.x,p.y+1+i*.3,p.z,S(i)*2,1,C(i)*2,.8,1,.9);p.x+=S(a)*l;p.z+=C(a)*l;solid(p,1)}
         if(!d.mad&&!d.stun&&!me.down)wake(d);
         if(n<3&&!d.stun&&d.hp<d.max*said[n][0]&&!me.down){const[,k,t,l]=said[n++];const p=kin(k);if(p){shout(p,t,3);for(const o of l){const q=kin(o);if(q){q.panic=0;q.mood='calm'}}}}
         if(d.stun&&!d.told){d.told=true;for(const p of cast){p.panic=0;p.mood='calm'}const g=kin('girl');if(g)shout(g,'Now take it off! Like the last time!',3)}
@@ -6436,7 +6464,8 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* everything the story has put anywhere goes away */
     function halt(){const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
       for(let i=demons.length;i--;)if(demons[i].kind==='fallen'){const d=demons[i];fogOff(d);clearOf(d);scene.remove(d.g);demons.splice(i,1);if(target===d)target=null}for(const b of HERD.all)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=b.goal=null;b.tame=false;b.lost=0;b.gen=b.to=null}}
-    function step(dt){if(cast.length){for(const p of cast)if(p.mouth>0)p.mouth-=dt;STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
+    function step(dt){step2(dt);leaving_()}
+    function step2(dt){if(cast.length){for(const p of cast)if(p.mouth>0)p.mouth-=dt;STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
       if(later_.length)for(const f of later_.splice(0))f();
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
       if(run_&&(!run||acts)){rest-=dt;for(let i=0;i<6&&run_&&rest<=0;i++){const g=run_,r=g.next();if(run_!==g)break;if(r.done){run_=null;again=1e9;break}if(!r.value){rest=0;break}rest+=r.value}}}
@@ -6445,7 +6474,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-58,-87.2]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke'],['river'],{salve:1},0,[2.4,-10.5]],
       ['Who needs help?',6,ALL,THREE_.slice(0,4),{},0,[.4,-9]],['The shepherd’s sheep',6,ALL,[...THREE_.slice(0,4),'sheepAsk'],{},4,[108,66]],['The baker’s hand',6,ALL,[...THREE_.slice(0,4),'bakerTold'],{},4,[-13,-9]],['The sermon',6,ALL,[...THREE_.slice(0,7)],{},4,[26,10.4]],['The girl is missing',7,ALL,[...THREE_,'mass'],{},4,[8,-9]],['Her lantern',7,ALL,[...THREE_,'mass','missing'],{},4,[-150,112]],['The Dark at the standing stones',7,ALL,[...THREE_,'mass','missing','lamp'],{},4,[-181,193]],['“It isn’t evil!”',7,ALL,[...THREE_,'mass','missing','lamp','dark'],{},4,[0,-14]],
       ['The priest can’t sleep',8,ALL,[...SEVEN,'sent'],{},4,[29.5,12.8]],['The sleep tea',8,ALL,[...SEVEN,'sent','teaAsk'],{tea:1},4,[29.5,12.8]],['The old ruin',9,ALL,NINE,{},4,[141,226]],['The old apothecary',9,ALL,[...NINE,'calmed'],{},4,[146.4,254.5]],['The priest, and why he did it',9,ALL,[...NINE,'calmed','bones'],{},4,[146.4,254.5]],['The grave',10,ALL,[...NINE,'calmed','bones','why2','truth'],{},4,[146.4,254.5]],['The village at your door',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2'],{},4,[-84,-89]],['The angel',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel'],{},4,[-91.4,-92.4]],['After the end',12,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel','won','small'],{},4,[.4,-9]]];
-    const jump=i=>{const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
+    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
 
     return{step,halt,jump,PARTS:PARTS_,did,note,get acts(){return acts},get want(){return want},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return sv.brew&&!BAG.has(sv.brew)&&BAG.ready(sv.brew)?'Brew':null;return null},
       /* she uses something at her place */
@@ -6455,7 +6484,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
         else if(k==='pot'){const n=sv.brew;p.x=BAG.SPOTS.pot.x;p.z=BAG.SPOTS.pot.z;yaw=way(p,{x:-2.05,z:-.75});want=null;hold=true;SCENE.shot({x:-2.0,y:1.7,z:-.35,k:.62});BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9')})}},
       church(){if(locked){if(sayT<=0||tipEl.textContent!==locked)say(locked,3);return false}return true},inside(){if(enters)enters()},
       says(p){if(p.actor)return null;if(talks[p.kind])return talks[p.kind]();if(sv.ch>=12&&THEN[p.kind]){const l=THEN[p.kind],i=turn_[p.kind]=(turn_[p.kind]===undefined?-1:turn_[p.kind])+1;return l[i%l.length]}return null},
-      sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides:p=>gone.has(p.kind)||sv.ch>=12&&p.kind==='priest',quiet:quiet_,get calm(){return all_calm||sv.ch>=12},
+      sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides,off:p=>gone.has(p.kind)&&!!p.off&&!p.off.stay,/* nobody runs inside while the angel is after her */shut:()=>!!revive,quiet:quiet_,get calm(){return all_calm||sv.ch>=12},
       /* what nobody is afraid of any more */
       over:k=>all_calm||sv.ch>=12||k==='storm'&&did('sheep')||k==='fire'&&did('burn')||k==='dark'&&did('girl'),
       /* would this one like to come along. Not before she knows what the smoke is, and not the ones that are needed here */
@@ -6470,7 +6499,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* with the first picture. Nothing in the grimoire, nothing done yet: then it starts here */
     boot(){TRAIL.ready();if(sv.tut<99&&!on)begin(Math.min(sv.tut,PARTS.length-1),true);else{dress();if(sv.ch>=1&&sv.ch<13&&sv.did.includes('calmed')===false)next()}},next,
     /* nobody goes in before the farmer has shown her the way */
-    locked(){if(!on||open_)return false;say('The farmer wanted to show you the way first.',2.6);return true},
+    locked(){if(TALE.shut())return true;if(!on||open_)return false;say('The farmer wanted to show you the way first.',2.6);return true},
     /* a tap goes to what the hint is about first, even if somebody else stands right behind it, and it doesn't have to be a perfect one */
     tap(x,y){const g=tip_&&tip_.g&&tip_.g.who;if(!g)return false;let b=null,bd=90;for(const[o,f]of g()){const p=o.g.position,[a,c]=onScreen(p.x,p.y+o.k.h*o.g.scale.x*.5,p.z),q=Math.hypot(x-a,y-c);if(q<bd){bd=q;b=f}}if(!b)return false;HUG.stop();b();return true},
     /* on a small phone the devil is often right above the thumbstick. A finger next to it draws, unless it's on the stick itself */
@@ -6501,7 +6530,7 @@ gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.do
   g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
 gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&Math.hypot(e.clientX-g.pts[g.pts.length-1][0],e.clientY-g.pts[g.pts.length-1][1])>=3)g.pts.push([e.clientX,e.clientY]);
   if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
-  if(!g||g.done||when(e)-g.t>450||inWheel(g.x,g.y))return;
+  if(!g||g.done||when(e)-g.t>450||DUEL.k>.3&&inWheel(g.x,g.y))return;
   tapAt(e.clientX,e.clientY)});
 function tapAt(X,Y){
   if(TUTOR.slow&&TUTOR.tap(X,Y))return;
@@ -6531,21 +6560,21 @@ function drawCombat(dt){
     gauge(x,y,w,Math.max(0,d.hp/d.max),d.rage?d===target?'#ff7d9a':'#d85a7c':d===target?'#b99bff':'#8d6bd0');if(!d.rage&&d.fear&&!d.easy&&T.rage>0){ctx.fillStyle=INK;ctx.fillRect(x-w/2+w*T.rage-1,y-3,2,6)}if(d===target)words(d.k.n,x,y-18,'700 19px '+TITLE,'#fff1d9')}
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,(1-f.t/.9)*1.6);words(f.txt,x,y-f.t*34,'600 18px Fredoka,sans-serif',f.c)}
   ctx.globalAlpha=1;WILD.draw(dt);TALK.draw(dt);
-  const[wx,wy]=wh;
+  const[wx,wy]=wh,K=DUEL.show(dt);if(K>0){
   /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
-  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.translate(0,TUTOR.sunk);if(!TUTOR.no('s0')){ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}
+  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.translate(0,TUTOR.sunk);{const z=.86+.14*(1-(1-K)**3);ctx.translate(wx,wy);ctx.scale(z,z);ctx.translate(-wx,-wy)}ctx.globalAlpha=K;if(!TUTOR.no('s0')){ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}
   let aim=-1;for(const g of gest.values())if(!g.rite&&!g.done&&g.now){const[dx,dy]=g.now;if(Math.hypot(dx,dy)>7)aim=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
   for(let i=0;i<4;i++){if(TUTOR.no('s'+i))continue;const cd=me.cd[i],ok=cd<=0&&me.mp>=T['c'+i],full=1-Math.min(1,cd/T['k'+i]);
     if(cd>pop.cd[i]+.05)pop.t[i]=1;pop.cd[i]=cd;pop.t[i]=Math.max(0,pop.t[i]-dt*3.5);
     const p=pop.t[i],out=p*12+(aim===i?5:0),r0=11+out,r1=36+out,c=me.bad[i]>0?'#ff5a78':SP[i].c;
     ctx.save();ctx.translate(wx,wy);ctx.rotate(i*Math.PI/2);
     const arrow=()=>{ctx.beginPath();ctx.moveTo(0,-r0);ctx.lineTo(-2.2,-r1+9);ctx.lineTo(-7,-r1+10);ctx.lineTo(0,-r1);ctx.lineTo(7,-r1+10);ctx.lineTo(2.2,-r1+9);ctx.closePath()};
-    ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;ctx.globalAlpha=.85;arrow();ctx.stroke();ctx.fillStyle=c;ctx.globalAlpha=.28;ctx.fill();
-    ctx.beginPath();ctx.rect(-10,-r0-(r1-r0)*full,20,(r1-r0)*full);ctx.clip();ctx.globalAlpha=p>0||aim===i||me.bad[i]>0?1:ok?.92:.4;arrow();ctx.fill();ctx.restore();
+    ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;ctx.globalAlpha=.85*K;arrow();ctx.stroke();ctx.fillStyle=c;ctx.globalAlpha=.28*K;ctx.fill();
+    ctx.beginPath();ctx.rect(-10,-r0-(r1-r0)*full,20,(r1-r0)*full);ctx.clip();ctx.globalAlpha=(p>0||aim===i||me.bad[i]>0?1:ok?.92:.4)*K;arrow();ctx.fill();ctx.restore();
     const a=-Math.PI/2+i*Math.PI/2,x=wx+Math.cos(a)*(52+out),y=wy+Math.sin(a)*(52+out);
-    ctx.fillStyle=c;if(cd>=1){ctx.globalAlpha=.95;words(Math.ceil(cd),x,y+1,'600 16px Fredoka,sans-serif',c,4.5)}else{ctx.globalAlpha=ok||p>0?1:.42;ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;icon(i,x,y,8.5+p*2)}
-    ctx.globalAlpha=1}
-  if(!TUTOR.no('s0')){ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill()}ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle=c;if(cd>=1){ctx.globalAlpha=.95*K;words(Math.ceil(cd),x,y+1,'600 16px Fredoka,sans-serif',c,4.5)}else{ctx.globalAlpha=(ok||p>0?1:.42)*K;ctx.lineJoin='round';ctx.lineWidth=4.5;ctx.strokeStyle=INK;icon(i,x,y,8.5+p*2)}
+    ctx.globalAlpha=K}
+  if(!TUTOR.no('s0')){ctx.fillStyle='rgba(255,241,217,.7)';ctx.beginPath();ctx.arc(wx,wy,2.5,0,6.284);ctx.fill()}ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0)}
   $('hp').style.width=me.hp+'%';$('mp').style.width=me.mp+'%';$('sp').style.width=st.v+'%';$('sp').parentNode.className=(st.v<=0?'out':'')+(stag.bar>0?' puffed':'');petHud(dt);TUTOR.draw(dt);
 }
 
@@ -6581,7 +6610,7 @@ function drawPad(dt){
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],['wroll','Winded dodge (0 = none)',0,100,5,'%'],['wstag','Winded stumble',0,1.5,.1,'s'],
-  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],
   ['Frost (swipe left)'],['c3','Mana',0,60,1,''],['k3','Cooldown',1,20,.5,'s'],
@@ -6731,7 +6760,7 @@ const BESIDE=(()=>{
 /* knocked out of the air, or called back */
 function unhop(d){d.hop=null;if(d.w.ext)d.w.ext=0}
 function stun(d){d.stun=true;d.hp=0;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=0;d.later.length=0;d.slow=0;clearOf(d);
-  if(target===d)target=nearest(RANGE);if(!unrest())for(const o of demons)if(o.mind&&o.fear&&!o.stun)o.mind.rest=Math.max(o.mind.rest||0,8)}
+  if(target===d)target=nearest(RANGE);if(unrest())giveBack(d);else for(const o of demons)if(o.mind&&o.fear&&!o.stun)o.mind.rest=Math.max(o.mind.rest||0,8)}
 function choose(bind,d=stunned()){if(!d||d.bye)return;
   if(bind){if(!d.offer||owns(d.kind))return;if(d.mind)WILD.vow(d);else d.bye=.8;return}
   if(!d.stun)return;const p=d.g.position;
@@ -7070,6 +7099,8 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
     /* the whole way from here to there, every two metres */
     early(){look();plan()},
     way(x,z,r,f){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1)),was=risk;dodge(...spot(c));const D=count(land,NR,c,more),q=pieces(land,D,NR,NF,cellOf,spot,x,z,2400,spot(c));if(was)risk=was;return q?soften(q,1e9,2).map(([x,z])=>({x,z})):null},
+    /* a few of them, all to the same place */
+    ways(l,r,f){look();const c=near(land,NR,NF,Math.floor(r-R1),Math.floor(f-F1)),was=risk;dodge(...spot(c));const D=count(land,NR,c,more),o=l.map(p=>{const q=pieces(land,D,NR,NF,cellOf,spot,p.x,p.z,2400,spot(c));return q?soften(q,1e9,2).map(([x,z])=>({x,z})):null});if(was)risk=was;return o},
     /* for testing */
     dbg:()=>({leads,ways_,land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
 /* one window at a time. The scene goes dim behind it, and a tap out there puts it away */

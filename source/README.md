@@ -17,6 +17,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | The people of the village: how they look, where they go, what they do | `page/wild/folk.js`, `page/wild/town.js` | `./build.sh` |
 | How it begins: the boat, the farmer, the Fangs, slow motion, the hunter, and everything you learn the first time it comes up | `page/tutor.py`, `page/wild/tutor.js`, `hunter.js`, `burn.js`, `props.js`, `page/ui/tutor.css`, `tutor.html` | `./build.sh` |
 | The story after the first day: her place, gathering and brewing, the people she helps, the church, the girl, the ruin and how it ends | `page/story.py`, `page/story_tutor.py`, `page/tale/` | `./build.sh` |
+| What came up while playing the story: magic only in a fight, several at once, one circle is enough | `page/tuned.py` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -116,6 +117,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `lead(kind)` borrows somebody from the village, `release` gives them back. `hire` is somebody of the story's own. `gone` is who isn't in the village right now.
 - `devil(kind, r, f, o)` is one that belongs to the story, `tamed` whether she has slashed the smoke off it.
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
+- Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
+- While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
 
 ## The first quest: the mill
@@ -185,7 +188,9 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Its slam comes closer while it winds up (`walk`).
 - Worn down to half, a berserk one goes wild (`enrage`): it roars, more smoke comes off it, and its bar turns red. From then on it rests less, is a little quicker, sometimes attacks again right away, and uses its trick.
 - The lesser ones in a home can take half as much and don't go wild.
-- All of it is on three sliders in the Tune panel: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
+- Several at once are weaker, each of them (`thin` in `page/tuned.py`): two have two thirds of their health, three have half. Nobody goes wild as long as there are others. And each one that goes down while the others go on gives her back the mana for the next Blast (`giveBack`). One alone is as tough as ever. `tests/bunch.py` measures one against two and three.
+- The compass is only there, and swipes only cast, while something is after her or she has locked on to one (`DUEL`).
+- All of it is on sliders in the Tune panel, among them: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
 - `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute. `tests/homes.py` does the same in real homes, with everybody who lives there.
 
 ## The one that goes along with her
@@ -226,6 +231,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `winded_test.py` how far a roll goes with and without breath, and how long she stumbles, at 20, 30, 60 and 120 pictures a second
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
+- `calm_test.py` no magic outside a fight, and the tuning window scrolls. `twins_test.py` several of a kind that all ask to stay: one circle is enough. `story_seeds.py` a part of the story again and again in a different order, and what it looks like when nothing happens any more
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `perf.py` start-up time and how much is drawn

@@ -8,7 +8,8 @@ r('d="M8 2.5h6.5V12l5.7 2.6c1.3.7 1.8 2 1.3 5.4H6c-.8-2.2.1-3.8.9-5.8C7.8 11.7 8
 i=s.index('<style>\n#pet{position:fixed');j=s.index('<style>\n#panel{position:fixed',i)
 s=s[:i]+'<style>\n'+U('screen.css')+U('kit.css')+'</style>\n'+U('screen.html').replace('<!--SEAL-->',seal)+U('icons.html')+s[j:]
 r("right:calc(env(safe-area-inset-right) + 12px);--top:calc(env(safe-area-inset-top) + 66px);top:var(--top);","right:calc(env(safe-area-inset-right) + 12px);--top:calc(env(safe-area-inset-top) + 106px);top:var(--top);")
-r('#pages,#tunes{flex:0 1 auto','#tunes{flex:0 1 auto') if s.count('#pages,#tunes{') else None
+# the list and the sliders scroll, the buttons below stay. The last line fades, so you can tell that there's more
+r("#panel h2{margin:0 0 4px;","#tunes{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;--fade:linear-gradient(#000 calc(100% - 34px),#0000);-webkit-mask-image:var(--fade);mask-image:var(--fade)}#tunes::-webkit-scrollbar{display:none}\n#panel h2{margin:0 0 4px;")
 # ---- the code behind it
 r("function setState(s){if(s===state)return;state=s;const el=$('st');el.textContent=s[0].toUpperCase()+s.slice(1);el.className=s}\n","")
 r("  setState(mode);\n","")
