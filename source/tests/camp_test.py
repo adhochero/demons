@@ -1,6 +1,7 @@
 # she goes down out there: does she wake up by the hunter's fire, does what she picked wait for her, and is everybody back where they belong afterwards? python3 camp_test.py page.html
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import os;os.environ.setdefault('KNOWS_CH','6')
 import sys,json,asyncio;sys.path.insert(0,ROOT+'/tests')
 import tl,shots2
 page=sys.argv[1]

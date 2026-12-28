@@ -1,6 +1,7 @@
 # her familiar goes and comes by itself: she walks from place to place, through the village and around it. How often does it hide, is it ever seen, does it come out just to hide again, and how long does it take until it's back? python3 shade_test.py page.html [chapter]
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import os;os.environ.setdefault('KNOWS_CH','6')
 import sys;sys.path.insert(0,ROOT+'/tests')
 import shots2
 if 'startDodge' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace('window.G={','window.G={startDodge,',1)

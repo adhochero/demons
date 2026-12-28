@@ -22,6 +22,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Walls and roofs that open up around whoever is behind them | `page/walls.py`, `page/tale/walls.js` | `./build.sh` |
 | When she goes down: the hunter's fire, and what she had picked | `page/camp.py`, `page/tale/camp.js`, `lose` in `page/tale/bag.js` | `./build.sh` |
 | After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
+| Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -108,7 +109,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
 - Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
-- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it.
+- To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it, and "First day: the boat" wipes the game you're in and opens the page again (`anew`). The other parts of the first day start right there, so `begin` clears everything by itself (`page/anew.py`).
+- What's saved is `sv`. It's read (`okSave`) before anything of the world is there, so nothing in there may ask the world for something: everything behind that line would be lost without a word. A save that can't be read says so in the console. `tests/save_test.py` checks that all of it is still there after closing the page, in every part of the story, and that nothing is left after starting over.
 
 ## The story
 
@@ -279,6 +281,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `shade_test.py` whether her familiar comes and goes by itself without ever being seen, and without popping in and out
+- `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn
