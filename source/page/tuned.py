@@ -41,7 +41,7 @@ r("    /* for testing */\n    dbg:()=>({leads,","    /* a few of them, all to th
 r("function ask(p){if(e||emb||me.down||trip||climb||dg||","function ask(p){if(e||emb||me.down||trip||climb||dg||TUTOR.tale.off(p)||")
 
 # ---- several at once: all of them together are one good fight, and not three in a row. One alone is as tough as ever
-r("regen:9,c0:15,","regen:9,crowd:.5,back:45,gift:90,c0:15,")
+r("regen:9,c0:15,","regen:9,crowd:.5,back:45,gift:90,cheer:45,c0:15,")
 r("function harm(d,n){","""/* two of them: two thirds of their health each. Three: half of it. d.whole: how much it can take on its own, d.many: with how many it has been at her so far */
 function thin(d,n){const full=d.whole||(d.whole=d.max),m=Math.min(full,d.k.hp*T.ehp*(n>2?T.crowd:(1+2*T.crowd)/3));d.many=n;if(m<d.max){d.hp*=m/d.max;d.max=m}}
 /* and each one that goes down while the others go on gives her back what the next Blast costs. It flies over to her */
@@ -57,7 +57,7 @@ r("fighting=foes>0;DUEL.step(dt);\n","fighting=foes>0;DUEL.step(dt);giftStep(dt)
 r("function reset(d){d.hp=d.max=tough(d);","function reset(d){d.hp=d.max=tough(d);d.whole=d.many=0;")
 r("function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);","function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);d.whole=d.many=0;")
 r(">LEASH+4){d.mad=false;d.hp=d.max;",">LEASH+4){d.mad=false;if(d.whole){d.max=d.whole;d.whole=d.many=0}d.hp=d.max;")
-r("['ehp','Devil health',.3,3,.1,'×'],","['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['gift','Mana back when Death goes wild',0,100,5,''],")
+r("['ehp','Devil health',.3,3,.1,'×'],","['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['gift','Mana back when Death goes wild',0,100,5,''],['cheer','Mana back when somebody stands up for you',0,100,5,''],")
 
 # the door stays shut while the angel is after her: running inside used to count as beating it
 r("locked(){if(!on||open_)return false;","locked(){if(TALE.shut())return true;if(!on||open_)return false;")

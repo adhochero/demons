@@ -1,12 +1,12 @@
 /* ================= the evening, and the night =================
    One light for everything out there: how dark, which colour. A few small lights shine through it: her own, a lantern, torches. EVE.to(k, night) goes there by itself, k from 0 to 1 */
 const EVE=(()=>{
-  const u=art.U.uEve.value,l=art.U.uGlim.value,DUSK=[1.02,.66,.56],NIGHT=[.34,.36,.70];let k=0,n=0,kt=0,nt=0,v=.25;const own=[];
+  const u=art.U.uEve.value,l=art.U.uGlim.value,DUSK=[1.02,.66,.56],NIGHT=[.34,.36,.70];let k=0,n=0,kt=0,nt=0,v=.25,fire=null;const own=[];
   function step(dt){const e=dt*v;k+=lim_(kt-k,-e,e);n+=lim_(nt-n,-e,e);const q=k*k*(3-2*k);u.set(lerp(DUSK[0],NIGHT[0],n),lerp(DUSK[1],NIGHT[1],n),lerp(DUSK[2],NIGHT[2],n),q*lerp(.86,1,n));
     /* a little light goes with her, or nobody would find her */
-    const p=P.position;l[0].set(p.x,p.z,4.6,q*lerp(.10,.42,n));for(let i=0;i<3;i++){const o=own[i];if(o){const f=1+.07*Math.sin(now2*11+i*2)+.05*Math.sin(now2*17.3+i);l[i+1].set(o.x,o.z,o.R||4,q*(o.k||1)*f)}else l[i+1].w=0}}
+    const p=P.position;l[0].set(p.x,p.z,4.6,q*lerp(.10,.42,n));for(let i=0;i<3;i++){const o=own[i]||(i===2?fire:null);if(o){const f=1+.07*Math.sin(now2*11+i*2)+.05*Math.sin(now2*17.3+i);l[i+1].set(o.x,o.z,o.R||4,q*(o.k||1)*f)}else l[i+1].w=0}}
   const lim_=(v,a,b)=>v<a?a:v>b?b:v;
-  return{step,to(a,b=0,s=.25){kt=a;nt=b;v=s},now(a,b=0){k=kt=a;n=nt=b},lights(a){own.length=0;own.push(...a)},get k(){return k},get night(){return n}}})();
+  return{step,/* the hunter's fire has a light of its own */get fire(){return fire},set fire(o){fire=o},to(a,b=0,s=.25){kt=a;nt=b;v=s},now(a,b=0){k=kt=a;n=nt=b},lights(a){own.length=0;own.push(...a)},get k(){return k},get night(){return n}}})();
 
 /* ================= what the camera shows =================
    In a scene it leaves the witch and looks at whatever matters. It goes over there by itself, or it's simply there (cut), while the screen is dark.
@@ -36,7 +36,7 @@ const NAVE=(()=>{
     for(let k=0;k<2;k++){for(let i=0;i<4;i++)for(const s of[-1,1]){const a=c.cx+s*.86,e=c.cx+s*3.55,z=1.55+i*1.22;rect(Math.min(a,e)-.05,Math.max(a,e)+.05,z-.28,z+.30)}
       rect(c.cx-1.04,c.cx+1.04,c.az-.42,c.az+.42);ring(c.px,c.pz,.72);rect(-3.6,-2.66,-2.45,.42);ring(3.45,.35,.44);rect(2.75,3.95,-2.55,-1.95);
       p.x=Math.max(c.wx+.12+r,Math.min(c.ex-.05-r,p.x));p.z=Math.max(c.wz+.14+r,Math.min(c.ez-.10-r,p.z))}}
-  function enter(x,z,a=Math.PI){const c=C();calm();empty();fearT=0;fearStep(0);if(pet)SHADE.hide(true);for(const p of TOWN.folk)if(p.o)p.o.g.visible=false;on=room=true;up=0;for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(true);show(true);arrive(x===undefined?c.cx:x,z===undefined?5.95:z,a)}
+  function enter(x,z,a=Math.PI){const c=C();calm();empty();fearT=0;fearStep(0);if(pet&&sv.ch<12)SHADE.hide(true);for(const p of TOWN.folk)if(p.o)p.o.g.visible=false;on=room=true;up=0;for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(true);show(true);arrive(x===undefined?c.cx:x,z===undefined?5.95:z,a)}
   function off(){if(!on)return;on=false;show(false)}
   function leave(){const[x,z]=xz(DOOR.or,DOOR.of);goOut(x,z,DOOR.a)}
   /* up to the door and pushing on */

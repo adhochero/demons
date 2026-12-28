@@ -1,0 +1,16 @@
+# After the end nobody is scared of devils any more, so they don't hide: not the one at her side, not in the church, not when somebody comes in at home. Runs after camp.py. What visitors do is in tale/story7.js
+# ---- the one in her shadow. Before the end it stays in there in the church, too. After it, it comes out by itself
+r("    if(!who)return;if(room){if(!trip&&!TUTOR.tale.company){","    if(!who||slip&&!slip.up)return;if(room){if(!trip&&!TUTOR.tale.company&&!(NAVE.in&&sv.ch<12)){")
+r("    /* she's alone when nobody has been near for a moment */","    /* the story is over */\n    if(sv.ch>11){if(!trip&&!me.down&&!TUTOR.holds&&!TUTOR.tale.acts&&!document.getElementById('fin'))call();return}\n    /* she's alone when nobody has been near for a moment */")
+# ---- somebody in the house finds a way around those on the floor. If there is none they squeeze past
+r("  function indoor(x,z,x1,z1){rooms();const cell=(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],at=c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q],D=count(indoors.g,IW,near(indoors.g,IW,IH,...cell(x1,z1))),q=pieces(indoors.g,D,IW,IH,cell,at,x,z,900,[x1,z1]);return q?soften(q,1e9,.3):null}",
+"""  function indoor(x,z,x1,z1,who=null){rooms();const cell=(x,z)=>[Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)],at=c=>[IX+(c%IW+.5)*Q,IZ+(Math.floor(c/IW)+.5)*Q];let g=indoors.g;
+    if(who&&who.length){g=g.slice();for(const[a,b,r]of who){const m=r+.32;for(let j=Math.max(0,Math.floor((b-m-IZ)/Q));j<=Math.min(IH-1,(b+m-IZ)/Q);j++)for(let i=Math.max(0,Math.floor((a-m-IX)/Q));i<=Math.min(IW-1,(a+m-IX)/Q);i++)if(Math.hypot(IX+(i+.5)*Q-a,IZ+(j+.5)*Q-b)<m)g[j*IW+i]=0}}
+    const D=count(g,IW,near(g,IW,IH,...cell(x1,z1))),q=pieces(g,D,IW,IH,cell,at,x,z,900,[x1,z1]);return q?soften(q,1e9,.3):who&&who.length?indoor(x,z,x1,z1):null}""")
+# ---- the one at her side keeps away from whoever has come in, and the others turn their heads
+r("  const mates=(o,f)=>{for(const d of room?guests:demons)","  const mates=(o,f)=>{const v=room&&JOBS.s.guest;if(v)f(v.o.g.position,.34);if(!room&&sv.ch>11)for(const p of TOWN.folk)if(p.o&&p.o.g.visible)f(p,.42);for(const d of room?guests:demons)")
+r("function guestStep(dt){for(const o of guests){","function guestStep(dt){const v=JOBS.s.guest;for(const o of guests){")
+r("o.yaw=turn(o.yaw,near||mine?Math.atan2(x,z):o.at,","const vx=v?v.x-p.x:0,vz=v?v.z-p.z:0,sees=v&&!near&&!mine&&vx*vx+vz*vz<12;o.yaw=turn(o.yaw,near||mine?Math.atan2(x,z):sees?Math.atan2(vx,vz):o.at,")
+# ---- and out in the village people walk around the one at her side, just like they walk around her
+r("        /* two of them who meet keep to the right */","        if(at.kind){const a=at.x-p.x,b=at.z-p.z,m=Math.hypot(a,b),w=BESIDE.WIDE[at.kind],d=wrap(Math.atan2(a,b)-go);if(m<w+.95&&A(d)<1.05)go+=(d>0?-1:1)*1.15*lim((w+.95-m)/.4,0,1)}\n        /* two of them who meet keep to the right */")
+r("    others(p,o=>{const a=p.x-o.x,b=p.z-o.z,m=Math.hypot(a,b);if(m<.72&&m>.001){","    if(at.kind&&!p.run){const a=p.x-at.x,b=p.z-at.z,m=Math.hypot(a,b),R=BESIDE.WIDE[at.kind]*.8+.30;if(m<R&&m>.001){const k=Math.min(R-m,1.9*dt);T.x=p.x+a/m*k;T.z=p.z+b/m*k;solid(T,.24);p.x=T.x;p.z=T.z}}\n    others(p,o=>{const a=p.x-o.x,b=p.z-o.z,m=Math.hypot(a,b);if(m<.72&&m>.001){")

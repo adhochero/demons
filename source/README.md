@@ -20,6 +20,8 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | What came up while playing the story: magic only in a fight, several at once, one circle is enough, close to going down | `page/tuned.py` | `./build.sh` |
 | Her job: brewing, gathering, the recipe book, the people who need something | `page/job.py`, `page/tale/bag.js`, `jobs.js`, `story7.js` | `./build.sh` |
 | Walls and roofs that open up around whoever is behind them | `page/walls.py`, `page/tale/walls.js` | `./build.sh` |
+| When she goes down: the hunter's fire, and what she had picked | `page/camp.py`, `page/tale/camp.js`, `lose` in `page/tale/bag.js` | `./build.sh` |
+| After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -124,6 +126,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
 - At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new.
 - Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
+- The angel has 600 health. Three times somebody in the village stands up for her (`said` in `fight`), and each time she gets some mana back from them (`cheer`, 45). With 980 health and nothing back it took two minutes, most of them without any mana. Now it's about 55 seconds.
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
 
 ## Her job
@@ -137,9 +140,22 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `ALL` in `jobs.js` is a list: `w` who, `k` which remedy, `ask` what's wrong, `thx` what they say when it has worked. A new one is one more line. Whoever is in the middle of something in the story doesn't come (`may`), and there are never two who need the same thing.
 - The first time somebody needs a remedy she has to look it up. The bag gets a dot, and nothing leads her anywhere before that (`unread`, `learn`). After that she knows it (`sv.read`).
 - At home they knock (`knocks`): her devils melt into puddles (`hideAll`, `denStep`), somebody comes up the stairs, and comes back later to pick it up. In the village they run after her (`stops`) and wait in their place closest to the fountain (`stop`), with a small bottle over their head once she has it. Whoever has had a fright (`WORRY`) and would wait outside comes in, too.
+- Somebody who runs after her goes straight for her, and only finds a way around things when they get stuck.
 - `lead_` sends the lights to whatever is missing, then home, then to whoever waits, as long as the story doesn't want to go anywhere itself.
 - They come in chapter 6, after the end, and in two breaks: before the girl goes missing and before the priest can't sleep. `work(n)` waits there until she has helped `n` times `T.jobs` people ("People to help before the story goes on" in the tuning window, 0 is no breaks). The sermon waits for the first of them (`due_`).
 - `tests/jobs_test.py` goes through one of them step by step, `jobs_run.py` plays the middle of the story with a test player and prints every line, `jobs_look.py` takes the pictures.
+
+## When she goes down
+
+The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, and `page/camp.py` puts it in.
+
+- `SITES` are the places his fire can be, all of them at the edge of some woods, off the road and more than 20 metres away from any devils. It's always the one closest to where she fell (`closest`), so it's never more than about a hundred metres back. `sv.fire` is where he is now, `pitch` moves him there with everything he has. In the night the girl is gone it's one of the first two, those are in the deep forest.
+- Everything in the camp is measured from the fire, and the camera always looks the same way, so a new spot is one more line in `SITES`. It needs about five metres that are free and nothing tall in front of it. What's in the way there is `CAMP` in `camp.py`.
+- `found` is called while the screen is dark. If it says no she wakes up at home like she used to: that's only before she has moved in. On her first day the farmer calls her instead, and against the angel the whole village does (`revive`), there she gets up where she is.
+- The first time he tells her what happened (`talk_`), and he has something else to say about the old ruin, the marsh and the night the girl is gone. After that it's a word or two (`AGAIN`), and she can go on after four seconds.
+- What she has picked since she left home (`haul` in `bag.js`) stays where she fell, as a bundle (`lose`, `sv.lost`). It's on the map, the lights lead there, and it waits for as long as it takes. What she has brewed stays in her bag. Two bundles close together are one, and there are never more than six.
+- If it's a calm part of the day it gets to be evening while she's there (`EVE`), and light again when she leaves. The story makes its own evenings (`busy_eve`).
+- `tests/camp_test.py` goes down everywhere, again and again, and counts whether anything got lost.
 
 ## The first quest: the mill
 
@@ -161,6 +177,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 - As soon as somebody is closer than `NEAR`, her familiar sinks into her shadow (`hide`). It doesn't come back by itself: once nobody has been closer than `ALONE` for a moment, a tap on its picture under the bars calls it out (`call`). In the coven it comes out on its own.
 - `SHADE.who` is the one in her shadow, `pet` the one that's out. Only one of them is ever set.
+- After the end (`sv.ch` 12) nobody is scared any more, and nothing hides: the one in her shadow comes out by itself, it comes along into the church, and those at home stay where they are when somebody comes in. Visitors walk around them (`around_` in `story7.js`) and have something to say about them (`HELLO`). `page/after.py` has the rest, `tests/after_test.py` checks it.
 
 ## The small quests: somebody had a fright
 
@@ -193,7 +210,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
-- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 420 health, and worn down to half, when it goes wild, it gives her back 90 mana (`gift`, at the end of `page/tuned.py`), so the second half hits as hard as the first. With 760 she had no mana for almost three quarters of the fight, and a Bolt was hardly to be seen on its bar. While it lives with her, nobody else moves in there (`out` in `main.js`).
+- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 420 health, and worn down to half, when it goes wild, it gives her back 90 mana (`gift`, at the end of `page/tuned.py`), so the second half hits as hard as the first. With 760 she had no mana for almost three quarters of the fight, and a Bolt was hardly to be seen on its bar. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - Until she has seen what's under the smoke, the calm ones stay out of sight (`out`).
 - The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
 - The lights that lead her somewhere take the roads if that's not much longer, and go around the places where devils rage (`dodge`, `more` in `page/tutor.py`). So a saved mark is set only after it's known who rages.
@@ -255,5 +272,6 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `calm_test.py` no magic outside a fight, and the tuning window scrolls. `twins_test.py` several of a kind that all ask to stay: one circle is enough. `story_seeds.py` a part of the story again and again in a different order, and what it looks like when nothing happens any more
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
+- `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn

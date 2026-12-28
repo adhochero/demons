@@ -36,7 +36,7 @@
         if(!demons.includes(d)||!d.fear)break;const p=d.g.position;d.home.x=p.x;d.home.z=p.z;torches();
         if(gap(p,you)>15.5&&!d.run&&!d.stun){const a=way(p,you),l=gap(p,you)-7;for(let i=0;i<10;i++)art.smoke(p.x,p.y+1+i*.3,p.z,S(i)*2,1,C(i)*2,.8,1,.9);p.x+=S(a)*l;p.z+=C(a)*l;solid(p,1)}
         if(!d.mad&&!d.stun&&!me.down)wake(d);
-        if(n<3&&!d.stun&&d.hp<d.max*said[n][0]&&!me.down){const[,k,t,l]=said[n++];const p=kin(k);if(p){shout(p,t,3);for(const o of l){const q=kin(o);if(q){q.panic=0;q.mood='calm'}}}}
+        if(n<3&&!d.stun&&d.hp<d.max*said[n][0]&&!me.down){const[,k,t,l]=said[n++];const p=kin(k);if(p){shout(p,t,3);for(const o of l){const q=kin(o);if(q){q.panic=0;q.mood='calm'}}/* and that gives her some of her magic back */const L=l.map(kin).filter(Boolean);if(T.cheer>0)for(let i=0;i<7;i++){const q=L[i%L.length].o.g.position;gifts.push({x:q.x,y:q.y+1.1,z:q.z,t:-i*.07,a:i*2.4,n:T.cheer/7})}}}
         if(d.stun&&!d.told){d.told=true;for(const p of cast){p.panic=0;p.mood='calm'}const g=kin('girl');if(g)shout(g,'Now take it off! Like the last time!',3)}
         yield 0}
       revive=null;return d}

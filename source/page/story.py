@@ -66,7 +66,7 @@ r("  return{do:{go,face:face_,leap,hold,send,jump},","  return{offer,do:{go,face
 r("d.fear=0;d.vow=d.offer=d.chore=0;fogOff(d);","d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);")
 r("for(const d of demons)if((d.stun||d.offer)&&!d.bye){","for(const d of demons)if((d.stun||d.offer)&&!d.bye&&!d.odd){")
 # the angel: slow and far away, with everything it has
-r("function later(d,kind,x,z,w,l,wind,dmg){","""KINDS.fallen={n:'The Angel',hp:980,r:1.0,h:4.3,spd:1.5,cut:2.0,near:5.4,keep:1,rest:1.25,moves:[
+r("function later(d,kind,x,z,w,l,wind,dmg){","""KINDS.fallen={n:'The Angel',hp:600,r:1.0,h:4.3,spd:1.5,cut:2.0,near:5.4,keep:1,rest:1.25,moves:[
     function*(d){yield* fan(d,5,.34,1.0,12);yield* fan(d,4,.34,.6,12)},
     function*(d){yield* rain(d,5,1.6,1.1,.42,14)},
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.7,2.2,1.3,12);later(d,'o',x,z,7.6,4.7,2.1,12);d.wind=1;yield 2.1*haste(d);d.wind=0;yield .4},
