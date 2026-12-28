@@ -41,12 +41,12 @@ r("    /* for testing */\n    dbg:()=>({leads,","    /* a few of them, all to th
 r("function ask(p){if(e||emb||me.down||trip||climb||dg||","function ask(p){if(e||emb||me.down||trip||climb||dg||TUTOR.tale.off(p)||")
 
 # ---- several at once: all of them together are one good fight, and not three in a row. One alone is as tough as ever
-r("regen:9,c0:15,","regen:9,crowd:.5,back:45,c0:15,")
+r("regen:9,c0:15,","regen:9,crowd:.5,back:45,gift:90,c0:15,")
 r("function harm(d,n){","""/* two of them: two thirds of their health each. Three: half of it. d.whole: how much it can take on its own, d.many: with how many it has been at her so far */
 function thin(d,n){const full=d.whole||(d.whole=d.max),m=Math.min(full,d.k.hp*T.ehp*(n>2?T.crowd:(1+2*T.crowd)/3));d.many=n;if(m<d.max){d.hp*=m/d.max;d.max=m}}
 /* and each one that goes down while the others go on gives her back what the next Blast costs. It flies over to her */
 const gifts=[];
-function giveBack(d){if(T.back>0)for(let i=0;i<7;i++)gifts.push({x:d.g.position.x,y:d.g.position.y+d.k.h*.6,z:d.g.position.z,t:-i*.07,a:i*2.4,n:T.back/7})}
+function giveBack(d,m=T.back){if(m>0)for(let i=0;i<7;i++)gifts.push({x:d.g.position.x,y:d.g.position.y+d.k.h*.6,z:d.g.position.z,t:-i*.07,a:i*2.4,n:m/7})}
 function giftStep(dt){for(let i=gifts.length;i--;){const g=gifts[i],h=P.position;g.t+=dt/.5;if(g.t<0)continue;const u=Math.min(1,g.t),k=u*u*(3-2*u),w=Math.sin(u*Math.PI)*.75;
   if(dice()<dt*48)art.spark(g.x+(h.x-g.x)*k+Math.sin(g.a)*w,g.y+(h.y+1.05-g.y)*k+w*.8,g.z+(h.z-g.z)*k+Math.cos(g.a)*w,i%2?0x9fb2ff:0xd8ddff,1,.4,.095);
   if(u>=1){gifts.splice(i,1);if(!me.down)me.mp=Math.min(100,me.mp+g.n);art.spark(h.x,h.y+1.05,h.z,0xc3ceff,2,1.5,.06)}}}
@@ -57,7 +57,7 @@ r("fighting=foes>0;DUEL.step(dt);\n","fighting=foes>0;DUEL.step(dt);giftStep(dt)
 r("function reset(d){d.hp=d.max=tough(d);","function reset(d){d.hp=d.max=tough(d);d.whole=d.many=0;")
 r("function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);","function relieve(d){d.fear=0;d.easy=false;d.hp=d.max=tough(d);d.whole=d.many=0;")
 r(">LEASH+4){d.mad=false;d.hp=d.max;",">LEASH+4){d.mad=false;if(d.whole){d.max=d.whole;d.whole=d.many=0}d.hp=d.max;")
-r("['ehp','Devil health',.3,3,.1,'×'],","['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],")
+r("['ehp','Devil health',.3,3,.1,'×'],","['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['gift','Mana back when Death goes wild',0,100,5,''],")
 
 # the door stays shut while the angel is after her: running inside used to count as beating it
 r("locked(){if(!on||open_)return false;","locked(){if(TALE.shut())return true;if(!on||open_)return false;")
@@ -87,3 +87,7 @@ r("vec3 far(vec3 c,vec3 p){float d=distance(cameraPosition,p)/uFar;","vec3 far(v
 r("+stag.k*.10;rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls;","+stag.k*.10+LOW.k*.10*lf;const limp=LOW.k*Math.min(1,v/2)*Math.max(0,Math.sin(phase));rig.rotation.z=st.slop*Math.sin(phase)*.022-(lean+sl)*ls+limp*.15;")
 r("  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop)+","  phase+=v*dt*(climb?5.2:sprinting?2.6:3.4-.9*st.slop)*(1-.45*limp)+")
 r("||st.slop>.5||stag.k>.3?'hurt'","||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt'")
+
+# ---- Death: half the health it had, and when it goes wild halfway through she gets her magic back, so the second half hits as hard as the first
+r("boss:{n:'Death',hp:700,","boss:{n:'Death',hp:420,")
+r("function enrage(d){d.rage=1;","function enrage(d){d.rage=1;if(d.kind==='boss')giveBack(d,T.gift);")

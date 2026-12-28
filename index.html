@@ -203,7 +203,7 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 const $=i=>document.getElementById(i);
 const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
   drain:13,rest:23,rwait:2,dcost:20,tired:4.4,wroll:50,wstag:.5,
-  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,crowd:.5,back:45,last:2,jobs:2,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
+  swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,regen:9,crowd:.5,back:45,last:2,jobs:2,gift:90,c0:15,k0:.6,d0:12,c1:45,k1:7,d1:45,c3:25,k3:8,c2:20,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
@@ -299,7 +299,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;
 
 /* the world maps: how many points across */
 const MN=2048,GN=640;
-const U={uTime:{value:0},uSun:{value:sunDir},uHero:{value:new THREE.Vector3()},uFoe:{value:new THREE.Vector3(0,-99,0)},uFar:{value:27},uOpen:{value:0},uFlick:{value:1},uGloom:{value:new THREE.Vector4(0,0,1,0)},uEve:{value:new THREE.Vector4(1,1,1,0)},uGlim:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,1,0))},
+const U={uTime:{value:0},uSun:{value:sunDir},uHero:{value:new THREE.Vector3()},uFoe:{value:new THREE.Vector3(0,-99,0)},uFar:{value:27},uOpen:{value:0},uHid:{value:new THREE.Vector2()},uFlick:{value:1},uGloom:{value:new THREE.Vector4(0,0,1,0)},uEve:{value:new THREE.Vector4(1,1,1,0)},uGlim:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,1,0))},
   tNoise:{value:tNoise},tStone:{value:tStone},tLeaf:{value:tLeaf},tField:{value:null},tLand:{value:null},tZone:{value:null},tAir:{value:null},uIn:{value:0},uLow:{value:0},uBrew:{value:new THREE.Vector4(0,0,0,0)},uBrewC:{value:new THREE.Vector3(.6,.4,.9)},tGlow:{value:null},uWind:{value:1}};
 
 /* shared by every material: two flat tones, teal shade, cream edge on the sunny side, warm lanterns, soft distance */
@@ -440,8 +440,14 @@ uniform sampler2D tMap;
 #endif
 #ifdef CUT
 uniform vec3 uHero,uFoe;uniform float uOpen;
+#if CUT>1
+/* houses: only for somebody who's behind one. x: the witch, y: the other one, 1 when a house is in the way, see BEHIND */
+uniform vec2 uHid;
+#else
+const vec2 uHid=vec2(1.);
+#endif
 /* walls and roofs between you and the witch (or your target) open up around them, like the leaves do */
-float gape(vec3 who){vec3 h=(viewMatrix*vec4(who,1.)).xyz,v=(viewMatrix*vec4(vP,1.)).xyz;float ahead=v.z-h.z;if(ahead<.35)return 9.;vec2 q=v.xy*(h.z/v.z)-h.xy;return length(q*vec2(1.,.82))-(1.05+uOpen*.9)*smoothstep(.35,1.4,ahead);}
+float gape(vec3 who,float hid){if(hid<.004)return 9.;vec3 h=(viewMatrix*vec4(who,1.)).xyz,v=(viewMatrix*vec4(vP,1.)).xyz;float ahead=v.z-h.z;if(ahead<.35)return 9.;vec2 q=v.xy*(h.z/v.z)-h.xy;return length(q*vec2(1.,.82))-(1.05+uOpen*.9)*hid*smoothstep(.35,1.4,ahead)+(1.-hid)*.6;}
 #endif
 void main(){
 #ifdef FEAR
@@ -450,7 +456,7 @@ void main(){
 #endif
 #ifdef CUT
   /* the edge of the opening is soft. Whatever is lower than her chest stays, so fences, parapets and the foot of a tree never vanish */
-  float open=min(gape(uHero),gape(uFoe)),high=vP.y-uHero.y+.8,seen=max(smoothstep(-.05,.55,open),1.-smoothstep(.7,1.4,high));
+  float open=min(gape(uHero,uHid.x),gape(uFoe,uHid.y)),high=vP.y-uHero.y+.8,seen=max(smoothstep(-.05,.55,open),1.-smoothstep(.7,1.4,high));
   /* and you never look into the hollow inside of a roof or a tree */
   if(!gl_FrontFacing&&open<1.3&&high>.25)discard;
   seen=clamp(seen*1.25-.12+(texture2D(tNoise,gl_FragCoord.xy/256.).a-.5)*.22,0.,1.);
@@ -1540,10 +1546,42 @@ const BEASTS=(()=>{
     const p=paint({px:1.9,side:THREE.DoubleSide}),o=new THREE.Mesh(g,p),e=new THREE.Mesh(g,p.userData.edge);e.renderOrder=2;o.frustumCulled=e.frustumCulled=false;const r=new THREE.Group();r.add(o,e);return{g:r,q,m:new Float64Array(12*(q.j.length+1)),show(){put(q,this.m,g.attributes.position.array,g.attributes.normal.array,0,3,1);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true}}};
   return{of,set,root,draw,all,alone,get wrong(){return Object.keys(B).filter(k=>B[k].wrong).map(k=>[k,...B[k].wrong])},get mesh(){return mesh}}})();
 
+/* ---------- is somebody behind a house? ----------
+   Walls and roofs open up around somebody who is behind them, but not next to somebody who stands in front of them.
+   In front of a wall it stays closed, unless a house really is in the way of one of seven lines from them to the camera */
+const BEHIND=(()=>{
+  const FLAT=.07,LOW=.8,PTS=[[0,.9],[0,1.2],[-.3,1.05],[.3,1.05],[-.3,.45],[.3,.45],[0,.6]],WIDE=[[-1.1,.8],[1.1,.8]],s={a:0,b:0,A:0,B:0,ax:0,az:0,foe:null,bx:0,bz:0,n:0};
+  /* the big faces of every house that look toward the camera, where they stand in the world: a corner and two edges each. The camera never turns, so they never change */
+  const all=[];
+  function take({p,ix},c,n,x,y,z,k,o){const area=FLAT*2;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,d=ix[i+2]*3,ax=p[b]-p[a],ay=p[b+1]-p[a+1],az=p[b+2]-p[a+2],bx=p[d]-p[a],by=p[d+1]-p[a+1],bz=p[d+2]-p[a+2],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,A=nx*nx+ny*ny+nz*nz;
+      if(A<area*area||(nx*c+nz*n)*CD.x+ny*CD.y+(nz*c-nx*n)*CD.z<-.15*Math.sqrt(A)||Math.max(p[a+1],p[b+1],p[d+1])*k+y<LOW)continue;const u=p[a],w=p[a+2];o.push((u*c+w*n)*k+x,p[a+1]*k+y,(w*c-u*n)*k+z,(ax*c+az*n)*k,ay*k,(az*c-ax*n)*k,(bx*c+bz*n)*k,by*k,(bz*c-bx*n)*k)}}
+  function add(o){if(!o.length)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=0;for(let i=0;i<o.length;i+=9)for(const k of[0,3,6]){const x=o[i]+(k?o[i+k]:0),y=o[i+1]+(k?o[i+k+1]:0),z=o[i+2]+(k?o[i+k+2]:0);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);h=Math.max(h,y)}
+    const x=(x0+x1)/2,z=(z0+z1)/2;let r=0;for(let i=0;i<o.length;i+=9)for(const k of[0,3,6])r=Math.max(r,Math.hypot(o[i]+(k?o[i+k]:0)-x,o[i+2]+(k?o[i+k+2]:0)-z));all.push({x,z,r,h,f:new Float32Array(o)})}
+  for(const l of homesOn.values())for(const[i,x,y,z,a,k]of l){const B=stand(i),c=Math.cos(a),n=Math.sin(a),o=[];take(B.skin.q,c,n,x,y,z,k,o);take(B.o.q,c,n,x,y,z,k,o);add(o)}
+  /* does a house stand between here and the camera? What's lower than her chest doesn't count, that never opens, and neither does the wall right beside her */
+  function hit(x,y,z,low){const e=cam.position;let dx=e.x-x,dy=e.y-y,dz=e.z-z;const L=Math.hypot(dx,dy,dz),g=Math.hypot(dx,dz)/L;dx/=L;dy/=L;dz/=L;
+    for(const H of all){const mx=H.x-x,mz=H.z-z,l=(mx*dx+mz*dz)/g;if(l<-H.r)continue;const w=(mx*dz-mz*dx)/g;if(w>H.r||w<-H.r||y+(l-H.r)*dy/g>H.h)continue;const f=H.f;
+      for(let j=0;j<f.length;j+=9){const ax=f[j+3],ay=f[j+4],az=f[j+5],bx=f[j+6],by=f[j+7],bz=f[j+8],px=dy*bz-dz*by,py=dz*bx-dx*bz,pz=dx*by-dy*bx,d=ax*px+ay*py+az*pz;if(d<1e-7&&d>-1e-7)continue;
+        const sx=x-f[j],sy=y-f[j+1],sz=z-f[j+2],u=(sx*px+sy*py+sz*pz)/d;if(u<0||u>1)continue;const qx=sy*az-sz*ay,qy=sz*ax-sx*az,qz=sx*ay-sy*ax,v=(dx*qx+dy*qy+dz*qz)/d;if(v<0||u+v>1)continue;
+        const t=(bx*qx+by*qy+bz*qz)/d;if(t>.4&&y+dy*t>low)return true}}return false}
+  /* is there a wall right beside or behind them that they stand in front of? The opening would reach into it. R: how far that can be */
+  function beside(p,y,R){const x=p.x,z=p.z,h=y+.8;for(const H of all){const a=H.x-x,b=H.z-z,q=H.r+R;if(a*a+b*b>q*q)continue;const f=H.f;
+      for(let j=0;j<f.length;j+=9){const ax=f[j+3],ay=f[j+4],az=f[j+5],bx=f[j+6],by=f[j+7],bz=f[j+8],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,L=Math.sqrt(nx*nx+ny*ny+nz*nz),X=x-f[j],Y=h-f[j+1],Z=z-f[j+2],d=(X*nx+Y*ny+Z*nz)/L;if(d<.05||d>R)continue;
+        const cx=(ax+bx)/3,cy=(ay+by)/3,cz=(az+bz)/3,r=R+Math.sqrt(Math.max(cx*cx+cy*cy+cz*cz,(ax-cx)*(ax-cx)+(ay-cy)*(ay-cy)+(az-cz)*(az-cz),(bx-cx)*(bx-cx)+(by-cy)*(by-cy)+(bz-cz)*(bz-cz)));if((X-cx)*(X-cx)+(Y-cy)*(Y-cy)+(Z-cz)*(Z-cz)<r*r)return true}}return false}
+  const behind=(p,y,wide)=>{if(!beside(p,y,wide?3:2.1))return 1;for(const[a,h]of PTS)if(hit(p.x+RT.x*a,y+h,p.z+RT.z*a,y+LOW))return 1;if(wide)for(const[a,h]of WIDE)if(hit(p.x+RT.x*a,y+h,p.z+RT.z*a,y+LOW))return 1;return 0};
+  const ease=(k,to,dt)=>{k+=(to-k)*(1-Math.exp(-dt*(to?16:8)));return Math.abs(to-k)<.012?to:k};
+  /* one of the two at a time. After a jump to somewhere else it's right at once */
+  function step(dt,hero,foe,fight){const far=(x,z,p)=>Math.abs(p.x-x)+Math.abs(p.z-z)>2.5,wide=fight>1,j=far(s.ax,s.az,hero),n=s.n^=1;s.ax=hero.x;s.az=hero.z;
+    if(j||n)s.A=behind(hero,hero.y||0,wide);s.a=j?s.A:ease(s.a,s.A,dt);
+    if(!foe)s.b=s.B=0;else{const i=!s.foe||far(s.bx,s.bz,foe);s.bx=foe.x;s.bz=foe.z;if(i||!n)s.B=behind(foe,foe.y||0,wide);s.b=i?s.B:ease(s.b,s.B,dt)}s.foe=foe;
+    U.uHid.value.set(s.a,s.b)}
+  return{step,all,s,hit,behind,beside}})();
+
 /* called every frame: keeps the sun's shadow map on what you see, and moves the air */
 const _v=new THREE.Vector3(),_r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),sunDir).normalize(),_u=new THREE.Vector3().crossVectors(sunDir,_r).normalize();
 function frame(dt,focus,hero,foe,dist,fight=0){
   U.uOpen.value=fight;U.uTime.value=(U.uTime.value+dt)%4000;U.uFar.value=dist;U.uHero.value.set(hero.x,hero.y+.8,hero.z);if(foe)U.uFoe.value.set(foe.x,.9,foe.z);else U.uFoe.value.set(0,-99,0);
+  if(U.uIn.value<.5)BEHIND.step(dt,hero,foe,fight);
   const t=U.uTime.value;U.uFlick.value=.93+.05*Math.sin(t*6.1)+.03*Math.sin(t*11.3);
   if(U.uIn.value>.5){U.uFar.value=9000;return}
   /* step in whole shadow pixels so edges never crawl */
@@ -3415,7 +3453,7 @@ function aimStep(d,q){const m=d.aim,p=d.g.position;m.t-=q;m.hit-=q;
   else{d.yaw=turn(d.yaw,Math.atan2(x,z),k);m.ms.forEach((t,i)=>t.o.rotation.y=d.yaw+(m.off?m.off[i]:0))}
   if(m.t<=0)d.aim=null}
 /* it goes wild. Whatever it was up to stops, and there is a moment to get away */
-function enrage(d){d.rage=1;d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.later.length=0;clearOf(d);d.wait=0;d.more=0;d.trick=2;d.run=roar(d);
+function enrage(d){d.rage=1;if(d.kind==='boss')giveBack(d,T.gift);d.run=null;d.wind=0;d.dash=d.rush=null;unhop(d);d.later.length=0;clearOf(d);d.wait=0;d.more=0;d.trick=2;d.run=roar(d);
   float(d.g.position.x,d.g.position.z,d.k.h+.45,'!!','#ff7d9a')}
 function* roar(d){const burst=(n,v)=>{const p=d.g.position;for(let i=0;i<n;i++){const b=i/n*6.283+dice()*.3,u=v*(.8+dice()*.4);art.smoke(p.x+Math.sin(b)*d.r*.7,p.y+d.k.h*(.15+dice()*.6),p.z+Math.cos(b)*d.r*.7,Math.sin(b)*u,.4+dice()*.8,Math.cos(b)*u,.44+d.r*.3+dice()*.25,.9+dice()*.5,.95)}};
   d.wind=1;yield .3;burst(12,3.4);d.sq=-.5;yield .28;burst(10,2.4);yield .32;d.wind=0;yield .1}
@@ -3529,7 +3567,7 @@ const KINDS={
     function*(d){yield* rain(d,2,1.5,1.1,.6,14)}],
     /* lines, then more lines exactly in between */
     wild:function*(d){yield* fan(d,3,.40,.85,10);yield* fan(d,4,.40,.55,10);yield* fan(d,3,.40,.55,10)}},
-  boss:{n:'Death',hp:700,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
+  boss:{n:'Death',hp:420,r:.66,h:2.1,spd:1.7,cut:3,near:4,rest:1.2,moves:[
     function*(d){yield* lunge(d,5.5,.9,18);yield* burst(d,8,0,.7,12);if(d.hp<d.max/2)yield* burst(d,8,.5,.55,12)},
     function*(d){yield* rain(d,d.hp<d.max/2?5:3,1.6,1.1,.5,14)},
     function*(d){yield* slam(d,3.2,1.2,20);yield* burst(d,12,0,.8,12)},
@@ -4598,7 +4636,7 @@ function wake(d){const first=!d.mad&&d.mind;for(const o of demons)if((o===d||o.p
 function thin(d,n){const full=d.whole||(d.whole=d.max),m=Math.min(full,d.k.hp*T.ehp*(n>2?T.crowd:(1+2*T.crowd)/3));d.many=n;if(m<d.max){d.hp*=m/d.max;d.max=m}}
 /* and each one that goes down while the others go on gives her back what the next Blast costs. It flies over to her */
 const gifts=[];
-function giveBack(d){if(T.back>0)for(let i=0;i<7;i++)gifts.push({x:d.g.position.x,y:d.g.position.y+d.k.h*.6,z:d.g.position.z,t:-i*.07,a:i*2.4,n:T.back/7})}
+function giveBack(d,m=T.back){if(m>0)for(let i=0;i<7;i++)gifts.push({x:d.g.position.x,y:d.g.position.y+d.k.h*.6,z:d.g.position.z,t:-i*.07,a:i*2.4,n:m/7})}
 function giftStep(dt){for(let i=gifts.length;i--;){const g=gifts[i],h=P.position;g.t+=dt/.5;if(g.t<0)continue;const u=Math.min(1,g.t),k=u*u*(3-2*u),w=Math.sin(u*Math.PI)*.75;
   if(dice()<dt*48)art.spark(g.x+(h.x-g.x)*k+Math.sin(g.a)*w,g.y+(h.y+1.05-g.y)*k+w*.8,g.z+(h.z-g.z)*k+Math.cos(g.a)*w,i%2?0x9fb2ff:0xd8ddff,1,.4,.095);
   if(u>=1){gifts.splice(i,1);if(!me.down)me.mp=Math.min(100,me.mp+g.n);art.spark(h.x,h.y+1.05,h.z,0xc3ceff,2,1.5,.06)}}}
@@ -6536,7 +6574,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     function mourns(h,q=D0,to=C_){const d=h.d,p=d.g.position,B=at(...q),o=at(...to);h.sees=0;h.keeps_=true;WILD.start(d,(function*(){const m=d.mind;if(gap(p,B)>.4)yield*WILD.do.go(d,B.x,B.z,1.7,.2,14);if(gap(p,B)>1.2){p.x=B.x;p.z=B.z}d.home={x:B.x,z:B.z};m.g.x=B.x;m.g.z=B.z;for(;;){m.aim=way(p,o);WILD.peek(d,o,2);WILD.pose(d,WILD.POSE.boss.sad,.6);yield 1.5}})(),4)}
     const CAUGHT=()=>[['You shouldn’t have come here.','scared',[['You followed me?',()=>[['I woke up, and you were gone. So I knew.','scared',[['It was you. You killed him',()=>HAD_TO]]]]],['It was you. You killed him',()=>HAD_TO]]]],HAD_TO=[['I had to.','scared',[['Why?',()=>null]]]];
     /* Death is here from now on, wild or calm */
-    const death=()=>mine.find(h=>h.kind==='boss'),deathComes=()=>{if(room||death())return death()||null;if(!near(...DEATH,58))return null;const calm=did('calmed');return devil('boss',...(calm?D0:DEATH),calm?{}:{fear:1,hp:760,wakes:9.5})};
+    const death=()=>mine.find(h=>h.kind==='boss'),deathComes=()=>{if(room||death())return death()||null;if(!near(...DEATH,58))return null;const calm=did('calmed');return devil('boss',...(calm?D0:DEATH),calm?{}:{fear:1,hp:420,wakes:9.5})};
     CH[9]=function*(){want=null;enters=null;
       if(!did('calmed')){goto_(146.6,252,'the old ruin');revive=()=>'It isn’t over yet.';let t=0,ok=0;yield*calmly(.3);say('The old ruin. Nobody ever goes there.',3.6);
         for(;;){keepUp();if(!room&&near(...C_,60))bones();const h=deathComes();if(h){hot(h);if(tamed(h)&&!unrest()){if((ok+=.2)>1.8)break}else ok=0}revive=h&&near(...DEATH,30)?()=>'It isn’t over yet.':null;yield .2}
@@ -6898,7 +6936,7 @@ function drawPad(dt){
 /* ---------- tuning panel ---------- */
 const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],['wroll','Winded dodge (0 = none)',0,100,5,'%'],['wstag','Winded stumble',0,1.5,.1,'s'],
-  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['last','The last third of your health lasts',1,4,.25,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
+  ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['last','The last third of your health lasts',1,4,.25,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Mana back when one of several goes down',0,100,5,''],['gift','Mana back when Death goes wild',0,100,5,''],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['regen','Mana refill',2,25,1,'per s'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Her job'],['jobs','People to help before the story goes on',0,6,1,''],
   ['Bolt (swipe up)'],['c0','Mana',0,60,1,''],['k0','Cooldown',.2,5,.1,'s'],['d0','Damage',2,40,1,''],
   ['Blast (swipe right)'],['c1','Mana',0,100,1,''],['k1','Cooldown',1,20,.5,'s'],['d1','Damage',10,120,1,''],

@@ -7,7 +7,7 @@
     function mourns(h,q=D0,to=C_){const d=h.d,p=d.g.position,B=at(...q),o=at(...to);h.sees=0;h.keeps_=true;WILD.start(d,(function*(){const m=d.mind;if(gap(p,B)>.4)yield*WILD.do.go(d,B.x,B.z,1.7,.2,14);if(gap(p,B)>1.2){p.x=B.x;p.z=B.z}d.home={x:B.x,z:B.z};m.g.x=B.x;m.g.z=B.z;for(;;){m.aim=way(p,o);WILD.peek(d,o,2);WILD.pose(d,WILD.POSE.boss.sad,.6);yield 1.5}})(),4)}
     const CAUGHT=()=>[['You shouldn’t have come here.','scared',[['You followed me?',()=>[['I woke up, and you were gone. So I knew.','scared',[['It was you. You killed him',()=>HAD_TO]]]]],['It was you. You killed him',()=>HAD_TO]]]],HAD_TO=[['I had to.','scared',[['Why?',()=>null]]]];
     /* Death is here from now on, wild or calm */
-    const death=()=>mine.find(h=>h.kind==='boss'),deathComes=()=>{if(room||death())return death()||null;if(!near(...DEATH,58))return null;const calm=did('calmed');return devil('boss',...(calm?D0:DEATH),calm?{}:{fear:1,hp:760,wakes:9.5})};
+    const death=()=>mine.find(h=>h.kind==='boss'),deathComes=()=>{if(room||death())return death()||null;if(!near(...DEATH,58))return null;const calm=did('calmed');return devil('boss',...(calm?D0:DEATH),calm?{}:{fear:1,hp:420,wakes:9.5})};
     CH[9]=function*(){want=null;enters=null;
       if(!did('calmed')){goto_(146.6,252,'the old ruin');revive=()=>'It isn’t over yet.';let t=0,ok=0;yield*calmly(.3);say('The old ruin. Nobody ever goes there.',3.6);
         for(;;){keepUp();if(!room&&near(...C_,60))bones();const h=deathComes();if(h){hot(h);if(tamed(h)&&!unrest()){if((ok+=.2)>1.8)break}else ok=0}revive=h&&near(...DEATH,30)?()=>'It isn’t over yet.':null;yield .2}

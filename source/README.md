@@ -19,6 +19,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | The story after the first day: her place, gathering and brewing, the people she helps, the church, the girl, the ruin and how it ends | `page/story.py`, `page/story_tutor.py`, `page/tale/` | `./build.sh` |
 | What came up while playing the story: magic only in a fight, several at once, one circle is enough, close to going down | `page/tuned.py` | `./build.sh` |
 | Her job: brewing, gathering, the recipe book, the people who need something | `page/job.py`, `page/tale/bag.js`, `jobs.js`, `story7.js` | `./build.sh` |
+| Walls and roofs that open up around whoever is behind them | `page/walls.py`, `page/tale/walls.js` | `./build.sh` |
 | Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
@@ -39,6 +40,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 - The coven's light is worked out ahead of time by `world/light/bake.c`, and `page/pack_room.py` packs the room into `page/coven.bin`.
 - The spot you mark on the map, the shortest way there and the lights that lead you are in `page/ui/guide.js`. It gets the ground from `survey()` in `page/rt_b.js`.
 - Small things are only there to look at, she walks straight over them. Outside they are named in `SMALL` in `page/cook2.py`, inside the coven they are the ones made inside `soft()` in `world/room2.js`.
+- Walls and roofs open up around the witch and around whoever she is dealing with, so nobody is lost behind a house (`gape` in the shader). Not next to a wall somebody stands in front of, though: there `BEHIND` in `page/tale/walls.js` only lets a house open when it really is in the way of one of seven lines from them to the camera. Trees, leaves and stones always open.
 - If a place moves, also change its name spot in `page/game.py` (`PLACES`), its devils (`HOMES` in `page/wild/main.js`) and its drawing on the map in `page/ui/map.js`. Rivers, roads and trees on the map follow by themselves.
 
 ## Devils in the wild
@@ -191,7 +193,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
-- There is only one Death. It lives in front of the old ruin and takes about twice as long to wear out. While it lives with her, nobody else moves in there (`out` in `main.js`).
+- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 420 health, and worn down to half, when it goes wild, it gives her back 90 mana (`gift`, at the end of `page/tuned.py`), so the second half hits as hard as the first. With 760 she had no mana for almost three quarters of the fight, and a Bolt was hardly to be seen on its bar. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - Until she has seen what's under the smoke, the calm ones stay out of sight (`out`).
 - The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
 - The lights that lead her somewhere take the roads if that's not much longer, and go around the places where devils rage (`dodge`, `more` in `page/tutor.py`). So a saved mark is set only after it's known who rages.
@@ -210,7 +212,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - A hit costs half as much again as in `base.html` (`HARD`), but the last third of her health wears down half as fast (`wound`). Under 42 the heart starts to beat, the edges get dark, the colors go and she limps (`LOW`).
 - The compass is only there, and swipes only cast, while something is after her or she has locked on to one (`DUEL`).
 - All of it is on sliders in the Tune panel, among them: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
-- `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death a bit more than a minute. `tests/homes.py` does the same in real homes, with everybody who lives there.
+- `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death 30 to 40. `tests/homes.py` does the same in real homes, with everybody who lives there.
 
 ## The one that goes along with her
 
@@ -253,4 +255,5 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `calm_test.py` no magic outside a fight, and the tuning window scrolls. `twins_test.py` several of a kind that all ask to stay: one circle is enough. `story_seeds.py` a part of the story again and again in a different order, and what it looks like when nothing happens any more
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
+- `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn

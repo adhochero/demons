@@ -1,4 +1,4 @@
-# build15, then the story, then what came up while playing it, and her job. python3 build.py out.html
+# build15, then the story, then what came up while playing it, her job, and walls that only open when they have to. python3 build.py out.html
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
@@ -6,4 +6,5 @@ q=open(ROOT+'/page/base_page.py').read();i=q.index("open(sys.argv[1],'w').write(
 exec(open(ROOT+'/page/story.py').read())
 exec(open(ROOT+'/page/tuned.py').read())
 exec(open(ROOT+'/page/job.py').read())
+exec(open(ROOT+'/page/walls.py').read())
 open(sys.argv[1],'w').write(s);print(len(s))
