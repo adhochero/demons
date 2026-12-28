@@ -8,7 +8,7 @@ STEPS=[('home',"!!G.room&&!G.trip&&/new place/.test(tip())",60),('next',"!G.room
  ('square',"/flour, Father/.test(shout())",24),('square2',"/torch/.test(shout())",50),('priest-talk',"G.TALK.talks()&&G.TALK.partner.kind==='priest'",150),('psst',"/^Psst/.test(shout())",40),('baker-talk',"G.TALK.talks()&&G.TALK.partner.kind==='baker'&&/torch/.test(document.getElementById('tsay').textContent)&&ME.said()",1),
  ('mill',"G.MILL.looks",90),('blast',"/Blast/.test(tip())",60),('ward',"/Ward/.test(tip())",60),
  ('smoke',"/That smoke/.test(tip())",46),('slash',"/^Slash/.test(tip())",50),('free',"G.demons.some(d=>d.offer)",36),('circle',"/^Draw a circle to/.test(tip())",92),('hug',"!!G.emb&&G.emb.ph==='hug'",60),('cleans',"G.MILL.busy()",60),('familiar',"G.sv.bound.length>0",60),
- ('hides',"!!G.SHADE.who",15),('visit',"G.TALK.talks()&&G.MILL.state()===3",140),('scarf',"G.MILL.state()===4&&!G.TALK.on()",60),('call',"/^Tap its picture/.test(tip())",50),('rises',"!G.SHADE.who",13),('read',"/grimoire/.test(tip())",40)]
+ ('hides',"!!G.SHADE.who",15),('visit',"G.TALK.talks()&&G.MILL.state()===3",140),('scarf',"G.MILL.state()===4&&!G.TALK.on()",60),('rises',"!G.SHADE.who",60),('read',"/grimoire/.test(tip())",40)]
 async def f(pg):
     try:
         await pg.evaluate(P0);await pg.evaluate("()=>{window.tip=()=>{const t=document.getElementById('tip');return t.classList.contains('gone')?'':t.textContent};window.shout=()=>{const t=document.getElementById('shout');return t.hidden||t.classList.contains('off')?'':t.textContent};G.TUTOR.begin(7)}")

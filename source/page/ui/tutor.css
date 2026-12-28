@@ -17,11 +17,6 @@
 #poke{position:fixed;left:0;top:0;width:54px;height:56px;overflow:visible;pointer-events:none;transition:opacity .2s;filter:drop-shadow(0 4px 5px #2a143a66)}#poke[hidden]{display:none}
 #poke g{animation:poke 1.3s ease-in-out infinite;transform-origin:24px 5px}#poke circle{animation:ripple 1.3s ease-out infinite;transform-origin:24px 6px}
 @keyframes poke{0%,60%,100%{transform:translate(9px,13px) scale(1.06)}22%,34%{transform:none}}@keyframes ripple{0%,24%{opacity:0;transform:scale(.2)}30%{opacity:1}62%,100%{opacity:0;transform:scale(1.35)}}
-/* her familiar, while it's in her shadow. A tap calls it out, once nobody is around */
-#callb{position:relative;justify-self:start;width:50px;height:50px;margin:7px 0 0 2px;padding:0;border:2.500px solid var(--edge);border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a2560,#1a0f33 72%);box-shadow:0 0 0 2px #7f5fc4,0 4px 9px #2a143a80;pointer-events:none;opacity:.62;transition:opacity .3s,box-shadow .3s,transform .12s;-webkit-tap-highlight-color:transparent}
-#callb[hidden]{display:none}#callb:active{transform:scale(.92)}
-#bars #callb svg{position:static;display:block;width:100%;height:100%;padding:7px;transform:none;stroke:none;filter:brightness(.42) saturate(.7);transition:filter .3s}
-#bars #callb .up{position:absolute;left:auto;right:-7px;bottom:-5px;top:auto;width:24px;height:24px;padding:0;filter:none;stroke:var(--edge);stroke-width:2.200;fill:#ffc46b;stroke-linejoin:round;opacity:0;scale:.4;transition:opacity .25s,scale .35s cubic-bezier(.2,1.6,.4,1)}
-#callb{pointer-events:auto}#callb.open{opacity:1;box-shadow:0 0 0 2.500px #c9a2ff,0 0 14px #a77bff99,0 4px 9px #2a143a80}#bars #callb.open svg:first-child{filter:none}#bars #callb.open .up{opacity:1;scale:1}
-#callb.no{animation:no .32s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-body.talks #callb{pointer-events:none}
+/* her familiar, while it's in her shadow: it keeps its place, only darker, and its bar fades */
+#pet,#petf,#petb{transition:background-color .35s,opacity .35s,box-shadow .35s}#petf svg{transition:filter .35s}
+#bars #pet.hid{background:none;box-shadow:none;border-color:transparent}#pet.hid #petb{opacity:0}#pet.hid #petf{background:#1a0f33;box-shadow:0 0 0 2px #7f5fc4}#bars #pet.hid #petf svg{filter:brightness(.45) saturate(.7)}

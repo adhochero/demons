@@ -7,7 +7,7 @@ from PIL import Image
 page=sys.argv[1];out=sys.argv[2] if len(sys.argv)>2 else None
 ok=lambda b,t:print(('  ok   ' if b else '  !!   ')+t,flush=True)
 JS="""()=>{const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);window.V={
- st:()=>({ch:G.sv.ch,room:G.room,nave:G.NAVE.in,pet:G.pet&&G.pet.kind,vis:!!G.pet&&G.pet.g.visible,who:G.SHADE.who,call:!document.getElementById('callb').hidden}),
+ st:()=>({ch:G.sv.ch,room:G.room,nave:G.NAVE.in,pet:G.pet&&G.pet.kind,vis:!!G.pet&&G.pet.g.visible,who:G.SHADE.who}),
  folk:()=>G.TOWN.folk.filter(p=>p.o&&p.o.g.visible),
  /* one visit. How close they get to any devil, compared to how big it is, and how it ends */
  visit(x,z,shot){const P=G.P.position,J=G.JOBS;P.x=x;P.z=z;P.y=1.5;G.run(40);J.s.rest=0;let t=0,seen=0,low=9,who='',said='',hid=0,talk=0,arr=null,done=null;
@@ -22,7 +22,7 @@ async def fn(pg):
     async def shot():
         await ev("G.draw()");await pg.wait_for_timeout(80);ims.append(Image.open(io.BytesIO(await pg.screenshot(type='png'))).convert('RGB'))
     ALL="['imp','fire','hexer','brute','snake','spider','knife','dark','storm','boss']"
-    print('the end, with somebody in her shadow');await ev(f"()=>{{G.sv.bound={ALL};G.goHome();G.run(60);G.summon('brute');G.run(60);G.TUTOR.tale.jump(20);G.run(200)}}");a=await ev("V.st()");await ev("()=>{G.TUTOR.tale.jump(21);G.run(260)}");b=await ev("V.st()");ok(b['pet'] and b['vis'] and not b['call'],'it comes out by itself: %s -> %s'%(a,b))
+    print('the end, with somebody in her shadow');await ev(f"()=>{{G.sv.bound={ALL};G.goHome();G.run(60);G.summon('brute');G.run(60);G.TUTOR.tale.jump(20);G.run(200)}}");a=await ev("V.st()");await ev("()=>{G.TUTOR.tale.jump(21);G.run(260)}");b=await ev("V.st()");ok(b['pet'] and b['vis'],'it comes out by itself: %s -> %s'%(a,b))
     print('a walk through the village');
     for k in ('imp','brute','storm','boss'):
         r=await ev("""k=>{G.goOut(...G.at(2,-3),.8);G.summon(k);G.run(60);const P=G.P.position,R=G.at(1,0),F=G.at(0,1);let hid=0,run=0,low=9,near=0,t=0,x=0,z=0;for(let i=0;i<60*50;i++){if(i%150===0){const l=V.folk().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)),p=l[(i/150)%Math.min(4,l.length)|0];x=p.x;z=p.z}

@@ -10,7 +10,6 @@ c,a,b=re.split('<!--ON TOP-->\n|<!--AFTER-->\n',rdu('tutor.html'))
 r('<div id="dim"></div>\n','<style>\n'+rdu('tutor.css')+'</style>\n'+a+'<div id="dim"></div>\n')
 r('<style>\n#panel{position:fixed;',b+'<style>\n#panel{position:fixed;')
 r('<div id="vig"></div>','<div id="vig"></div>\n<div id="slow" hidden></div>')
-r('<span id="petf"></span></div></div>','<span id="petf"></span></div><button id="callb" type="button" hidden></button></div>')
 # ---- it's remembered, and a second game can be started next to the first one: the address with ?new
 r("mill:0,scarf:null,worry:null};","mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null};\n/* everything there is to get and to learn, see TUTOR */\nconst KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest'];")
 r("sv.worry=o.worry||null;","""sv.worry=o.worry||null;const nums=l=>Array.isArray(l)?l.filter(n=>Number.isInteger(n)&&n>=0&&n<4096):[];sv.free=nums(o.free);sv.seen=nums(o.seen);sv.road=o.road>0&&o.road<200?+o.road:0;
@@ -98,7 +97,8 @@ r("for(const q of demons)if(q.stun&&!q.bye){const[x,y]=onScreen(","for(const q o
 # ---- her familiar: in her shadow as long as somebody is near
 r("  sv.active=kind;pet=null;\n  if(kind){","  sv.active=kind;pet=null;if(SHADE.meet(kind)){if(room)settle();keep();paintBook();return}\n  if(kind){")
 r("    for(let i=0;i<9;i++){const a=i*.698,q=pet.k.r*.9;puff(pet.g.position.x","    if(!SHADE.calls)for(let i=0;i<9;i++){const a=i*.698,q=pet.k.r*.9;puff(pet.g.position.x")
-r("$('pet').hidden=!pet;","$('pet').hidden=!pet;SHADE.show();")
+r("$('pet').hidden=!pet;if(pet&&$('petf').dataset.k!==pet.kind){$('petf').dataset.k=pet.kind;$('petf').innerHTML=badge(pet.kind);$('pet').setAttribute('aria-label',pet.k.n)}","{/* it keeps its place under the bars while it's in her shadow, just darker */const k=pet?pet.kind:SHADE.who,e=$('pet');e.hidden=!k;e.classList.toggle('hid',!pet&&!!k);if(k&&$('petf').dataset.k!==k){$('petf').dataset.k=k;$('petf').innerHTML=badge(k);e.setAttribute('aria-label',KINDS[k].n)}}")
+r("  petStep(dt);tend(dt);","  petStep(dt);SHADE.late(dt);tend(dt);")
 # ---- the map: with so many of them out there the smoke gets smaller, and holds still
 r("  $('fears').innerHTML=l.map(b=>","  $('fears').className=l.length>9?'many':'';$('fears').innerHTML=l.map(b=>")
 r("@media(prefers-reduced-motion:reduce){#fears svg{animation:none}}","#fears.many svg{width:18px;height:18px;margin:-9px 0 0 -9px;animation:none}@media(prefers-reduced-motion:reduce){#fears svg{animation:none}}")

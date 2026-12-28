@@ -22,7 +22,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Walls and roofs that open up around whoever is behind them | `page/walls.py`, `page/tale/walls.js` | `./build.sh` |
 | When she goes down: the hunter's fire, and what she had picked | `page/camp.py`, `page/tale/camp.js`, `lose` in `page/tale/bag.js` | `./build.sh` |
 | After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
-| Her familiar: hiding from people, calling it back | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
+| Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
@@ -106,7 +106,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, hiding a familiar and calling it back, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
+- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it.
 
@@ -117,6 +117,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - It's twelve chapters (`CH`), each a script like in the beginning: 1 her place, 2 the river, 3 the pot, 4 the one that gets up again, 5 the farmer's knees, 6 the people who need help, 7 the girl, 8 the priest can't sleep, 9 the ruin, 10 the grave and the evening, 11 the village at her door and the angel, 12 after that.
 - `sv.ch` is the chapter she's in and `sv.did` what has happened in it (`did`, `note`). After a reload, or if a script runs into an error, the chapter starts again and leaves out what has already happened. Errors are in `TUTOR.oops`.
 - In chapter 6 everything goes on at the same time (`together_`): the seamstress and the mill, the shepherd's sheep, the baker's hand and, once two of them are done, the sermon. The girl always comes last.
+- Whoever is in the church stays in there (`nave`): the church and her place are drawn at the same spot, so without that the priest would hover next to her pot while she brews his tea.
 - `goto_` marks a place on the map, and the lights lead there. `keepUp` brings them back if she has gone somewhere else in between. `until` waits for something and says what to do every now and then.
 - `staged` is a scene: the controls are gone, the camera is the story's and nobody can hurt her. `cut` moves everything somewhere else while the screen is dark. `speaks` is a bubble, `tells` a voice in the paper, `thinks` what goes through her head, `talkTo` a talk with answers.
 - `lead(kind)` borrows somebody from the village, `release` gives them back. `hire` is somebody of the story's own. `gone` is who isn't in the village right now.
@@ -175,9 +176,14 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 
 `page/wild/shade.js` (`SHADE`).
 
-- As soon as somebody is closer than `NEAR`, her familiar sinks into her shadow (`hide`). It doesn't come back by itself: once nobody has been closer than `ALONE` for a moment, a tap on its picture under the bars calls it out (`call`). In the coven it comes out on its own.
-- `SHADE.who` is the one in her shadow, `pet` the one that's out. Only one of them is ever set.
-- After the end (`sv.ch` 12) nobody is scared any more, and nothing hides: the one in her shadow comes out by itself, it comes along into the church, and those at home stay where they are when somebody comes in. Visitors walk around them (`around_` in `story7.js`) and have something to say about them (`HELLO`). `page/after.py` has the rest, `tests/after_test.py` checks it.
+- As soon as somebody is closer than `NEAR`, her familiar sinks into her shadow (`hide`), and once nobody has been closer than `ALONE` for a moment it comes out again (`back`). All of that goes by itself. It only stays away if she has sent it away in the grimoire.
+- It doesn't come out if somebody would be near again in the next three seconds, the way everybody is walking right now (`soon`). That way it stays where it is all through the village, instead of popping in and out. Never in the middle of a scene or a talk either.
+- Going down it keeps up with her, and what's left of the puddle slips under her feet (`sink`). Coming out it's the other way round (`late`, after everything else has moved).
+- At home it's simply there when the light comes on. While somebody is visiting it stays in her shadow, and so it does in the church.
+- `SHADE.who` is the one in her shadow, `pet` the one that's out. Only one of them is ever set. In her shadow its picture under the bars gets darker (`hid`).
+- Only the people of the village count (`eyes`), not the ones who are there for a scene. So in the fight at the end it comes out in front of everybody: by then they all know.
+- After the end (`sv.ch` 12) nobody is scared any more, and nothing hides: it comes along into the church, and those at home stay where they are when somebody comes in. Visitors walk around them (`around_` in `story7.js`) and have something to say about them (`HELLO`). `page/after.py` has the rest, `tests/after_test.py` checks it.
+- `tests/shade_test.py` walks her through the village and around it and counts how often it comes and goes, whether anybody ever sees it, and how long it takes to be back.
 
 ## The small quests: somebody had a fright
 
@@ -272,6 +278,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `calm_test.py` no magic outside a fight, and the tuning window scrolls. `twins_test.py` several of a kind that all ask to stay: one circle is enough. `story_seeds.py` a part of the story again and again in a different order, and what it looks like when nothing happens any more
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
+- `shade_test.py` whether her familiar comes and goes by itself without ever being seen, and without popping in and out
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn

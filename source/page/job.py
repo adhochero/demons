@@ -59,7 +59,6 @@ r("onScreen(p.x,p.o.tall+.34,p.z),y=y0-12+Math.sin(now2*2.6)*2.2;","onScreen(p.x
 r("    /* they want to hear how it went */\n","    /* she has what they need */\n    cure(c){c.lineWidth=1.700;c.strokeStyle='#5d3a5c';c.beginPath();c.moveTo(-3,-10);c.lineTo(3,-10);c.lineTo(3,-4);c.bezierCurveTo(8,-2,10,2,10,5);c.bezierCurveTo(10,10,5,11.5,0,11.5);c.bezierCurveTo(-5,11.5,-10,10,-10,5);c.bezierCurveTo(-10,2,-8,-2,-3,-4);c.closePath();c.fillStyle='#fff';c.fill();c.save();c.clip();c.fillStyle='#7fc46a';c.fillRect(-11,3,22,10);c.restore();c.stroke();c.fillStyle='#b9855a';c.fillRect(-3.500,-12.5,7,3.500);c.strokeRect(-3.500,-12.5,7,3.500)},\n    /* they want to hear how it went */\n")
 r("(room||!TOWN.tap(X,Y))","(room?!JOBS.tap(X,Y):!TOWN.tap(X,Y))")
 # her devils hide when somebody is in the house
-r("if(room){if(!trip){const k=who;who=null;summon(k)}return}","if(room){if(!trip&&!TUTOR.tale.company){const k=who;who=null;summon(k)}return}")
 r("for(const o of guests)see(o,'guest')","for(const o of guests)if(!o.hid)see(o,'guest')")
 r("if(near&&!climb&&q<R&&q>1e-3)","if(near&&!o.hid&&!climb&&q<R&&q>1e-3)")
 # a way through the room

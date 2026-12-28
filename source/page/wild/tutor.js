@@ -383,8 +383,6 @@ const TUTOR=(()=>{
     *circle(d){deep=true;look={o:d,k:flat()?.9:.4};yield 1.6;let seen=0;if(d.offer&&!d.vow)hint('Draw a circle to make it your familiar. Or just let it go.',SHOW.circle(()=>d.offer&&!d.vow&&!unrest()?d:null));while(d.offer&&!d.vow){if(!unrest())seen+=D;yield 0}done();/* she was gone before she could read it: next time, then */if(d.vow||seen>4)give('circle');look=null;if(d.vow)while(d.vow&&!me.down)yield 0},
     /* the first time she comes to the square. Nobody tells her any of this, she just hears it */
     *square(){const a=folk_('baker'),b=folk_('priest');mutters=true;for(const[p,t]of[[a,'Two more days of flour, Father. Two!'],[b,'The hunter will burn it out in the morning.'],[a,'With a torch? In a mill full of flour?'],[b,'Have faith, my son.']]){for(let w=0;w<2.6&&!TALK.on();w+=D){if(!w)shout(p,t,2.4);yield 0}if(TALK.on()||gap(you,b)>16||unrest())break}},
-    /* you're alone again */
-    *call(){hint('Tap its picture to call it back',press(()=>SHADE.who&&SHADE.open&&book.hidden&&chart.hidden?mid(SHADE.btn):null));while(SHADE.who&&!room){if(!SHADE.open){done();return}yield 0}done();if(!SHADE.who){give('call');calm_=0}},
     *read(){hint('Your familiars are in your grimoire',press(()=>book.hidden&&chart.hidden?mid('bookb'):null));for(let t=0;t<14&&book.hidden&&!unrest()&&!TALK.on();t+=D)yield 0;done();give('read')},
     /* the seamstress couldn't wait. She's coming up the road to see for herself */
     *visit(){deep=true;const p=lead('seamstress'),a=from({x:you.x+RT.x*2.2,z:you.z+RT.z*2.2},10,24,.2);put(p,a.x,a.z,way(a,you));p.idle=LINES.visit;for(let t=0;t<14&&gap(p,you)>3.2;t+=D){const l=gap(p,you),q={x:you.x+(p.x-you.x)/l*1.9,z:you.z+(p.z-you.z)/l*1.9};if(l>34)break;p.to={x:q.x,z:q.z,v:3.1};if(!p.said&&!unseen(p)){p.said=1;p.wave=1.5;shout(p,'Hello? Is somebody there?',2.2)}yield 0}p.said=0;p.to=null;
@@ -402,7 +400,8 @@ const TUTOR=(()=>{
     const d=lies();if(d&&no('smoke'))return start(L.smoke(d));
     if(no('circle')){const o=stays();if(o)return start(L.circle(o))}
     if(MILL.state()===3&&calm_>1.6&&!MILL.looks&&gap(you,MILL.YARD)<24&&!demons.some(d=>d.chore)&&!crew.seamstress)return start(L.visit());
-    if(!no('hide')&&no('call')&&SHADE.who&&SHADE.open&&calm_>.6)return start(L.call());
+    /* it has come out again by itself, so now she knows how that goes */
+    if(!no('hide')&&no('call')&&pet){give('call');calm_=0}
     if(no('read')&&!no('book')&&!no('call')&&calm_>3.5)return start(L.read());
     /* the mill still stands still */
     if(MILL.state()===0){const a=folk_('baker'),b=folk_('priest');if(no('priest')){if(TALK.heard(b)){give('priest');next_=.4;calm_=0;/* and off they go: the priest over to the fountain, the baker around the corner */a.t=b.t=0;TALK.forget(a)}else if(!mutters&&a.o&&b.o&&gap(you,b)<11&&gap(a,b)<4&&!unseen(a))start(L.square());return}

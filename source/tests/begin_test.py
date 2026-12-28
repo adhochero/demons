@@ -62,7 +62,6 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
    else if(/^Go closer/.test(h)){const d=G.demons.filter(d=>d.stun&&!d.bye).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(d)ME.thumb(d.g.position,50)}
    else if(/^Slash it off/.test(h)){ME.off();const d=G.demons.filter(d=>d.stun&&!d.bye).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(d&&late){ME.slash(d);ht=t}}
    else if(/^Draw a circle to/.test(h)){ME.off();const d=G.demons.find(d=>d.offer);if(d&&late&&!o.letgo){ME.circle(d);ht=t+2}}
-   else if(/^Tap its picture/.test(h)){ME.off();if(late){G.SHADE.btn.click();ht=t+1}}
    else if(G.demons.some(d=>d.mad&&!d.stun&&!d.dead)){ME.fight(.25);continue}
    /* no hint, but this isn't the first time */
    else if(!T.on&&!T.no('smoke')&&(m=G.demons.filter(d=>d.stun&&!d.bye&&Math.hypot(d.g.position.x-P.x,d.g.position.z-P.z)<14)[0])){if(Math.hypot(m.g.position.x-P.x,m.g.position.z-P.z)>3.4)ME.thumb(m.g.position,50);else{ME.off();if(t>(o.rt||0)){o.rt=t+1.5;/* a stroke that starts on the thumbstick is a walk. So it starts on the other side */const[x,y]=G.onScreen(m.g.position.x,m.k.h*.45,m.g.position.z);ME.slash(m,Math.hypot(x-60-G.cx,y+44-G.cy)<G.R*1.4?-1:1)}}}

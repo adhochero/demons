@@ -66,7 +66,8 @@
     let bell_=false;
     /* after the second one he calls them all to church */
     const BENCH=[['baker',-1.0,1.42],['innkeeper',-2.15,1.42],['farmer',1.65,1.42],['shepherd',2.75,1.42],['woodcutter',-1.35,2.64],['digger',2.05,2.64],['hunter',3.1,2.64],['seamstress',-2.45,2.64]];
-    const pulpit=(o={})=>{const p=STAGE().preacher(o);cast.push(p);p.still=true;p.nod=o.asleep?0:o.down===undefined?.22:o.down;if(o.asleep)p.asleep=true;return p},seat=(k,x,z,mood)=>{const C=NAVE.C,p=STAGE().inn(k,x,z-.08,Math.atan2(C.px-x,C.pz-z),mood,1.52);cast.push(p);return p};
+    /* whoever is in the church stays in there when she goes home. nave: see step2 */
+    const pulpit=(o={})=>{const p=STAGE().preacher(o);cast.push(p);p.nave=p.still=true;p.nod=o.asleep?0:o.down===undefined?.22:o.down;if(o.asleep)p.asleep=true;return p},seat=(k,x,z,mood)=>{const C=NAVE.C,p=STAGE().inn(k,x,z-.08,Math.atan2(C.px-x,C.pz-z),mood,1.52);p.nave=true;cast.push(p);return p};
     function*mass(){if(did('mass'))return;const not=()=>!due_()||!!jr||!free_()||room||flock_()||!!cur;for(let t=0;t<5;){t=not()?0:t+.5;yield .5}
       bell_=true;away_to=[NAVE.DOOR.r,NAVE.DOOR.f];for(const k of people)if(k!=='girl')gone.add(k);cur=null;goto_(NAVE.DOOR.or,NAVE.DOOR.of,'the church');let L=null,pr=null;
       enters=()=>{L=BENCH.map(([k,x,z])=>seat(k,x,z,'scared'));pr=pulpit({mood:'scared'})};

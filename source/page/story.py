@@ -120,8 +120,6 @@ r("return TRAIL.set(f.r,f.f,'the dark smoke');const n=","return TRAIL.set(f.r,f.
 r("#fears svg{position:absolute;","#fears .grows{filter:none!important;animation:none!important;width:31px!important;height:31px!important}#fears svg{position:absolute;")
 # ---- on the screen
 r(".no-map #mapw,.no-book #bookb{opacity:0;scale:.4}.no-map #mapw button,.no-book #bookb{pointer-events:none!important}",".no-book #bookb{width:0!important;margin-left:-8px!important}#bookb{transition:opacity .4s,scale .45s cubic-bezier(.2,1.5,.4,1),width .3s,margin .3s}body.scene #pad,body.scene #kit,body.scene #bars{opacity:0;pointer-events:none}body.scene #kit button{pointer-events:none}.no-map #mapw,.no-book #bookb,.no-bag #bagb{opacity:0;scale:.4}.no-map #mapw button,.no-book #bookb,.no-bag #bagb{pointer-events:none!important}#bagb{transition:opacity .4s,scale .45s cubic-bezier(.2,1.5,.4,1)}\n#shout.keep{opacity:1!important}\n#fin{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#1b1030b8;opacity:0;transition:opacity .7s;text-align:center;color:#fff1d9}#fin.on{opacity:1}#fin.off{opacity:0}#fin b{display:block;font:700 clamp(58px,17vw,104px)/1 Almendra,serif;color:#ffe2a0;text-shadow:0 5px 0 #251b38}#fin span{display:block;margin-top:14px;font:500 17px/1.45 Fredoka,sans-serif}")
-# nobody has to hide any more, once nobody is afraid
-r("  const eyes=()=>{let b=1e9;if(!room)","  const eyes=()=>{let b=1e9;if(!room&&sv.ch<12)")
 # the devil's nearness doesn't scare anybody any more either
 r("own=d.kind===p.w.fear,","own=sv.ch<12&&d.kind===p.w.fear,")
 # ---- the windows
