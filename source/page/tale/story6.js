@@ -64,36 +64,40 @@
     /* the small one has moved in with her. It's mostly in front of the house */
     CH[12]=function*(){all_calm=true;locked=null;enters=null;want=null;EVE.to(0);fearT=0;for(let t=0;;){const h=!room&&near(-88.4,-90.6,30);if(h&&!god){show_god('cherub',-88.4,-90.4,{k:1,y:.12,yaw:YAW-.3})}else if(!h&&god)hide_god();if(god){t+=D;const b=at(-88.4,-90.4),g=god.o.g.position;g.x=b.x+S(t*.35)*.9;g.z=b.z+C(t*.27)*.7;g.y=ground(g.x,g.z)+.14+.07*S(t*1.8);const q=gap(god.o.g.position,you);god.o.g.rotation.y=turn(god.o.g.rotation.y,q<5?way(god.o.g.position,you):YAW+S(t*.4)*.8,1-Math.exp(-3*D))}yield 0}};
 
-    /* ================= her map ================= */
-    /* it flies up from the table to its place in the corner, and there it shakes and flashes until she has opened it once. It never opens by itself */
-    let flies=null,shows=null,halo_=null;
-    function takeMap(){want=null;give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);const e=document.createElement('div');e.className='mapup';e.innerHTML=$('mapb').innerHTML;document.body.append(e);flies={e,t:0};$('mapw').classList.add('due');mapUp(0)}
-    function mapOff(){if(flies)flies.e.remove();flies=shows=null;$('mapw').classList.remove('due')}
-    function flash(){const w=$('mapw');if(!halo_){halo_=['glow','ring'].map(c=>{const e=document.createElement('i');e.className=c;w.append(e);return e})}
-      halo_[0].animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.22},{opacity:.8,transform:'scale(1.02)',offset:.6},{opacity:0,transform:'scale(1.1)'}],{duration:1250,easing:'ease-out'});
-      halo_[1].animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(2.1)'}],{duration:900,easing:'cubic-bezier(.15,.6,.4,1)'});
-      const q=(o,r,s,b)=>({offset:o,transform:`rotate(${r}deg) scale(${s})`,filter:`brightness(${b})`});if(!lazy.matches)w.querySelector('#mapb svg').animate([q(0,0,1,1),q(.10,-15,1.24,1.45),q(.22,14,1.28,1.2),q(.35,-12,1.26,1.4),q(.48,10,1.22,1.15),q(.62,-7,1.15,1.2),q(.77,4,1.07,1),q(1,0,1,1)],{duration:860,easing:'linear'})}
-    function mapUp(dt){
-      if(flies){const q=flies,b=$('mapb').getBoundingClientRect(),[a,c]=onScreen(2.3,2.55,.05);q.t+=dt;const u=lim(q.t/.40,0,1),v=lim((q.t-.48)/.46,0,1),o=1-(1-u)**3,k=(.30+1.0*o+.18*S(u*Math.PI))*(1-v*.44),x=lerp(a,b.left+b.width/2,v*v),y=lerp(c-o*78,b.top+b.height/2,v*v)-S(v*Math.PI)*26;
-        q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(S(q.t*7)*5*(1-v)).toFixed(1)}deg) scale(${k.toFixed(3)})`;if(v<1)return;mapOff();say('Your map is up in the corner now. Tap it to open it.',6)}
-      if(no('map')||sv.ch<1||sv.ch>2||did('chart')){shows=null;return}
-      if(!chart.hidden){note('chart');shows=null;return}
-      /* only while she can see it. A few times right away, and then every now and then */
-      if(trip||acts||SCENE.busy||TALK.on()||BAG.open||!book.hidden)return;if(!shows)shows={t:.15,n:0};if((shows.t-=dt)<=0){flash();shows.t=shows.n++<6?1.75:5}}
+    /* ================= her map, and the grimoire ================= */
+    /* something new flies up to its place in the corner, and there it shakes and flashes until she has opened it once. It never opens by itself.
+       w: what flashes, i: what shakes, win: the window that belongs to it, did: she has opened it. on: only then */
+    const NEWS={map:{w:'mapw',b:'mapb',win:()=>chart,did:'chart',on:()=>!no('map')&&sv.ch>0&&sv.ch<3,t:'Your map is up in the corner now. Tap it to open it.'},
+      book:{w:'bookb',b:'bookb',win:()=>book,did:'leaf',on:()=>!no('book')&&did('tome'),t:'A grimoire! It’s up in the corner now. Tap it to open it.'}};
+    let flies=null;const shows={},halo_={};
+    function goesUp(k,at){mapOff();const e=document.createElement('div'),q=NEWS[k];e.className='mapup';e.append($(q.b).querySelector('svg').cloneNode(true));document.body.append(e);flies={e,k,at,t:0};$(q.w).classList.add('due');newsStep(0)}
+    function takeMap(){want=null;give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);goesUp('map',[2.3,2.55,.05])}
+    function mapOff(){if(flies)flies.e.remove();flies=null;for(const k in NEWS){shows[k]=null;$(NEWS[k].w).classList.remove('due')}}
+    function flash(k){const w=$(NEWS[k].w),h=halo_[k]||(halo_[k]=['glow','ring'].map(c=>{const e=document.createElement('i');e.className=c;w.append(e);return e}));
+      h[0].animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.22},{opacity:.8,transform:'scale(1.02)',offset:.6},{opacity:0,transform:'scale(1.1)'}],{duration:1250,easing:'ease-out'});
+      h[1].animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(2.1)'}],{duration:900,easing:'cubic-bezier(.15,.6,.4,1)'});
+      const q=(o,r,s,b)=>({offset:o,transform:`rotate(${r}deg) scale(${s})`,filter:`brightness(${b})`});if(!lazy.matches)$(NEWS[k].b).querySelector('svg').animate([q(0,0,1,1),q(.10,-15,1.24,1.45),q(.22,14,1.28,1.2),q(.35,-12,1.26,1.4),q(.48,10,1.22,1.15),q(.62,-7,1.15,1.2),q(.77,4,1.07,1),q(1,0,1,1)],{duration:860,easing:'linear'})}
+    function newsStep(dt){
+      if(flies){const q=flies,b=$(NEWS[q.k].b).getBoundingClientRect(),[a,c]=onScreen(...q.at);q.t+=dt;const u=lim(q.t/.40,0,1),v=lim((q.t-.48)/.46,0,1),o=1-(1-u)**3,k=(.30+1.0*o+.18*S(u*Math.PI))*(1-v*.44),x=lerp(a,b.left+b.width/2,v*v),y=lerp(c-o*78,b.top+b.height/2,v*v)-S(v*Math.PI)*26;
+        q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(S(q.t*7)*5*(1-v)).toFixed(1)}deg) scale(${k.toFixed(3)})`;if(v<1)return;mapOff();say(NEWS[q.k].t,6)}
+      for(const k in NEWS){const q=NEWS[k];if(!q.on()||did(q.did)){shows[k]=null;continue}
+        if(!q.win().hidden){note(q.did);shows[k]=null;continue}
+        /* only while she can see it. A few times right away, and then every now and then */
+        if(trip||acts||SCENE.busy||TALK.on()||BAG.open||!book.hidden||!chart.hidden)continue;const o=shows[k]||(shows[k]={t:.15,n:0});if((o.t-=dt)<=0){flash(k);o.t=o.n++<6?1.75:5}}}
     /* ================= running it ================= */
     let again=0;
     function*all(){while(CH[sv.ch]){const c=sv.ch;yield*CH[c]();unaim();if(sv.ch===c){sv.ch=c+1;keep();tries=0}}}
     /* everything the story has put anywhere goes away */
-    function halt(){const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();mapOff();if(down_)drop_h(down_);down_=null;all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
+    function halt(){const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();mapOff();tomeOff();if(down_)drop_h(down_);down_=null;all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
       for(let i=demons.length;i--;)if(demons[i].kind==='fallen'){const d=demons[i];fogOff(d);clearOf(d);scene.remove(d.g);demons.splice(i,1);if(target===d)target=null}for(const b of HERD.all)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=b.goal=null;b.tame=false;b.lost=0;b.gen=b.to=null}}
     function step(dt){step2(dt);jobStep(dt);leaving_()}
-    function step2(dt){mapUp(dt);fallen_();if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
+    function step2(dt){newsStep(dt);tomeStep(dt);fallen_();if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
       if(later_.length)for(const f of later_.splice(0))f();
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
       if(run_&&(!run||acts)){rest-=dt;for(let i=0;i<6&&run_&&rest<=0;i++){const g=run_,r=g.next();if(run_!==g)break;if(r.done){run_=null;again=1e9;break}if(!r.value){rest=0;break}rest+=r.value}}}
     /* ---- straight to one of its parts, for testing ---- */
     const BASE=['run','roll','stam','heart','mana','s0'],ALL=[...BASE,'s1','s2','s3','home','map','book','bag','odd','smoke','why','circle','hide','call','read','priest'],THREE_=['river','knees','fearIn','people','sheepAsk','cloud','sheep','bakerTold','burnAsk','burn'],SEVEN=[...THREE_,'mass','missing','lamp','dark','girl'],NINE=[...SEVEN,'sent','teaAsk','slept'];
-    const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-80,-95.4]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke'],['river'],{salve:1},0,[2.4,-10.5]],
+    const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-80,-95.4]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke','book','read'],['river'],{salve:1},0,[2.4,-10.5]],
       ['Who needs help?',6,ALL,THREE_.slice(0,4),{},0,[.4,-9]],['The shepherd’s sheep',6,ALL,[...THREE_.slice(0,4),'sheepAsk'],{},4,[108,66]],['The baker’s hand',6,ALL,[...THREE_.slice(0,4),'bakerTold'],{},4,[-13,-9]],['The sermon',6,ALL,[...THREE_.slice(0,7)],{},4,[26,10.4]],['The girl is missing',7,ALL,[...THREE_,'mass'],{},4,[8,-9]],['Her lantern',7,ALL,[...THREE_,'mass','missing'],{},4,[-150,112]],['The Dark at the standing stones',7,ALL,[...THREE_,'mass','missing','lamp'],{},4,[-181,193]],['“It isn’t evil!”',7,ALL,[...THREE_,'mass','missing','lamp','dark'],{},4,[0,-14]],
       ['The priest can’t sleep',8,ALL,[...SEVEN,'sent'],{},4,[29.5,12.8]],['The sleep tea',8,ALL,[...SEVEN,'sent','teaAsk'],{tea:1},4,[29.5,12.8]],['The old ruin',9,ALL,NINE,{},4,[141,226]],['The old apothecary',9,ALL,[...NINE,'calmed'],{},4,[146.4,254.5]],['The priest, and why he did it',9,ALL,[...NINE,'calmed','bones'],{},4,[146.4,254.5]],['The grave',10,ALL,[...NINE,'calmed','bones','why2','truth'],{},4,[146.4,254.5]],['The village at your door',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2'],{},4,[-84,-89]],['The angel',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel'],{},4,[-91.4,-92.4]],['After the end',12,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel','won','small'],{},4,[.4,-9]]];
     const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=T.jobs*(ch>7?3:ch>6?2:d.includes('sheep')&&!d.includes('mass')?1:0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
@@ -109,5 +113,5 @@
       sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides,off:p=>gone.has(p.kind)&&!!p.off&&!p.off.stay,/* nobody runs inside while the angel is after her */shut:()=>!!revive,quiet:quiet_,get calm(){return all_calm||sv.ch>=12},
       /* what nobody is afraid of any more */
       over:k=>all_calm||sv.ch>=12||k==='storm'&&did('sheep')||k==='fire'&&did('burn')||k==='dark'&&did('girl'),
-      /* would this one like to come along. From the very first one she has dispelled, but not the ones that are needed here */
-      offers:d=>!no('smoke')&&!(d.mind&&d.mind.h.keeps_),revives(){return revive?revive():null},get revive(){return revive}}})();
+      /* would this one like to come along. Once she has the grimoire, and not the ones that are needed here. The one at the farmer's waits until she has thought it over */
+      offers:d=>!no('book')&&!(d.mind&&(d.mind.h.keeps_||d.mind.h.fearful&&no('why'))),/* and before that it gets her the grimoire */fetches,brings,get tome(){return tome_&&{...tome_,m:tomeM}},revives(){return revive?revive():null},get revive(){return revive}}})();

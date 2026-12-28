@@ -1,3 +1,8 @@
-# She can take one of each kind with her from the very first one she has dispelled. Runs last
-# ---- the hint about the grimoire doesn't come in between what she's thinking at the farmer's
-r("if(no('read')&&!no('book')&&!no('call')&&calm_>3.5)return start(L.read());","if(no('read')&&!no('book')&&!no('call')&&calm_>3.5&&sv.ch!==5)return start(L.read());")
+# The grimoire comes first: the very first devil she has dispelled gets it for her, see brings() in tale/story1.js. It says how to keep one, and from then on she can have one of each kind. Runs last
+# ---- one she meets somewhere else, before she has the book
+r("    if(!owns(d.kind)&&TUTOR.tale.offers(d)){yield*offer(d);","    if(TUTOR.tale.fetches(d,true))yield*TUTOR.tale.brings(d);\n    if(!owns(d.kind)&&TUTOR.tale.offers(d)){yield*offer(d);")
+# ---- the page about it, for as long as there's nobody in it. The one that is waiting next to her is in the picture
+r("""const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k),0,0)};""","""const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k||c.dataset.k),0,0)};""")
+i=s.index("function pagesOf(k){if(!k)return[");j=s.index("];",i)+2
+s=s[:i]+"""function pagesOf(k){if(!k){const p=P.position,o=demons.filter(d=>d.mind&&d.mind.h.friend&&!d.fear&&d.g.visible).sort((a,b)=>dist2(a.g.position,p)-dist2(b.g.position,p))[0];return[`<div class="how"><canvas class="pic" data-k="${o&&dist2(o.g.position,p)<12?o.kind:'imp'}" width="${PIC[0]*2}" height="${PIC[1]*2}"></canvas><svg viewBox="0 0 150 170" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="#6a3557" stroke-width="3" stroke-dasharray="7.500 7" d="M66 26C30 30 3 62 5 100c3 36 35 59 72 58 38-1 67-29 68-65 1-36-22-62-54-67"/><path stroke="#6a3557" stroke-width="3" d="M101 16.500 89 26l10 11"/></svg></div>`,'<h2>How to make a friend</h2><p>Dispel it first. Then draw a circle around it. If it likes you, it stays.</p>']}"""+s[j:]
+r("#book .tale{flex:none;","#book .how{flex:1;position:relative;width:100%;min-height:0;display:flex;padding:15% 17% 8%;box-sizing:border-box}#book .how .pic{height:100%}#book .how svg{position:absolute;inset:3% 2%;width:96%;height:94%;overflow:visible}#book .tale{flex:none;")

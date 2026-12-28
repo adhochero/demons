@@ -71,6 +71,53 @@
         /* further on there are people. It waits there, and looks after her */
         m.go=null;m.aim=way(p,you);WILD.pose(d,WILD.POSE.imp.bow,.2);yield 1.6;WILD.pose(d,null,.2);const a=way(you,p);yield*WILD.do.go(d,p.x+S(a)*16,p.z+C(a)*16,4.4,1,6);yield 1e9})(),4)}
 
+    /* ---- the grimoire ----
+       The first one she has dispelled goes and gets it for her. It's what tells her how to keep one, so before she has it nobody asks to come along.
+       tome_: d: who is on it. ph: 1 it's digging, 2 it brings it to her, 3 it lies in front of her, 4 she has it. at: when it was last busy with it */
+    let tome_=null,drops=null,tomeM=null;const DIGS={imp:'dig',brute:'sniff',hexer:'bow',boss:'bow',fire:'stomp',dark:'lump',snake:'low',spider:'crouch',knife:'bow',storm:'graze'},GLAD={imp:'wag',brute:'sit',hexer:'wave',boss:'tilt',fire:'open',dark:'sway',snake:'sway',spider:'wait',knife:'stand',storm:'stare'};
+    /* alone: it isn't one of the story, there the story says when */
+    const fetches=(d,alone)=>!no('smoke')&&no('book')&&!tome_&&!room&&!trip&&!me.down&&!(d.mind&&d.mind.h.keeps_)&&!(alone&&mine.some(h=>h.d===d));
+    /* a few steps off, on the grass, where she can see it and no words are in the way. Nobody digs in a bridge */
+    function patch(d){const p=d.g.position,b=tipEl.getBoundingClientRect(),low=b.top>ch*.3?b.top-24:ch*.80,top=b.top>ch*.3?130:b.bottom+46,l=[];for(let i=0;i<84;i++){const a=i*.5236+(i/12|0)*.26,q=1.5+(i/12|0)*1.15,x=p.x+S(a)*q,z=p.z+C(a)*q,t={x,y:0,z};solid(t,d.r+.2);if(Math.hypot(t.x-x,t.z-z)>.03||art.waterAt(x,z)<.8)continue;const g=Math.hypot(x-you.x,z-you.z),[u,v]=onScreen(x,.3,z);if(g<1.9||u<50||u>cw-50||v<top||v>low)continue;l.push({x,z,s:Math.abs(u-cw/2)/cw+Math.abs(v-ch*.42)/ch+q*.12})}
+      return l.sort((a,b)=>a.s-b.s).slice(0,6).find(q=>q.w=TRAIL.around(p.x,p.z,q.x,q.z))||{x:p.x,z:p.z,w:[]}}
+    /* in its mouth, or in front of it */
+    function holdsIt(d){BAG.gift();drops=null;const m=tomeM||(tomeM=art.prop('tome'));m.visible=true;if(d.kind==='imp'){d.w.head.add(m);m.position.set(0,-.075,.47);m.rotation.set(.12,1.5708,0)}else{d.b.add(m);m.position.set(0,d.k.h*.40,d.r+.20);m.rotation.set(.75,0,0)}m.scale.setScalar(1.12)}
+    /* side by side on the screen: she, the book, and whoever brings it. On the side it comes from, unless there's something in the way */
+    function beside_(d,l){const p=d.g.position,s=R_(p)<R_(you)?-1:1,f=(k,l,r)=>{const x=you.x+RT.x*k*l-F.x*.22,z=you.z+RT.z*k*l-F.z*.22,t={x,y:0,z};solid(t,r);return{x,z,ok:Math.hypot(t.x-x,t.z-z)<.04}};for(const k of[s,-s])if(f(k,1.02,.2).ok&&f(k,1.55+d.r,d.r).ok)return f(k,l,.1);return null}
+    function laysIt(d){const m=tomeM,p=d.g.position,a=way(p,you),b=beside_(d,1.02),x=b?b.x:p.x+S(a)*(d.r+.62),z=b?b.z:p.z+C(a)*(d.r+.62),o=m.getWorldPosition(new THREE.Vector3());scene.add(m);m.rotation.set(0,YAW+.32,0);m.position.copy(o);drops={m,t:0,x0:o.x,y0:o.y,z0:o.z,x,y:ground(x,z)+.012,z};BAG.gift(x,z,m,takesIt)}
+    function takesIt(n){shed();drops=null;note('tome');give('book','read');if(tome_)tome_.ph=4;for(let i=0;i<4;i++)art.spark(n.x,n.y+.3,n.z,[0xffe2a0,0xe3c8ff][i%2],4,1.8,.055);goesUp('book',[n.x,n.y+.5,n.z])}
+    const shed=()=>{if(tomeM&&tomeM.parent)tomeM.parent.remove(tomeM);tomeM=null};
+    const tomeOff=()=>{if(tome_||tomeM){BAG.gift();shed()}tome_=drops=null};
+    /* it falls out of its mouth, and hops once. And if whoever had it isn't around any more, somebody else will bring it */
+    function tomeStep(dt){if(drops){const q=drops;q.t+=dt;const u=Math.min(1,q.t/.26),v=lim((q.t-.26)/.22,0,1);q.m.position.set(lerp(q.x0,q.x,u),lerp(q.y0,q.y,u*u)+S(v*Math.PI)*.09,lerp(q.z0,q.z,u));if(u>=1&&!q.hit){q.hit=1;for(let i=0;i<5;i++)puff(q.x,q.z,S(i*1.26)*1.2,C(i*1.26)*1.2)}if(v>=1)drops=null}
+      const o=tome_&&tome_.d;if(o&&(o.fear||!o.mind||!o.g.visible||me.down||now2-tome_.at>5))tomeOff()}
+    function*brings(d){const m=d.mind,p=d.g.position,K=WILD.POSE[d.kind],G=WILD.do,t=tome_={d,ph:1,at:now2},on_=()=>tome_===t,glad=()=>WILD.pose(d,K[GLAD[d.kind]]||null,.2);
+      /* it has an idea */
+      m.go=null;m.aim=way(p,you);WILD.pose(d,null,.12);yield .2;WILD.mark(d,'!');yield .55;const q=patch(d);for(const[x,z]of q.w)yield*G.go(d,x,z,4,.35,2);t.at=now2;yield*G.go(d,q.x,q.z,3.4,.22,2.5);if(!on_())return;t.at=now2;
+      /* and digs, with its side to her */
+      m.aim=YAW+(R_(p)<R_(you)?-1.25:1.25);yield .18;WILD.pose(d,K[DIGS[d.kind]]||null,.15);say('What is it doing?',2.2);
+      for(let i=0;i<17;i++){const x=p.x+S(d.yaw)*(d.r+.1),z=p.z+C(d.yaw)*(d.r+.1);puff(x,z,-S(d.yaw)*(1+dice()),-C(d.yaw)*(1+dice()));art.spark(x,ground(x,z)+.15,z,[0x7a5236,0x9a6c48,0x5a3c2a][i%3],4,2.3,.11);yield .1}if(!on_())return;t.at=now2;
+      /* there it is */
+      WILD.pose(d,null,.1);holdsIt(d);for(let i=0;i<3;i++)art.spark(p.x+S(d.yaw)*.6,p.y+.6,p.z+C(d.yaw)*.6,[0xffe2a0,0xffffff,0xe3c8ff][i],5,1.8,.05);/* look what it's got */m.aim=YAW+(R_(p)<R_(you)?.5:-.5);yield .22;glad();yield .6;WILD.pose(d,null,.12);t.ph=2;
+      for(;;){
+        /* over to her with it, and if she walks on, after her */
+        for(let far=0,via=null,look_=0;;far+=m.dt){if(!on_())return;t.at=now2;const l=gap(p,you);/* there are people over there */if(near(0,0,47)){tomeOff();return}
+          /* she's a lot faster, or there's a river in between: it knows a shorter way */if(far>1.5&&l>10&&!trip&&!room&&unseen(p)){far=0;const q=from(you,9,15,.4);p.x=q.x;p.z=q.z;d.home={x:q.x,z:q.z}}const b=beside_(d,1.55+d.r),e=b?gap(p,b):l-d.r-1.2;if(!trip&&e<.3&&Math.hypot(vel.x,vel.z)<4.5)break;/* round whatever is in between, like the railing of a bridge */if((look_-=m.dt)<=0){look_=.35;const g=b||you,w=TRAIL.around(p.x,p.z,g.x,g.z);via=w&&w.length?w[0]:null}
+          if(via&&Math.hypot(via[0]-p.x,via[1]-p.z)>.5)G.send(d,via[0],via[1],5,.3);else if(b)G.send(d,b.x,b.z,e>5?7:e>3?5.6:3.2,.2);else G.send(d,you.x,you.z,l>5?6:3.2,d.r+1.2);yield 0}
+        m.go=null;m.aim=way(p,you);yield .15;if(!on_())return;laysIt(d);t.ph=3;say('Is that for me?',3);glad();
+        let w=0;while(on_()&&t.ph===3&&gap(p,you)<6){t.at=now2;m.aim=way(p,you);if((w+=m.dt)>6.5&&sayT<=0&&!busy()){w=0;say('Tap the book to pick it up.',3.6)}yield 0}
+        if(!on_())return;if(t.ph===4)break;
+        /* she's off without it. It takes it along */
+        const b=tomeM.position;WILD.pose(d,null,.1);yield*G.go(d,b.x,b.z,4.5,.45,2);if(!on_())return;if(t.ph===4)break;holdsIt(d);t.ph=2;yield .15}
+      /* she has a look inside, and it's very proud of itself */
+      glad();for(let w=0;w<10&&gap(p,you)<9&&!(did('leaf')&&book.hidden);w+=m.dt){if(!on_())return;t.at=now2;m.aim=way(p,you);yield 0}
+      if(on_())tome_=null}
+    /* it would come along, if she wants it to. And if she doesn't have the book yet it gets that first */
+    function*asks(h){const d=h.d,b=fetches(d);if(!b&&owns(d.kind)||gap(d.g.position,you)>12)return;WILD.start(d,(function*(){if(b)yield*brings(d);if(!no('book')&&!owns(d.kind))yield*WILD.offer(d)})(),4);
+      /* nobody should miss that */
+      if(b&&!unrest()){yield .1;hold=deep=true;look={o:d,k:.55};close=.26;try{for(let t=0;t<7&&alive(h)&&tome_&&tome_.d===d&&tome_.ph<2;t+=D)yield 0;for(let t=0;t<.3;t+=D)yield 0}finally{hold=deep=false;look=null;close=0}}
+      yield .6;while(alive(h)&&(tome_&&tome_.d===d||h.d.offer||h.d.vow)&&!room&&!me.down&&!near(0,0,42))yield .2}
+
     /* ---- what everybody would like from her ---- */
     const helped=()=>(MILL.state()>3?1:0)+(did('sheep')?1:0)+(did('burn')?1:0);
     const people=['baker','seamstress','shepherd','farmer','girl','digger','woodcutter','innkeeper','priest','hunter'];

@@ -51,7 +51,7 @@ const BAG=(()=>{
   /* what goes into the pot next: what she picked in the book, then what the story needs, then what people are waiting for */
   const next_=()=>[chosen,sv.brew&&!has(sv.brew)?sv.brew:null,...JOBS.recipes().filter(JOBS.knows)].find(k=>k&&ready(k))||null;
   function missing(l=active()){const left={...sv.bag},m={};for(const k of l)for(const[i,n]of BOOK[k].need){const h=Math.min(n,left[i]||0);left[i]=(left[i]||0)-h;if(h<n)m[i]=(m[i]||0)+n-h}return m}
-  const wants=k=>k==='lost'||!!miss[k];
+  const wants=k=>k==='lost'||k==='tome'||!!miss[k];
 
   /* ---- where things grow. Four of them have places of their own: right and up from the village, how big, which one. The rest stands around everywhere, see PICKS: mushrooms, cattails, lavender, mallow, berries ---- */
   const BEDS={knitbone:[[-55.6,-86.4,1.5,7],[-57.6,-81.2,1.4,9],[-60.4,-86.9,1.45,4],[-64.6,-60.8,1.4,5],[-66.7,-58.9,1.35,6]],bark:[[-59.4,-83.6,1.0,3]],fireweed:[[-31.3,-59.7,1.4,2],[-30.4,-60.9,1.3,6],[-32.3,-60.7,1.35,8],[-31.9,-58.7,1.25,12],[13.3,232.7,1.4,3],[13.95,233.55,1.3,4],[14.75,233.35,1.35,5],[12.75,233.65,1.25,7],[14.95,234.05,1.3,9]],skullcap:[[-121.5,24.4,1.6,5],[-119.6,22.8,1.5,6],[-123.4,23.1,1.55,8],[-120.9,26.6,1.5,9]]};
@@ -73,16 +73,19 @@ const BAG=(()=>{
   function regain(n){const y=(n.y||0)+.5,l=Object.entries(n.bag);sv.lost=sv.lost.filter(o=>o!==n.o);n.gone=1e12;l.forEach(([k,m],i)=>{add(k,m);haul[k]=(haul[k]||0)+m;if(i<4)float(n.x,n.z,(n.y||0)+1.1+i*.34,'+'+m+' '+THINGS[k][0],'#ffe08a')});for(let i=0;i<6;i++)art.spark(n.x,y,n.z,[0xffe9a0,0xffd35a,0xffb0d8][i%3],2,1.9,.06);
     const m=TRAIL.mark;if(m&&m.n===LOST){const o=sv.lost[sv.lost.length-1];TRAIL.clear();if(o)TRAIL.set(o.x*RT.x+o.z*RT.z,o.x*F.x+o.z*F.z,LOST)}strew();keep();say(sv.lost.length?'You’ve got that back.':'You’ve got everything back.',2.8)}
   /* what's around her right now, the closest first. grow: what comes back later, once she's somewhere else */
-  let round_=[],roundT=0;const grow=[],gapTo=n=>Math.hypot(n.x-P.position.x,n.z-P.position.z);
+  let round_=[],roundT=0,tome=null;const grow=[],gapTo=n=>Math.hypot(n.x-P.position.x,n.z-P.position.z);
   function look(dt){if((missT-=dt)<=0){missT=.5;miss=missing()}if((roundT-=dt)>0)return;roundT=.2;const p=P.position;
-    round_=[...losts.filter(n=>n.b&&!n.gone&&gapTo(n)<18),...nodes.filter(n=>n.b&&!n.gone&&gapTo(n)<18),...art.picks.near(p.x,p.z,18)].filter(n=>gapTo(n)<11||wants(n.k)).map(n=>{n.d=gapTo(n)-(wants(n.k)?30:0);return n}).sort((a,b)=>a.d-b.d);
+    round_=[...(tome?[tome]:[]),...losts.filter(n=>n.b&&!n.gone&&gapTo(n)<18),...nodes.filter(n=>n.b&&!n.gone&&gapTo(n)<18),...art.picks.near(p.x,p.z,18)].filter(n=>gapTo(n)<11||wants(n.k)).map(n=>{n.d=gapTo(n)-(wants(n.k)?30:0);return n}).sort((a,b)=>a.d-b.d);
     for(let i=grow.length;i--;)if(now2>grow[i].t&&gapTo(grow[i])>58){art.picks.back(grow[i].n);grow.splice(i,1)}}
+  /* the grimoire, lying in front of her. m: the book itself, f: what happens once she has it. Nothing at all: it's gone */
+  function gift(x,z,m,f){tome=m?{k:'tome',x,z,y:ground(x,z),top:.30,i:71,gone:0,f,b:{v:m,show(on){m.visible=on},drop(){}}}:null;roundT=0;if(!m){round_=round_.filter(n=>n.k!=='tome');if(go&&go.n.k==='tome'&&!go.pick)go=null}}
+  ICON.tome=$('bookb').querySelector('svg').innerHTML;
   let go=null,bend=0;
   const NEAR_={bark:.95,cattail:1.0,lavender:.6,mallow:.6};
   /* around whatever is in between: a fence, the railing of a bridge. When it can't be reached, right in front of it is enough */
   function steer(){const n=go.n,w=go.way,p=P.position;while(w.length&&Math.hypot(w[0][0]-p.x,w[0][1]-p.z)<.5)w.shift();if(go.pick||gapTo(n)<go.near)return[0,0,0,'idle'];const[a,b]=w[0]||[n.x,n.z],x=a-p.x,z=b-p.z,l=Math.hypot(x,z)||1;return[(x*RT.x+z*RT.z)/l,-(x*F.x+z*F.z)/l,w.length?T.walk*1.25:Math.min(T.walk*1.25,.6+l*2.4),'walk']}
   const left_=()=>{let x=P.position.x,z=P.position.z,l=0;for(const[a,b]of go.way){l+=Math.hypot(a-x,b-z);x=a;z=b}return l+Math.hypot(go.n.x-x,go.n.z-z)};
-  function pick(n){if(n.gone)return;if(n.k==='lost')return regain(n);const q=[0xffe9a0,0xffd35a,0xbfe09a],y=(n.y||0)+n.top*.7;if(n.b!==undefined){n.gone=now2+45;if(n.k!=='bark')n.b.v.visible=false}else{n.gone=0;art.picks.take(n.n);grow.push({n:n.n,x:n.x,z:n.z,t:now2+260+dice()*120})}
+  function pick(n){if(n.gone)return;if(n.k==='lost')return regain(n);if(n.k==='tome'){gift();return n.f(n)}const q=[0xffe9a0,0xffd35a,0xbfe09a],y=(n.y||0)+n.top*.7;if(n.b!==undefined){n.gone=now2+45;if(n.k!=='bark')n.b.v.visible=false}else{n.gone=0;art.picks.take(n.n);grow.push({n:n.n,x:n.x,z:n.z,t:now2+260+dice()*120})}
     for(let i=0;i<3;i++)art.spark(n.x,y,n.z,q[i],4,1.7,.055);const was=wants(n.k);add(n.k);haul[n.k]=(haul[n.k]||0)+1;miss=missing();float(n.x,n.z,(n.y||0)+n.top+.5,'+1 '+THINGS[n.k][0],was?'#ffe08a':'#fff1d9');round_=round_.filter(o=>o!==n);
     if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));/* the first time something is about to jump at her */say(l.length&&!Object.keys(miss).length?'That’s everything.'+(sv.ch===2&&!sv.did.includes('river')?'':' Home, to the pot!'):THINGS[n.k][0]+': that’s enough.',2.8)}}
   /* one after the other: if there's more of the same right next to it she goes on, until there's a thumb that wants to go somewhere */
@@ -120,7 +123,7 @@ const BAG=(()=>{
   /* what the map shows: where to find whatever is still missing */
   const pins=()=>{const l=sv.lost.map(o=>({r:o.x*RT.x+o.z*RT.z,f:o.x*F.x+o.z*F.z,k:'lost',n:LOST}));for(const k in missing())if(THINGS[k][2]!=='On your shelf')for(const p of best(k))l.push({r:p.r,f:p.f,k,n:THINGS[k][0].toLowerCase()});return l};
   /* the closest one to a finger. Somebody standing there comes first, and so does a devil */
-  function tap(x,y){if(room||unrest()||TUTOR.on)return false;let b=null,bd=1e9;for(const n of round_){if(n.b!==undefined&&(!n.b||n.gone)||gapTo(n)>11)continue;const[a,c]=onScreen(n.x,(n.y||0)+n.top*.6,n.z),w=wants(n.k),d=Math.hypot(a-x,c-y);if(d<(w||n.b!==undefined?64:40)&&d-(w?20:0)<bd){bd=d-(w?20:0);b=n}}if(!b)return false;for(const o of[...demons,pet])if(o&&!o.dead&&o.g.visible&&tapOn(o,x,y)<Math.max(bd,30))return false;if(gapTo(b)>2.3&&!reach(b)){say('You can’t get there from here.',2.6);return true}HUG.stop();target=null;go=goTo(b);tipEl.classList.add('gone');return true}
+  function tap(x,y){if(room||unrest()||TUTOR.on)return false;let b=null,bd=1e9;for(const n of round_){if(n.b!==undefined&&(!n.b||n.gone)||gapTo(n)>11)continue;const[a,c]=onScreen(n.x,(n.y||0)+n.top*.6,n.z),w=wants(n.k),d=Math.hypot(a-x,c-y);if(d<(w||n.b!==undefined?64:40)&&d-(w?20:0)<bd){bd=d-(w?20:0);b=n}}if(!b)return false;if(b.k!=='tome')for(const o of[...demons,pet])if(o&&!o.dead&&o.g.visible&&tapOn(o,x,y)<Math.max(bd,30))return false;if(gapTo(b)>2.3&&!reach(b)){say('You can’t get there from here.',2.6);return true}HUG.stop();target=null;go=goTo(b);tipEl.classList.add('gone');return true}
   const enough=v=>{if(go.pick)return false;if(!(v>0)){go.hold=false;return false}return!go.hold};
 
   /* ---- the windows: the bag, the recipes, and the pot ---- */
@@ -274,4 +277,4 @@ const BAG=(()=>{
   const btn=document.createElement('button');btn.id='bagb';btn.setAttribute('aria-label','Bag');btn.setAttribute('aria-expanded','false');btn.innerHTML=`<svg viewBox="0 0 66 68" aria-hidden="true"><g ${OUT}>${L_('M13 27C10 2 56 2 53 27',EDGE,8.500)}${L_('M13 27C10 2 56 2 53 27','#a86d47',3.200)}${P_('M8 27C8 22 12 20 17 20H49c5 0 9 2 9 7l3 28c.5 6-3 9-9 9H14c-6 0-9.500-3-9-9Z','#9c6442')}${P_('M8 26C9 20.500 13 19 17 19H49c4 0 8 1.500 9 7 1 10-10 19-25 19S7 36 8 26Z','#c08355')}${P_('M27.500 40h11v11.500c0 2-1.500 3.500-3.500 3.500h-4c-2 0-3.500-1.500-3.500-3.500Z','#eeb062')}</g>${L_('M14 24.500C22 22.500 44 22.500 52 24.500','#e3b083',2)}</svg>`;
   $('kit').prepend(btn);btn.addEventListener('click',()=>{if(open_)shut();else if(!SCENE.busy)bag()});
   addEventListener('resize',()=>{if(open_)shut()});
-  return{THINGS,BOOK,lose,LOST,get lost(){return losts},nodes,pins,count,has,add,ready,wants,step,tap,steer,enough,bag,recipe,cook,shut,svg,get going(){return!!go},stop(){go=null},get bend(){return bend},get open(){return open_},get cooking(){return brew_},best,active,missing,next:next_,get chosen(){return chosen},get round(){return round_},pic,get page(){return page_},indoors(dt){cookStep(dt);spoonStep(dt);useStep(dt)},/* where her hands go while she's at the pot */get reach(){return ladle},/* the camera is having a look, she waits */get looks(){return!!look_},quit(){brew_=null;potOff();use.hidden=true;near_=null;shut()},SPOTS,use}})();
+  return{gift,THINGS,BOOK,lose,LOST,get lost(){return losts},nodes,pins,count,has,add,ready,wants,step,tap,steer,enough,bag,recipe,cook,shut,svg,get going(){return!!go},stop(){go=null},get bend(){return bend},get open(){return open_},get cooking(){return brew_},best,active,missing,next:next_,get chosen(){return chosen},get round(){return round_},pic,get page(){return page_},indoors(dt){cookStep(dt);spoonStep(dt);useStep(dt)},/* where her hands go while she's at the pot */get reach(){return ladle},/* the camera is having a look, she waits */get looks(){return!!look_},quit(){brew_=null;potOff();use.hidden=true;near_=null;shut()},SPOTS,use}})();

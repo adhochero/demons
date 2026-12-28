@@ -36,9 +36,7 @@
           /* she sees it standing there first, and a moment later it comes at her. If she has left it lying far off the road it sees her coming, too */
           else if(p&&wild(h)&&!h.d.mad){const q=gap(p,you);if(!up&&(q<13&&shows(p)||q<6.5||R_(you)>-55&&R_(you)<-46&&R_(p)<-46&&q<34)){up=.1;say('It’s up again!',2.4)}if(up&&(up+=.2)>1.1)wake(h.d)}}
         if(tamed(h)&&!said){said=true;say('It’s calm. As if nothing had happened.',3.2);yield 2.2;if(alive(h)){
-          /* and it would come along, if she wants it to */
-          if(!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}
-          if(alive(h))pal(h,()=>near(0,0,46)||room)}}
+          yield*asks(h);if(alive(h))pal(h,()=>near(0,0,46)||room)}}
         yield .2}
       sv.left=null;keep();if(h&&alive(h)){h.leave=1;fades(h)}},
     /* 5: the farmer tries it out, and walks home. And then she sees the one that isn't dangerous any more */
@@ -46,7 +44,7 @@
       if(!did('knees')){if(!BAG.has('salve'))BAG.add('salve');if(!aim)goto_(...STALL,'the farmer');yield*hear('farmer',KNEES,{at:[0],seek:true});unaim();yield .2}
       if(!did('fearIn')){const E=lead('farmer');E.fear=0;yield*walkHome(E)}
       /* it's all over it again. She takes it off once more, and now she knows */
-      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);/* and it would come along, if she wants it to */if(tamed(h)&&!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}yield*calmly(1.5)}}};
+      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);if(tamed(h))yield*asks(h);yield*calmly(1.5)}}};
     /* the one from the river stays where it fell, and it's still all over it. It lies there until the salve is done, and doesn't get up by itself. fell_: where that is. In a game from before that was saved it's a spot by the road */
     const FELL=[-62,-85.5];let down_=null;const fell_=()=>sv.left||(did('river')&&!no('odd')?FELL:null);
     function fallen_(){if(sv.ch<2||sv.ch>3||!no('smoke')){if(down_){drop_h(down_);down_=null}return}

@@ -25,7 +25,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | What the game tells you: a caption, only buttons have a plate | `page/tips.py` | `./build.sh` |
 | What the people and she call what's on the devils | `page/words.py` | `./build.sh` |
 | How a devil goes after her, and when it gives up | `page/chase.py` | `./build.sh` |
-| Which ones offer to come along | `page/grim.py`, `offers` in `page/tale/story6.js` | `./build.sh` |
+| How she gets the grimoire, its first page, and which ones offer to come along | `brings` in `page/tale/story1.js`, `page/grim.py`, `offers` in `page/tale/story6.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
@@ -220,7 +220,8 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 
 - The village has been afraid for so long that most of them are berserk when a game begins. `DENS` has the spots where they rage, `QUIET` the homes far out that it never reached. In every home the first one is the worst, the others can take half as much and don't go wild (`easy`).
 - They don't like the roads: on a road, or a step or two next to it, she can walk right past them (`onRoad`, `PASSES`), anywhere else they go for her when she comes within `GOES` metres. `python3 page/dens.py page.html` finds the spots: off the roads, but in sight of them, and not next to anybody's house. The calm ones can't be hurt, spells pass them by.
-- Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). It begins with the very first one she dispels, on the way to the farmer with the salve. Only the few that the story still needs don't ask (`offers`, `keeps_`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
+- Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). Before she has the grimoire nobody asks. After that everybody does, except for the few that the story still needs (`offers`, `keeps_`).
+- The grimoire: the first one she dispels goes and gets it for her (`brings`), on the way to the farmer with the salve. It digs, comes back with it (in its mouth, if it's a Fangs), and lays it down next to her. If she walks off without it, it brings it along, and if she goes to the village without it, the next one she dispels brings it, whoever that is (`fetches`). It lies there like something she can pick (`BAG.gift`). Then it goes up to its corner, shakes and flashes until she has opened it once (`NEWS`, the same as the map), and once she has had a look inside, whoever brought it asks to come along. As long as she has nobody the book shows how to make a friend (`pagesOf`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
 - After the circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there.
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
@@ -292,6 +293,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `map_test.py` whether the map goes to the corner without opening, and flashes there until it's been opened once
 - `river_test.py` the one at the river: when it comes, where it lies, and that it's up again in the same spot
 - `lesson_test.py` the three spells of the first fight: the order, the mana, and that time goes on
+- `tome_test.py` how she gets the grimoire, from the digging to her first familiar, what happens when she walks off without it, and all the other kinds bringing it. `film out.jpg` takes pictures
 - `insist_test.py` she says she knows her way: the farmer insists, and nothing is skipped
 - `heal_test.py` she keeps backing away while she fights: it never gets its health back in the middle of it. `blocked_test.py` something is in between a devil and her: does it get to her, and how fast
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
