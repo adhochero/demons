@@ -11,34 +11,46 @@
       while(trip)yield 0;if(no('home')){give('home');yield .5;yield*thinks('Your new place. The cat was here first.',3.4)}
       if(sv.brew!=='salve'&&!BAG.has('salve')){want='herbs';yield*until(()=>sv.brew==='salve','The recipes are on the table with the herbs.')}
       want='map';yield .4;yield*until(()=>!no('map'),'There’s a map on the round table.');want=null;while(busy())yield .1},
-    /* 2: what she can use glimmers a little. And while she's picking it, one of them comes at her */
+    /* 2: what she can use glimmers a little. And once she has the last of it, one of them comes at her */
     2:function*(){if(!sv.brew)sv.brew='salve';let h=null,told_=did('river'),t=0;goto_(...RIVER,'the river');
-      while(!BAG.ready('salve')||alive(h)&&!h.d.odd&&!h.d.stun&&h.d.fear||unrest()){t+=.2;keepUp();
+      const comes_=()=>!did('river')&&no('odd')&&!room;
+      while(!BAG.ready('salve')||comes_()||alive(h)&&!h.d.odd&&(h.d.stun||h.d.fear)||unrest()){t+=.2;keepUp();
         if(!told_&&near(...RIVER,12)&&free_()){told_=true;say('What you can use glimmers a little. Tap it to pick it.',5)}
         if(h&&(room||me.down)){drop_h(h);h=null}hot(h);
-        if(!did('river')&&no('odd')&&BAG.count('knitbone')+BAG.count('bark')>1&&near(...RIVER,24)&&!BAG.going&&free_()){note('river');yield .5;h=ambush('imp',{hp:165});h.d.easy=true;yield .4}
-        /* it lies there, and later it just stands around and shakes */if(h&&alive(h)&&h.d.odd)h.sees=0;
+        if(comes_()&&BAG.ready('salve')&&!BAG.going&&free_()&&art.waterAt(you.x,you.z)>.2&&!near(...RF(PORCH),9)){note('river');yield .5;h=ambush('imp',{hp:165});h.d.easy=true;yield .4}
+        /* and that's where it stays, see fallen_ */if(h&&alive(h)&&h.d.odd)h=null;
         yield .2}
-      /* it doesn't burn up: see odd(), in the lessons */
-      while(!free_())yield .1;unaim();yield .3;say('That’s everything for the salve. Home, to the pot!',4.4)},
+      /* she won't kill it: see odd(), in the lessons */
+      while(!free_())yield .1;unaim();yield .5;say('That’s everything for the salve. Home, to the pot!',4.4)},
     /* 3: first she cuts it, then she stirs it */
     3:function*(){if(!sv.brew)sv.brew='salve';if(!room){goto_(...RF(PORCH),'your pot');while(!room||NAVE.in){keepUp();yield .3}unaim();while(trip)yield 0}
       want='pot';yield*until(()=>BAG.has('salve'),'Put it all in the pot.');want=null;yield .3;yield*thinks('A knee salve. And it only smells a little.',3.2)},
-    /* 4: to the farmer with it. But on the other side of the bridge it's there again */
-    4:function*(){let h=null,said=false;goto_(...STALL,'the farmer');yield*until(()=>!room,'The farmer is waiting for this in the village.',{every:12});
+    /* 4: to the farmer with it. And on the way there it is again, up on its feet, right where she left it */
+    4:function*(){let h=null,up=0,said=false;const past=()=>R_(you)>-42&&!near(0,0,40)&&!onBridge()&&!near(...FIRE_,20),shows=p=>{const[x,y]=onScreen(p.x,.8,p.z);return x>22&&x<cw-22&&y>84&&y<ch-60};goto_(...STALL,'the farmer');yield*until(()=>!room,'The farmer is waiting for this in the village.',{every:12});
       while(!near(0,0,37)||no('smoke')&&(unrest()||alive(h)&&(h.d.stun||h.d.fear)&&!h.d.odd)){keepUp();hot(h);
         if(h&&(room||me.down)){drop_h(h);h=null}
-        /* nobody can get to the village without finding out what that stuff is */
-        if(no('smoke')&&!room&&free_()&&(!h||h.d&&h.d.odd||!alive(h))&&R_(you)>-42&&!near(0,0,40)&&!onBridge()){const again=did('river')||!no('odd');if(h)drop_h(h);h=ambush('imp',{hp:150});h.d.easy=true;yield .35;say(again?'It’s up again!':'Another one!',2);said=false}
+        if(no('smoke')&&!room&&free_()){const s=fell_(),p=alive(h)?h.d.g.position:null;
+          if(!p&&s&&gap(at(...s),you)>15&&!past()){told|=2;h=devil('imp',...s,{fear:1,hp:150,easy:1});up=0}
+          /* nobody can get to the village without finding out what that is. Should she have got past it, or if it knocked her out, it comes after her */
+          else if(past()&&(!p||h.d.odd||h.d.fear&&!h.d.stun&&gap(p,you)>16)){drop_h(h);h=ambush('imp',{hp:150});h.d.easy=true;up=9;yield .35;say(s?'It’s back!':'Another one!',2);said=false}
+          /* she sees it standing there first, and a moment later it comes at her. If she has left it lying far off the road it sees her coming, too */
+          else if(p&&wild(h)&&!h.d.mad){const q=gap(p,you);if(!up&&(q<13&&shows(p)||q<6.5||R_(you)>-55&&R_(you)<-46&&R_(p)<-46&&q<34)){up=.1;say('It’s up again!',2.4)}if(up&&(up+=.2)>1.1)wake(h.d)}}
         if(tamed(h)&&!said){said=true;yield 2.2;if(alive(h)){pal(h,()=>near(0,0,46)||room);say('It’s calm. As if nothing had happened.',3.6)}}
         yield .2}
-      if(h&&alive(h)){h.leave=1;fades(h)}},
+      sv.left=null;keep();if(h&&alive(h)){h.leave=1;fades(h)}},
     /* 5: the farmer tries it out, and walks home. And then she sees the one that isn't dangerous any more */
     5:function*(){
       if(!did('knees')){if(!BAG.has('salve'))BAG.add('salve');if(!aim)goto_(...STALL,'the farmer');yield*hear('farmer',KNEES,{at:[0],seek:true});unaim();yield .2}
       if(!did('fearIn')){const E=lead('farmer');E.fear=0;yield*walkHome(E)}
       /* it's all over it again. She takes it off once more, and now she knows */
-      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;if(h&&alive(h))yield*thinks('She got scared, and the smoke went right into it.',3.4);else yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);/* and it would come along, if she wants it to */if(tamed(h)&&!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}yield*calmly(1.5)}}};
+      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);/* and it would come along, if she wants it to */if(tamed(h)&&!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}yield*calmly(1.5)}}};
+    /* the one from the river stays where it fell, and it's still all over it. It lies there until the salve is done, and doesn't get up by itself. fell_: where that is. In a game from before that was saved it's a spot by the road */
+    const FELL=[-62,-85.5];let down_=null;const fell_=()=>sv.left||(did('river')&&!no('odd')?FELL:null);
+    function fallen_(){if(sv.ch<2||sv.ch>3||!no('smoke')){if(down_){drop_h(down_);down_=null}return}
+      const o=sv.ch===2&&mine.find(h=>h!==down_&&h.d&&h.d.odd);if(o){down_=o;o.sees=0;sv.left=RF(o.d.g.position).map(v=>+v.toFixed(1));keep()}
+      const s=fell_();if(!s||room||trip||alive(down_)&&down_.d.stun)return;
+      const q=at(...s);if(!alive(down_)){if(gap(q,you)<6)return;down_=devil('imp',...s,{fear:1,easy:1})}
+      const d=down_.d;d.home={x:q.x,z:q.z};d.g.position.set(q.x,ground(q.x,q.z),q.z);d.fear=1;stun(d);d.odd=1}
     /* over water nothing jumps at her */
     const onBridge=()=>{for(let i=0;i<8;i++)if(art.waterAt(you.x+S(i*.785)*5,you.z+C(i*.785)*5)<.2)return true;return false};
     /* whoever isn't needed any more goes, as soon as nobody is looking */

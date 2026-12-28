@@ -84,7 +84,7 @@ const BAG=(()=>{
   const left_=()=>{let x=P.position.x,z=P.position.z,l=0;for(const[a,b]of go.way){l+=Math.hypot(a-x,b-z);x=a;z=b}return l+Math.hypot(go.n.x-x,go.n.z-z)};
   function pick(n){if(n.gone)return;if(n.k==='lost')return regain(n);const q=[0xffe9a0,0xffd35a,0xbfe09a],y=(n.y||0)+n.top*.7;if(n.b!==undefined){n.gone=now2+45;if(n.k!=='bark')n.b.v.visible=false}else{n.gone=0;art.picks.take(n.n);grow.push({n:n.n,x:n.x,z:n.z,t:now2+260+dice()*120})}
     for(let i=0;i<3;i++)art.spark(n.x,y,n.z,q[i],4,1.7,.055);const was=wants(n.k);add(n.k);haul[n.k]=(haul[n.k]||0)+1;miss=missing();float(n.x,n.z,(n.y||0)+n.top+.5,'+1 '+THINGS[n.k][0],was?'#ffe08a':'#fff1d9');round_=round_.filter(o=>o!==n);
-    if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));say(l.length&&!Object.keys(miss).length?'That’s everything. Home, to the pot!':THINGS[n.k][0]+': that’s enough.',2.8)}}
+    if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));/* the first time something is about to jump at her */say(l.length&&!Object.keys(miss).length?'That’s everything.'+(sv.ch===2&&!sv.did.includes('river')?'':' Home, to the pot!'):THINGS[n.k][0]+': that’s enough.',2.8)}}
   /* one after the other: if there's more of the same right next to it she goes on, until there's a thumb that wants to go somewhere */
   const next=n=>round_.filter(o=>o.k===n.k&&!o.gone&&o!==n&&Math.hypot(o.x-n.x,o.z-n.z)<2.4).sort((a,b)=>gapTo(a)-gapTo(b))[0];
   /* the way there. null: there's water in between, or a wall */

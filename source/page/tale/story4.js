@@ -20,7 +20,7 @@
         note('missing');yield .4;yield*thinks('Nobody’s going.',1.8)}
       if(EVE.k<.5)EVE.now(1,1);else EVE.to(1,1,.03);
       /* her lantern */
-      if(!did('lamp')){lamp_();goto_(...LAMP,'the deep forest');while(!near(...LAMP,6.5)||!free_()){keepUp();if(near(...LAMP,40))lampLight();yield .3}unaim();yield*staged(function*(){lampLight();const q=at(LAMP[0]+.35,LAMP[1]+.1);SCENE.at(LAMP[0]-.05,LAMP[1]-.15,.52,{v:2});const a=at(LAMP[0]-.95,LAMP[1]-.6);yield*goes(a.x,a.z,2.2,4);for(let t=0;t<.6;t+=D){turnsTo(q);yield 0}yield*thinks('Her lantern. She never puts it down.',3.2)});note('lamp');yield .3;say('The smoke is going that way.',3)}
+      if(!did('lamp')){lamp_();goto_(...LAMP,'the deep forest');while(!near(...LAMP,6.5)||!free_()){keepUp();if(near(...LAMP,40))lampLight();yield .3}unaim();yield*staged(function*(){lampLight();const q=at(LAMP[0]+.35,LAMP[1]+.1);SCENE.at(LAMP[0]-.05,LAMP[1]-.15,.52,{v:2});const a=at(LAMP[0]-.95,LAMP[1]-.6);yield*goes(a.x,a.z,2.2,4);for(let t=0;t<.6;t+=D){turnsTo(q);yield 0}yield*thinks('Her lantern. She never puts it down.',3.2)});note('lamp');yield .3;say('It’s all drifting that way.',3)}
       else lamp_();
       /* it's with her. And she is so scared that it has gone wild */
       if(!did('dark')){const O=RING,D_=[O[0]+.7,O[1]+.1],K_=[O[0]+2.15,O[1]+1.35];goto_(...O,'the standing stones');let h=null,g=null,cry=0,calm=0;

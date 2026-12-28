@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Witch movement prototype</title>
-<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. A new game begins on a boat: you're the new apothecary, and everybody tells you that devils are bad. Most of them are covered in dark smoke and attack when you come close: wear one out, slash the smoke off, and see what's under it. Then draw a circle to take it home as your familiar. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
+<meta name="claude:search" content="A mobile prototype for a spooky-cute witch game with an open world. Walk, sprint and dodge-roll a little witch through a big autumn countryside with a village, a river, farms, a marsh and a deep forest, go inside the coven and climb its stairs and ladders. Move with a thumbstick, tap a devil to lock on, and swipe in four directions to cast spells while managing mana and cooldowns. A new game begins on a boat: you're the new apothecary, and everybody tells you that devils are bad. Most of them look evil and attack when you come close: wear one out, dispel it, and see what's under there. Then draw a circle to take it home as your familiar. Devils use clearly marked lunges, slams and energy bursts. Bound devils get a page in an illustrated grimoire, and a hand-drawn parchment map shows where you are. Similar to an isometric action RPG or boss fight test.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -209,7 +209,7 @@ const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
 try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}Object.assign(T,o)}catch(e){}T.pop60=T.rest23=1;
 /* what the player owns */
-const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null,/* what lies where she went down, and how often the hunter has carried her */lost:[],camp:0,/* which of his spots he's at */fire:0,/* what people are waiting for, see JOBS */jobs:[],cures:0,heard:[],read:[],/* the story: the chapter, what has happened, the bag, the recipe she's working on */ch:0,did:[],bag:{},brew:null};
+const sv={bound:[],active:null,mark:null,mill:0,scarf:null,worry:null,tut:0,road:0,know:[],free:[],seen:[],vow:null,/* what lies where she went down, and how often the hunter has carried her */lost:[],/* where the one from the river lies, right and up */left:null,camp:0,/* which of his spots he's at */fire:0,/* what people are waiting for, see JOBS */jobs:[],cures:0,heard:[],read:[],/* the story: the chapter, what has happened, the bag, the recipe she's working on */ch:0,did:[],bag:{},brew:null};
 /* everything there is to get and to learn, see TUTOR */
 const KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why','cure'];
 /* older saves: Wickhorn became Fire, Widowillow became The Dark */
@@ -217,7 +217,7 @@ const okSave=o=>{if(!o)return;const K=['imp','brute','hexer','boss','fire','dark
   /* a game from before you had to learn all this: whoever has done something in it knows it already. Whoever hasn't starts at the beginning */
   if(Array.isArray(o.know)){sv.know=o.know.filter(k=>KNOW.includes(k));sv.tut=isFinite(o.tut)&&o.tut!==null?+o.tut:0}else{const old=sv.bound.length||sv.mill||o.tut>=99;sv.know=old?[...KNOW]:[];sv.tut=old?99:0}
   /* a game from before there was a story: it begins at her place, and what that smoke is she has yet to find out */
-  if(o.ch>0||sv.tut<99)sv.ch=o.ch>0&&o.ch<13?Math.floor(o.ch):0;else{sv.ch=1;if(sv.mill<4)sv.mill=0;sv.know=sv.know.filter(k=>!['smoke','odd','why','home','bag','map'].includes(k))}sv.did=Array.isArray(o.did)?o.did.filter(k=>typeof k==='string'&&k.length<20).slice(0,99):[];sv.bag={};if(o.bag&&typeof o.bag==='object')for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','redcap','foxcap','bun','cattail','lavender','mallow','berries','salve','burn','tea','balm','plaster','rub','ache','sneeze','cough','broth'])if(o.bag[k]>0)sv.bag[k]=Math.min(99,Math.floor(o.bag[k]));sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;sv.lost=(Array.isArray(o.lost)?o.lost:[]).filter(q=>q&&q.x===+q.x&&q.z===+q.z&&q.bag&&typeof q.bag==='object').slice(0,6).map(q=>{const b={};for(const k of['knitbone','bark','fireweed','skullcap','redcap','foxcap','bun','cattail','lavender','mallow','berries'])if(q.bag[k]>0)b[k]=Math.min(99,Math.floor(q.bag[k]));return{x:+q.x,z:+q.z,bag:b}}).filter(q=>Object.keys(q.bag).length);sv.camp=o.camp>0?Math.floor(o.camp):0;sv.fire=o.fire>0&&o.fire<8?Math.floor(o.fire):0;sv.jobs=o.jobs;sv.cures=o.cures;sv.heard=o.heard;sv.read=o.read;
+  if(o.ch>0||sv.tut<99)sv.ch=o.ch>0&&o.ch<13?Math.floor(o.ch):0;else{sv.ch=1;if(sv.mill<4)sv.mill=0;sv.know=sv.know.filter(k=>!['smoke','odd','why','home','bag','map'].includes(k))}sv.did=Array.isArray(o.did)?o.did.filter(k=>typeof k==='string'&&k.length<20).slice(0,99):[];sv.bag={};if(o.bag&&typeof o.bag==='object')for(const k of['knitbone','bark','wax','fireweed','skullcap','honey','redcap','foxcap','bun','cattail','lavender','mallow','berries','salve','burn','tea','balm','plaster','rub','ache','sneeze','cough','broth'])if(o.bag[k]>0)sv.bag[k]=Math.min(99,Math.floor(o.bag[k]));sv.brew=['salve','burn','tea'].includes(o.brew)?o.brew:null;sv.lost=(Array.isArray(o.lost)?o.lost:[]).filter(q=>q&&q.x===+q.x&&q.z===+q.z&&q.bag&&typeof q.bag==='object').slice(0,6).map(q=>{const b={};for(const k of['knitbone','bark','fireweed','skullcap','redcap','foxcap','bun','cattail','lavender','mallow','berries'])if(q.bag[k]>0)b[k]=Math.min(99,Math.floor(q.bag[k]));return{x:+q.x,z:+q.z,bag:b}}).filter(q=>Object.keys(q.bag).length);sv.left=Array.isArray(o.left)&&o.left.length===2&&o.left.every(v=>v===+v&&Math.abs(v)<400)?[+o.left[0],+o.left[1]]:null;sv.camp=o.camp>0?Math.floor(o.camp):0;sv.fire=o.fire>0&&o.fire<8?Math.floor(o.fire):0;sv.jobs=o.jobs;sv.cures=o.cures;sv.heard=o.heard;sv.read=o.read;
   /* the page was closed while she was binding this one. It has found its way to the coven */
   if(K.includes(o.vow)&&!sv.bound.includes(o.vow)){sv.bound.push(o.vow);for(const k of['book','circle'])if(!sv.know.includes(k))sv.know.push(k)}sv.mark=Array.isArray(o.mark)&&o.mark.length===3&&isFinite(o.mark[0])&&isFinite(o.mark[1])?[+o.mark[0],+o.mark[1],String(o.mark[2]).slice(0,40)]:null};
 /* ?new at the end of the address: a new game in a drawer of its own, the other one stays as it is. It starts over every time you open it, and goes on after a reload */
@@ -4827,7 +4827,7 @@ function finishRite(g){
   if((d.stun||d.offer)&&!d.bye&&!vowing()){
     if(k==='slash'&&d.stun){ok=true;const a=g.pts[0],b=g.pts[g.pts.length-1],q=riteSpot(d);cuts.push({x:q.x,y:q.y,a:Math.atan2(b[1]-a[1],b[0]-a[0]),R:q.R*2.1,t:0});choose(false,d)}
     else if(k==='circle'&&d.offer){ok=true;choose(true,d)}
-    else if(d.stun)say(k?'First get the smoke off it. Slash straight through.':'Slash straight through the smoke.');else{d.tried=1;if(!TUTOR.no('circle'))say('Draw a circle around it to keep it.')}}
+    else if(d.stun)say(k?'Dispel it first. Slash straight through.':'Slash straight through to dispel it.');else{d.tried=1;if(!TUTOR.no('circle'))say('Draw a circle around it to keep it.')}}
   trails.push({pts:g.pts,k:ok?k:'no',t:0})}
 const RITE={slash:'255,160,60',circle:'160,120,255',no:'150,135,165'};
 function drawTrail(p,c,al){if(p.length<2)return;ctx.lineCap=ctx.lineJoin='round';for(const[w,o,q]of[[19,.34,'44,28,66'],[12,.75,c],[4.5,1,'255,250,240']]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=w;ctx.strokeStyle=`rgba(${q},${o*al})`;ctx.stroke()}}
@@ -4840,7 +4840,7 @@ function riteHud(dt){
       if(u<1){const k=(u*2-1)*L;blade(q.x+Math.cos(a)*k,q.y+Math.sin(a)*k,a,20,13,Math.sin(u*Math.PI))}}
     if(!cut){ctx.beginPath();ctx.ellipse(q.gx,q.gy,q.R,q.R*.6,0,0,6.284);ctx.setLineDash([3,10]);ctx.lineDashOffset=-now2*22;ctx.lineCap='round';for(const[w,c]of[[8.5,INK],[4.5,'#d2bcff']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}ctx.setLineDash([])}
     const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-30,line=(t,c,yy)=>words(t,q.gx,yy,'600 15px Fredoka,sans-serif',c);
-    if(TUTOR.tells);else if(cut)line('Slash the smoke off','#ffd391',y);else line('Circle to keep it','#d8c6ff',y);
+    if(TUTOR.tells);else if(cut)line('Slash to dispel it','#ffd391',y);else line('Circle to keep it','#d8c6ff',y);
     ctx.restore()}
   for(const g of gest.values())if(g.rite&&g.pts.length>1){const k=readRite(g.pts,g.rite);drawTrail(g.pts,RITE[k&&(k==='slash')===!!g.rite.stun?k:'no'],1)}
   for(let i=trails.length;i--;){const t=trails[i];t.t+=dt;if(t.t>.35){trails.splice(i,1);continue}drawTrail(t.pts,RITE[t.k],1-t.t/.35)}
@@ -5075,7 +5075,7 @@ const WORRY=(()=>{
   /* she says yes */
   function yes(){const q=now();put({...q,st:1});show()}
   /* the way there, and from now on its smoke is on the map */
-  function show(){const q=now(),b=berserk[q.i];if(b)b.told=true;chartFear();TRAIL.set(...NOT[q.what]&&NOT[q.what].s||[q.r,q.f],b?'the dark smoke':'')}
+  function show(){const q=now(),b=berserk[q.i];if(b)b.told=true;chartFear();TRAIL.set(...NOT[q.what]&&NOT[q.what].s||[q.r,q.f],b?'the dark spot':'')}
   /* that's that, whatever it was. The one who had the fright will want to hear about it */
   function solved(){const q=now(),m=TRAIL.mark;if(m&&Math.hypot(m.r-q.r,m.f-q.f)<8)TRAIL.clear();put({...q,st:2});note=3.2;const p=someone();if(p)call(p)}
   function calmed(i){const q=now();if(!q||q.i!==i||q.st>1)return;if(q.st===1)solved();else{/* it was gone before anybody asked her */put(null);rest=6}}
@@ -5175,7 +5175,7 @@ const LINES=(()=>{
     1:()=>{show();return[['Up the road, and over the bridge.'],['And no candles!','scared']]}};
   /* the seamstress is the one who saw it */
   const SEAMS={
-    0:()=>{told_();const hi=met.seamstress?[]:[['A new hat! I mean, a new apothecary. Welcome, dear.','happy']];met.seamstress=1;return[...hi,['You don’t happen to have something for bad dreams?','scared'],['I went up to the mill to get the flour sacks I mend. There were webs all over it. Webs like bedsheets.','scared'],['And something sat in the middle of them and looked at me.','scared',
+    0:()=>{told_();const hi=met.seamstress?[]:[['A new hat! I mean, a new apothecary. Welcome, dear.','happy']];met.seamstress=1;return[...hi,['You don’t happen to have something for bad dreams?','scared'],['I went up to the mill to get the flour sacks I mend. There were webs all over it. Webs like bedsheets.','scared'],['And something sat in the middle of them and looked at me. It looked evil.','scared',
       [['I’ll go and have a look',go([['You want to go up there? On purpose?','scared'],['It’s up the road, over the bridge. I’ll stay here. Far away from it.','scared']])],['I’ll find you something for that',()=>[['Would you? Thank you, dear.','happy']]]]]]},
     1:()=>[['You’re really going up there?','scared'],['If one of them sits on you when you come back, please don’t tell me.','scared']],
     3:()=>[['The wheel is turning, I can hear it from here! Are you all right?','happy'],...silk]};
@@ -5719,7 +5719,7 @@ const BAG=(()=>{
   const left_=()=>{let x=P.position.x,z=P.position.z,l=0;for(const[a,b]of go.way){l+=Math.hypot(a-x,b-z);x=a;z=b}return l+Math.hypot(go.n.x-x,go.n.z-z)};
   function pick(n){if(n.gone)return;if(n.k==='lost')return regain(n);const q=[0xffe9a0,0xffd35a,0xbfe09a],y=(n.y||0)+n.top*.7;if(n.b!==undefined){n.gone=now2+45;if(n.k!=='bark')n.b.v.visible=false}else{n.gone=0;art.picks.take(n.n);grow.push({n:n.n,x:n.x,z:n.z,t:now2+260+dice()*120})}
     for(let i=0;i<3;i++)art.spark(n.x,y,n.z,q[i],4,1.7,.055);const was=wants(n.k);add(n.k);haul[n.k]=(haul[n.k]||0)+1;miss=missing();float(n.x,n.z,(n.y||0)+n.top+.5,'+1 '+THINGS[n.k][0],was?'#ffe08a':'#fff1d9');round_=round_.filter(o=>o!==n);
-    if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));say(l.length&&!Object.keys(miss).length?'That’s everything. Home, to the pot!':THINGS[n.k][0]+': that’s enough.',2.8)}}
+    if(was&&!wants(n.k)&&active().length){const l=active().filter(k=>ready(k));/* the first time something is about to jump at her */say(l.length&&!Object.keys(miss).length?'That’s everything.'+(sv.ch===2&&!sv.did.includes('river')?'':' Home, to the pot!'):THINGS[n.k][0]+': that’s enough.',2.8)}}
   /* one after the other: if there's more of the same right next to it she goes on, until there's a thumb that wants to go somewhere */
   const next=n=>round_.filter(o=>o.k===n.k&&!o.gone&&o!==n&&Math.hypot(o.x-n.x,o.z-n.z)<2.4).sort((a,b)=>gapTo(a)-gapTo(b))[0];
   /* the way there. null: there's water in between, or a wall */
@@ -6239,12 +6239,12 @@ const TUTOR=(()=>{
       yield .06;const x=p.x,z=p.z;yield*stab(H,d,()=>burnUp(d,()=>{prop('ash',x,z,dice()*6);h.gone=1},.46),()=>!mine.length);yield .1;hold=false;look=null;close=0;},
     /* 5: she comes back, now that it's over. And he isn't a bad one: he comes along */
     function*(){const E=fresh?stand(FANGS+8,FANGS+11.5):lead('farmer'),H=lead('hunter');give('stick','stam','run','roll','heart','mana','s0');if(fresh){const q=on_(FANGS+6);prop('ash',q.x,q.z,1);prop('stick',q.x+1.1,q.z-.3,LIES,.055);const o=on_(FANGS+9.6);put(H,o.x-1.2,o.z+.3,0)}
-      E.fear=.25;E.idle=()=>[['It had so many teeth!','scared']];if(!fresh){shout(E,'Is it … gone?',2.2);for(let t=0;t<4&&gap(E,you)>2.5;t+=.2){const r=(you.x-H.x)*RT.x+(you.z-H.z)*RT.z;come(E,r<0?-1.5:1.5,.8,3.6);yield .2}yield .3}
+      E.fear=.25;E.idle=()=>[['Did you see it? It looked so evil!','scared']];if(!fresh){shout(E,'Is it … gone?',2.2);for(let t=0;t<4&&gap(E,you)>2.5;t+=.2){const r=(you.x-H.x)*RT.x+(you.z-H.z)*RT.z;come(E,r<0?-1.5:1.5,.8,3.6);yield .2}yield .3}
       E.fear=0;E.eye=H;H.eye=null;yield*trio(chat(H,AFTER()),E,H);if(!on)return;H.gives=false;H.hand.visible=false;yield .2;E.eye=null;shout(E,'I’ve never been so glad to see a spear.',2.6);yield .5},
     /* 6: the rest of the way, with both of them. She has a lot to say, he hasn't */
     function*(){const s0=Math.max(FANGS+8,sv.road),E=fresh?stand(s0,s0+4):lead('farmer'),H=lead('hunter');give('stick','stam','run','roll','heart','mana','s0');H.stab=null;H.hand.visible=false;if(fresh||gap(H,you)>9){const q=on_(Math.max(0,(fresh?s0:me_.s)-3));put(H,q.x,q.z,way(q,you))}H.idle=()=>[['Keep walking. I’m right behind you.']];E.fear=0;E.rush=0;E.idle=()=>[['Keep going, dear. It isn’t far.','happy']];
       /* the fight has taken you somewhere else altogether: back to the road, while the screen is dark */far(me_,you);if(me_.d>7){const s=lim(me_.s,FANGS+2,150),p=on_(s),q=on_(s+4);yield .9;let there=false;while(trip)yield 0;travel(()=>{there=true;goOut(p.x,p.z,way(p,q));put(E,q.x,q.z,way(q,p));{const o=on_(Math.max(0,s-3));put(H,o.x,o.z,way(o,p))}E.s=s+4;me_.s=s});while(!there||trip)yield 0}
-      yield*follow(E,171,[[FANGS+11,'I haven’t run like that in forty years!'],[44,'That’s the way to the village. But your place first.',60],[66,'The priest came up with that name. Devils.'],[84,'They used to run away from us, you know.'],[91,'Not any more.',104,'hunter'],[102,'Now one of them sits in our mill. No flour, no bread!'],[121,'That one goes to the village, too. Remember it!',136],[142,'My poor knees …',160]],
+      yield*follow(E,171,[[FANGS+11,'I haven’t run like that in forty years!'],[44,'That’s the way to the village. But your place first.',60],[63,'The priest came up with that name. Devils.'],[74,'And they do look evil, don’t they?'],[86,'They used to run away from us, you know.'],[91,'Not any more.',104,'hunter'],[102,'Now one of them sits in our mill. No flour, no bread!'],[121,'That one goes to the village, too. Remember it!',136],[142,'My poor knees …',160]],
         /* the house comes into the picture */()=>{look=me_.s>162&&me_.d<6?{o:PORCH,k:.5,max:2.3}:null;return me_.s>166&&gap(you,E)<5},3)},
     /* 7: your place. She asks you for something, and he tells you to be careful. Then he takes her back to the village */
     function*(){const E=fresh?stand(166,171):lead('farmer'),H=lead('hunter');give('stick','stam','run','roll','heart','mana','s0');H.stab=null;H.hand.visible=false;H.idle=()=>[['Go on in. It’s safe in there.']];E.road=null;E.waits=false;E.then=E.eye=E.face=null;E.fear=0;E.idle=()=>[['Go on in! It’s all yours.','happy']];if(fresh){put(E,STEP.x,STEP.z,way(STEP,you));const q=on_(162);put(H,q.x,q.z,way(q,you))}else{E.to={x:STEP.x,z:STEP.z,v:3};shout(E,'There it is!',2.2)}
@@ -6265,7 +6265,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
   /* somebody who has done all this before */
   let gone_=false,/* the door */open_=false;function skip(){gone_=true;leaving=()=>{finish();give(...KNOW.filter(k=>!['priest','smoke','odd','why','bag','map','circle','hide','call','read','book'].includes(k)));sv.ch=1;sv.did=[];goHome()}}
   /* kept: goes on where she was when the page was closed */
-  function begin(k,kept){quit_();if(!kept){sv.ch=0;sv.did=[];sv.bag={};sv.brew=null;sv.lost=[];sv.camp=sv.fire=0;sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=0;sv.seen=[];SEEN.clear();sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}for(const i in berserk)berserk[i].seen=false;EVE.now(0)}TALE.halt();open_=false;if(!kept)sv.road=0;for(const q in crew)release(q);for(const h of[...mine])away(h);for(const q in props)drop_(q);on=true;gone_=asked=false;told=15;tipHide=1;calls=0;/* it's quiet out there for now */fearT=0;fearStep(0);fresh=k>0;
+  function begin(k,kept){quit_();if(!kept){sv.ch=0;sv.did=[];sv.bag={};sv.brew=null;sv.lost=[];sv.left=null;sv.camp=sv.fire=0;sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=0;sv.seen=[];SEEN.clear();sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}for(const i in berserk)berserk[i].seen=false;EVE.now(0)}TALE.halt();open_=false;if(!kept)sv.road=0;for(const q in crew)release(q);for(const h of[...mine])away(h);for(const q in props)drop_(q);on=true;gone_=asked=false;told=15;tipHide=1;calls=0;/* it's quiet out there for now */fearT=0;fearStep(0);fresh=k>0;
     has.clear();if(k>0)has.add('stick');if(k>3)for(const q of['run','roll','stam','heart','mana','s0'])has.add(q);sv.know=[...has];pace=1;dusk.hidden=true;dress();$('tip').classList.add('gone');sayT=0;TRAIL.clear();run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
 
   /* ================= later: everything else, the first time it comes up ================= */
@@ -6279,17 +6279,18 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
   const lies=()=>{let b=null,bd=14;for(const d of demons)if(d.stun&&!d.bye&&!d.odd&&d.kind!=='fallen'){const q=gap(d.g.position,you);if(q<bd){bd=q;b=d}}return b},stays=()=>demons.find(d=>d.offer&&!d.vow);
   /* is this mark about to hit you */
   const under=t=>{if(!t.d.mad||t.kind==='o')return false;const c=t.o.position,x=you.x-c.x,z=you.z-c.z,a=t.o.rotation.y;if(t.kind==='c')return Math.hypot(x,z)<t.w+.25;const u=x*S(a)+z*C(a),v=x*C(a)-z*S(a);return u>-.3&&u<t.l+.3&&A(v)<t.w/2+.35};
+  const fill=i=>{me.mp=Math.max(me.mp,Math.min(100,T['c'+i]+6))};
   const L={
-    /* the other three spells: one at a time, each when it helps most */
-    *blast(d){give('s1');me.mp=Math.max(me.mp,62);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe right for a Blast. It hits hard!',SHOW.swipe[1]);while(!(me.cast>0||me.cd[1]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
-    *ward(t){give('s2');me.mp=Math.max(me.mp,30);me.cd[2]=0;const left=()=>t.dur-t.t;slow(()=>lim((left()-.12)*.35,0,.05),you);hint('Swipe down for a Ward. It blocks the next hit!',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down)yield 0;done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
-    *frost(d){give('s3');me.mp=Math.max(me.mp,35);target=d;slow(()=>.05,d.g.position);aims=true;hint('Swipe left for Frost. The cold slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
+    /* the other three spells: one at a time, each when it helps most. As long as the hint is there she has the mana for it, whatever else she casts in between. And if something should still keep her from it, time goes on after a while */
+    *blast(d){give('s1');const r0=rt;target=d;slow(()=>rt-r0>15?1:.05,d.g.position);aims=true;hint('Swipe right for a Blast. It hits hard!',SHOW.swipe[1]);while(!(me.cast>0||me.cd[1]>0)&&d.mad&&!me.down){fill(1);if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
+    *ward(t){give('s2');me.cd[2]=0;const r0=rt,left=()=>t.dur-t.t;slow(()=>rt-r0>15?1:lim((left()-.12)*.35,0,.05),you);hint('Swipe down for a Ward. It blocks the next hit!',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down){fill(2);yield 0}done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
+    *frost(d){give('s3');const r0=rt;target=d;slow(()=>rt-r0>15?1:.05,d.g.position);aims=true;hint('Swipe left for Frost. The cold slows it down!',SHOW.swipe[3]);while(!(me.cd[3]>0)&&d.mad&&!me.down){fill(3);if(target!==d)target=d;yield 0}done();fast();since=0;yield 1},
     /* the hunter's one burned up. This one doesn't, and what's on it stays there. She lets it be */
-    *odd(d){const p=d.g.position;still=deep=true;d.odd=1;yield .5;look={o:d,k:lean_(p,.5)};hold=true;yield .6;say('It doesn’t burn up like the other one.',2.8);yield 2.7;say('And the smoke stays on it.',2.4);yield 2.4;say('Better leave it alone.',2.4);hold=false;look=null;give('odd');yield 1},
+    *odd(d){const p=d.g.position;still=deep=true;d.odd=1;yield .5;look={o:d,k:lean_(p,.5)};hold=true;yield .6;say('I won’t kill it.',2.4);yield 2.6;say('Better get out of here.',2.6);yield .9;hold=false;look=null;give('odd');yield 1},
     /* the next one: something isn't right about that smoke */
-    *smoke(d){let p=d.g.position;still=deep=true;yield .55;look={o:d,k:lean_(p,.5)};hold=true;yield .5;say('That smoke … it isn’t part of it.',2.7);yield 2.6;say('What if it comes off?',1.9);yield 1.7;hold=false;look={o:d,k:.35};still=false;goal=p;
+    *smoke(d){let p=d.g.position;still=deep=true;yield .55;look={o:d,k:lean_(p,.5)};hold=true;yield .5;say('Whatever that is … it isn’t part of it.',2.9);yield 2.8;say('What if it comes off?',1.9);yield 1.7;hold=false;look={o:d,k:.35};still=false;goal=p;
       /* it has to be right in front of her */let near=null;while(!me.down){/* there's another one lying there, and she went to that one */const o=lies();if(o&&o!==d&&gap(o.g.position,you)<gap(p,you)-.8){d=o;p=d.g.position;goal=p;look={o:d,k:.35};near=null}
-        if(!d.stun||d.bye||gap(p,you)>16)break;/* somebody else goes for her: that first */if(unrest()){if(near!==null){near=null;look=null;done()}yield 0;continue}if(near===null)look={o:d,k:.35};/* close enough: the camera moves over, so a slash doesn't start on the thumbstick */look.k=gap(p,you)<6?flat()?.95:.58:.35;const n=gap(p,you)<(near?5.5:4)&&inView(d,170);if(n!==near){near=n;if(n)hint('Slash it off!',SHOW.slash(()=>d.stun?d:null));else hint('Go closer to it',SHOW.drag)}yield 0}done();look=null;if(!d.fear&&d.g.visible&&!d.stun){give('smoke');yield .4}},
+        if(!d.stun||d.bye||gap(p,you)>16)break;/* somebody else goes for her: that first */if(unrest()){if(near!==null){near=null;look=null;done()}yield 0;continue}if(near===null)look={o:d,k:.35};/* close enough: the camera moves over, so a slash doesn't start on the thumbstick */look.k=gap(p,you)<6?flat()?.95:.58:.35;const n=gap(p,you)<(near?5.5:4)&&inView(d,170);if(n!==near){near=n;if(n)hint('Slash to dispel it!',SHOW.slash(()=>d.stun?d:null));else hint('Go closer to it',SHOW.drag)}yield 0}done();look=null;if(!d.fear&&d.g.visible&&!d.stun){give('smoke');yield .4}},
     /* it looks at you, and it isn't a monster at all */
     *circle(d){deep=true;look={o:d,k:flat()?.9:.4};yield 1.6;let seen=0;if(d.offer&&!d.vow)hint('Draw a circle to make it your familiar. Or just let it go.',SHOW.circle(()=>d.offer&&!d.vow&&!unrest()?d:null));while(d.offer&&!d.vow){if(!unrest())seen+=D;yield 0}done();/* she was gone before she could read it: next time, then */if(d.vow||seen>4)give('circle');look=null;if(d.vow)while(d.vow&&!me.down)yield 0},
     /* the first time she comes to the square. Nobody tells her any of this, she just hears it */
@@ -6304,9 +6305,11 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     if(w){const d=target&&target.mad&&!target.stun?target:nearest(RANGE-1);if(!d||d.stun||me.cast>0||dg||emb)return;
       /* the very first one you're on your own with isn't quite as tough */
       if(no('smoke')&&first_!==d&&d.max>190){first_=d;d.hp=d.hp/d.max*190;d.max=190}
-      if(no('s1')){if(war>1.3&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.6))start(L.blast(d))}
-      else if(no('s2')){const t=since>2.5&&me.cd[2]<=0&&teles.find(t=>t.dur-t.t<.42&&t.dur-t.t>.14&&under(t));if(t)start(L.ward(t))}
-      else if(no('s3')&&since>2.5&&(d.rage||d.hp<d.max*.5)&&me.cd[3]<=0&&gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<.5))start(L.frost(d));return}
+      /* first the ward, right when something is about to hit her. If she's too good at getting out of the way, then with the next thing that comes down anywhere. After that the cold, and the big one last */
+      const fits=q=>gap(d.g.position,you)<RANGE-1.5&&inView(d)&&!teles.some(t=>t.dur-t.t<q);
+      if(no('s2')){const t=war>1&&teles.find(t=>t.d.mad&&t.kind!=='o'&&t.dur-t.t<.42&&t.dur-t.t>.14&&(under(t)||war>6));if(t)start(L.ward(t))}
+      else if(no('s3')){if(since>2.2&&me.cd[3]<=0&&fits(.5))start(L.frost(d))}
+      else if(no('s1')&&since>2.6&&me.cd[1]<=0&&fits(.6))start(L.blast(d));return}
     if(room){if(NAVE.in||TALE.acts);else if(no('read')&&!no('book')&&calm_>2.5)start(L.read());return}
     if(TALE.acts)return;const d=lies();if(d&&no('odd'))return start(L.odd(d));if(d&&no('smoke'))return start(L.smoke(d));
     if(no('circle')){const o=stays();if(o)return start(L.circle(o))}
@@ -6413,34 +6416,46 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
       while(trip)yield 0;if(no('home')){give('home');yield .5;yield*thinks('Your new place. The cat was here first.',3.4)}
       if(sv.brew!=='salve'&&!BAG.has('salve')){want='herbs';yield*until(()=>sv.brew==='salve','The recipes are on the table with the herbs.')}
       want='map';yield .4;yield*until(()=>!no('map'),'There’s a map on the round table.');want=null;while(busy())yield .1},
-    /* 2: what she can use glimmers a little. And while she's picking it, one of them comes at her */
+    /* 2: what she can use glimmers a little. And once she has the last of it, one of them comes at her */
     2:function*(){if(!sv.brew)sv.brew='salve';let h=null,told_=did('river'),t=0;goto_(...RIVER,'the river');
-      while(!BAG.ready('salve')||alive(h)&&!h.d.odd&&!h.d.stun&&h.d.fear||unrest()){t+=.2;keepUp();
+      const comes_=()=>!did('river')&&no('odd')&&!room;
+      while(!BAG.ready('salve')||comes_()||alive(h)&&!h.d.odd&&(h.d.stun||h.d.fear)||unrest()){t+=.2;keepUp();
         if(!told_&&near(...RIVER,12)&&free_()){told_=true;say('What you can use glimmers a little. Tap it to pick it.',5)}
         if(h&&(room||me.down)){drop_h(h);h=null}hot(h);
-        if(!did('river')&&no('odd')&&BAG.count('knitbone')+BAG.count('bark')>1&&near(...RIVER,24)&&!BAG.going&&free_()){note('river');yield .5;h=ambush('imp',{hp:165});h.d.easy=true;yield .4}
-        /* it lies there, and later it just stands around and shakes */if(h&&alive(h)&&h.d.odd)h.sees=0;
+        if(comes_()&&BAG.ready('salve')&&!BAG.going&&free_()&&art.waterAt(you.x,you.z)>.2&&!near(...RF(PORCH),9)){note('river');yield .5;h=ambush('imp',{hp:165});h.d.easy=true;yield .4}
+        /* and that's where it stays, see fallen_ */if(h&&alive(h)&&h.d.odd)h=null;
         yield .2}
-      /* it doesn't burn up: see odd(), in the lessons */
-      while(!free_())yield .1;unaim();yield .3;say('That’s everything for the salve. Home, to the pot!',4.4)},
+      /* she won't kill it: see odd(), in the lessons */
+      while(!free_())yield .1;unaim();yield .5;say('That’s everything for the salve. Home, to the pot!',4.4)},
     /* 3: first she cuts it, then she stirs it */
     3:function*(){if(!sv.brew)sv.brew='salve';if(!room){goto_(...RF(PORCH),'your pot');while(!room||NAVE.in){keepUp();yield .3}unaim();while(trip)yield 0}
       want='pot';yield*until(()=>BAG.has('salve'),'Put it all in the pot.');want=null;yield .3;yield*thinks('A knee salve. And it only smells a little.',3.2)},
-    /* 4: to the farmer with it. But on the other side of the bridge it's there again */
-    4:function*(){let h=null,said=false;goto_(...STALL,'the farmer');yield*until(()=>!room,'The farmer is waiting for this in the village.',{every:12});
+    /* 4: to the farmer with it. And on the way there it is again, up on its feet, right where she left it */
+    4:function*(){let h=null,up=0,said=false;const past=()=>R_(you)>-42&&!near(0,0,40)&&!onBridge()&&!near(...FIRE_,20),shows=p=>{const[x,y]=onScreen(p.x,.8,p.z);return x>22&&x<cw-22&&y>84&&y<ch-60};goto_(...STALL,'the farmer');yield*until(()=>!room,'The farmer is waiting for this in the village.',{every:12});
       while(!near(0,0,37)||no('smoke')&&(unrest()||alive(h)&&(h.d.stun||h.d.fear)&&!h.d.odd)){keepUp();hot(h);
         if(h&&(room||me.down)){drop_h(h);h=null}
-        /* nobody can get to the village without finding out what that stuff is */
-        if(no('smoke')&&!room&&free_()&&(!h||h.d&&h.d.odd||!alive(h))&&R_(you)>-42&&!near(0,0,40)&&!onBridge()){const again=did('river')||!no('odd');if(h)drop_h(h);h=ambush('imp',{hp:150});h.d.easy=true;yield .35;say(again?'It’s up again!':'Another one!',2);said=false}
+        if(no('smoke')&&!room&&free_()){const s=fell_(),p=alive(h)?h.d.g.position:null;
+          if(!p&&s&&gap(at(...s),you)>15&&!past()){told|=2;h=devil('imp',...s,{fear:1,hp:150,easy:1});up=0}
+          /* nobody can get to the village without finding out what that is. Should she have got past it, or if it knocked her out, it comes after her */
+          else if(past()&&(!p||h.d.odd||h.d.fear&&!h.d.stun&&gap(p,you)>16)){drop_h(h);h=ambush('imp',{hp:150});h.d.easy=true;up=9;yield .35;say(s?'It’s back!':'Another one!',2);said=false}
+          /* she sees it standing there first, and a moment later it comes at her. If she has left it lying far off the road it sees her coming, too */
+          else if(p&&wild(h)&&!h.d.mad){const q=gap(p,you);if(!up&&(q<13&&shows(p)||q<6.5||R_(you)>-55&&R_(you)<-46&&R_(p)<-46&&q<34)){up=.1;say('It’s up again!',2.4)}if(up&&(up+=.2)>1.1)wake(h.d)}}
         if(tamed(h)&&!said){said=true;yield 2.2;if(alive(h)){pal(h,()=>near(0,0,46)||room);say('It’s calm. As if nothing had happened.',3.6)}}
         yield .2}
-      if(h&&alive(h)){h.leave=1;fades(h)}},
+      sv.left=null;keep();if(h&&alive(h)){h.leave=1;fades(h)}},
     /* 5: the farmer tries it out, and walks home. And then she sees the one that isn't dangerous any more */
     5:function*(){
       if(!did('knees')){if(!BAG.has('salve'))BAG.add('salve');if(!aim)goto_(...STALL,'the farmer');yield*hear('farmer',KNEES,{at:[0],seek:true});unaim();yield .2}
       if(!did('fearIn')){const E=lead('farmer');E.fear=0;yield*walkHome(E)}
       /* it's all over it again. She takes it off once more, and now she knows */
-      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;if(h&&alive(h))yield*thinks('She got scared, and the smoke went right into it.',3.4);else yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);/* and it would come along, if she wants it to */if(tamed(h)&&!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}yield*calmly(1.5)}}};
+      if(no('why')){let h=mine.find(h=>h.fearful);while(unrest()||h&&alive(h)&&!tamed(h)){hot(h);if(room||me.down)break;yield .2}yield .8;yield*thinks('She got scared, and that devil got all of it.',3.4);yield*thinks('So that’s where it comes from. From people.',3.6);give('why');yield*calmly(.6);/* and it would come along, if she wants it to */if(tamed(h)&&!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}yield*calmly(1.5)}}};
+    /* the one from the river stays where it fell, and it's still all over it. It lies there until the salve is done, and doesn't get up by itself. fell_: where that is. In a game from before that was saved it's a spot by the road */
+    const FELL=[-62,-85.5];let down_=null;const fell_=()=>sv.left||(did('river')&&!no('odd')?FELL:null);
+    function fallen_(){if(sv.ch<2||sv.ch>3||!no('smoke')){if(down_){drop_h(down_);down_=null}return}
+      const o=sv.ch===2&&mine.find(h=>h!==down_&&h.d&&h.d.odd);if(o){down_=o;o.sees=0;sv.left=RF(o.d.g.position).map(v=>+v.toFixed(1));keep()}
+      const s=fell_();if(!s||room||trip||alive(down_)&&down_.d.stun)return;
+      const q=at(...s);if(!alive(down_)){if(gap(q,you)<6)return;down_=devil('imp',...s,{fear:1,easy:1})}
+      const d=down_.d;d.home={x:q.x,z:q.z};d.g.position.set(q.x,ground(q.x,q.z),q.z);d.fear=1;stun(d);d.odd=1}
     /* over water nothing jumps at her */
     const onBridge=()=>{for(let i=0;i<8;i++)if(art.waterAt(you.x+S(i*.785)*5,you.z+C(i*.785)*5)<.2)return true;return false};
     /* whoever isn't needed any more goes, as soon as nobody is looking */
@@ -6471,11 +6486,11 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     const FOLD=[114.2,68.6],LOST=[[[102,85],[104.2,87],[100.6,87.8]],[[143,84],[145.2,82.4],[146,85.6]],[[129,47],[131.6,45.6],[127.2,45.2]]],CLOUD=[130.4,48.8];
     const YES_S='I’ll find them';
     const SHEEP=()=>{const yes=[YES_S,()=>{note('sheepAsk');cur='sheep';return[['You will? There are nine of them!','happy'],['I’ll wait by the signpost in the meadow.'],['Behind the signpost.','scared']]}];
-      return[['It was a storm! On the ground! It ran right through my flock.','scared'],['Now my sheep are all over the meadow.','scared',[yes,['And where were you?',()=>[['In front of them. Running.','scared',[yes]]]]]]]};
+      return[['It was a storm! On the ground! And it looked evil!','scared'],['It ran right through my flock. Now my sheep are all over the meadow.','scared',[yes,['And where were you?',()=>[['In front of them. Running.','scared',[yes]]]]]]]};
     const COUNT=n=>[...(n>9?[['… eight, nine, ten! All there.','happy',[['Didn’t you say nine?',()=>[['Nine, ten. They never stand still.','happy'],...CALM_S]],['All there',()=>CALM_S]]]]:[['… seven, eight, nine! All there.','happy'],...CALM_S])];
     const CALM_S=[['Look at them. They’re not even scared.'],['Then I won’t be, either.','happy']];
     const BURN=()=>{const yes=['I’ll make you something',()=>{note('burnAsk');cur='burn';sv.brew='burn';keep();return[['The last apothecary had a salve for that.'],['He used something that only grows where there has been a fire.'],['It smelled awful. But it helped!','happy']]}];
-      return[['Do you have something for burns?','scared'],['It’s only a small one. It’s just … my whole hand.','scared',[yes,['What happened?',()=>[['Something was burning by the road, so I ran to help. And then it turned around.','scared'],['Now I can’t even go near my own oven.','scared',[yes]]]]]]]};
+      return[['Do you have something for burns?','scared'],['It’s only a small one. It’s just … my whole hand.','scared',[yes,['What happened?',()=>[['Something was burning by the road, so I ran to help. And then it turned around. It looked evil.','scared'],['Now I can’t even go near my own oven.','scared',[yes]]]]]]]};
     const BURNT=()=>[['Is that it? It smells just like his.',null,[['Give me your hand',()=>{BAG.add('burn',-1);note('burn');const p=folk_('baker');art.spark(p.x,p.o.g.position.y+.8,p.z,0xffb0d8,8,1.8,.06);return[['Ow. Ow! … Oh.'],['It doesn’t hurt any more!','happy'],['You know, he always said that fire is only afraid of going out.'],['I never knew what he meant by that.'],['I think I’ll go and sit by my oven for a while.','happy']]}]]]];
     /* which of the three she's busy with */
     let cur=null;
@@ -6567,7 +6582,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
         note('missing');yield .4;yield*thinks('Nobody’s going.',1.8)}
       if(EVE.k<.5)EVE.now(1,1);else EVE.to(1,1,.03);
       /* her lantern */
-      if(!did('lamp')){lamp_();goto_(...LAMP,'the deep forest');while(!near(...LAMP,6.5)||!free_()){keepUp();if(near(...LAMP,40))lampLight();yield .3}unaim();yield*staged(function*(){lampLight();const q=at(LAMP[0]+.35,LAMP[1]+.1);SCENE.at(LAMP[0]-.05,LAMP[1]-.15,.52,{v:2});const a=at(LAMP[0]-.95,LAMP[1]-.6);yield*goes(a.x,a.z,2.2,4);for(let t=0;t<.6;t+=D){turnsTo(q);yield 0}yield*thinks('Her lantern. She never puts it down.',3.2)});note('lamp');yield .3;say('The smoke is going that way.',3)}
+      if(!did('lamp')){lamp_();goto_(...LAMP,'the deep forest');while(!near(...LAMP,6.5)||!free_()){keepUp();if(near(...LAMP,40))lampLight();yield .3}unaim();yield*staged(function*(){lampLight();const q=at(LAMP[0]+.35,LAMP[1]+.1);SCENE.at(LAMP[0]-.05,LAMP[1]-.15,.52,{v:2});const a=at(LAMP[0]-.95,LAMP[1]-.6);yield*goes(a.x,a.z,2.2,4);for(let t=0;t<.6;t+=D){turnsTo(q);yield 0}yield*thinks('Her lantern. She never puts it down.',3.2)});note('lamp');yield .3;say('It’s all drifting that way.',3)}
       else lamp_();
       /* it's with her. And she is so scared that it has gone wild */
       if(!did('dark')){const O=RING,D_=[O[0]+.7,O[1]+.1],K_=[O[0]+2.15,O[1]+1.35];goto_(...O,'the standing stones');let h=null,g=null,cry=0,calm=0;
@@ -6914,19 +6929,19 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     let again=0;
     function*all(){while(CH[sv.ch]){const c=sv.ch;yield*CH[c]();unaim();if(sv.ch===c){sv.ch=c+1;keep();tries=0}}}
     /* everything the story has put anywhere goes away */
-    function halt(){campHalt();const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();mapOff();all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
+    function halt(){campHalt();const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();mapOff();if(down_)drop_h(down_);down_=null;all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
       for(let i=demons.length;i--;)if(demons[i].kind==='fallen'){const d=demons[i];fogOff(d);clearOf(d);scene.remove(d.g);demons.splice(i,1);if(target===d)target=null}for(const b of HERD.all)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=b.goal=null;b.tame=false;b.lost=0;b.gen=b.to=null}}
     function step(dt){step2(dt);campStep(dt);jobStep(dt);leaving_()}
-    function step2(dt){mapUp(dt);if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
+    function step2(dt){mapUp(dt);fallen_();if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
       if(later_.length)for(const f of later_.splice(0))f();
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
       if(run_&&!camp_&&(!run||acts)){rest-=dt;for(let i=0;i<6&&run_&&rest<=0;i++){const g=run_,r=g.next();if(run_!==g)break;if(r.done){run_=null;again=1e9;break}if(!r.value){rest=0;break}rest+=r.value}}}
     /* ---- straight to one of its parts, for testing ---- */
     const BASE=['run','roll','stam','heart','mana','s0'],ALL=[...BASE,'s1','s2','s3','home','map','book','bag','odd','smoke','why','circle','hide','call','read','priest'],THREE_=['river','knees','fearIn','people','sheepAsk','cloud','sheep','bakerTold','burnAsk','burn'],SEVEN=[...THREE_,'mass','missing','lamp','dark','girl'],NINE=[...SEVEN,'sent','teaAsk','slept'];
-    const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-58,-87.2]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke'],['river'],{salve:1},0,[2.4,-10.5]],
+    const PARTS_=[['Your new place',1,BASE,[],{},0,[-89.4,-89.2]],['Gathering by the river',2,[...BASE,'home','map','bag'],[],{},0,[-72,-86]],['The pot',3,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{knitbone:3,bark:1},0,null],['It’s up again',4,[...BASE,'home','map','bag','s1','s2','s3','odd'],['river'],{salve:1},0,[-80,-95.4]],['The farmer’s knees',5,[...BASE,'home','map','bag','s1','s2','s3','odd','smoke'],['river'],{salve:1},0,[2.4,-10.5]],
       ['Who needs help?',6,ALL,THREE_.slice(0,4),{},0,[.4,-9]],['The shepherd’s sheep',6,ALL,[...THREE_.slice(0,4),'sheepAsk'],{},4,[108,66]],['The baker’s hand',6,ALL,[...THREE_.slice(0,4),'bakerTold'],{},4,[-13,-9]],['The sermon',6,ALL,[...THREE_.slice(0,7)],{},4,[26,10.4]],['The girl is missing',7,ALL,[...THREE_,'mass'],{},4,[8,-9]],['Her lantern',7,ALL,[...THREE_,'mass','missing'],{},4,[-150,112]],['The Dark at the standing stones',7,ALL,[...THREE_,'mass','missing','lamp'],{},4,[-181,193]],['“It isn’t evil!”',7,ALL,[...THREE_,'mass','missing','lamp','dark'],{},4,[0,-14]],
       ['The priest can’t sleep',8,ALL,[...SEVEN,'sent'],{},4,[29.5,12.8]],['The sleep tea',8,ALL,[...SEVEN,'sent','teaAsk'],{tea:1},4,[29.5,12.8]],['The old ruin',9,ALL,NINE,{},4,[141,226]],['The old apothecary',9,ALL,[...NINE,'calmed'],{},4,[146.4,254.5]],['The priest, and why he did it',9,ALL,[...NINE,'calmed','bones'],{},4,[146.4,254.5]],['The grave',10,ALL,[...NINE,'calmed','bones','why2','truth'],{},4,[146.4,254.5]],['The village at your door',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2'],{},4,[-84,-89]],['The angel',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel'],{},4,[-91.4,-92.4]],['After the end',12,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel','won','small'],{},4,[.4,-9]]];
-    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.lost=[];sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=T.jobs*(ch>7?3:ch>6?2:d.includes('sheep')&&!d.includes('mass')?1:0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
+    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.lost=[];sv.left=null;sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=T.jobs*(ch>7?3:ch>6?2:d.includes('sheep')&&!d.includes('mass')?1:0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
 
     return{step,halt,jump,found,/* 1 while she lies there */get lies(){return lies_},FIRE:FIRE_,SITES,PARTS:PARTS_,did,note,get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return BAG.next()?'Brew':null;return null},
       /* she uses something at her place */
@@ -7311,7 +7326,7 @@ function wispStep(dt){
 function stunStep(d,dt){
   const p=d.g.position;d.flash=Math.max(0,d.flash-dt);for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:x.userData.e);
   d.sq+=(1.6-d.sq)*(1-Math.exp(-8*dt));d.b.scale.set(1+.1*d.sq,1-.2*d.sq,1+.1*d.sq);d.b.rotation.x=.18;d.b.rotation.z=Math.sin(now2*4)*.08;if(d.b.position.y)d.b.position.y=Math.max(0,d.b.position.y-7*dt);art.act(d,dt,now2,{stun:true});
-  if(dist2(p,P.position)>LEASH){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear;reset(d);d.yaw=a;d.fear=f;WILD.calmed(d)}else reset(d)}}
+  if(dist2(p,P.position)>LEASH&&!d.odd){if(d.mind){/* left alone, it gets up where it is, and the fear is still on it */d.home={x:p.x,z:p.z};const a=d.yaw,f=d.fear;reset(d);d.yaw=a;d.fear=f;WILD.calmed(d)}else reset(d)}}
 /* ================= her things: the grimoire and the map ================= */
 const book=$('book'),chart=$('chart'),busy=()=>!!BAG.open||!!BAG.cooking||!panel.hidden||!book.hidden||!chart.hidden||TALK.talks();
 /* each devil's face, for the companion's bar and the tabs of the grimoire */
@@ -7611,7 +7626,7 @@ function picture(k){
 
 /* the grimoire: on the left the devil, on the right what it does. Each one you have bound gets a page and a tab */
 let leaf=null,turning=null,fresh=null;const[pageL,pageR]=document.querySelectorAll('#spread>.page'),leafEl=$('leaf');
-function pagesOf(k){if(!k)return['<svg class="pic" viewBox="0 0 150 170" fill="none" stroke="#8a6a62" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 6" aria-hidden="true"><circle cx="75" cy="85" r="60"/><circle cx="75" cy="85" r="53" stroke-dasharray="none" stroke-width=".9"/></svg>','<h2>No devils yet</h2><p>Wear one out and slash the smoke off it. Then draw a circle around it to keep it.</p>'];
+function pagesOf(k){if(!k)return['<svg class="pic" viewBox="0 0 150 170" fill="none" stroke="#8a6a62" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 6" aria-hidden="true"><circle cx="75" cy="85" r="60"/><circle cx="75" cy="85" r="53" stroke-dasharray="none" stroke-width=".9"/></svg>','<h2>No devils yet</h2><p>Wear one out and slash to dispel it. Then draw a circle around it to keep it.</p>'];
   const on=sv.active===k,p=PERK[k];return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}">${on?'Send away':'Summon'}</button>`]}
 const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k),0,0)};
 function paintBook(){
@@ -7649,8 +7664,8 @@ const campAt=()=>[CHART.X(TUTOR.tale.FIRE[0]),CHART.Y(TUTOR.tale.FIRE[1])],campM
 function chartFear(){const l=Object.values(berserk).filter(b=>WORRY.known(b)&&!b.guest),q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
   $('fears').className=l.length>9?'many':'';$('fears').innerHTML=campMark()+l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')+BAG.pins().map(p=>`<svg class="grows" viewBox="-7 -7 78 78" style="left:${(CHART.X(p.r)/CHART.W*100).toFixed(2)}%;top:${(CHART.Y(p.f)/CHART.H*100).toFixed(2)}%"><circle cx="32" cy="32" r="36" fill="#fff1d9" stroke="#251b38" stroke-width="4"/><g transform="translate(8 8) scale(.75)">${BAG.pic(p.k)}</g></svg>`).join('')}
 /* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place, and so does the smoke */
-function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=sv.lost.length&&!m?'The bundle is what you dropped. Tap it to go there.':BAG.pins().length&&!m?'The pictures show where things grow. Tap one to go there.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(Object.values(berserk).some(b=>WORRY.known(b)&&!b.guest)?', or follow the dark smoke.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
-$('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of Object.values(berserk))if(f.on&&WORRY.known(f)&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark smoke');for(const p of BAG.pins())if(Math.hypot(x-CHART.X(p.r),y-CHART.Y(p.f))*b.width/CHART.W<20)return TRAIL.set(p.r,p.f,p.n);if(sv.camp){const[a,c]=campAt();if(Math.hypot(x-a,y-c)*b.width/CHART.W<18)return TRAIL.set(TUTOR.tale.FIRE[0],TUTOR.tale.FIRE[1]-1.6,'the hunter’s fire')}const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
+function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=sv.lost.length&&!m?'The bundle is what you dropped. Tap it to go there.':BAG.pins().length&&!m?'The pictures show where things grow. Tap one to go there.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(Object.values(berserk).some(b=>WORRY.known(b)&&!b.guest)?', or one of the dark spots.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
+$('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of Object.values(berserk))if(f.on&&WORRY.known(f)&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark spot');for(const p of BAG.pins())if(Math.hypot(x-CHART.X(p.r),y-CHART.Y(p.f))*b.width/CHART.W<20)return TRAIL.set(p.r,p.f,p.n);if(sv.camp){const[a,c]=campAt();if(Math.hypot(x-a,y-c)*b.width/CHART.W<18)return TRAIL.set(TUTOR.tale.FIRE[0],TUTOR.tale.FIRE[1]-1.6,'the hunter’s fire')}const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* the letters are drawn too, so it waits for their font. Then it is ready before she first unrolls it */
 try{document.fonts.load('700 20px "Almendra"').then(()=>{inked=0;chart.hidden?inkMap():openMap(true)})}catch(e){}
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyB'||e.code==='KeyE'){const d=stunned();if(d&&(d.stun||!unrest()))choose(!d.stun,d)}});

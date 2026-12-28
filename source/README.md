@@ -23,6 +23,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | When she goes down: the hunter's fire, and what she had picked | `page/camp.py`, `page/tale/camp.js`, `lose` in `page/tale/bag.js` | `./build.sh` |
 | After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
 | What the game tells you: a caption, only buttons have a plate | `page/tips.py` | `./build.sh` |
+| What the people and she call what's on the devils | `page/words.py` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
@@ -108,7 +109,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Blast, Ward and Frost in the first real fight, the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
+- Everything else comes the first time it's needed (`later`, `L`): Ward, Frost and Blast in the first real fight, in that order (as long as the hint is up she has the mana for it, `fill`, and time goes on by itself after 15 seconds), the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it, and "First day: the boat" wipes the game you're in and opens the page again (`anew`). The other parts of the first day start right there, so `begin` clears everything by itself (`page/anew.py`).
 - What's saved is `sv`. It's read (`okSave`) before anything of the world is there, so nothing in there may ask the world for something: everything behind that line would be lost without a word. A save that can't be read says so in the console. `tests/save_test.py` checks that all of it is still there after closing the page, in every part of the story, and that nothing is left after starting over.
@@ -124,7 +125,9 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `goto_` marks a place on the map, and the lights lead there. `keepUp` brings them back if she has gone somewhere else in between. `until` waits for something and says what to do every now and then.
 - `staged` is a scene: the controls are gone, the camera is the story's and nobody can hurt her. `cut` moves everything somewhere else while the screen is dark. `speaks` is a bubble, `tells` a voice in the paper, `thinks` what goes through her head, `talkTo` a talk with answers.
 - `lead(kind)` borrows somebody from the village, `release` gives them back. `hire` is somebody of the story's own. `gone` is who isn't in the village right now.
-- `devil(kind, r, f, o)` is one that belongs to the story, `tamed` whether she has slashed the smoke off it.
+- `devil(kind, r, f, o)` is one that belongs to the story, `tamed` whether she has dispelled it.
+- The one at the river only comes once she has the last thing for the salve. She won't kill it, so it lies there until the salve is done (`fallen_` in `story2.js`, `sv.left` is the spot). When she comes by with the salve it's up again right there. If she gets past it, it comes after her: nobody gets to the village without finding out what that is.
+- What's on the devils has no name in the game. The people say it looks evil, she doesn't call it anything, and taking it off is called dispelling. `page/words.py` has all of those lines. In the code it's still `smoke`.
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
@@ -284,6 +287,8 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `shade_test.py` whether her familiar comes and goes by itself without ever being seen, and without popping in and out
 - `map_test.py` whether the map goes to the corner without opening, and flashes there until it's been opened once
+- `river_test.py` the one at the river: when it comes, where it lies, and that it's up again in the same spot
+- `lesson_test.py` the three spells of the first fight: the order, the mana, and that time goes on
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
