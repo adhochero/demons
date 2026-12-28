@@ -1,0 +1,3 @@
+# At home she can use the table with the map and the pot from any side, see SPOTS in tale/bag.js. Runs last
+r("  function indoor(x,z,x1,z1,who=null){","  /* which of these spots in the room is the shortest walk from where she is */\n  function closest(l){rooms();const c=(x,z)=>near(indoors.g,IW,IH,Math.floor((x-IX)/Q),Math.floor((z-IZ)/Q)),D=count(indoors.g,IW,c(P.position.x,P.position.z));let b=null,d=FAR;for(const q of l){const v=D[c(q.x,q.z)];if(v<d){d=v;b=q}}return b}\n  function indoor(x,z,x1,z1,who=null){")
+r("return{step,clear,inside,indoor,around,","return{step,clear,inside,indoor,closest,around,")

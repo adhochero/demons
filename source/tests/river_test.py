@@ -27,5 +27,5 @@ async def fn(pg):
     r=await ev("""l=>{RT_.said.length=0;const L=[];let was='';RT_.look=()=>{const a=RT_.all().filter(d=>d.k==='imp'),s=a.map(d=>[d.fear,d.stun,d.mad].join()).join(' | ');if(s!==was){was=s;L.push([a.map(d=>d.at.join('/')+' fear '+d.fear+(d.stun?' lies':'')+(d.mad?' mad':'')+' gap '+d.gap).join(' | '),'she '+RF_(G.P.position)])}};window.RF_=RT_.RF;let n=0;while(n++<80&&G.sv.ch===4&&G.TUTOR.no('smoke'))G.bot.run(3);G.bot.run(6);RT_.look=null;return{L,said:RT_.said.splice(0),ch:G.sv.ch,known:!G.TUTOR.no('smoke'),oops:G.TUTOR.oops}}""",left)
     for l in r['L']:print('      ',l)
     print('      ',r['said']);first=[l for l in r['L'] if l[0]]
-    ok(first and first[0][0].startswith('/'.join(str(v) for v in left)[:3]) ,'there it is, where she left it (%s)'%left);ok('It’s up again!' in r['said'] and 'It’s back!' not in r['said'] and r['known'] and not r['oops'],'and it is up again, and she dispels it')
+    at=[float(v) for v in first[0][0].split(' ')[0].split('/')] if first else [999,999];ok(abs(at[0]-left[0])+abs(at[1]-left[1])<3,'there it is, where she left it (%s, %s)'%(at,left));ok('It’s up again!' in r['said'] and 'It’s back!' not in r['said'] and r['known'] and not r['oops'],'and it is up again, and she dispels it')
 tl.go(page,fn,390,844,.5)

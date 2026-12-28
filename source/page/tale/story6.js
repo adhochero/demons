@@ -109,5 +109,5 @@
       sign:p=>signs[p.kind]||null,stays:p=>stay[p.kind]||null,hides,off:p=>gone.has(p.kind)&&!!p.off&&!p.off.stay,/* nobody runs inside while the angel is after her */shut:()=>!!revive,quiet:quiet_,get calm(){return all_calm||sv.ch>=12},
       /* what nobody is afraid of any more */
       over:k=>all_calm||sv.ch>=12||k==='storm'&&did('sheep')||k==='fire'&&did('burn')||k==='dark'&&did('girl'),
-      /* would this one like to come along. Not before she knows what the smoke is, and not the ones that are needed here */
-      offers:d=>!no('why')&&!(d.mind&&d.mind.h.keeps_),revives(){return revive?revive():null},get revive(){return revive}}})();
+      /* would this one like to come along. From the very first one she has dispelled, but not the ones that are needed here */
+      offers:d=>!no('smoke')&&!(d.mind&&d.mind.h.keeps_),revives(){return revive?revive():null},get revive(){return revive}}})();

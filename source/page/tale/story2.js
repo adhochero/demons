@@ -35,7 +35,10 @@
           else if(past()&&(!p||h.d.odd||h.d.fear&&!h.d.stun&&gap(p,you)>16)){drop_h(h);h=ambush('imp',{hp:150});h.d.easy=true;up=9;yield .35;say(s?'It’s back!':'Another one!',2);said=false}
           /* she sees it standing there first, and a moment later it comes at her. If she has left it lying far off the road it sees her coming, too */
           else if(p&&wild(h)&&!h.d.mad){const q=gap(p,you);if(!up&&(q<13&&shows(p)||q<6.5||R_(you)>-55&&R_(you)<-46&&R_(p)<-46&&q<34)){up=.1;say('It’s up again!',2.4)}if(up&&(up+=.2)>1.1)wake(h.d)}}
-        if(tamed(h)&&!said){said=true;yield 2.2;if(alive(h)){pal(h,()=>near(0,0,46)||room);say('It’s calm. As if nothing had happened.',3.6)}}
+        if(tamed(h)&&!said){said=true;say('It’s calm. As if nothing had happened.',3.2);yield 2.2;if(alive(h)){
+          /* and it would come along, if she wants it to */
+          if(!owns('imp')&&gap(h.d.g.position,you)<12){const d=h.d;WILD.start(d,(function*(){yield*WILD.offer(d)})(),4);yield 1;while(alive(h)&&(h.d.offer||h.d.vow)&&!room)yield .2}
+          if(alive(h))pal(h,()=>near(0,0,46)||room)}}
         yield .2}
       sv.left=null;keep();if(h&&alive(h)){h.leave=1;fades(h)}},
     /* 5: the farmer tries it out, and walks home. And then she sees the one that isn't dangerous any more */

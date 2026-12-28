@@ -24,6 +24,8 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
 | What the game tells you: a caption, only buttons have a plate | `page/tips.py` | `./build.sh` |
 | What the people and she call what's on the devils | `page/words.py` | `./build.sh` |
+| How a devil goes after her, and when it gives up | `page/chase.py` | `./build.sh` |
+| Which ones offer to come along | `page/grim.py`, `offers` in `page/tale/story6.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
@@ -131,7 +133,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
-- At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new. `SPOTS` says where. With `round` she can use it from any side, like the table with the map: the light is a ring around it then, and the little lights lead to the side that's closest.
+- At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new. `SPOTS` says where. With `round` she can use it from any side, like the table with the map and the pot: the light is a ring around it then, and the little lights lead to the side with the shortest walk (`TRAIL.closest`, in `page/sides.py`). At the pot she stirs from the left or from the right (`STAND`), whichever is closer, and never from the front, or you couldn't see much.
 - The map never opens by itself. She takes it from the table (`takeMap` in `story6.js`), it flies up into the corner, and there it shakes and flashes (`flash`) until she has opened it once (`chart` in `sv.did`).
 - Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
 - The angel has 600 health. Three times somebody in the village stands up for her (`said` in `fight`), and each time she gets some mana back from them (`cheer`, 45). With 980 health and nothing back it took two minutes, most of them without any mana. Now it's about 55 seconds.
@@ -218,7 +220,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 
 - The village has been afraid for so long that most of them are berserk when a game begins. `DENS` has the spots where they rage, `QUIET` the homes far out that it never reached. In every home the first one is the worst, the others can take half as much and don't go wild (`easy`).
 - They don't like the roads: on a road, or a step or two next to it, she can walk right past them (`onRoad`, `PASSES`), anywhere else they go for her when she comes within `GOES` metres. `python3 page/dens.py page.html` finds the spots: off the roads, but in sight of them, and not next to anybody's house. The calm ones can't be hurt, spells pass them by.
-- Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
+- Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). It begins with the very first one she dispels, on the way to the farmer with the salve. Only the few that the story still needs don't ask (`offers`, `keeps_`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
 - After the circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there.
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
@@ -242,6 +244,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - A hit costs half as much again as in `base.html` (`HARD`), but the last third of her health wears down half as fast (`wound`). Under 42 the heart starts to beat, the edges get dark, the colors go and she limps (`LOW`).
 - The compass is only there, and swipes only cast, while something is after her or she has locked on to one (`DUEL`).
 - All of it is on sliders in the Tune panel, among them: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
+- A devil turns back when it gets more than 20 m away from its home, or 19 m away from her (`LEASH`). It stays as hurt as it was for as long as she's around, and only gets better once she has been more than 14 m away for 5 seconds. Is there a rock or a tree in between, it walks around it (`detour`): every .4 s it looks how far it has come, and if that's next to nothing it takes the way from `TRAIL.around`, or a few steps to the side if it's too wide for that way.
 - `tests/duel.py` lets somebody play who circles, swipes, sees the marks a moment late and misses one now and then. It says how long each fight lasts and what it costs her. With a companion most take 15 to 25 seconds, Fangs about 10 and Death 30 to 40. `tests/homes.py` does the same in real homes, with everybody who lives there.
 
 ## The one that goes along with her
@@ -289,6 +292,8 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `map_test.py` whether the map goes to the corner without opening, and flashes there until it's been opened once
 - `river_test.py` the one at the river: when it comes, where it lies, and that it's up again in the same spot
 - `lesson_test.py` the three spells of the first fight: the order, the mana, and that time goes on
+- `insist_test.py` she says she knows her way: the farmer insists, and nothing is skipped
+- `heal_test.py` she keeps backing away while she fights: it never gets its health back in the middle of it. `blocked_test.py` something is in between a devil and her: does it get to her, and how fast
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it

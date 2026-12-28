@@ -18,3 +18,5 @@ r("[['It was a storm! On the ground! It ran right through my flock.','scared'],[
 r("[['Something was burning by the road, so I ran to help. And then it turned around.','scared'],['Now I can’t even go near my own oven.','scared',[yes]]]","[['Something was burning by the road, so I ran to help. And then it turned around. It looked evil.','scared'],['Now I can’t even go near my own oven.','scared',[yes]]]")
 # ---- for whoever finds the page
 r("Most of them are covered in dark smoke and attack when you come close: wear one out, slash the smoke off, and see what's under it.","Most of them look evil and attack when you come close: wear one out, dispel it, and see what's under there.")
+# ---- nobody can skip the first day by tapping an answer. She says she knows her way, and the farmer won't hear of it
+r("[['Do you? Then I’ll go back to my carrots.','happy',[answer('See you around',skip),['No, show me',()=>null]]]]","[['You’ve only just stepped off the boat!','happy'],['No arguing. I put my good hat on for this.','happy']]")

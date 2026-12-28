@@ -212,7 +212,7 @@ const BAG=(()=>{
   function potOff(){pot.hidden=true;pot.innerHTML='';document.body.classList.remove('cooks')}
   const DISH=`<svg viewBox="0 0 84 34" width="84" height="34" class="dish" aria-hidden="true"><path d="M4 13c4 14 18 19 38 19s34-5 38-19Z" fill="#8a5f48" ${OUT}/><ellipse cx="42" cy="13" rx="38" ry="10" fill="#c08e62" ${OUT}/><ellipse cx="42" cy="13.500" rx="30" ry="6.500" fill="#8a5f48" opacity=".55"/></svg>`;
   function cook(k,done){const b=BOOK[k],l=[...b.need,...b.have.map(i=>[i,1])],c=new THREE.Color(DYE[k]||0x9a6fe0);
-    brew_={k,done,ph:'toss',t:0,l:l.map(([i,n])=>({i,n})),fly:[],n:0,all:l.reduce((a,q)=>a+q[1],0),last:null,turn:0,from:null,tint:0,x:P.position.x,z:P.position.z};art.U.uBrewC.value.set(c.r,c.g,c.b);
+    brew_={k,done,ph:'toss',t:0,l:l.map(([i,n])=>({i,n})),fly:[],n:0,all:l.reduce((a,q)=>a+q[1],0),last:null,turn:0,from:null,tint:0,x:P.position.x,z:P.position.z,at:stand_()};art.U.uBrewC.value.set(c.r,c.g,c.b);
     pot.hidden=false;document.body.classList.add('cooks');pot.innerHTML=`<p>Throw it all in</p><div class="tray" style="--n:${l.length}">${l.map(([i,n],j)=>`<button data-j="${j}" style="--d:${j*-.37}s" aria-label="${THINGS[i][0]}">${DISH}<i>${svg(i,54)}</i>${n>1?`<span>${n}</span>`:''}<b>${THINGS[i][0]}</b></button>`).join('')}</div>`;
     pot.querySelectorAll('button').forEach(e=>e.addEventListener('click',()=>toss(+e.dataset.j)));SCENE.shot({x:-1.72,y:1.32,z:-.30,k:.55})}
   /* off it goes, in a high curve */
@@ -226,10 +226,10 @@ const BAG=(()=>{
   pot.addEventListener('pointerdown',e=>{const q=brew_;if(!q||q.ph!=='stir'||!q.c)return;try{pot.setPointerCapture(e.pointerId)}catch(v){}q.from=e.pointerId;q.last=angle(e);e.preventDefault()});
   pot.addEventListener('pointermove',e=>{const q=brew_;if(!q||q.ph!=='stir'||q.from!==e.pointerId||Math.hypot(e.clientX-q.c[0],e.clientY-q.c[1])<14)return;const a=angle(e);q.turn+=Math.min(.09,A(wrap(a-q.last))/6.2832);q.last=a});
   const up_=e=>{const q=brew_;if(q&&q.from===e.pointerId){q.from=null;q.last=null}};pot.addEventListener('pointerup',up_);pot.addEventListener('pointercancel',up_);
-  /* she steps up next to the pot, and back when it's done */
-  const STAND=[-1.0,-1.25];
+  /* she steps up next to the pot, on whichever side she's standing, and back when it's done. Never right in front of it, or you couldn't see much */
+  const STAND=[[-1.0,-1.25],[-2.53,.52]],stand_=()=>{const x=P.position.x-POT[0],z=P.position.z-POT[2],r=x*RT.x+z*RT.z,f=x*F.x+z*F.z;return STAND[r<0&&f<A(r)*.9?1:0]};
   function cookStep(dt){const q=brew_;if(!q)return;q.t+=dt;if(!room){brew_=null;potOff();SCENE.free();return}
-    {const p=P.position;q.go=lim((q.go||0)+(q.back?-dt/.42:dt/.45),0,1);const u=q.go*q.go*(3-2*q.go);p.x=lerp(q.x,STAND[0],u);p.z=lerp(q.z,STAND[1],u);yaw=turn(yaw,Math.atan2(POT[0]-p.x,POT[2]-p.z),1-Math.exp(-12*dt))}
+    {const p=P.position;q.go=lim((q.go||0)+(q.back?-dt/.42:dt/.45),0,1);const u=q.go*q.go*(3-2*q.go);p.x=lerp(q.x,q.at[0],u);p.z=lerp(q.z,q.at[1],u);yaw=turn(yaw,Math.atan2(POT[0]-p.x,POT[2]-p.z),1-Math.exp(-12*dt))}
     const c=onScreen(...POT),e=onScreen(POT[0]+RT.x*.66,POT[1],POT[2]+RT.z*.66);q.c=c;q.R=lim(Math.hypot(e[0]-c[0],e[1]-c[1]),58,124);
     for(let i=q.fly.length;i--;){const f=q.fly[i];f.t+=dt/.62;const u=lim(f.t,0,1);if(f.t<0){f.d.style.opacity=0;continue}const x=lerp(f.x,c[0]+f.o,u),y=lerp(f.y,c[1],u)-S(u*Math.PI)*Math.max(70,(f.y-c[1])*.42),k=lerp(1.05,.5,u*u);f.d.style.opacity=u>.93?0:1;f.d.style.transform=`translate(${(x-27).toFixed(1)}px,${(y-27).toFixed(1)}px) rotate(${(f.s*u).toFixed(0)}deg) scale(${k.toFixed(3)})`;if(f.t>=1){f.d.remove();q.fly.splice(i,1);plop()}}
     if(q.ph==='toss'){if(q.n>=q.all&&!q.fly.length){if(!q.w)q.w=q.t;if(q.t-q.w>.5){q.ph='stir';q.t=0;pot.innerHTML='<svg width="1" height="1" aria-hidden="true"></svg><p>Stir it</p>'}}}
@@ -239,10 +239,10 @@ const BAG=(()=>{
       p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;p.style.setProperty('--o',(1-w*2.4).toFixed(2));if(w>=1){const r=BOOK[q.k];brew_=null;potOff();for(const[i,n]of r.need)add(i,-n);add(q.k);if(sv.brew===q.k)sv.brew=null;if(chosen===q.k)chosen=null;keep();SCENE.free();q.done&&q.done()}else if(w>0&&!q.back){q.back=true;SCENE.free()}}}
 
   /* ---- things to use at home: where she stands next to them, and what the button says ---- */
-  /* round: the middle of it and how far around it she can use it. Any side will do. x and z are only where the lights take her then: to the side that's closest */
-  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map',round:[2.42,.10,1.85]},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
+  /* round: the middle of it and how far around it she can use it. Any side will do. x and z are only where the lights take her then: to the side that's the shortest walk */
+  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map',round:[2.42,.10,1.85]},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew',round:[-1.92,-.50,2.7]},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
   let near_=null;
-  const side=s=>{const[x,z]=s.round,a=Math.atan2(P.position.x-x,P.position.z-z);s.x=x+S(a)*1.12;s.z=z+C(a)*1.12},
+  const side=s=>{const[x,z,R]=s.round,l=[];for(let i=0;i<16;i++){const q={x:x+S(i*.3927)*(R-.75),z:z+C(i*.3927)*(R-.75)},t={...q};coven.bump(t,.2,0);if(Math.hypot(t.x-q.x,t.z-q.z)<.05)l.push(q)}const b=TRAIL.closest(l);if(b){s.x=b.x;s.z=b.z}},
     away=s=>s.round?Math.hypot(P.position.x-s.round[0],P.position.z-s.round[1])-s.round[2]+1.25:Math.hypot(P.position.x-s.x,P.position.z-s.z);
   /* what she can do there right now. The story can want something else first */
   const offers=()=>{const l=[];for(const k in SPOTS){const t=TUTOR.offer(k);if(t)l.push([k,t===true?SPOTS[k].t:t])}return l};
@@ -258,7 +258,7 @@ const BAG=(()=>{
     if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null}}
     const on=free&&(!SCENE.busy||look_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
     if(!lamp&&on){const h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:pool_(),b:pool_(),h}}
-    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){/* around a round one it's a ring */const u=now2/1.5%1,[x,z]=s.round||[s.x,s.z],k=s.round?1.95:0;lamp.a.position.set(x,1.53,z);lamp.a.scale.setScalar(1.75+k+.12*S(now2*4.2));lamp.b.position.set(x,1.535,z);lamp.b.scale.setScalar(1.2+k+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
+    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){/* around a round one it's a ring */const u=now2/1.5%1,[x,z]=s.round||[s.x,s.z],k=s.round?(s.round[2]-.64)/.328-1.75:0,/* over the rug, too */y=s.round?1.552:1.53;lamp.a.position.set(x,y,z);lamp.a.scale.setScalar(1.75+k+.12*S(now2*4.2));/* a big one is a lot of light */const w=Math.min(1,3.4/(1.75+k));lamp.a.material.opacity=w;lamp.b.position.set(x,y+.005,z);lamp.b.scale.setScalar(1.2+k+u*2.2);lamp.b.material.opacity=(1-u)*.8*w;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
     const show=on&&!here;if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
     if(tag.k!==want){tag.k=want;tag.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tail" d="M19 54L32 76L45 54Z" fill="#fff1d9" ${OUT}/><circle cx="32" cy="32" r="30" fill="#fff1d9" stroke="${EDGE}" stroke-width="3.500"/><path class="tail" d="M20 52L32 71L44 52Z" fill="#fff1d9"/><g transform="translate(12.500 12.500) scale(.61)">${TAG[want]}</g></svg>`}
     const[a,b]=onScreen(s.at[0],s.at[1]+.95,s.at[2]),x=lim(a,46,cw-46),y=lim(b,124,ch-(ch>520?262:120)),off=Math.hypot(a-x,b-y)>6;tag.style.setProperty('--t',(off?Math.atan2(b-y,a-x)*57.3-90:0).toFixed(1)+'deg');tag.style.transform=`translate(${x.toFixed(1)}px,${(y+S(now2*4.2)*5).toFixed(1)}px)`}
