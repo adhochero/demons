@@ -75,7 +75,9 @@ function flowStep(dt){for(let i=flow.length;i--;){const w=flow[i];w.t+=dt;const 
   /* it doesn't forget who helped it */
   function*greet(d){const m=d.mind,H=her();peek(d,H,9);m.aim=way(at(d),H);mark(d,'heart');pose(d,d.kind==='imp'?POSE.imp.wag:null);yield .4;pose(d,null);for(let t=0;t<5;t+=m.dt){const q=gapTo(at(d),H);if(q<1.6||gapTo(at(d),m.g)>m.g.R+8)break;send(d,H.x,H.z,q>3.5?m.N.run*.8:m.N.walk*1.6,1.35);yield 0}m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE[d.kind].thanks,1.9)}
   /* she wants to hug it: it comes to her. The shy ones need a moment */
-  function*invited(d){const m=d.mind,H=her(),shy=SHY[d.kind]||0;m.go=null;peek(d,H,12);m.aim=way(at(d),H);pose(d,null);yield .12+shy;if(shy)mark(d,'heart');while(HUG.with(d)&&!HUG.on()){const q=gapTo(at(d),H);m.aim=way(at(d),H);if(q>d.r+.62)send(d,H.x,H.z,q>4?m.N.run*.7:m.N.walk*(shy?1.2:1.7),d.r+.5);else m.go=null;yield 0}m.go=null;while(HUG.with(d))yield 0;pose(d,null);yield .35;yield*hold(d,POSE[d.kind].thanks,1.5);yield*goBack(d)}
+  function*invited(d){const m=d.mind,H=her(),shy=SHY[d.kind]||0;m.go=null;peek(d,H,12);m.aim=way(at(d),H);pose(d,null);yield .12+shy;if(shy)mark(d,'heart');while(HUG.with(d)&&!HUG.on()){const q=gapTo(at(d),H);m.aim=way(at(d),H);if(q>d.r+.62)send(d,H.x,H.z,q>4?m.N.run*.7:m.N.walk*(shy?1.2:1.7),d.r+.5);else m.go=null;yield 0}m.go=null;const hug=HUG.with(d);while(HUG.with(d))yield 0;pose(d,null);yield .35;
+    /* there's none like it with her yet, so it would come along */if(hug&&!owns(d.kind)&&TUTOR.tale.offers(d))yield*offer(d,1)
+    yield*hold(d,POSE[d.kind].thanks,1.5);yield*goBack(d)}
   const SHY={dark:.9,boss:.8,spider:.7,snake:.5,storm:.35,knife:.2,brute:.3};
   function invite(d){if(d.mind.play)stop(d.mind.g);if(d.mind.deaf>=1)mark(d,'!');start(d,invited(d),3)}
   /* ---- the ones at home and the one that comes along can hold a pose too ---- */

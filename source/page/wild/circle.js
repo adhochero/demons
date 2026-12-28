@@ -17,16 +17,19 @@ function taken(d,quiet){const k=d.kind;rune.visible=false;d.vow=0;sv.vow=null;go
   if(pet||SHADE.who||quiet){keep();paintBook();if(!quiet)say(d.k.n+' is waiting for you at the coven.')}else{summon(k,d);say(d.k.n+' is your familiar now! '+PERK[k].d+'.',3.2)}}
 //== in
   /* it's calm again, and there's none like it with her yet. It would come along. How long it stays there: a while, but not if she walks off */
-  function*offer(d){const m=d.mind,H=her(),p=at(d),K=POSE[d.kind],look={imp:K.wag,fire:K.open,hexer:K.wave,brute:K.sit,snake:K.sway,spider:K.wait,knife:K.stand,dark:K.sway,storm:K.stare,boss:K.tilt}[d.kind];
-    d.offer=1;pose(d,look,.35);let left=TUTOR.no('circle')?40:16,far=0;while(left>0&&far<1.2){/* that wasn't quite a circle. It gives her time */if(d.tried){d.tried=0;left=Math.max(left,16)}const q=gapTo(p,H);m.aim=way(p,H);peek(d,H,3);/* nobody asks while there's still somebody after her */if(!unrest()&&!me.down)left-=m.dt;far=q>10||me.down?far+m.dt:0;
+  function*offer(d,hugged){const m=d.mind,H=her(),p=at(d),K=POSE[d.kind],look={imp:K.wag,fire:K.open,hexer:K.wave,brute:K.sit,snake:K.sway,spider:K.wait,knife:K.stand,dark:K.sway,storm:K.stare,boss:K.tilt}[d.kind];
+    d.offer=1;d.hugged=hugged?1:0;pose(d,look,.35);let left=TUTOR.no('circle')?40:16,far=0;while(left>0&&far<1.2){
+      /* she hugs it first, and it goes on asking after that */
+      if(HUG.with(d)){let on=0;pose(d,null,.25);m.go=null;peek(d,H,9);while(HUG.with(d)){const q=gapTo(p,H);on=on||HUG.on();if(HUG.on())m.go=null;else{m.aim=way(p,H);if(q>d.r+.62)send(d,H.x,H.z,q>4?m.N.run*.7:m.N.walk*1.7,d.r+.5);else m.go=null}yield 0}if(on)d.hugged=1;far=0;left=Math.max(left,16);yield .2;pose(d,look,.35);continue}
+      /* that wasn't quite a circle. It gives her time */if(d.tried){d.tried=0;left=Math.max(left,16)}const q=gapTo(p,H);m.aim=way(p,H);peek(d,H,3);/* nobody asks while there's still somebody after her */if(!unrest()&&!me.down)left-=m.dt;far=q>10||me.down?far+m.dt:0;
       /* a little closer, so you see that it means her */if(q>d.r+2.3&&q<8&&!unrest()){pose(d,null,.2);send(d,H.x,H.z,m.N.walk*1.5,d.r+1.7)}else{m.go=null;pose(d,look,.3)}yield 0}
     m.go=null;d.offer=0;pose(d,null,.3)}
   /* the circle is closed */
   function*vow(d){const m=d.mind,H=her(),p=at(d);peek(d,H,30);m.aim=way(p,H);pose(d,null,.25);mark(d,'heart');yield .25;
-    /* she may still be in the middle of a roll or a spell */
-    for(let t=0;t<1.4&&!HUG.ask(d,'wild',1);t+=m.dt)yield 0;
-    while(HUG.with(d)&&!HUG.on()){const q=gapTo(p,H);m.aim=way(p,H);if(q>d.r+1.1)send(d,H.x,H.z,q>4?m.N.run*.6:m.N.walk*1.5,d.r+.9);else m.go=null;yield 0}
-    m.go=null;while(HUG.with(d))yield 0;
+    /* a hug, unless they've just had one. She may still be in the middle of a roll or a spell */
+    if(!d.hugged){for(let t=0;t<1.4&&!HUG.ask(d,'wild',1);t+=m.dt)yield 0;
+      while(HUG.with(d)&&!HUG.on()){const q=gapTo(p,H);m.aim=way(p,H);if(q>d.r+1.1)send(d,H.x,H.z,q>4?m.N.run*.6:m.N.walk*1.5,d.r+.9);else m.go=null;yield 0}
+      m.go=null;while(HUG.with(d))yield 0}
     /* a step back, facing her */
     pose(d,null,.25);yield .1;const w=way(H,p),b=[0,.45,-.45,.9,-.9,1.4,-1.4].map(o=>w+o).find(b=>free(p.x+SN(b)*.5,p.z+CS(b)*.5,d.r)&&free(p.x+SN(b),p.z+CS(b),d.r));
     if(b!==undefined)for(let t=0;t<.55;t+=m.dt){const v=SN(Math.min(1,t/.55)*Math.PI)*2.7;m.slip=[SN(b)*v,CS(b)*v];m.aim=way(p,H);yield 0}
