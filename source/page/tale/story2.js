@@ -5,12 +5,12 @@
     const KNEES=()=>[['There you are! Did you find something for my knees?','happy',[['Here, try this',()=>{BAG.add('salve',-1);note('knees');const p=folk_('farmer');art.spark(p.x,p.o.g.position.y+.5,p.z,0xbfe09a,8,1.8,.06);
       return[['What does it smell like? No, don’t tell me.','scared'],['Oh.'],['Oh! OH!','happy'],['Look at me! I’m seventy again!','happy'],['Here, carrots. An apothecary has to eat.','happy'],['And today I’m walking home. On my own two feet! Will you keep me company?','happy',[['I’d love to',()=>[['Come on, then. Try to keep up!','happy']]]]]]}]]]];
     const CH={
-    /* 1: her own place. The recipes are on the table with the herbs, the map is on the round one */
+    /* 1: her own place. The recipes are on the table with the herbs, the map is on the round one. She can take the map first, too */
     1:function*(){
       if(!room&&no('home')){aim=[...RF(PORCH),'your new place'];goal={x:PORCH.x-1.8,z:PORCH.z};while(!room){if(near(...RF(PORCH),11)&&free_()){if(!tip_)hint('Go in and have a look',SHOW.drag)}else{if(tip_)done();keepUp()}yield 0}done();unaim()}
       while(trip)yield 0;if(no('home')){give('home');yield .5;yield*thinks('Your new place. The cat was here first.',3.4)}
       if(sv.brew!=='salve'&&!BAG.has('salve')){want='herbs';yield*until(()=>sv.brew==='salve','The recipes are on the table with the herbs.')}
-      want='map';yield .4;yield*until(()=>!no('map'),'There’s a map on the round table.');want=null;while(busy())yield .1},
+      if(no('map')){want='map';yield .4;yield*until(()=>!no('map'),'There’s a map on the round table.')}want=null;while(busy())yield .1},
     /* 2: what she can use glimmers a little. And once she has the last of it, one of them comes at her */
     2:function*(){if(!sv.brew)sv.brew='salve';let h=null,told_=did('river'),t=0;goto_(...RIVER,'the river');
       const comes_=()=>!did('river')&&no('odd')&&!room;

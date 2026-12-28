@@ -66,18 +66,22 @@
 
     /* ================= her map, and the grimoire ================= */
     /* something new flies up to its place in the corner, and there it shakes and flashes until she has opened it once. It never opens by itself.
-       w: what flashes, i: what shakes, win: the window that belongs to it, did: she has opened it. on: only then */
+       w: what flashes, i: what shakes, win: the window that belongs to it, did: she has opened it. on: only then.
+       two: there are two devils now, and only one of them can come along. The book shows how to switch, until she has done it once */
     const NEWS={map:{w:'mapw',b:'mapb',win:()=>chart,did:'chart',on:()=>!no('map')&&sv.ch>0&&sv.ch<3,t:'Your map is up in the corner now. Tap it to open it.'},
-      book:{w:'bookb',b:'bookb',win:()=>book,did:'leaf',on:()=>!no('book')&&did('tome'),t:'A grimoire! It’s up in the corner now. Tap it to open it.'}};
+      book:{w:'bookb',b:'bookb',win:()=>book,did:'leaf',on:()=>!no('book')&&did('tome'),t:'A grimoire! It’s up in the corner now. Tap it to open it.'},
+      two:{w:'bookb',b:'bookb',win:()=>book,did:'two2',on:()=>swaps_()}};
+    const swaps_=()=>did('two')&&!did('swap');let switched=false;
     let flies=null;const shows={},halo_={};
     function goesUp(k,at){mapOff();const e=document.createElement('div'),q=NEWS[k];e.className='mapup';e.append($(q.b).querySelector('svg').cloneNode(true));document.body.append(e);flies={e,k,at,t:0};$(q.w).classList.add('due');newsStep(0)}
-    function takeMap(){want=null;give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);goesUp('map',[2.3,2.55,.05])}
+    function takeMap(){if(want==='map')want=null;give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);goesUp('map',[2.3,2.55,.05])}
     function mapOff(){if(flies)flies.e.remove();flies=null;for(const k in NEWS){shows[k]=null;$(NEWS[k].w).classList.remove('due')}}
-    function flash(k){const w=$(NEWS[k].w),h=halo_[k]||(halo_[k]=['glow','ring'].map(c=>{const e=document.createElement('i');e.className=c;w.append(e);return e}));
+    function flash(k){const o=NEWS[k].w,w=$(o),h=halo_[o]||(halo_[o]=['glow','ring'].map(c=>{const e=document.createElement('i');e.className=c;w.append(e);return e}));
       h[0].animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.22},{opacity:.8,transform:'scale(1.02)',offset:.6},{opacity:0,transform:'scale(1.1)'}],{duration:1250,easing:'ease-out'});
       h[1].animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(2.1)'}],{duration:900,easing:'cubic-bezier(.15,.6,.4,1)'});
       const q=(o,r,s,b)=>({offset:o,transform:`rotate(${r}deg) scale(${s})`,filter:`brightness(${b})`});if(!lazy.matches)$(NEWS[k].b).querySelector('svg').animate([q(0,0,1,1),q(.10,-15,1.24,1.45),q(.22,14,1.28,1.2),q(.35,-12,1.26,1.4),q(.48,10,1.22,1.15),q(.62,-7,1.15,1.2),q(.77,4,1.07,1),q(1,0,1,1)],{duration:860,easing:'linear'})}
     function newsStep(dt){
+      if(switched&&book.hidden&&!trip&&!TALK.on()){switched=false;say('You can switch them any time.',4)}
       if(flies){const q=flies,b=$(NEWS[q.k].b).getBoundingClientRect(),[a,c]=onScreen(...q.at);q.t+=dt;const u=lim(q.t/.40,0,1),v=lim((q.t-.48)/.46,0,1),o=1-(1-u)**3,k=(.30+1.0*o+.18*S(u*Math.PI))*(1-v*.44),x=lerp(a,b.left+b.width/2,v*v),y=lerp(c-o*78,b.top+b.height/2,v*v)-S(v*Math.PI)*26;
         q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(S(q.t*7)*5*(1-v)).toFixed(1)}deg) scale(${k.toFixed(3)})`;if(v<1)return;mapOff();say(NEWS[q.k].t,6)}
       for(const k in NEWS){const q=NEWS[k];if(!q.on()||did(q.did)){shows[k]=null;continue}
@@ -102,7 +106,7 @@
       ['The priest can’t sleep',8,ALL,[...SEVEN,'sent'],{},4,[29.5,12.8]],['The sleep tea',8,ALL,[...SEVEN,'sent','teaAsk'],{tea:1},4,[29.5,12.8]],['The old ruin',9,ALL,NINE,{},4,[141,226]],['The old apothecary',9,ALL,[...NINE,'calmed'],{},4,[146.4,254.5]],['The priest, and why he did it',9,ALL,[...NINE,'calmed','bones'],{},4,[146.4,254.5]],['The grave',10,ALL,[...NINE,'calmed','bones','why2','truth'],{},4,[146.4,254.5]],['The village at your door',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2'],{},4,[-84,-89]],['The angel',11,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel'],{},4,[-91.4,-92.4]],['After the end',12,ALL,[...NINE,'calmed','bones','why2','truth','grave','home2','angel','won','small'],{},4,[.4,-9]]];
     const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;sv.know=['stick',...know];has.clear();for(const k of sv.know)has.add(k);dress();sv.ch=ch;all_calm=ch>=12;sv.did=[...d];sv.bag={...bag};sv.brew=ch===2||ch===3?'salve':d.includes('teaAsk')&&!bag.tea&&!d.includes('slept')?'tea':null;MILL.again();if(m)MILL.set(m);sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}fearT=0;fearStep(0);EVE.now(0);sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=T.jobs*(ch>7?3:ch>6?2:d.includes('sheep')&&!d.includes('mass')?1:0);TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
 
-    return{step,halt,jump,PARTS:PARTS_,did,note,get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return BAG.next()?'Brew':null;return null},
+    return{step,halt,jump,PARTS:PARTS_,did,note,/* the second one she has taken home. Only the first time */second(){if(sv.bound.length!==2||did('two')||did('swap'))return false;note('two');return true},get swaps(){return swaps_()},swapped(){if(swaps_()){note('swap');switched=true}},get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return BAG.next()?'Brew':null;return null},
       /* she uses something at her place */
       uses(k){const p=P.position;
         if(k==='map')takeMap()

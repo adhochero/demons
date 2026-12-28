@@ -38,8 +38,10 @@ const spare={};
 function hush(h){h.on=false;const d=h.d;h.d=null;if(!d)return;WILD.leave(d);d.g.visible=false;clearOf(d);const i=demons.indexOf(d);if(i>=0)demons.splice(i,1);if(target===d)target=null;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 function newBody(h){spawn(h.kind,h.pack,h.x,h.z);const d=demons.pop();d.g.visible=false;(spare[h.kind]||(spare[h.kind]=[])).push(d)}
 /* a home comes to life well before she can see it. Bodies that are missing are made one at a time, so nothing stutters. now: all at once, while the screen is dark */
-let stirT=0;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
-  if(TUTOR.on)return;for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(!g.on&&q>62)continue;const who=g.who;
+let stirT=0,shy=false;function stir(dt,now){stirT-=dt;if(stirT>0&&!now)return;stirT=.1;const p=P.position;
+  /* the first one she has dispelled is calm, and from now on there are others like that. Whoever lives close by waits until she has been somewhere else */
+  if(shy!==TUTOR.no('smoke')){shy=!shy;if(!shy&&!now)for(const g of packs)if(!g.on&&Math.hypot(p.x-g.x,p.z-g.z)<52)g.later=true}
+  if(TUTOR.on)return;for(const g of packs){const q=Math.hypot(p.x-g.x,p.z-g.z);if(g.later&&(now||q>52))g.later=false;if(!g.on&&(q>62||g.later))continue;const who=g.who;
     if(!g.on){const here=who.filter(h=>!out(h));for(const h of here){const n=here.filter(o=>o.kind===h.kind).length;while((spare[h.kind]||[]).length<n){newBody(h);if(!now)return}}if(q<48&&here.length)WILD.settle(g,here)}
     else if(q>64&&!who.some(h=>h.d&&h.d.mad))WILD.away(g,who);
     else for(const h of who){if(h.on&&h.d.dead)hush(h);if(!h.on&&!out(h)){if(!(spare[h.kind]||[]).length){newBody(h);return}WILD.moveIn(h)}}}}

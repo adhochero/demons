@@ -255,14 +255,15 @@ const BAG=(()=>{
     herbs:P_('M32 17C25 10 14 9 5 11v38c9-2 20-1 27 5 7-6 18-7 27-5V11c-9-2-20-1-27 6Z','#fff3d4',OUT)+L_('M32 17v36',EDGE,3)+P_('M12 38c0-11 5-17 14-18 1 11-3 18-14 18Z','#6fae62',`stroke="${EDGE}" stroke-width="2.400" stroke-linejoin="round"`)+L_('M39 23h14M39 31h14M39 39h9','#a8845c',3),
     map:P_('M6 14l17-5 18 6 17-5v40l-17 5-18-6-17 5Z','#fbe9bd',OUT)+L_('M23 9v40M41 15v40','#c9a468',2.500)+L_('M13 40c5-7 9-2 13-8s8-6 12-3','#8a5f48',3,'stroke-dasharray="1 6"')+L_('M44 22l7 7M51 22l-7 7','#d0405f',4.500),
     desk:P_('M32 5l7 17 18 2-14 12 5 18-16-10-16 10 5-18L7 24l18-2Z','#ffd36a',OUT)};
-  let seen_=null,look_=null,lamp=null;
+  let seen_=null,look_=null,back_=false,lamp=null;
   function goalStep(dt){const w=TUTOR.wants(),want=room&&!NAVE.in&&w&&SPOTS[w]?w:null,s=want&&SPOTS[want],free=want&&!trip&&!open_&&!brew_&&!TALK.on()&&!busy()&&!emb;
     if(want!==seen_&&(free||!want)){seen_=want;if(s&&s.round)side(s);if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
-    if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null}}
-    const on=free&&(!SCENE.busy||look_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
+    if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null;back_=true}}
+    /* and it's still there while the camera comes back */if(back_&&(look_||!SCENE.busy))back_=false;
+    const on=!!free&&(!SCENE.busy||!!look_||back_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
     if(!lamp&&on){const h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:pool_(),b:pool_(),h}}
     if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){/* around a round one it's a ring */const u=now2/1.5%1,[x,z]=s.round||[s.x,s.z],k=s.round?(s.round[2]-.64)/.328-1.75:0,/* over the rug, too */y=s.round?1.552:1.53;lamp.a.position.set(x,y,z);lamp.a.scale.setScalar(1.75+k+.12*S(now2*4.2));/* a big one is a lot of light */const w=Math.min(1,3.4/(1.75+k));lamp.a.material.opacity=w;lamp.b.position.set(x,y+.005,z);lamp.b.scale.setScalar(1.2+k+u*2.2);lamp.b.material.opacity=(1-u)*.8*w;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
-    const show=on&&!here;if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
+    const show=on&&!here;/* nothing to do, or she's gone out: away with it */if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
     if(tag.k!==want){tag.k=want;tag.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tail" d="M19 54L32 76L45 54Z" fill="#fff1d9" ${OUT}/><circle cx="32" cy="32" r="30" fill="#fff1d9" stroke="${EDGE}" stroke-width="3.500"/><path class="tail" d="M20 52L32 71L44 52Z" fill="#fff1d9"/><g transform="translate(12.500 12.500) scale(.61)">${TAG[want]}</g></svg>`}
     const[a,b]=onScreen(s.at[0],s.at[1]+.95,s.at[2]),x=lim(a,46,cw-46),y=lim(b,124,ch-(ch>520?262:120)),off=Math.hypot(a-x,b-y)>6;tag.style.setProperty('--t',(off?Math.atan2(b-y,a-x)*57.3-90:0).toFixed(1)+'deg');tag.style.transform=`translate(${x.toFixed(1)}px,${(y+S(now2*4.2)*5).toFixed(1)}px)`}
   function useStep(dt){goalStep(dt);if(!room||SCENE.busy||NAVE.in||trip||climb||up||brew_||open_||TALK.on()||emb||busy()){if(near_){near_=null;use.hidden=true}return}

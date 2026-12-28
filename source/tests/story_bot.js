@@ -45,7 +45,7 @@
    const m=G.TRAIL.mark,goal=G.TRAIL.goal;if(m&&goal){const x=goal[0]-P.x,z=goal[1]-P.z,l=Math.hypot(x,z);const D=G.TRAIL.dbg();if((B.pt=(B.pt||0)-dt)<=0||!B.path){B.pt=.35;const q=D.pieces(D.land,D.steps,D.NR,D.NF,D.cellOf,D.spot,P.x,P.z,26,goal);B.path=q&&q.length>1?q[1]:goal}
      const a=B.path||goal;B.push(a[0]-P.x,a[1]-P.z);if(!B.last||gap(B.last,P)>.6){B.last={x:P.x,z:P.z};B.stuck=0}else if((B.stuck+=dt)>2.5){B.stuck=0;B.log.push([+B.t.toFixed(1),'STUCK at '+RF(P).map(v=>v.toFixed(1))+' on the way to '+m.n]);const[c]=G.at(0,0);const[sx,sz]=[a[0],a[1]];P.x+=(sx-P.x)*.6;P.z+=(sz-P.z)*.6}return}
    /* into the church, home: right up to the door and on */
-   const w=G.TUTOR.tale.aim;if(w){const[x,z]=G.at(w[0],w[1]);if(/church/.test(w[2])){const D=G.NAVE.DOOR,[dx,dz]=G.at(D.r,D.f),[ux,uz]=G.at(D.ur,D.uf);if(Math.hypot(dx-P.x,dz-P.z)>.8)B.push(dx-P.x,dz-P.z,false);else B.push(ux,uz,false);return}
+   const w=G.TUTOR.tale.aim;if(w){const[x,z]=G.at(w[0],w[1]);/* she was somewhere else in between: back on the way, and not straight through the river */if(!G.TRAIL.mark&&Math.hypot(x-P.x,z-P.z)>20&&(B.re=(B.re||0)+dt)>4){B.re=0;G.TUTOR.tale.goes_();return}if(/church/.test(w[2])){const D=G.NAVE.DOOR,[dx,dz]=G.at(D.r,D.f),[ux,uz]=G.at(D.ur,D.uf);if(Math.hypot(dx-P.x,dz-P.z)>.8)B.push(dx-P.x,dz-P.z,false);else B.push(ux,uz,false);return}
      if(/pot|place|home/.test(w[2])){if(Math.hypot(P.x+2.9,P.z-125.52)>.75)B.push(-2.9-P.x,125.52-P.z,false);else B.push(-1,0,false);return}
      if(Math.hypot(x-P.x,z-P.z)>1.2){B.push(x-P.x,z-P.z,false);return}}
    /* home with what she has found, or into the village when nobody has asked for anything */

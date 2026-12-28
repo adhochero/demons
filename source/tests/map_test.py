@@ -20,4 +20,19 @@ async def fn(pg):
     # jumped away while it is flying
     await ev(READY);r=await ev("()=>{G.P.position.set(1.45,1.5,.6);G.run(20);G.BAG.use.click();G.run(12);G.TUTOR.tale.jump(8);G.run(200);return[!!document.querySelector('.mapup'),document.getElementById('mapw').className,G.sv.ch,FL,G.TUTOR.oops]}");ok(not r[0] and r[1]=='' and not r[4],'somewhere else in the middle of it: %s'%r)
     a=await ev("()=>FL");await ev("()=>G.run(900)");ok(await ev("()=>FL")==a,'later in the story it never flashes')
+    # she takes it before she's looked at the recipes, and goes in and out in between, through the door
+    await ev("("+open(ROOT+'/tests/story_bot.js').read()+")()")
+    await ev("""()=>{window.B_=()=>{const e=document.getElementById('goal');return e.hidden?null:/d0405f/.test(e.innerHTML)?'map':/6fae62/.test(e.innerHTML)?'recipes':'something'};
+      window.now_=()=>[G.sv.ch,G.TUTOR.wants(),B_()];
+      window.at_=k=>{const s=G.BAG.SPOTS[k];G.P.position.set(s.x,1.5,s.z);for(let i=0;i<500&&G.BAG.use.hidden;i++)G.run(1);return G.BAG.use.hidden?null:G.BAG.use.textContent};
+      window.mid_=()=>{G.P.position.set(-.2,1.5,2.2);G.run(200)};
+      window.out_=()=>{G.P.position.set(-2.55,-1.2,4.6);G.bot.rest();G.run(5);for(let i=0;i<500&&(G.room||G.trip);i++){G.bot.push(0,-1,false);G.run(1)}G.bot.rest();G.run(60);return!G.room};
+      window.in_=()=>{G.P.position.x=-2.9;G.P.position.z=125.52;G.run(5);for(let i=0;i<500&&(!G.room||G.trip);i++){G.bot.push(-1,0,false);G.run(1)}G.bot.rest();G.run(60);return!!G.room};
+      window.start_=()=>{G.TUTOR.tale.jump(0);G.sv.ch=0;let n=0;while(G.sv.ch!==1&&n++<400)G.run(1);G.run(60);G.goHome();mid_();G.run(400)}}""")
+    find="()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/Find these|Show me where/.test(b.textContent));const t=b&&b.textContent;if(b)b.click();return t}"
+    await ev("()=>start_()");r=await ev("()=>{const l=[now_()];l.push(at_('map'));G.BAG.use.click();G.run(150);mid_();l.push(now_());return l}");ok(r==[[1,'herbs','recipes'],'Take the map',[1,'herbs','recipes']],'the map first, the recipes are still next: %s'%r)
+    r=await ev("()=>{const l=[out_(),now_()];G.run(600);l.push(B_(),in_(),(mid_(),now_()));return l}");ok(r==[True,[1,'herbs',None],None,True,[1,'herbs','recipes']],'out of the door and in again: nothing stays on the screen outside: %s'%r)
+    r=await ev("()=>{const l=[at_('herbs')];G.BAG.use.click();G.run(20);return l}");t=await ev(find);r+=[t]+await ev("()=>{const l=[];let seen=false;for(let i=0;i<240;i++){G.run(1);seen=seen||!!B_()||!!G.SCENE.busy}l.push(seen,now_(),G.TRAIL.mark&&G.TRAIL.mark.n);l.push(out_(),B_(),G.TUTOR.oops);return l}");ok(r[:2]==['Recipes','Find these'] and r[2] is False and r[3]==[2,None,None] and r[4] and r[5] and r[6] is None and not r[7],'then the recipe, and off to the river: %s'%r)
+    # the other way round, and out in between
+    await ev("()=>start_()");await ev("()=>{at_('herbs');G.BAG.use.click();G.run(20)}");await ev(find);r=await ev("()=>{G.run(60);mid_();const l=[now_()];l.push(out_(),now_());G.run(600);l.push(B_(),in_(),(mid_(),now_()));l.push(at_('map'));G.BAG.use.click();G.run(150);l.push(now_());return l}");ok(r==[[1,'map','map'],True,[1,'map',None],None,True,[1,'map','map'],'Take the map',[2,None,None]],'the recipe first, and out and in again before the map: %s'%r)
 tl.go(page,fn,390,844,.5)

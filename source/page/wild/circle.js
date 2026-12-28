@@ -13,8 +13,8 @@ function bindStep(d,dt){const p=d.g.position;d.flash=0;for(const x of d.ms)x.emi
   if(Math.random()<30*dt)art.spark(p.x,p.y+.4,p.z,0x9d7bf5,1,2.6,.07);d.bye-=dt;const u=1-Math.max(0,d.bye)/.8;d.g.scale.setScalar(Math.max(.01,1-u*u));d.g.rotation.y+=dt*(4+u*18);
   rune.visible=true;rune.position.set(p.x,p.y+.05,p.z);rune.scale.set(2.6-2*u,1,2.6-2*u);rune.rotation.y=-now2*2.4;if(d.bye<=0)taken(d)}
 /* and it's hers. quiet: she went through a door in the middle of it, so it's at the coven when she gets there */
-function taken(d,quiet){const k=d.kind;rune.visible=false;d.vow=0;sv.vow=null;gone(d);if(!owns(k)){sv.bound.push(k);fresh=k;TUTOR.give('book');nudge('bookb')}
-  if(pet||SHADE.who||quiet){keep();paintBook();if(!quiet)say(d.k.n+' is waiting for you at the coven.')}else{summon(k,d);say(d.k.n+' is your familiar now! '+PERK[k].d+'.',3.2)}}
+function taken(d,quiet){const k=d.kind,with_=pet||SHADE.who;let two=false;rune.visible=false;d.vow=0;sv.vow=null;gone(d);if(!owns(k)){sv.bound.push(k);fresh=k;TUTOR.give('book');nudge('bookb');/* the second one: the book opens on whoever isn't with her, and shows how to switch */two=TUTOR.tale.second();if(two&&!with_&&!quiet)fresh=sv.bound.find(q=>q!==k)}
+  if(with_||quiet){keep();paintBook();if(!quiet)two?say(d.k.n+' is waiting at the apothecary. Tap your grimoire to switch.',6):say(d.k.n+' is waiting for you at the coven.')}else{summon(k,d);say(d.k.n+' is your familiar now! '+PERK[k].d+'.',3.2)}}
 //== in
   /* it's calm again, and there's none like it with her yet. It would come along. How long it stays there: a while, but not if she walks off */
   function*offer(d,hugged){const m=d.mind,H=her(),p=at(d),K=POSE[d.kind],look={imp:K.wag,fire:K.open,hexer:K.wave,brute:K.sit,snake:K.sway,spider:K.wait,knife:K.stand,dark:K.sway,storm:K.stare,boss:K.tilt}[d.kind];

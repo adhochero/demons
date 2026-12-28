@@ -1,0 +1,9 @@
+# The second devil she takes home: only one comes along at a time, and the grimoire is where she switches. It flashes in the corner until she opens it, and in there a hand taps on Summon until she has switched once. When and for how long: second() and swapped() in tale/story6.js. Runs last
+# ---- the page of whoever isn't with her
+r("  const on=sv.active===k,p=PERK[k];return[","  const on=sv.active===k,p=PERK[k],want=!on&&TUTOR.tale.swaps;return[")
+r("""<p><b>${p.n}</b>${p.d}.</p><button class="call" data-k="${on?'':k}">${on?'Send away':'Summon'}</button>`]}""",
+  """<p><b>${p.n}</b>${p.d}.</p>${want?`<p class="one">Summon it, and ${sv.active?KINDS[sv.active].n+' goes home':'it comes along'}.</p>`:''}<button class="call${want?' want':''}" data-k="${on?'':k}">${on?'Send away':'Summon'}${want?`<svg class="hand" viewBox="0 0 54 56" aria-hidden="true">${$('poke').innerHTML}</svg>`:''}</button>`]}""")
+r("const b=e.target.closest('.call');if(!b)return;summon(b.dataset.k||null)});","const b=e.target.closest('.call');if(!b)return;if(b.dataset.k)TUTOR.tale.swapped();summon(b.dataset.k||null)});")
+r(".call small{display:block;",""".call.want{position:relative;animation:want 1.3s ease-in-out infinite}.call .hand{position:absolute;left:50%;top:50%;width:39px;height:40px;margin:-8px 0 0 20px;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 4px #2a143a66)}.call .hand g{animation:poke 1.3s ease-in-out infinite;transform-origin:24px 5px}.call .hand circle{animation:ripple 1.3s ease-out infinite;transform-origin:24px 6px}#book .one{margin-top:9px;font-weight:600;color:#96506a;text-wrap:balance}/* no room for it on the smallest phones. The hand says it, too */@media(max-width:355px){#book .one{display:none}}
+@keyframes want{0%,100%{box-shadow:inset 0 1.5px 0 #ffffff33,0 0 0 0 #ffcf5a00}30%{box-shadow:inset 0 1.5px 0 #ffffff33,0 0 13px 5px #ffcf5ae6}}
+.call small{display:block;""")
