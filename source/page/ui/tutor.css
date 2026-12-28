@@ -20,3 +20,7 @@
 /* her familiar, while it's in her shadow: it keeps its place, only darker, and its bar fades */
 #pet,#petf,#petb{transition:background-color .35s,opacity .35s,box-shadow .35s}#petf svg{transition:filter .35s}
 #bars #pet.hid{background:none;box-shadow:none;border-color:transparent}#pet.hid #petb{opacity:0}#pet.hid #petf{background:#1a0f33;box-shadow:0 0 0 2px #7f5fc4}#bars #pet.hid #petf svg{filter:brightness(.45) saturate(.7)}
+/* her map flies up from the table into the corner, and there it flashes until she has opened it once */
+#mapw.due{opacity:0!important;scale:.4!important}
+.mapup{position:fixed;left:0;top:0;z-index:13;width:0;height:0;pointer-events:none;filter:drop-shadow(0 5px 6px #1a0d2a80)}.mapup svg{position:absolute;left:-39px;top:-37px;width:78px;height:auto;overflow:visible}
+#mapw>i{position:absolute;left:50%;top:46%;z-index:-1;border-radius:50%;opacity:0;pointer-events:none}#mapw>.glow{width:136px;height:136px;margin:-68px;background:radial-gradient(#fffbe6 0,#ffe792f2 26%,#ffcf5a99 46%,#ffc84a00 69%)}#mapw>.ring{box-sizing:border-box;width:66px;height:66px;margin:-33px;border:4.500px solid #ffeeb4}

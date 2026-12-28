@@ -239,8 +239,11 @@ const BAG=(()=>{
       p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;p.style.setProperty('--o',(1-w*2.4).toFixed(2));if(w>=1){const r=BOOK[q.k];brew_=null;potOff();for(const[i,n]of r.need)add(i,-n);add(q.k);if(sv.brew===q.k)sv.brew=null;if(chosen===q.k)chosen=null;keep();SCENE.free();q.done&&q.done()}else if(w>0&&!q.back){q.back=true;SCENE.free()}}}
 
   /* ---- things to use at home: where she stands next to them, and what the button says ---- */
-  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map'},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
+  /* round: the middle of it and how far around it she can use it. Any side will do. x and z are only where the lights take her then: to the side that's closest */
+  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map',round:[2.42,.10,1.85]},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
   let near_=null;
+  const side=s=>{const[x,z]=s.round,a=Math.atan2(P.position.x-x,P.position.z-z);s.x=x+S(a)*1.12;s.z=z+C(a)*1.12},
+    away=s=>s.round?Math.hypot(P.position.x-s.round[0],P.position.z-s.round[1])-s.round[2]+1.25:Math.hypot(P.position.x-s.x,P.position.z-s.z);
   /* what she can do there right now. The story can want something else first */
   const offers=()=>{const l=[];for(const k in SPOTS){const t=TUTOR.offer(k);if(t)l.push([k,t===true?SPOTS[k].t:t])}return l};
   /* ---- where she should go at home. You can't miss it: a picture over it, a light on the floor where she has to stand, and the little lights from outside fly over there. When it's something new, the camera has a look first ---- */
@@ -251,16 +254,16 @@ const BAG=(()=>{
     desk:P_('M32 5l7 17 18 2-14 12 5 18-16-10-16 10 5-18L7 24l18-2Z','#ffd36a',OUT)};
   let seen_=null,look_=null,lamp=null;
   function goalStep(dt){const w=TUTOR.wants(),want=room&&!NAVE.in&&w&&SPOTS[w]?w:null,s=want&&SPOTS[want],free=want&&!trip&&!open_&&!brew_&&!TALK.on()&&!busy()&&!emb;
-    if(want!==seen_&&(free||!want)){seen_=want;if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
+    if(want!==seen_&&(free||!want)){seen_=want;if(s&&s.round)side(s);if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
     if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null}}
     const on=free&&(!SCENE.busy||look_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
     if(!lamp&&on){const h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:pool_(),b:pool_(),h}}
-    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){const u=now2/1.5%1;lamp.a.position.set(s.x,1.53,s.z);lamp.a.scale.setScalar(1.75+.12*S(now2*4.2));lamp.b.position.set(s.x,1.535,s.z);lamp.b.scale.setScalar(1.2+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
+    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){/* around a round one it's a ring */const u=now2/1.5%1,[x,z]=s.round||[s.x,s.z],k=s.round?1.95:0;lamp.a.position.set(x,1.53,z);lamp.a.scale.setScalar(1.75+k+.12*S(now2*4.2));lamp.b.position.set(x,1.535,z);lamp.b.scale.setScalar(1.2+k+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
     const show=on&&!here;if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
     if(tag.k!==want){tag.k=want;tag.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tail" d="M19 54L32 76L45 54Z" fill="#fff1d9" ${OUT}/><circle cx="32" cy="32" r="30" fill="#fff1d9" stroke="${EDGE}" stroke-width="3.500"/><path class="tail" d="M20 52L32 71L44 52Z" fill="#fff1d9"/><g transform="translate(12.500 12.500) scale(.61)">${TAG[want]}</g></svg>`}
     const[a,b]=onScreen(s.at[0],s.at[1]+.95,s.at[2]),x=lim(a,46,cw-46),y=lim(b,124,ch-(ch>520?262:120)),off=Math.hypot(a-x,b-y)>6;tag.style.setProperty('--t',(off?Math.atan2(b-y,a-x)*57.3-90:0).toFixed(1)+'deg');tag.style.transform=`translate(${x.toFixed(1)}px,${(y+S(now2*4.2)*5).toFixed(1)}px)`}
   function useStep(dt){goalStep(dt);if(!room||SCENE.busy||NAVE.in||trip||climb||up||brew_||open_||TALK.on()||emb||busy()){if(near_){near_=null;use.hidden=true}return}
-    const l=offers();let b=null,bd=1.25;for(const[k,t]of l){const s=SPOTS[k],q=Math.hypot(P.position.x-s.x,P.position.z-s.z);if(q<bd&&A(P.position.y-1.5)<.6){bd=q;b=[k,t]}}
+    const l=offers();let b=null,bd=1.25;for(const[k,t]of l){const s=SPOTS[k],q=away(s);if(q<bd&&A(P.position.y-1.5)<.6){bd=q;b=[k,t]}}
     if(!b){if(near_){near_=null;use.hidden=true}return}if(!near_||near_[0]!==b[0]||near_[1]!==b[1]){near_=b;use.textContent=b[1];use.hidden=false}
     const[x,y,z]=SPOTS[b[0]].at,[a,c]=onScreen(x,y+.55,z),w=use.offsetWidth/2+8;use.style.transform=`translate(${(lim(a,w,cw-w)-use.offsetWidth/2).toFixed(1)}px,${lim(c-46,70,ch-240).toFixed(1)}px)`}
   use.addEventListener('click',()=>{if(near_){const k=near_[0];near_=null;use.hidden=true;HUG.stop();TUTOR.uses(k)}});

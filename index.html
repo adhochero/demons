@@ -30,7 +30,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #veil{position:fixed;inset:0;pointer-events:none;background:#1d1838;opacity:0}
 #pad{position:fixed;inset:0;pointer-events:none}
 #safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);margin:0;width:min(92vw,420px);text-align:center;border-radius:16px;padding:12px 18px;transition:opacity .6s;pointer-events:none;text-wrap:balance}
+#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);margin:0;width:min(96vw,450px);box-sizing:border-box;text-align:center;padding:12px 34px 13px;border:0;border-radius:0;box-shadow:none;color:#fff6e2;text-shadow:0 1px 2px #1c1130;background:linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 0/100% 1.5px no-repeat,linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 100%/100% 1.5px no-repeat,linear-gradient(90deg,#24163a00,#24163ad9 15%,#24163ad9 85%,#24163a00);transition:opacity .6s;pointer-events:none;text-wrap:balance}
+/* a little star on the line says it, too: this is only to be read */
+#tip::before,#cook p::before{content:"";position:absolute;left:50%;top:-7.5px;width:16px;height:16px;margin-left:-8px;background:#ffe2a0;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%)}
 #tip.gone{opacity:0}
 @media(orientation:landscape) and (max-height:600px){#tip{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);width:min(44vw,380px)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font:700 26px var(--title);color:var(--gold);pointer-events:none}
@@ -43,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 <canvas id="pad"></canvas>
 <div id="safe"></div>
 <div id="bars"><div role="img" aria-label="Health"><i id="hp"></i><svg viewBox="0 0 24 24"><path fill="#f0697c" d="M12 21C5 16 2.5 12 2.5 8.3A5 5 0 0 1 12 6.2a5 5 0 0 1 9.5 2.1C21.5 12 19 16 12 21Z"/></svg></div><div role="img" aria-label="Mana"><i id="mp"></i><svg viewBox="0 0 24 24"><path fill="#a9a8ff" d="M12 1.5l2.9 7.6 7.6 2.9-7.6 2.9L12 22.5l-2.9-7.6L1.5 12l7.6-2.9Z"/></svg></div><div role="img" aria-label="Stamina"><i id="sp"></i><svg viewBox="0 0 24 24"><path fill="#f8dd92" d="M8 2.5h6.5V12l5.7 2.6c1.3.7 1.8 2 1.3 5.4H6c-.8-2.2.1-3.8.9-5.8C7.8 11.7 8 7.5 8 2.5Z"/></svg></div><div id="pet" role="img" hidden><i id="petb"></i><span id="petf"></span></div></div>
-<p id="tip" class="plate">Welcome home. Take the curved stairs down, and the front door is on your left.</p>
+<p id="tip">Welcome home. Take the curved stairs down, and the front door is on your left.</p>
 <p id="load">Loading…</p>
 
 <style>
@@ -116,7 +118,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 #shout::before,#shout::after{content:"";position:absolute;left:var(--at,50%);top:100%;clip-path:polygon(0 0,100% 0,46% 100%)}#shout::before{width:20px;height:13px;margin-left:-10px;background:var(--edge)}#shout::after{width:14px;height:9px;margin:-1.500px 0 0 -7px;background:#fff3d4}#shout.far::before,#shout.far::after{display:none}
 /* everything goes dark except for what matters right now */
 #slow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,40%),#2c185400 0,#2c18540d 84px,#28165085 196px,#1c0e3eb0 350px,#160a34c4 100%)}#slow[hidden]{display:none}
-#tip.now{font-size:18px;font-weight:600;padding:14px 18px;transition:opacity .18s}
+#tip.now{font-size:18px;font-weight:600;padding:14px 34px 15px;transition:opacity .18s}
 /* a little higher while your thumb needs the room above the stick */
 @media(orientation:portrait),(min-height:601px){#tip.high{bottom:calc(env(safe-area-inset-bottom) + 262px)}}
 /* on a small phone there's no room between the stick and what's going on, so it goes under the bars */
@@ -128,6 +130,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 /* her familiar, while it's in her shadow: it keeps its place, only darker, and its bar fades */
 #pet,#petf,#petb{transition:background-color .35s,opacity .35s,box-shadow .35s}#petf svg{transition:filter .35s}
 #bars #pet.hid{background:none;box-shadow:none;border-color:transparent}#pet.hid #petb{opacity:0}#pet.hid #petf{background:#1a0f33;box-shadow:0 0 0 2px #7f5fc4}#bars #pet.hid #petf svg{filter:brightness(.45) saturate(.7)}
+/* her map flies up from the table into the corner, and there it flashes until she has opened it once */
+#mapw.due{opacity:0!important;scale:.4!important}
+.mapup{position:fixed;left:0;top:0;z-index:13;width:0;height:0;pointer-events:none;filter:drop-shadow(0 5px 6px #1a0d2a80)}.mapup svg{position:absolute;left:-39px;top:-37px;width:78px;height:auto;overflow:visible}
+#mapw>i{position:absolute;left:50%;top:46%;z-index:-1;border-radius:50%;opacity:0;pointer-events:none}#mapw>.glow{width:136px;height:136px;margin:-68px;background:radial-gradient(#fffbe6 0,#ffe792f2 26%,#ffcf5a99 46%,#ffc84a00 69%)}#mapw>.ring{box-sizing:border-box;width:66px;height:66px;margin:-33px;border:4.500px solid #ffeeb4}
 </style>
 <p id="shout" class="off" aria-live="polite" hidden></p>
 <div id="dim"></div>
@@ -5770,7 +5776,7 @@ const BAG=(()=>{
   #pack .slip{position:absolute;bottom:calc(100% - 22px);z-index:1;margin:0;color:#3d2a45;text-align:left;background:#fff3d4;border:2px solid ${EDGE};border-radius:4px 9px 5px 8px;padding:9px 9px 8px;font:500 12px/1.38 Fredoka,sans-serif;box-shadow:0 4px 9px #2a143a59}#pack .slip b{display:block;font:700 15px/1.05 Almendra,serif;color:#6a3557;margin-bottom:3px}#pack .slip s{color:#8a7a72;text-decoration-thickness:1.5px}#pack .slip em{display:block;margin-top:4px;font:600 11.5px/1.1 Fredoka,sans-serif;color:#b03a5c}#pack .slip i{position:absolute;left:50%;top:-8px;width:13px;height:13px;margin-left:-7px;border-radius:50%;background:#cf4a72;border:2px solid ${EDGE};box-sizing:border-box}
   #pack .x{position:absolute;width:46px;height:46px;padding:0;border:0;background:none}
   #use{position:fixed;left:0;top:0;z-index:12;margin:0;min-height:46px;padding:8px 20px;font-size:16px;white-space:nowrap;box-shadow:0 5px 14px #1a0d2a80,inset 0 1.5px 0 #ffffff33;animation:nudge .8s ease-in-out infinite alternate}#use[hidden]{display:none}body.talks #use{display:none}
-  body.cooks #tip,body.cooks #pad,body.cooks #kit{opacity:0!important;pointer-events:none}#cook{position:fixed;inset:0;z-index:28;touch-action:none}#cook[hidden]{display:none}#cook *{pointer-events:none}#cook>svg{position:absolute;overflow:visible}#cook p{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(calc(100vw - 32px),358px);box-sizing:border-box;margin:0;padding:13px 16px;border:2px solid ${EDGE};border-radius:14px;background:linear-gradient(#4f4069,#3b2e55);color:#fff1d9;font:500 16px/1.3 Fredoka,sans-serif;text-align:center}
+  body.cooks #tip,body.cooks #pad,body.cooks #kit{opacity:0!important;pointer-events:none}#cook{position:fixed;inset:0;z-index:28;touch-action:none}#cook[hidden]{display:none}#cook *{pointer-events:none}#cook>svg{position:absolute;overflow:visible}#cook p{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(96vw,450px);box-sizing:border-box;margin:0;padding:12px 34px 13px;border:0;border-radius:0;box-shadow:none;color:#fff6e2;text-shadow:0 1px 2px #1c1130;background:linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 0/100% 1.5px no-repeat,linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 100%/100% 1.5px no-repeat,linear-gradient(90deg,#24163a00,#24163ad9 15%,#24163ad9 85%,#24163a00);font:500 16px/1.3 Fredoka,sans-serif;text-align:center}
   #cook .tray{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 98px);display:flex;justify-content:center;gap:8px}#cook .tray button{position:relative;pointer-events:auto;width:min(96px,calc((100vw - 20px)/var(--n) - 8px));height:112px;padding:0;border:0;background:none;color:#fff1d9;transition:opacity .2s}#cook .tray button.gone{pointer-events:none;opacity:.35}#cook .tray button.gone i,#cook .tray button.gone span{visibility:hidden}
   #cook .tray .dish{position:absolute;left:50%;top:50px;margin-left:-42px}#cook .tray i{position:absolute;left:50%;top:4px;margin-left:-27px;filter:drop-shadow(0 3px 3px #1a0d2a66);animation:offer 1.5s ease-in-out var(--d) infinite alternate}@keyframes offer{to{transform:translateY(-6px)}}#cook .tray button:active i{transform:scale(1.12);animation:none}
   #cook .tray span{position:absolute;right:6px;top:46px;min-width:23px;height:23px;box-sizing:border-box;padding:0 5px;border-radius:12px;background:#eeb062;border:2px solid ${EDGE};color:#2b1c3d;font:600 14px/19px Fredoka,sans-serif}#cook .tray b{position:absolute;left:-6px;right:-6px;top:90px;font:600 13.5px/1.1 Fredoka,sans-serif;text-shadow:0 0 4px ${EDGE},0 1px 3px ${EDGE},0 0 2px ${EDGE}}
@@ -5868,8 +5874,11 @@ const BAG=(()=>{
       p.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;p.style.setProperty('--o',(1-w*2.4).toFixed(2));if(w>=1){const r=BOOK[q.k];brew_=null;potOff();for(const[i,n]of r.need)add(i,-n);add(q.k);if(sv.brew===q.k)sv.brew=null;if(chosen===q.k)chosen=null;keep();SCENE.free();q.done&&q.done()}else if(w>0&&!q.back){q.back=true;SCENE.free()}}}
 
   /* ---- things to use at home: where she stands next to them, and what the button says ---- */
-  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map'},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
+  /* round: the middle of it and how far around it she can use it. Any side will do. x and z are only where the lights take her then: to the side that's closest */
+  const SPOTS={herbs:{x:-3.35,z:2.15,at:[-3.9,2.45,1.75],t:'Recipes'},map:{x:2.9,z:-.45,at:[2.3,2.5,.05],t:'The map',round:[2.42,.10,1.85]},pot:{x:-.12,z:-.55,at:[-1.92,3.12,-.50],t:'Brew'},desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};
   let near_=null;
+  const side=s=>{const[x,z]=s.round,a=Math.atan2(P.position.x-x,P.position.z-z);s.x=x+S(a)*1.12;s.z=z+C(a)*1.12},
+    away=s=>s.round?Math.hypot(P.position.x-s.round[0],P.position.z-s.round[1])-s.round[2]+1.25:Math.hypot(P.position.x-s.x,P.position.z-s.z);
   /* what she can do there right now. The story can want something else first */
   const offers=()=>{const l=[];for(const k in SPOTS){const t=TUTOR.offer(k);if(t)l.push([k,t===true?SPOTS[k].t:t])}return l};
   /* ---- where she should go at home. You can't miss it: a picture over it, a light on the floor where she has to stand, and the little lights from outside fly over there. When it's something new, the camera has a look first ---- */
@@ -5880,16 +5889,16 @@ const BAG=(()=>{
     desk:P_('M32 5l7 17 18 2-14 12 5 18-16-10-16 10 5-18L7 24l18-2Z','#ffd36a',OUT)};
   let seen_=null,look_=null,lamp=null;
   function goalStep(dt){const w=TUTOR.wants(),want=room&&!NAVE.in&&w&&SPOTS[w]?w:null,s=want&&SPOTS[want],free=want&&!trip&&!open_&&!brew_&&!TALK.on()&&!busy()&&!emb;
-    if(want!==seen_&&(free||!want)){seen_=want;if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
+    if(want!==seen_&&(free||!want)){seen_=want;if(s&&s.round)side(s);if(want&&!SCENE.busy&&!TUTOR.holds&&Math.hypot(P.position.x-s.x,P.position.z-s.z)>2.4)look_={t:0,k:want}}
     if(look_){look_.t+=dt;if(TUTOR.holds||TUTOR.tale.acts)look_=null;else if(!look_.on){look_.on=true;SCENE.shot({x:s.at[0]*.8+s.x*.2,y:1.75,z:s.at[2]*.8+s.z*.2,k:.66,v:3.6})}else if(look_.t>1.75||look_.k!==want||!free){SCENE.free();look_=null}}
     const on=free&&(!SCENE.busy||look_),here=near_&&near_[0]===want;TRAIL.inside(on&&!here?s:null);
     if(!lamp&&on){const h=new THREE.Sprite(STAGE().glintM());h.renderOrder=9;scene.add(h);lamp={a:pool_(),b:pool_(),h}}
-    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){const u=now2/1.5%1;lamp.a.position.set(s.x,1.53,s.z);lamp.a.scale.setScalar(1.75+.12*S(now2*4.2));lamp.b.position.set(s.x,1.535,s.z);lamp.b.scale.setScalar(1.2+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
+    if(lamp){for(const k in lamp)lamp[k].visible=!!on;if(on){/* around a round one it's a ring */const u=now2/1.5%1,[x,z]=s.round||[s.x,s.z],k=s.round?1.95:0;lamp.a.position.set(x,1.53,z);lamp.a.scale.setScalar(1.75+k+.12*S(now2*4.2));lamp.b.position.set(x,1.535,z);lamp.b.scale.setScalar(1.2+k+u*2.2);lamp.b.material.opacity=(1-u)*.8;lamp.h.position.set(s.at[0]+.3,s.at[1]+.15,s.at[2]+.3);lamp.h.scale.setScalar(1.9+.45*S(now2*3.4))}}
     const show=on&&!here;if(tag.hidden===show){tag.hidden=!show;if(show)tag.k=null}if(!show)return;
     if(tag.k!==want){tag.k=want;tag.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path class="tail" d="M19 54L32 76L45 54Z" fill="#fff1d9" ${OUT}/><circle cx="32" cy="32" r="30" fill="#fff1d9" stroke="${EDGE}" stroke-width="3.500"/><path class="tail" d="M20 52L32 71L44 52Z" fill="#fff1d9"/><g transform="translate(12.500 12.500) scale(.61)">${TAG[want]}</g></svg>`}
     const[a,b]=onScreen(s.at[0],s.at[1]+.95,s.at[2]),x=lim(a,46,cw-46),y=lim(b,124,ch-(ch>520?262:120)),off=Math.hypot(a-x,b-y)>6;tag.style.setProperty('--t',(off?Math.atan2(b-y,a-x)*57.3-90:0).toFixed(1)+'deg');tag.style.transform=`translate(${x.toFixed(1)}px,${(y+S(now2*4.2)*5).toFixed(1)}px)`}
   function useStep(dt){goalStep(dt);if(!room||SCENE.busy||NAVE.in||trip||climb||up||brew_||open_||TALK.on()||emb||busy()){if(near_){near_=null;use.hidden=true}return}
-    const l=offers();let b=null,bd=1.25;for(const[k,t]of l){const s=SPOTS[k],q=Math.hypot(P.position.x-s.x,P.position.z-s.z);if(q<bd&&A(P.position.y-1.5)<.6){bd=q;b=[k,t]}}
+    const l=offers();let b=null,bd=1.25;for(const[k,t]of l){const s=SPOTS[k],q=away(s);if(q<bd&&A(P.position.y-1.5)<.6){bd=q;b=[k,t]}}
     if(!b){if(near_){near_=null;use.hidden=true}return}if(!near_||near_[0]!==b[0]||near_[1]!==b[1]){near_=b;use.textContent=b[1];use.hidden=false}
     const[x,y,z]=SPOTS[b[0]].at,[a,c]=onScreen(x,y+.55,z),w=use.offsetWidth/2+8;use.style.transform=`translate(${(lim(a,w,cw-w)-use.offsetWidth/2).toFixed(1)}px,${lim(c-46,70,ch-240).toFixed(1)}px)`}
   use.addEventListener('click',()=>{if(near_){const k=near_[0];near_=null;use.hidden=true;HUG.stop();TUTOR.uses(k)}});
@@ -6816,6 +6825,22 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     /* the small one has moved in with her. It's mostly in front of the house */
     CH[12]=function*(){all_calm=true;locked=null;enters=null;want=null;EVE.to(0);fearT=0;for(let t=0;;){const h=!room&&near(-88.4,-90.6,30);if(h&&!god){show_god('cherub',-88.4,-90.4,{k:1,y:.12,yaw:YAW-.3})}else if(!h&&god)hide_god();if(god){t+=D;const b=at(-88.4,-90.4),g=god.o.g.position;g.x=b.x+S(t*.35)*.9;g.z=b.z+C(t*.27)*.7;g.y=ground(g.x,g.z)+.14+.07*S(t*1.8);const q=gap(god.o.g.position,you);god.o.g.rotation.y=turn(god.o.g.rotation.y,q<5?way(god.o.g.position,you):YAW+S(t*.4)*.8,1-Math.exp(-3*D))}yield 0}};
 
+    /* ================= her map ================= */
+    /* it flies up from the table to its place in the corner, and there it shakes and flashes until she has opened it once. It never opens by itself */
+    let flies=null,shows=null,halo_=null;
+    function takeMap(){want=null;give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);const e=document.createElement('div');e.className='mapup';e.innerHTML=$('mapb').innerHTML;document.body.append(e);flies={e,t:0};$('mapw').classList.add('due');mapUp(0)}
+    function mapOff(){if(flies)flies.e.remove();flies=shows=null;$('mapw').classList.remove('due')}
+    function flash(){const w=$('mapw');if(!halo_){halo_=['glow','ring'].map(c=>{const e=document.createElement('i');e.className=c;w.append(e);return e})}
+      halo_[0].animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.22},{opacity:.8,transform:'scale(1.02)',offset:.6},{opacity:0,transform:'scale(1.1)'}],{duration:1250,easing:'ease-out'});
+      halo_[1].animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(2.1)'}],{duration:900,easing:'cubic-bezier(.15,.6,.4,1)'});
+      const q=(o,r,s,b)=>({offset:o,transform:`rotate(${r}deg) scale(${s})`,filter:`brightness(${b})`});if(!lazy.matches)w.querySelector('#mapb svg').animate([q(0,0,1,1),q(.10,-15,1.24,1.45),q(.22,14,1.28,1.2),q(.35,-12,1.26,1.4),q(.48,10,1.22,1.15),q(.62,-7,1.15,1.2),q(.77,4,1.07,1),q(1,0,1,1)],{duration:860,easing:'linear'})}
+    function mapUp(dt){
+      if(flies){const q=flies,b=$('mapb').getBoundingClientRect(),[a,c]=onScreen(2.3,2.55,.05);q.t+=dt;const u=lim(q.t/.40,0,1),v=lim((q.t-.48)/.46,0,1),o=1-(1-u)**3,k=(.30+1.0*o+.18*S(u*Math.PI))*(1-v*.44),x=lerp(a,b.left+b.width/2,v*v),y=lerp(c-o*78,b.top+b.height/2,v*v)-S(v*Math.PI)*26;
+        q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(S(q.t*7)*5*(1-v)).toFixed(1)}deg) scale(${k.toFixed(3)})`;if(v<1)return;mapOff();say('Your map is up in the corner now. Tap it to open it.',6)}
+      if(no('map')||sv.ch<1||sv.ch>2||did('chart')){shows=null;return}
+      if(!chart.hidden){note('chart');shows=null;return}
+      /* only while she can see it. A few times right away, and then every now and then */
+      if(trip||acts||SCENE.busy||TALK.on()||BAG.open||!book.hidden)return;if(!shows)shows={t:.15,n:0};if((shows.t-=dt)<=0){flash();shows.t=shows.n++<6?1.75:5}}
     /* ================= when she goes down =================
        The hunter finds her and carries her to his fire at the edge of the woods. He doesn't stay in one place: it's always the one of his spots that's closest to where she fell. What she has picked since she left home is still lying where she fell, and stays there until she goes back for it: see BAG.lose.
        Not on her first day, there the farmer calls her, and not at the very end, there the whole village does.
@@ -6889,10 +6914,10 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     let again=0;
     function*all(){while(CH[sv.ch]){const c=sv.ch;yield*CH[c]();unaim();if(sv.ch===c){sv.ch=c+1;keep();tries=0}}}
     /* everything the story has put anywhere goes away */
-    function halt(){campHalt();const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
+    function halt(){campHalt();const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}ends();mapOff();all_calm=sv.ch>=12;dismiss();for(const s of sets)s.drop();sets.length=0;hide_god();path=null;want=null;enters=locked=revive=null;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;cur=null;bell_=false;walk_=false;ROAD=ROAD0;EVE.lights([]);P.visible=true;for(const k in crew){crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.show(false);if(!room)art.goIn(false);all_calm=sv.ch>=12;
       for(let i=demons.length;i--;)if(demons[i].kind==='fallen'){const d=demons[i];fogOff(d);clearOf(d);scene.remove(d.g);demons.splice(i,1);if(target===d)target=null}for(const b of HERD.all)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=b.goal=null;b.tame=false;b.lost=0;b.gen=b.to=null}}
     function step(dt){step2(dt);campStep(dt);jobStep(dt);leaving_()}
-    function step2(dt){if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
+    function step2(dt){mapUp(dt);if(cast.length){for(const p of cast){if(p.mouth>0)p.mouth-=dt;/* the church and her place are drawn at the same spot */if(p.nave)p.o.g.visible=NAVE.in||acts}STAGE().act(cast,dt)}if(god)art.act(god.o,dt,now2,god.q);
       if(later_.length)for(const f of later_.splice(0))f();
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
       if(run_&&!camp_&&(!run||acts)){rest-=dt;for(let i=0;i<6&&run_&&rest<=0;i++){const g=run_,r=g.next();if(run_!==g)break;if(r.done){run_=null;again=1e9;break}if(!r.value){rest=0;break}rest+=r.value}}}
@@ -6906,7 +6931,7 @@ function next(){if(on||TRAIL.mark)return;TALE.goes_()}
     return{step,halt,jump,found,/* 1 while she lies there */get lies(){return lies_},FIRE:FIRE_,SITES,PARTS:PARTS_,did,note,get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return true;if(k==='map')return no('map')?'Take the map':null;if(k==='pot')return BAG.next()?'Brew':null;return null},
       /* she uses something at her place */
       uses(k){const p=P.position;
-        if(k==='map'){give('map');art.spark(2.3,2.6,.05,0xffe2a0,9,2,.06);openWin(chart)}
+        if(k==='map')takeMap()
         else if(k==='herbs'){const j=JOBS.unread()[0],n=sv.brew&&!BAG.has(sv.brew)?sv.brew:did('teaAsk')&&!did('slept')&&!BAG.has('tea')?'tea':did('burnAsk')&&!did('burn')&&!BAG.has('burn')?'burn':!did('knees')&&!BAG.has('salve')?'salve':null,b=n&&BAG.BOOK[n];if(j||!n){BAG.recipe(j||JOBS.recipes()[0]||BAG.page);return}BAG.recipe(n,BAG.ready(n)?null:sv.brew===n&&!no('map')?'Show me where':'Find these',(g)=>{if(sv.brew!==n){sv.brew=n;keep()}if(g&&!no('map')&&!BAG.ready(n))goto_(...b.at)})}
         else if(k==='pot'){const n=BAG.next();if(!n)return;want=null;hold=true;BAG.cook(n,()=>{hold=false;for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9');/* whoever wants to pick it up doesn't make her wait for long */if(JOBS.ready().some(j=>j.door))JOBS.s.rest=Math.min(JOBS.s.rest,5)})}},
       church(){if(locked){if(sayT<=0||tipEl.textContent!==locked)say(locked,3);return false}return true},inside(){if(enters)enters()},

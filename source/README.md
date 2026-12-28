@@ -22,6 +22,7 @@ The site shows one file, `../index.html`. It holds the whole game, with the worl
 | Walls and roofs that open up around whoever is behind them | `page/walls.py`, `page/tale/walls.js` | `./build.sh` |
 | When she goes down: the hunter's fire, and what she had picked | `page/camp.py`, `page/tale/camp.js`, `lose` in `page/tale/bag.js` | `./build.sh` |
 | After the end: devils don't hide any more | `page/after.py`, `page/tale/story7.js` | `./build.sh` |
+| What the game tells you: a caption, only buttons have a plate | `page/tips.py` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
@@ -127,7 +128,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
-- At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new.
+- At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new. `SPOTS` says where. With `round` she can use it from any side, like the table with the map: the light is a ring around it then, and the little lights lead to the side that's closest.
+- The map never opens by itself. She takes it from the table (`takeMap` in `story6.js`), it flies up into the corner, and there it shakes and flashes (`flash`) until she has opened it once (`chart` in `sv.did`).
 - Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
 - The angel has 600 health. Three times somebody in the village stands up for her (`said` in `fight`), and each time she gets some mana back from them (`cheer`, 45). With 980 health and nothing back it took two minutes, most of them without any mana. Now it's about 55 seconds.
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
@@ -281,6 +283,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `uireal.py`, `uifight.py` the screen, with real touches and in a fight
 - `pagesheet.py`, `uisizes.py`, `look.py`, `inlook.py`, `docpics.py` pictures
 - `shade_test.py` whether her familiar comes and goes by itself without ever being seen, and without popping in and out
+- `map_test.py` whether the map goes to the corner without opening, and flashes there until it's been opened once
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
