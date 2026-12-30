@@ -29,11 +29,12 @@
       for(;;){treads();const inside=room||me.down;
         /* one of the three places: once she's close enough they come to her */
         for(let g=0;g<3;g++){const l=L.slice(g*3,g*3+3);if(!l.some(b=>b.lost))continue;const n=near(...LOST[g][0],15);
-          if(g===2){if(near(...CLOUD,46)&&!alive(cloud)&&!did('cloud')&&!inside){cloud=devil('storm',...CLOUD,{fear:1,hp:235,wakes:8.5});cloud.keeps_=true}if(alive(cloud)&&!tamed(cloud)){hot(cloud);continue}if(!did('cloud')){if(!alive(cloud))continue;note('cloud')}}
+          if(g===2){if(near(...CLOUD,46)&&!alive(cloud)&&!did('cloud')&&!inside){cloud=devil('storm',...CLOUD,{fear:1,hp:235,wakes:8.5})}if(alive(cloud)&&!tamed(cloud)){hot(cloud);continue}if(!did('cloud')){if(!alive(cloud))continue;note('cloud')}}
           if(n&&!unrest()&&l.some(b=>gap(b,you)<3.4)){for(const b of l)join(b);const k=line.length;yield .1;if(quietly()||sayT>0)say(k<9?k+' of nine. They stay close to you.':'All nine! Back to the signpost.',3.4);if(k>8)goto_(...FOLD,'the shepherd')}}
         for(const b of line)if(b.gen!==b.own)b.gen=b.own;
         /* and there's one more, at the very end of the line */
-        if(tamed(cloud)&&line.length>=1&&!cloud.joined&&line.includes(L[6])){cloud.joined=true;yield 1.4;if(alive(cloud)){const d=cloud.d,i=line.length;WILD.start(d,(function*(){const m=d.mind,p=d.g.position;for(;;){const q=cloud.goal||behind(1.25+i*.72+.5),l=gap(p,q);if(l>.5)WILD.do.send(d,q.x,q.z,lim(l*1.7,.7,7),.3);else{m.go=null;if(cloud.goal)m.aim=YAW-.25}yield 0}})(),4)}}
+        if(tamed(cloud)&&cloud.joined&&cloud.d.mind.busy<3&&!cloud.d.offer&&!cloud.d.vow&&!HUG.with(cloud.d))cloud.joined=false;
+        if(tamed(cloud)&&!cloud.d.offer&&!cloud.d.vow&&!HUG.with(cloud.d)&&cloud.d.mind.busy<3&&line.length>=1&&!cloud.joined&&line.includes(L[6])){cloud.joined=true;yield 1.4;if(alive(cloud)){const d=cloud.d,i=line.length;WILD.start(d,(function*(){const m=d.mind,p=d.g.position;for(;;){const q=cloud.goal||behind(1.25+i*.72+.5),l=gap(p,q);if(l>.5)WILD.do.send(d,q.x,q.z,lim(l*1.7,.7,7),.3);else{m.go=null;if(cloud.goal)m.aim=YAW-.25}yield 0}})(),4)}}
         if(!bell_&&(cur==='sheep'||!cur)){const g=[0,1,2].find(g=>L.slice(g*3,g*3+3).some(b=>b.lost));if(g!==undefined&&!TRAIL.mark&&free_()&&!room){const o=[0,1,2].filter(g=>L.slice(g*3,g*3+3).some(b=>b.lost)).sort((a,b)=>gap(you,at(...LOST[a][0]))-gap(you,at(...LOST[b][0])))[0];if(!near(...LOST[o][0],9))goto_(...LOST[o][0],'some of the sheep')}else if(g===undefined){if(!aim||aim[2]!=='the shepherd')goto_(...FOLD,'the shepherd');else keepUp()}}
         if(line.length===9&&near(...FOLD,5.2)&&free_())break;yield 0}
       /* he counts them */

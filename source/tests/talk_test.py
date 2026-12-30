@@ -29,7 +29,9 @@ async def main(pg):
     for k in('seamstress','baker','shepherd','farmer','girl','digger','woodcutter','innkeeper','priest','hunter'):
         for t in range(1 if k=='hunter' else 0,3):
             await e("([k,t])=>{G.sv.mill=k==='seamstress'?4:t?3:0;return Q.by(k)}",[k,t]);await tap(k);i,out,fits=await through(k);print('   ' if i>=0 and out and fits else '!! ',k,'after',i,'s','fits' if fits else 'too big',json.dumps(out,ensure_ascii=False))
-    print('--- leaves in the middle of it, at every line, with a tap next to the paper, and comes back')
+    print('--- leaves in the middle of it, at every line, with the X, and comes back')
+    async def shut_():
+        await e("()=>G.run(3)");x,y=await e("()=>{const r=document.getElementById('tshut').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}");await pg.wait_for_timeout(260);await m.move(x,y);await m.down();await m.up();await e("()=>G.run(4)")
     async def out_():
         """a tap well away from the paper and from both of them"""
         x,y=await e("()=>{const r=document.getElementById('tpaper').getBoundingClientRect();return r.left>80?[r.left-50,r.top+30]:[innerWidth-24,Math.min(r.top-70,innerHeight*.5)]}");await m.move(x,y);await m.down();await m.up();await e("()=>G.run(4)")
@@ -45,14 +47,14 @@ async def main(pg):
                 else:await pg.locator('#tpaper').click(position={'x':140,'y':50})
                 await e("()=>G.run(3)")
             if not await e("()=>G.TALK.talks()"):break
-            await e("()=>G.run(40)");was=await e("Q.text()");all_=await e("()=>!document.getElementById('tmore').hasAttribute('hidden')&&G.TALK.last()");await out_();off=not await e("()=>G.TALK.on()");await e("()=>G.run(90)")
-            await tap(k);await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<900)G.run(1);G.run(30)}");now=await e("()=>G.TALK.talks()?Q.text():null");print('   ' if off and (now==was or all_) else '!! ',k,mill,'line',deep+1,'left' if off else 'STILL TALKING',repr(was),'' if now==was else 'that was the last one' if all_ else 'then '+repr(now))
+            await e("()=>G.run(40)");was=await e("Q.text()");all_=await e("()=>!document.getElementById('tmore').hasAttribute('hidden')&&G.TALK.last()");await out_();stay=await e("()=>G.TALK.talks()");await shut_();off=not await e("()=>G.TALK.on()");await e("()=>G.run(90)")
+            await tap(k);await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<900)G.run(1);G.run(30)}");now=await e("()=>G.TALK.talks()?Q.text():null");print('   ' if off and stay and (now==was or all_) else '!! ',k,mill,'line',deep+1,'left' if off else 'STILL TALKING',repr(was),'' if now==was else 'that was the last one' if all_ else 'then '+repr(now))
     print('--- where she taps')
     await e("()=>{G.TALK.stop();G.sv.mill=0;for(const p of G.TOWN.folk)G.TALK.forget(p);return Q.by('priest')}");await tap('priest');await e("()=>{let i=0;while(!G.TALK.talks()&&i++<800)G.run(1);G.run(3)}");await out_();print('right after it has begun, next to the paper: still talks',await e("()=>G.TALK.talks()"))
     await e("()=>G.run(200)");a=await e("Q.text()");await tap('priest');await e("()=>G.run(60)");print('on whoever is talking: goes on',await e("()=>G.TALK.talks()"),a!=await e("Q.text()"))
     r=await e("()=>{const r=document.getElementById('tpaper').getBoundingClientRect();return[r.left+80,r.bottom+9]}");await e("()=>G.run(200)");a=await e("Q.text()");await m.move(*r);await m.down();await m.up();await e("()=>G.run(60)");print('just under the paper: goes on',await e("()=>G.TALK.talks()"),a!=await e("Q.text()"))
     await e("()=>G.run(400)");await m.move(60,innerH:=await e('innerHeight*.4'));await m.down();await m.move(130,innerH+10,steps=4);await m.up();await e("()=>G.run(4)");print('a swipe next to it: still talks',await e("()=>G.TALK.talks()"))
-    await e("()=>{G.run(10);G.cast(0);G.startDodge(1,0);G.run(20)}");print('a spell and a roll: still talks',await e("()=>G.TALK.talks()"));await out_();print('next to the paper: leaves',not await e("()=>G.TALK.on()"))
+    await e("()=>{G.run(10);G.cast(0);G.startDodge(1,0);G.run(20)}");print('a spell and a roll: still talks',await e("()=>G.TALK.talks()"));await out_();print('next to the paper: stays',await e("()=>G.TALK.talks()"));await shut_();print('the X: leaves',not await e("()=>G.TALK.on()"))
     print('--- in the way of it')
     async def case(name,k,during,after="()=>[G.TALK.on(),!!Q.who('baker').talk,document.getElementById('talk').hidden,document.body.classList.contains('talks'),Q.tip()]",before='()=>0'):
         await e("k=>Q.by(k)",k);await e(before);await tap(k);r=await e(during);await pg.wait_for_timeout(350);print('%-40s'%name,json.dumps(r),json.dumps(await e(after),ensure_ascii=False))

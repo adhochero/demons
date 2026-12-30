@@ -10,7 +10,7 @@ ONE="""([k,own,book])=>{G.HUG.stop();G.sv.bound=own?[k]:[];G.sv.active=null;if(G
 WATCH="""([sec,circle])=>{const d=d_,l=[];let on=false,hugs=0,offer=null,bye=null,bound=null,t=0,drew=null,fight=null;const own0=G.sv.bound.length;for(;t<sec;t+=1/60){G.run(1);const h=!!G.emb_&&G.emb_.o===d&&G.emb_.ph==='hug';if(h&&!on)hugs++;on=h;if(fight===null&&G.demons.some(q=>q.mad&&!q.dead))fight=[+t.toFixed(1),G.demons.filter(q=>q.mad&&!q.dead).map(q=>q.kind).join(' ')];if(offer===null&&d.offer)offer=+t.toFixed(1);if(circle&&drew===null&&offer!==null&&t>offer+.8){G.choose(true);drew=hugs}if(bye===null&&d.bye>0)bye=+t.toFixed(1);if(bound===null&&G.sv.bound.length>own0){bound=+t.toFixed(1);break}}return{hugs,offer,drew,bye,bound,fight,pet:G.pet&&G.pet.kind,tip:document.getElementById('tip').classList.contains('gone')?'':document.getElementById('tip').textContent.slice(0,60),oops:[G.TUTOR.oops.splice(0),G.WILD.oops.splice(0)]}}"""
 async def fn(pg):
     ev=pg.evaluate;await ev("("+open(ROOT+'/tests/story_bot.js').read()+")()")
-    await ev("()=>{G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.run(200)}")
+    await ev("()=>{G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.sv.met=['imp','fire','hexer','brute','snake','spider','knife','dark','storm','boss'];G.run(200)}")
     if not FILM:
         for k in 'imp,fire,hexer,brute,snake,spider,knife,dark,storm'.split(','):
             for go in range(4):# a berserk one that comes along spoils it, then somebody else gets a hug

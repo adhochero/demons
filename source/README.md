@@ -29,6 +29,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | How a devil goes after her, and when it gives up | `page/chase.py` | `./build.sh` |
 | How she gets the grimoire, its first page, and which ones offer to come along | `brings` in `page/tale/story1.js`, `page/grim.py`, `offers` in `page/tale/story6.js` | `./build.sh` |
 | Switching devils: what the grimoire shows after the second one | `page/swap.py`, `second` and `swapped` in `page/tale/story6.js`, `taken` in `page/wild/circle.js` | `./build.sh` |
+| Both hands out when she binds or calls one, calling from the book, sweat, a hug from Fire, the X on conversations, the camera after a fight, new kinds berserk first | `page/little.py`, `page/wild/hands.js` | `./build.sh` |
 | What places are called | `page/names.py`, `PLACES` in `page/game.py`, the map in `page/ui/map.js` | `./build.sh` |
 | Hugs, and keeping one after a hug | `page/hugs.py`, `page/wild/hug.js`, `invited` in `page/wild/fear.js`, `offer` and `vow` in `page/wild/circle.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
@@ -230,6 +231,10 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - After the circle she hugs it, it takes a step back, the binding plays, and it goes along with her, or ahead to the coven if somebody is with her already (`page/circle.py`, `page/wild/circle.js`). As long as others are still after her, the circle isn't there.
 - The first time she takes home a second one the grimoire flashes in its corner until she opens it (`two` in `NEWS`). It opens on whoever isn't with her, and a hand taps on Summon, on every page, until she has switched once (`second`, `swaps`, `swapped`). Whoever has two already never sees any of that.
 - A calm one can be hugged any time, and if she has none like it, it asks to come along after that (`invited`), as soon as she has the grimoire. She can also hug one that is asking already, then it goes on asking. Once they've hugged (`d.hugged`) the circle is enough: a step back, the binding, and it's hers. Only what is on the screen can be tapped (`tapOn`): a berserk one next to the camera or behind it used to catch taps in the middle of the screen.
+- Nobody is calm whose kind she has never calmed down (`met`, saved in `sv.met`). Homes of a new kind where they'd all be calm stay empty until she has met one (`out`), and those close by wait until she has been somewhere else, so nobody pops up next to her (`later`).
+- A conversation stays until somebody closes it with the X (`tshut`). A tap next to the paper does nothing, and neither does one in the first .4 seconds.
+- When a fight is over the camera stays on both of them for two seconds and then comes back slowly (`fcam`).
+- Calling one from the grimoire closes it, she puts both hands out, the ring opens and there it is (`CALL`). The same hands when she binds one (`HANDS`). A hug from Fire costs a little health (`singe`), never the last bit.
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
@@ -303,6 +308,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `tome_test.py` how she gets the grimoire, from the digging to her first familiar, what happens when she walks off without it, and all the other kinds bringing it. `film out.jpg` takes pictures
 - `wildhug_test.py` hugging the calm ones out there with a real finger, every kind: it asks to come along after that, and the circle takes it home without a second hug. Also leaving without it and coming back, and hugging one that is asking. `film out.jpg` takes pictures. `hug_test.py` all the other hugs
 - `swap_test.py` the second devil: the grimoire flashes, opens on the right page and points at Summon until she has switched. `film out.jpg` takes pictures
+- `little_test.py` new kinds berserk first, calling one from the book, the hug from Fire, the X, and the camera after a fight. `film out.jpg` takes pictures. `cloud_test.py` the storm by the shepherd's sheep: with the circle, after a hug, left alone, and when she has one already
 - `insist_test.py` she says she knows her way: the farmer insists, and nothing is skipped
 - `heal_test.py` she keeps backing away while she fights: it never gets its health back in the middle of it. `blocked_test.py` something is in between a devil and her: does it get to her, and how fast
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over

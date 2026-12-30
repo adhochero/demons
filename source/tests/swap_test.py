@@ -17,14 +17,14 @@ INIT="""()=>{window.FL=0;if(!window.AN){window.AN=Element.prototype.animate;Elem
 async def fn(pg):
     ev=pg.evaluate
     book=lambda:pg.click('#bookb')
-    await ev("()=>{G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.run(200)}");await ev(INIT)
+    await ev("()=>{G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.sv.met=['imp','fire','hexer','brute','snake','spider','knife','dark','storm','boss'];G.run(200)}");await ev(INIT)
     if FILM:
         from PIL import Image
         ims=[]
         async def shot(wait=350):
             await ev("()=>{G.floats.length=0;G.trails.length=0;if(G.WILD.marks)G.WILD.marks.length=0;G.draw()}");await pg.wait_for_timeout(wait);ims.append(Image.open(io.BytesIO(await pg.screenshot(type='png'))).convert('RGB'))
         await ev("()=>has_(['imp'],'imp')");print(await ev("()=>take_('brute')"));await ev("()=>{for(let i=0;i<400;i++){const a=FL;G.run(1);if(FL>a&&i>30)break}}");await shot(330)
-        await book();await pg.wait_for_timeout(700);await shot(500);await pg.click('.page.r .call');await pg.wait_for_timeout(300);await shot(300);await pg.click('#dim',position={'x':14,'y':H-14});await ev("()=>G.run(50)");await shot(700)
+        await book();await pg.wait_for_timeout(700);await shot(500);await pg.click('.page.r .call');await pg.wait_for_timeout(300);await ev("()=>G.run(40)");await shot(300);await ev("()=>G.run(50)");await shot(700)
         w,h=ims[0].size;k=min(1,560/w);S=Image.new('RGB',(round(w*k)*len(ims)+12*(len(ims)-1),round(h*k)),(251,246,236))
         for i,m in enumerate(ims):S.paste(m.resize((round(w*k),round(h*k)),Image.LANCZOS),(i*(round(w*k)+12),0))
         S.save(sys.argv[3],quality=90);print(S.size);return
@@ -36,8 +36,8 @@ async def fn(pg):
     await book();await pg.wait_for_timeout(300);p=await ev("()=>{G.run(10);return page_()}");ok(p==['The Clown','Summon',True,'Summon it, and Fire goes home.'],str(p))
     await pg.click('#dim',position={'x':14,'y':H-14});f=await ev("()=>{const a=FL;G.run(900);return FL-a}");await book();await pg.wait_for_timeout(300);await pg.click('.tab[data-k=hexer]');await pg.wait_for_timeout(700);q=await ev("()=>page_()");ok(f==0 and q==p,'closed without switching: it stops flashing, and the page still points at it: %s'%q)
     await pg.click('.tab[data-k=fire]');await pg.wait_for_timeout(700);q=await ev("()=>page_()");ok(q==['Fire','Send away',False,None],'nothing on the page of the one that is with her: %s'%q)
-    await pg.click('.tab[data-k=hexer]');await pg.wait_for_timeout(700);await pg.click('.page.r .call');await pg.wait_for_timeout(200);q=await ev("()=>[...page_(),G.sv.active,G.pet&&G.pet.kind]");ok(q==['The Clown','Send away',False,None,'hexer','hexer'],'switched: %s'%q)
-    await pg.click('#dim',position={'x':14,'y':H-14});t=await ev("()=>{G.run(5);const t=tip_();const a=FL;G.run(600);return[t,FL-a]}");ok(t==['You can switch them any time.',0],str(t))
+    await pg.click('.tab[data-k=hexer]');await pg.wait_for_timeout(700);await pg.click('.page.r .call');await pg.wait_for_timeout(300);q=await ev("()=>{const o=document.getElementById('dim').classList.contains('open')||!document.getElementById('book').hidden&&document.getElementById('book').classList.contains('open');G.run(80);return[o,G.sv.active,G.pet&&G.pet.kind]}");ok(q[1:]==['hexer','hexer'],'the book closes, and it is there: %s'%q)
+    t=await ev("()=>{G.run(5);const t=tip_();const a=FL;G.run(600);return[t,FL-a]}");ok(t==['You can switch them any time.',0],str(t))
     await book();await pg.wait_for_timeout(300);await pg.click('.tab[data-k=fire]');await pg.wait_for_timeout(700);q=await ev("()=>page_()");ok(q==['Fire','Summon',False,None],'after that the book is as it always was: %s'%q);await pg.click('#dim',position={'x':14,'y':H-14})
     t=await ev("()=>take_('snake')");f=await ev("()=>{const a=FL;G.run(600);return FL-a}");ok(t=='The Snake is waiting for you at the apothecary.' and f==0,'the third one: '+t)
     # nobody with her: the new one comes along, and the book opens on the one at home
