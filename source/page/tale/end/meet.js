@@ -1,0 +1,2 @@
+  /* somebody who doesn't run away! It comes as close as it can, and has a good look */
+  MEET.cherub=function*(d,m){const H=her(),p=at(d),T0=rnd(3.4,5.4);peek(d,H,12);m.aim=way(p,H);pose(d,POSE.cherub.boo,.2);yield rnd(.4,.8);mark(d,'heart');for(let t=0;t<T0;t+=m.dt){const q=gapTo(p,H);m.aim=way(p,H);if(gapTo(p,m.g)>m.g.R+2.5)break;if(q>1.75){pose(d,null);send(d,H.x,H.z,q>4?2.8:1.6,1.5)}else{m.go=null;pose(d,t%3<1.6?POSE.cherub.look:POSE.cherub.sway)}yield 0}m.go=null;m.aim=way(p,H);yield*hold(d,POSE.cherub.cheer,1.4)};

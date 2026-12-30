@@ -2,7 +2,8 @@
 # (The whole of it, played from the first word to the scarf, is in job_test.py and story_test.py.) python3 mill_test.py page.html
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-import asyncio,sys,json
+import asyncio,os,sys,json
+os.environ.setdefault('KNOWS_CH','6') # a normal day, long before the end
 sys.path.insert(0,ROOT+'/tests')
 import shots2
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={berserk,HUG,SHADE,TUTOR,get emb(){return emb},TALK,TOWN,LINES,MILL,hero,stunned,upd:update,RT_:RT,F_:F,get now(){return now2},",1)

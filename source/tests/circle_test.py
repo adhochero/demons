@@ -2,7 +2,8 @@
 # python3 circle_test.py page.html film spider,imp out.jpg   takes pictures of it instead
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-import asyncio,sys,json,math
+import asyncio,os,sys,json,math
+os.environ.setdefault('KNOWS_CH','6') # a normal day, long before the end
 sys.path.insert(0,ROOT+'/tests')
 import shots2
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={WISP:()=>wisps.length,berserk,HUG,SHADE,TUTOR,get emb(){return emb},stunned,riteSpot,rune,owns,get now(){return now2},onScreen,tick(n){for(let i=0;i<n;i++){update(1/60);drawPad(1/60);drawCombat(1/60)}},",1)
@@ -49,7 +50,7 @@ async def main(pg):
             for i,im in enumerate(sh):I.paste(im.crop(c).resize((W,H)),(i%7*W,(j*2+i//7)*H))
         I.save(sys.argv[4],quality=88);print(I.size);return
     print('--- slash, then the circle: alone, and with somebody at her side')
-    for k in K if len(sys.argv)<3 else []:
+    for k in K[:9] if len(sys.argv)<3 else []: # Death is part of the story: story_play.py
         for pet in(None,'fire' if k!='fire' else 'imp'):
             f=await e("([k,p])=>V.fresh(k,p?[p]:[],p)",[k,pet]);await slash();c=await e("()=>V.calm()");await circle();r=await e("()=>V.watch()");want=k if pet is None else pet
             bad=[n for n in('wisps','offers','clean','free','eased') if not c.get(n)]+[n for n in('hug','ring','done','ring_off','gone') if not r.get(n)]+([] if r['with']==want else ['with'])+([] if r['stepBack']>.6 else ['step'])+([] if f[1] else ['stun'])

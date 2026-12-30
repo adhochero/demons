@@ -35,6 +35,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Dyes, potions, food, and what people give her | `page/goods.py`, `page/tale/goods.js` (what there is), `gifts.js` (who gives what), `sips.js` (eating and drinking) | `./build.sh` |
 | What the beginning is like now: the farmer runs after you, all four spells in the first fight, dispelling and keeping one by the river | `page/start.py`, `page/tale/start/` | `./build.sh` |
 | Her notes next to the map | `page/notes.py`, `page/tale/notes.js` | `./build.sh` |
+| After the end: devils in town (`pals.js` who with whom, `town.js` what they do), and the small god devil (`small.js`, `habit.js`, `meet.js` how it moves and lives, `mercy.js` how it catches her) | `page/end.py`, `page/tale/end/` | `./build.sh` |
 | The wardrobe, the home screen, and saved games | `page/ward.py`, `page/her/wear.js`, `home.js`, `view.js` (the camera), `wear.css`, `wear.html` | `./build.sh` |
 | The small pictures of her clothes | `page/her/icons.py`, makes `icons.webp` out of a finished page | `python3 page/her/icons.py index.html`, then `./build.sh` |
 | What places are called | `page/names.py`, `PLACES` in `page/game.py`, the map in `page/ui/map.js` | `./build.sh` |
@@ -188,6 +189,15 @@ Nobody pays her. People give her what they have: something to wear, a recipe, or
 
 `NOTES` in `page/tale/notes.js` is the list next to the map: only what she has been told. An order has a box, it's checked once she has made it, and it's gone once they have it. A tap leads to where it goes on: where the things for it grow, to the pot, or to whoever is waiting. `tests/notes_test.py` checks it in every part of the story.
 
+## After the end
+
+- Devils hang out in town. `TOWNIES` in `page/tale/end/pals.js` says who with whom: everybody with the devil they used to be afraid of. Each of them is a home with one devil in it (`pal`), at the end of the list of homes, because saved games know homes by their number. Before the end they're empty.
+- Four are there at a time. When she comes to the village after more than a minute and a half away, `TOWNED` picks the ones she hasn't seen for the longest. Only kinds she has met, and whoever is still waiting for theirs says so (`WAITS`). The two are in their place when she walks in, and everybody else keeps out of it.
+- What they do together is in `PLAYS` in `page/tale/end/town.js`. `both` is one moment for the two of them: a pose for the devil, a pose for the person (`ACT` in `page/end.py`), and where they look. She can hug these devils like any other, and keep them. Then another one comes along after a minute, from somewhere she can't see.
+- Death is at the grave of the last apothecary in the churchyard, and no longer at the old ruin.
+- The small god devil is a kind of its own, `cherub`. It lives in front of her house, can be hugged and kept, and never fights. At her side it catches her when she would go down, with the big wings it used to have (`MERCY`), once every 90 seconds. As long as she has it, the map also shows the closest home of every kind she hasn't helped yet.
+- `tests/end_test.py` goes through all of it.
+
 ## When she goes down
 
 The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, and `page/camp.py` puts it in.
@@ -265,7 +275,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
-- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 455 health, and worn down to half, when it goes wild, all her spells are ready at once (`gift`), so the second half hits as hard as the first. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`).
+- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 455 health, and worn down to half, when it goes wild, all her spells are ready at once (`gift`), so the second half hits as hard as the first. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`). After the end it's in the churchyard instead.
 - Until she has seen what's under the smoke, the calm ones stay out of sight (`out`). When she has, whoever lives within 52 m of her waits until she has been further away once (`later` in `stir`), so nobody is suddenly standing next to her.
 - The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
 - The lights that lead her somewhere take the roads if that's not much longer, and go around the places where devils rage (`dodge`, `more` in `page/tutor.py`). So a saved mark is set only after it's known who rages.
@@ -339,6 +349,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `insist_test.py` she says she knows her way: the farmer insists, and nothing is skipped
 - `heal_test.py` she keeps backing away while she fights: it never gets its health back in the middle of it. `blocked_test.py` something is in between a devil and her: does it get to her, and how fast
 - `save_test.py` whether everything is still there after closing the page, and nothing is left after starting over
+- `end_test.py` after the end: who is in town with whom, over many visits, whether anybody gets stuck or stands inside somebody else, and the small god devil: hugged, kept, at home, and catching her
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn
