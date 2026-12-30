@@ -40,7 +40,7 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
     /* nothing gets through from here: somewhere else */
     else if(d.hp!==ME.hp0?(ME.hp0=d.hp,ME.hpt=t,false):t-ME.hpt>5&&t-ME.hpt<6.4){const a=Math.atan2(P.x-q.x,P.z-q.z)+1.5*(Math.floor(t/7)%2?1:-1);ME.thumb({x:P.x+Math.sin(a)*4,z:P.z+Math.cos(a)*4},60);if(t-ME.hpt>6.3)ME.hpt=t}
     else if(L_>9)ME.thumb(q,60);else if(ME.down)ME.off();
-    if(!red&&t>=(ME.nc||0)){ME.nc=t+.5;if(G.me.mp>60&&G.me.cd[1]<=0&&!G.TUTOR.no('s1'))G.cast(1);else if(G.me.mp>30)G.cast(0)}ME.tick()}if(max>1)note('FIGHT TOO LONG');return false}};
+    if(!red&&t>=(ME.nc||0)){ME.nc=t+.5;if(G.me.cd[1]<=0&&!G.TUTOR.no('s1'))G.cast(1);else G.cast(0)}ME.tick()}if(max>1)note('FIGHT TOO LONG');return false}};
 
  /* plays by itself, only by what's on the screen: does what the hint says, listens to whoever talks, follows the farmer or the lights. o: stop(), max, pick (which answer), read, react (seconds), mess(): something silly in between */
  ME.auto=(o={})=>{const e=t+(o.max||400),T=G.TUTOR,$=i=>document.getElementById(i);let h0='',ht=0,said=0,last='',since=t,n=0,ts=0;const tipNow=()=>tip.classList.contains('gone')?'':tip.textContent,D=()=>T.mine[0]&&T.mine[0].d,E=()=>T.crew.farmer;

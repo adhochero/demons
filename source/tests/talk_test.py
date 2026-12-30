@@ -37,7 +37,7 @@ async def main(pg):
         x,y=await e("()=>{const r=document.getElementById('tpaper').getBoundingClientRect();return r.left>80?[r.left-50,r.top+30]:[innerWidth-24,Math.min(r.top-70,innerHeight*.5)]}");await m.move(x,y);await m.down();await m.up();await e("()=>G.run(4)")
     for k,mill in(('priest',0),('priest',3),('seamstress',3),('baker',0),('shepherd',0),('farmer',0)):
         for deep in range(7):
-            await e("([k,s])=>{G.TALK.stop();G.sv.mill=s;for(const p of G.TOWN.folk)G.TALK.forget(p);if(k==='seamstress')G.sv.scarf=null;return Q.by(k)}",[k,mill]);await tap(k)
+            await e("([k,s])=>{G.TALK.stop();G.sv.mill=s;for(const p of G.TOWN.folk)G.TALK.forget(p);if(k==='seamstress')G.sv.own=[];return Q.by(k)}",[k,mill]);await tap(k)
             if not await e("()=>{let i=0;while(!G.TALK.talks()&&G.TALK.on()&&i++<800)G.run(1);return G.TALK.talks()}"):print('!! no answer from',k);break
             for _ in range(deep):
                 await e("()=>G.run(400)")

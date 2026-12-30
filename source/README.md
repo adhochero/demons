@@ -30,6 +30,9 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | How she gets the grimoire, its first page, and which ones offer to come along | `brings` in `page/tale/story1.js`, `page/grim.py`, `offers` in `page/tale/story6.js` | `./build.sh` |
 | Switching devils: what the grimoire shows after the second one | `page/swap.py`, `second` and `swapped` in `page/tale/story6.js`, `taken` in `page/wild/circle.js` | `./build.sh` |
 | Both hands out when she binds or calls one, calling from the book, sweat, a hug from Fire, the X on conversations, the camera after a fight, new kinds berserk first | `page/little.py`, `page/wild/hands.js` | `./build.sh` |
+| Spells: only a cooldown, no mana. And how much devils can take because of that | `page/cool.py` | `./build.sh` |
+| How she looks: face, hair, every hat, coat and scarf, the dyes | `page/her/witch.js`, `page/her.py` | `./build.sh` |
+| The recipe book in the bag | `page/bag.py` | `./build.sh` |
 | What places are called | `page/names.py`, `PLACES` in `page/game.py`, the map in `page/ui/map.js` | `./build.sh` |
 | Hugs, and keeping one after a hug | `page/hugs.py`, `page/wild/hug.js`, `invited` in `page/wild/fear.js`, `offer` and `vow` in `page/wild/circle.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
@@ -72,13 +75,16 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 ## The witch
 
-`page/wild/witch.js` has her model, `page/witch.py` puts it in and decides which face she makes.
+`page/her/witch.js` has her model, `page/her.py` puts it in (the one in `page/wild/witch.js` is the one before that, it's only built in to be replaced).
 
-- All her colors are in `WITCH` at the top, so another scarf, hair or eye color is one line.
-- She has five faces on one sheet: calm, blink, set on something (locked on or casting), hurt (hit, knocked down or out of breath) and happy (hugging). They are drawn with the devils' brushes. `eyeW` is her eye: wider than tall, with a lid that cuts straight across the top like theirs, about .26 of the head wide and .22 high.
+- Whoever plays her decides how she looks. `OUTFIT` has everything there is to choose: skin, eyes, hair, hair color, hats, coats, what's around her neck, and the dyes. `dress(look)` puts it on and can be called at any time. The joints stay the same, so everything in `pose()` still fits, whatever she wears.
+- `DRESS`, `HATS` and `NECKS` have the colors everything comes in, `HAT`, `COATS`, `NECK`, `FRINGE` and `SIDE` the shapes. A dye goes into the cloth (`DYED`): gold, rope, leather, paper and straw stay the way they are.
+- `sv.look` is what she wears, `sv.own` what people gave her (`hat:rope`, `dye:red` and so on). `wear({hat:'rope'})` changes something and saves it, `gets('hat:rope')` makes it hers.
+- She has the same face as the people in town: eyes as big as the seamstress's, brows, the same shade under the hat. She has five of them on one sheet: calm, blink, set on something (locked on or casting), hurt (hit, knocked down or out of breath) and happy (hugging).
 - The front of her head goes straight down (`HR`), so her eyes and mouth sit on the front of it and not on the underside. It leans back a little and the brim lifts in front, so you see her face from the game's camera. When she's turned away from it she holds her head straight (`lean`), so from behind the hat still stands up.
-- Keep the scarf a different color from her skin. In cream it runs into her face on a phone.
-- Her joints are where they always were, so everything in `pose()` still fits.
+- The outfits come from pictures: the rope, the old notes around the hat, the hood with the skull. How wide the notes are compared to the hat is measured in the picture. A hood goes all the way around her face, and only her bangs show.
+- An outfit has up to 1200 triangles, hers has 750. Ropes have three sides, that's enough from up there.
+- `page/her/sheet.py` takes pictures of her in any look, next to people from town.
 
 ## The people of the village
 
@@ -117,7 +123,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
 - The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Ward, Frost and Blast in the first real fight, in that order (as long as the hint is up she has the mana for it, `fill`, and time goes on by itself after 15 seconds), the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
+- Everything else comes the first time it's needed (`later`, `L`): Ward, Frost and Blast in the first real fight, in that order (time goes on by itself after 15 seconds), the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it, and "First day: the boat" wipes the game you're in and opens the page again (`anew`). The other parts of the first day start right there, so `begin` clears everything by itself (`page/anew.py`).
 - What's saved is `sv`. It's read (`okSave`) before anything of the world is there, so nothing in there may ask the world for something: everything behind that line would be lost without a word. A save that can't be read says so in the console. `tests/save_test.py` checks that all of it is still there after closing the page, in every part of the story, and that nothing is left after starting over.
@@ -142,7 +148,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new. `SPOTS` says where. In the first evening that's the recipes and then the map, but she can take the map first, too, then the recipes are still what's next. With `round` she can use it from any side, like the table with the map and the pot: the light is a ring around it then, and the little lights lead to the side with the shortest walk (`TRAIL.closest`, in `page/sides.py`). At the pot she stirs from the left or from the right (`STAND`), whichever is closer, and never from the front, or you couldn't see much.
 - The map never opens by itself. She takes it from the table (`takeMap` in `story6.js`), it flies up into the corner, and there it shakes and flashes (`flash`) until she has opened it once (`chart` in `sv.did`).
 - Brewing: everything goes in, one tap each (`toss`), then she stirs. The spoon was part of the room, `roomparts.py` takes it out, and it follows the finger (`ladle`). The brew goes round with it and takes on the color of the remedy (`uBrew`).
-- The angel has 600 health. Three times somebody in the village stands up for her (`said` in `fight`), and each time she gets some mana back from them (`cheer`, 45). With 980 health and nothing back it took two minutes, most of them without any mana. Now it's about 55 seconds.
+- The angel has 660 health. Three times somebody in the village stands up for her (`said` in `fight`), and each time her spells are ready 5 seconds sooner (`cheer`). It takes about 55 seconds.
 - `PARTS` in `story6.js` is the list in the tuning window. Each part says what has happened before it.
 
 ## Her job
@@ -238,7 +244,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
-- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 420 health, and worn down to half, when it goes wild, it gives her back 90 mana (`gift`, at the end of `page/tuned.py`), so the second half hits as hard as the first. With 760 she had no mana for almost three quarters of the fight, and a Bolt was hardly to be seen on its bar. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`).
+- There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 455 health, and worn down to half, when it goes wild, all her spells are ready at once (`gift`), so the second half hits as hard as the first. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`).
 - Until she has seen what's under the smoke, the calm ones stay out of sight (`out`). When she has, whoever lives within 52 m of her waits until she has been further away once (`later` in `stir`), so nobody is suddenly standing next to her.
 - The smoke on the map is `chartFear` in `page/fear.py`, and only what she knows about is on it (see the small quests). The dark wisps that fly past her towards the nearest one are `flowStep`.
 - The lights that lead her somewhere take the roads if that's not much longer, and go around the places where devils rage (`dodge`, `more` in `page/tutor.py`). So a saved mark is set only after it's known who rages.
@@ -253,7 +259,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - Its slam comes closer while it winds up (`walk`).
 - Worn down to half, a berserk one goes wild (`enrage`): it roars, more smoke comes off it, and its bar turns red. From then on it rests less, is a little quicker, sometimes attacks again right away, and uses its trick.
 - The lesser ones in a home can take half as much and don't go wild.
-- Several at once are weaker, each of them (`thin` in `page/tuned.py`): two have two thirds of their health, three have half. Nobody goes wild as long as there are others. And each one that goes down while the others go on gives her back the mana for the next Blast (`giveBack`). One alone is as tough as ever. `tests/bunch.py` measures one against two and three.
+- Several at once are weaker, each of them (`thin` in `page/tuned.py`): two have about 60 percent of their health, three have 42 (`crowd`). Nobody goes wild as long as there are others. And each one that goes down while the others go on makes the next Blast ready right away (`giveBack`). One alone is as tough as ever. `tests/bunch.py` measures one against two and three.
 - A hit costs half as much again as in `base.html` (`HARD`), but the last third of her health wears down half as fast (`wound`). Under 42 the heart starts to beat, the edges get dark, the colors go and she limps (`LOW`).
 - The compass is only there, and swipes only cast, while something is after her or she has locked on to one (`DUEL`).
 - All of it is on sliders in the Tune panel, among them: Devil health, How often they aim ahead of you, and Go wild when worn down to. With the last two at 0 they fight exactly like in `base.html`, which is what `fight.py` checks.
@@ -304,7 +310,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `shade_test.py` whether her familiar comes and goes by itself without ever being seen, and without popping in and out
 - `map_test.py` whether the map goes to the corner without opening, and flashes there until it's been opened once. And taking it before the recipes, with going out and in again in between
 - `river_test.py` the one at the river: when it comes, where it lies, and that it's up again in the same spot
-- `lesson_test.py` the three spells of the first fight: the order, the mana, and that time goes on
+- `lesson_test.py` the three spells of the first fight: the order, that she can cast them right away, and that time goes on
 - `tome_test.py` how she gets the grimoire, from the digging to her first familiar, what happens when she walks off without it, and all the other kinds bringing it. `film out.jpg` takes pictures
 - `wildhug_test.py` hugging the calm ones out there with a real finger, every kind: it asks to come along after that, and the circle takes it home without a second hug. Also leaving without it and coming back, and hugging one that is asking. `film out.jpg` takes pictures. `hug_test.py` all the other hugs
 - `swap_test.py` the second devil: the grimoire flashes, opens on the right page and points at Summon until she has switched. `film out.jpg` takes pictures

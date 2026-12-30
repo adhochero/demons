@@ -14,7 +14,7 @@ async def fn(pg):
             await c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y}]})
             if wait:await pg.wait_for_timeout(wait)
         await c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(60)
-    S="[+G.DUEL.k.toFixed(2),G.DUEL.on,+G.me.mp.toFixed(0),+G.me.ward.toFixed(1),G.shots.length,document.getElementById('tip').classList.contains('gone')?'':document.getElementById('tip').textContent]"
+    S="[+G.DUEL.k.toFixed(2),G.DUEL.on,+G.me.ward.toFixed(1),G.shots.length,document.getElementById('tip').classList.contains('gone')?'':document.getElementById('tip').textContent]"
     run=lambda n:ev(f"(()=>{{for(let i=0;i<{n};i++){{G.run(1);G.drawC(1/60)}}}})()")
     async def pic():
         await ev("G.renderer.render(G.scene,G.cam)");await pg.wait_for_timeout(120);await pg.screenshot(path='/tmp/ct.png');P.append(Image.open('/tmp/ct.png').convert('RGB'))
@@ -34,7 +34,7 @@ async def fn(pg):
         await ev("G.foe_.mad=false");await run(10);print('   ',round((t+1)/6,1),'s',await ev(S))
     await ev("G.foe_.mad=true");await run(6);print('it comes for her',await ev(S));await run(20);await pic()
     await touch([(x,y),(x,y+30),(x,y+60)]);await run(2);print('  swipe down',await ev(S))
-    await ev("(()=>{const d=G.foe_;d.mad=true;G.target=d;d.g.position.x=G.P.position.x+5;d.g.position.z=G.P.position.z;d.hp=1;G.me.mp=100})()");await touch([(x,y),(x,y-30),(x,y-60)]);await run(40);print('beaten',await ev("G.foe_.stun>0||!!G.foe_.stun"),await ev(S));await run(50);print('  a moment later',await ev(S));await pic()
+    await ev("(()=>{const d=G.foe_;d.mad=true;G.target=d;d.g.position.x=G.P.position.x+5;d.g.position.z=G.P.position.z;d.hp=1})()");await touch([(x,y),(x,y-30),(x,y-60)]);await run(40);print('beaten',await ev("G.foe_.stun>0||!!G.foe_.stun"),await ev(S));await run(50);print('  a moment later',await ev(S));await pic()
     # the list
     await ev("document.getElementById('gear').hidden=false;document.getElementById('gear').click()");await pg.wait_for_timeout(200)
     b=await pg.locator('#tunes').bounding_box();m=await ev("(()=>{const t=document.getElementById('tunes');return[t.scrollTop,t.clientHeight,t.scrollHeight]})()");print('list',b,m);await pic()

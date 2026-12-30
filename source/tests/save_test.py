@@ -4,9 +4,9 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys,json;sys.path.insert(0,ROOT+'/tests')
 import tl
 page=sys.argv[1];ok=lambda b,t:print(('  ok   ' if b else '  !!   ')+t,flush=True)
-KNOW=['stick','run','roll','stam','heart','mana','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why','cure']
+KNOW=['stick','run','roll','stam','heart','s0','s1','s2','s3','map','book','smoke','circle','hide','call','read','home','priest','bag','odd','why','cure']
 # nothing in here is what a new game has
-FULL=dict(met=['imp','brute','storm','fire'],bound=['brute','imp','storm'],active='imp',mark=[12.5,-7,'the fountain'],mill=4,scarf='silk',tut=99,road=0,know=KNOW,free=[3,40],seen=[1,4],vow=None,left=[-60.5,-84.8],lost=[{'x':20.5,'z':-31,'bag':{'redcap':2,'mallow':1}}],camp=3,fire=5,jobs=[{'i':2,'st':1,'door':True}],cures=5,heard=[1,2,7],read=['balm','rub'],ch=8,did=['river','knees','fearIn','people','sheepAsk','cloud','sheep','burnAsk','burn','mass','missing','lamp','dark','girl','sent'],bag={'knitbone':2,'honey':1,'tea':1},brew='tea')
+FULL=dict(met=['imp','brute','storm','fire'],bound=['brute','imp','storm'],active='imp',mark=[12.5,-7,'the fountain'],mill=4,look={'hat':'rope','coat':'witch','neck':'silk','hair':'braids','tone':3,'skin':2,'eyes':1},own=['hat:rope','neck:silk'],tut=99,road=0,know=KNOW,free=[3,40],seen=[1,4],vow=None,left=[-60.5,-84.8],lost=[{'x':20.5,'z':-31,'bag':{'redcap':2,'mallow':1}}],camp=3,fire=5,jobs=[{'i':2,'st':1,'door':True}],cures=5,heard=[1,2,7],read=['balm','rub'],ch=8,did=['river','knees','fearIn','people','sheepAsk','cloud','sheep','burnAsk','burn','mass','missing','lamp','dark','girl','sent'],bag={'knitbone':2,'honey':1,'tea':1},brew='tea')
 async def fn(pg):
     ev=pg.evaluate;SV="()=>JSON.parse(JSON.stringify(G.sv))"
     async def load(o):
@@ -42,7 +42,7 @@ async def fn(pg):
     for k in range(1,len(names)):
         await load(None);await tap(names[k]);await ev("()=>G.run(120)");n=await ev(SV);sn=await ev(ST);r=[]
         for i in(21,20,8,18):
-            await load(FULL);await ev(f"()=>{{G.TUTOR.tale.jump({i});G.run(500)}}");await tap(names[k]);await ev("()=>G.run(120)");a=await ev(SV);s=await ev(ST);d=diff(n,a);e={q:(sn[q],s[q]) for q in s if s[q]!=sn[q]}
+            await load(FULL);await ev(f"()=>{{G.TUTOR.tale.jump({i});G.run(500)}}");await tap(names[k]);await ev("()=>G.run(120)");a=await ev(SV);s=await ev(ST);d=diff(n,a,('look',));e={q:(sn[q],s[q]) for q in s if s[q]!=sn[q]}
             if d or e:r.append((i,d,e))
         ok(not r,names[k]+': '+str(r))
 tl.go(page,fn,390,844,.5,";")

@@ -6,7 +6,7 @@
   note(t){if(t&&!B.said.has(t)){B.said.add(t);B.log.push([+B.t.toFixed(1),t])}},
   step(){const dt=1/60;B.t+=dt;const T=G.TALK,tip=document.getElementById('tip'),sh=document.getElementById('shout');
    if(!tip.classList.contains('gone'))B.note(tip.textContent);if(!sh.hidden&&!sh.classList.contains('off'))B.note('« '+sh.textContent+' »');
-   if(B.god){G.me.hp=Math.max(G.me.hp,60);G.me.mp=Math.max(G.me.mp,40)}
+   if(B.god){G.me.hp=Math.max(G.me.hp,60);}
    if(T.talks()){B.rest();const say=document.getElementById('tsay').textContent,who=document.getElementById('twho').textContent;B.note(who+': '+say);if((B.talk-=dt)<=0){const o=[...document.querySelectorAll('#tpick button.in')];if(o.length){const i=B.answers?B.answers(o.map(q=>q.textContent)):0;B.note('   > '+o[i||0].textContent);o[i||0].click()}else T.next();B.talk=.25}return}
    if(T.on()){B.rest();return}
    if(!document.getElementById('chart').hidden||!document.getElementById('book').hidden){if((B.wait-=dt)<=0){document.getElementById('dim').click();B.wait=.6}return}
@@ -22,7 +22,7 @@
    const foes=G.demons.filter(d=>d.mad&&!d.dead&&!d.stun),down=G.demons.filter(d=>d.stun&&!d.odd&&gap(d.g.position,P)<9);
    if(foes.length){const d=foes.sort((a,b)=>gap(a.g.position,P)-gap(b.g.position,P))[0],p=d.g.position,l=gap(p,P);G.target=d;const hot=G.teles.find(t=>{const c=t.o.position,x=P.x-c.x,z=P.z-c.z,a=t.o.rotation.y;if(t.kind==='c')return Math.hypot(x,z)<t.w+.4;if(t.kind==='o')return Math.hypot(x,z)<t.w+.3&&Math.hypot(x,z)>t.l-.3;const u=x*Math.sin(a)+z*Math.cos(a),v=x*Math.cos(a)-z*Math.sin(a);return u>-.3&&u<t.l+.3&&Math.abs(v)<t.w/2+.4});
      const tw=(p.x-P.x)/l,tz=(p.z-P.z)/l;if(hot)B.push(-tz,tw);else if(l>7)B.push(tw,tz);else if(l<3.4)B.push(-tw+tz*.4,-tz-tw*.4,false);else B.rest();
-     if((B.wait-=dt)<=0&&!G.dg&&G.me.cast<=0){B.wait=.18;if(!G.TUTOR.no('s1')&&G.me.cd[1]<=0&&G.me.mp>46&&l<10&&!hot)G.cast(1);else if(!G.TUTOR.no('s3')&&G.me.cd[3]<=0&&G.me.mp>30&&l<10)G.cast(3);else if(!G.TUTOR.no('s0')&&G.me.cd[0]<=0&&l<10.5)G.cast(0)}return}
+     if((B.wait-=dt)<=0&&!G.dg&&G.me.cast<=0){B.wait=.18;if(!G.TUTOR.no('s1')&&G.me.cd[1]<=0&&l<10&&!hot)G.cast(1);else if(!G.TUTOR.no('s3')&&G.me.cd[3]<=0&&l<10)G.cast(3);else if(!G.TUTOR.no('s0')&&G.me.cd[0]<=0&&l<10.5)G.cast(0)}return}
    if(down.length&&!G.TUTOR.mute){const d=down[0],l=gap(d.g.position,P);if(l>4)B.push(d.g.position.x-P.x,d.g.position.z-P.z,false);else B.rest();if((B.slow+=dt)>1.2&&l<7){B.slow=0;G.choose(false)}return}B.slow=0;
    const of=G.demons.find(d=>d.offer&&!d.vow&&gap(d.g.position,P)<8);if(of&&B.take){B.rest();if((B.slow2=(B.slow2||0)+dt)>1){B.slow2=0;G.choose(true)}return}if(of&&!B.take){B.offers=(B.offers||0)+dt}
    if(G.emb){B.rest();return}
