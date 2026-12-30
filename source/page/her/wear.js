@@ -1,0 +1,51 @@
+/* ================= the wardrobe =================
+   Here she changes: a hat, clothes, something around her neck, her hair, her face. At home it's upstairs, next to the mirror. In a new game it comes first of all, before the boat, but only with what she owns by then.
+   Everything she gets is hers for good. sv.own: what people gave her, and the dyes she has made. */
+const WARD=(()=>{
+  const el=$('ward'),grid=$('wgrid'),tabs=$('wtabs'),box=$('wbox'),EDGE='#251b38',O=`stroke="${EDGE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  const FREE=['hat:witch','hat:none','coat:witch','neck:scarf','neck:none'],ICONS=['hat:witch','hat:rope','hat:pages','hat:hood','hat:straw','coat:witch','coat:rope','coat:long','coat:robe','neck:scarf','neck:silk','neck:wool','neck:kerchief','hair:long','hair:braids','hair:bob','hair:curls','hair:short'];
+  const NAME={'hat:witch':'Witch hat','hat:rope':'Rope hat','hat:pages':'Hat with old notes','hat:hood':'Hood','hat:straw':'Straw hat','hat:none':'No hat','coat:witch':'Witch coat','coat:rope':'Rope coat','coat:long':'Starry coat','coat:robe':'Worn robe','neck:scarf':'Scarf','neck:silk':'Silk scarf','neck:wool':'Wool scarf','neck:kerchief':'Kerchief','neck:none':'Nothing','hair:long':'Long hair','hair:braids':'Braids','hair:bob':'Bob','hair:curls':'Curls','hair:short':'Short hair'};
+  const DYE={red:'Red',orange:'Orange',yellow:'Yellow',green:'Green',blue:'Blue',purple:'Purple',pink:'Pink',brown:'Brown',black:'Black',white:'White'};
+  /* the pictures on the tabs */
+  const TAB={
+    face:['Face',`<svg viewBox="0 0 40 40"><path d="M7 19C7 9 12 4 20 4s13 5 13 15c0 10-5 17-13 17S7 29 7 19Z" fill="#f9cda6" ${O}/><ellipse cx="14.500" cy="19" rx="2.500" ry="3.600" fill="${EDGE}"/><ellipse cx="25.500" cy="19" rx="2.500" ry="3.600" fill="${EDGE}"/><path d="M16 28c2.500 2 5.500 2 8 0" fill="none" ${O}/><ellipse cx="10.500" cy="25" rx="2.600" ry="1.500" fill="#ec7a5c" opacity=".6"/><ellipse cx="29.500" cy="25" rx="2.600" ry="1.500" fill="#ec7a5c" opacity=".6"/></svg>`],
+    hair:['Hair',`<svg viewBox="0 0 40 40"><path d="M4 33C6 26 4 21 6 15 8 7 14 3 20 3s12 4 14 12c2 6 0 11 2 18-4 0-7-1-9-3H13c-2 2-5 3-9 3Z" fill="#cf4f2a" ${O}/><path d="M11 21c3-1 5-4 6-7 3 4 7 6 12 6-1 8-4 13-9 13s-8-5-9-12Z" fill="#f9cda6" ${O}/><path d="M10 12c2-3 5-5 8-5" fill="none" stroke="#f2904a" stroke-width="2.500" stroke-linecap="round"/></svg>`],
+    hat:['Hats',`<svg viewBox="0 0 40 40"><path d="M9 29C12 22 13 15 17 9c2-4 6-6 12-6-1 2 0 4 3 6-4 0-6 1-6 4 0 6 2 11 5 16Z" fill="#5f4a94" ${O}/><path d="M10.500 25c6 2.500 13 2.500 19 0l1.500 5c-7 3-15 3-22 0Z" fill="#f5b04c" ${O}/><path d="M2.500 33c3-3 5-4 7-4 6.500 2.200 14.500 2.200 21 0 2 0 4 1 7 4-9 5-26 5-35 0Z" fill="#4d3b7c" ${O}/></svg>`],
+    coat:['Clothes',`<svg viewBox="0 0 40 40"><path d="M14 5h12l8 11-5 4-2-2 4 17H9l4-17-2 2-5-4Z" fill="#6d599b" ${O}/><path d="M20 5l-5 30h10Z" fill="#8a3f62" ${O}/><path d="M14 5c2 5 10 5 12 0l1.500 4c-4 5-11 5-15 0Z" fill="#8a3f62" ${O}/></svg>`],
+    neck:['Scarves',`<svg viewBox="0 0 40 40"><path d="M23 19l3 16 5-3 4 3-5-17Z" fill="#d98a3c" ${O}/><path d="M19 20l-2 13 5-1 3 3 2-15Z" fill="#f2ae48" ${O}/><path d="M4 13C4 6 11 4 20 4s16 2 16 9-7 10-16 10S4 20 4 13Z" fill="#f2ae48" ${O}/><path d="M10 11c4-3 16-3 20 0-3 4-17 4-20 0Z" fill="#9a4a28" ${O}/><path d="M7 16c4 3 9 4 14 4" fill="none" stroke="#ffd98a" stroke-width="2.200" stroke-linecap="round"/></svg>`]};
+  $('wluck').innerHTML=`<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3l13 7v15l-13 8-13-8V10Z" fill="#fff6e2" ${O}/><path d="M5 10l13 7 13-7M18 17v16" fill="none" ${O}/><g fill="${EDGE}"><ellipse cx="18" cy="10" rx="2.600" ry="1.600"/><ellipse cx="9.300" cy="17.500" rx="1.500" ry="2.200"/><ellipse cx="13.500" cy="25.500" rx="1.500" ry="2.200"/><ellipse cx="22.500" cy="20" rx="1.500" ry="2.200"/><ellipse cx="26.500" cy="23" rx="1.500" ry="2.200"/><ellipse cx="22.500" cy="28" rx="1.500" ry="2.200"/><ellipse cx="26.800" cy="16.500" rx="1.500" ry="2.200"/></g></svg>`;
+  let on=false,make=false,done=null,L=null,tab='hat',spin=0,vs=0,drag=null,seen=null;
+  const has=(k,v)=>k==='hair'||FREE.includes(k+':'+v)||!make&&given(k+':'+v),dyes=()=>make?[]:Object.keys(OUTFIT_.dye).filter(k=>given('dye:'+k));
+  const css=c=>'#'+c.toString(16).padStart(6,'0'),icon=(k,v)=>{const i=ICONS.indexOf(k+':'+v);return i<0?`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#b04a5e" stroke-width="4.500"/><path d="M10.500 29.500l19-19" stroke="#b04a5e" stroke-width="4.500"/></svg>`:`<i style="background-position:${i%6*20}% ${Math.floor(i/6)*50}%"></i>`};
+  const tile=(k,v)=>has(k,v)?`<button class="wi" data-k="${k}" data-v="${v}" aria-label="${NAME[k+':'+v]}" aria-pressed="${L[k]===v}">${icon(k,v)}</button>`:`<button class="wi no" data-no="${k}" aria-label="Not yours yet">${icon(k,v)}</button>`,tiles=k=>`<div class="wrow">${[...OUTFIT_[k]].sort((a,b)=>(a==='none')-(b==='none')||has(k,b)-has(k,a)).filter(v=>!make||has(k,v)).map(v=>tile(k,v)).join('')}</div>`;
+  const dot=(k,v,c,x='',n='')=>`<button class="wc ${x}" data-k="${k}" data-v="${v}" style="--c:${c[0]};--e:${c[1]||c[0]}" aria-label="${n}" aria-pressed="${L[k]===v}"></button>`,row=(t,l)=>`<h3>${t}</h3><div class="wcol">${l.join('')}</div>`;
+  /* the colors for what she has on. The first one is how it came */
+  const colors=k=>{if(L[k]==='none')return'';const own=hero.cloth(k,L[k]),d=dyes();if(make)return'';return row('Color',[dot(k+'C','',own.map(css),'own','The way it came'),...d.map(c=>dot(k+'C',c,[css(OUTFIT_.dye[c])],'',DYE[c]))])+(d.length?'':'<p>Dyes for it can be made in your pot.</p>')};
+  const PAGE={
+    face:()=>row('Skin',OUTFIT_.skin.map((c,i)=>dot('skin',i,[css(c.s)],'','Skin '+(i+1))))+row('Eyes',OUTFIT_.eyes.map((c,i)=>dot('eyes',i,[css(c.i)],'eye','Eyes '+(i+1)))),
+    hair:()=>tiles('hair')+row('Color',OUTFIT_.tone.map((c,i)=>dot('tone',i,[css(c.m)],'','Hair color '+(i+1)))),
+    hat:()=>tiles('hat')+colors('hat'),coat:()=>tiles('coat')+colors('coat'),neck:()=>tiles('neck')+colors('neck')};
+  const shown=()=>Object.keys(TAB).filter(k=>!make||k!=='coat');
+  function draw(){tabs.innerHTML=shown().map(k=>`<button role="tab" data-t="${k}" aria-label="${TAB[k][0]}" aria-selected="${k===tab}">${TAB[k][1]}${fresh_(k)?'<u></u>':''}</button>`).join('');grid.innerHTML=PAGE[tab]()}
+  /* what she has been given since she last looked */
+  const fresh_=k=>!make&&sv.fresh.some(q=>q.startsWith(k+':')||q.startsWith('dye:')&&k!=='face'&&k!=='hair');
+  const glitter=()=>{const p=P.position;for(const[c,n]of[[0xffe7b0,7],[0xd9c8ff,4]])art.spark(p.x,p.y+1.0,p.z,c,n,1.9,.028)};
+  function put(k,v){if(L[k]===v)return;L={...L,[k]:v};if(make)hero.dress(L);else wear({[k]:v});fit();vs+=k==='skin'||k==='eyes'?0:3.4;glitter();draw()}
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leave_();tab=b.dataset.t;$('wsheet').scrollTop=0;draw()});
+  grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.no){let p=grid.querySelector('.hint');if(!p){p=document.createElement('p');p.className='hint';b.parentNode.after(p)}p.textContent='Not yours yet. People in town give you things like that when you help them.';return}const v=b.dataset.v;put(b.dataset.k,/^(skin|eyes|tone)$/.test(b.dataset.k)?+v:v)});
+  $('wluck').addEventListener('click',()=>{const any=l=>l[Math.floor(Math.random()*l.length)],n={...L};for(const k of['skin','eyes','tone'])n[k]=Math.floor(Math.random()*OUTFIT_[k].length);n.hair=any(OUTFIT_.hair);n.hat=Math.random()<.75?'witch':'none';n.neck=Math.random()<.75?'scarf':'none';L=n;hero.dress(L);fit();vs+=7;glitter();draw()});
+  $('wdone').addEventListener('click',()=>shut());$('wshut').addEventListener('click',()=>shut());
+  /* a finger on her turns her around */
+  const sp=$('wspin');sp.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};try{sp.setPointerCapture(e.pointerId)}catch(_){}});sp.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const d=(e.clientX-drag.x)*.014;drag.x=e.clientX;spin+=d;vs=d*24});for(const k of['pointerup','pointercancel'])sp.addEventListener(k,()=>{drag=null});
+  /* the part of the screen that is hers */
+  const free=()=>{const r=box.getBoundingClientRect(),s=getComputedStyle($('safe')),t=parseFloat(s.paddingTop)||0,l=parseFloat(s.paddingLeft)||0,side=r.left>innerWidth*.3;return side?[l+6,t+10,r.left-4,innerHeight-12]:[8,t+12,innerWidth-8,r.top-4]};
+  const leave_=()=>{if(!make&&sv.fresh.length){const n=sv.fresh.filter(q=>!q.startsWith(tab+':')&&!q.startsWith('dye:'));if(n.length!==sv.fresh.length){sv.fresh=n;keep()}}};
+  /* at: her feet. m: she's being made, before a new game. L is hers then, and nothing is saved */
+  let was=null;
+  /* how much of the picture her hat needs */
+  const TALL={witch:2.12,rope:2.16,pages:2.46,hood:1.96,straw:1.96,none:1.96},fit=()=>{const t=TALL[L.hat]||2.12;VIEW.q.tall=t;VIEW.q.mid=t*.5-.13};
+  function open(view,m,look,f){on=true;make=!!m;/* at home she takes a step back, away from the railing */was=view.step?{x:P.position.x,z:P.position.z}:null;if(view.step){P.position.x=view.step[0];P.position.z=view.step[1];vel.set(0,0,0);latch=null}done=f||null;L={...hero.look,...(look||{})};tab=m?'face':sv.fresh.length?sv.fresh[0].split(':')[0]:'hat';if(!TAB[tab])tab='hat';spin=vs=0;$('wend').hidden=!m;$('wshut').hidden=!!m;el.setAttribute('aria-label',m?'Your witch':'Wardrobe');document.body.classList.add('dressing');draw();el.hidden=false;void el.offsetWidth;el.classList.remove('off');VIEW.to({tall:2.12,wide:1.6,mid:.93,...view,free},m);fit()}
+  function shut(){if(!on)return;leave_();on=false;const f=done;done=null;el.classList.add('off');document.body.classList.remove('dressing');setTimeout(()=>{if(!on)el.hidden=true},300);if(was){P.position.x=was.x;P.position.z=was.z;was=null}if(f)f(L);else VIEW.free()}
+  addEventListener('keydown',e=>{if(e.code==='Escape'&&on&&!make)shut()});
+  return{open,shut,get on(){return on},get look(){return L},FREE,NAME,DYE,ICONS,icon,
+    step(dt){if(!on)return;if(!drag){spin+=vs*dt;vs*=Math.exp(-3.2*dt);/* and she turns back to you */if(Math.abs(vs)<.9){const w=Math.atan2(Math.sin(spin),Math.cos(spin));spin=w+(0-w)*(1-Math.exp(-1.6*dt))}}else vs*=Math.exp(-14*dt);yaw=VIEW.q.yaw+spin}}})();

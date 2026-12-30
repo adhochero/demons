@@ -33,6 +33,8 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Spells: only a cooldown, no mana. And how much devils can take because of that | `page/cool.py` | `./build.sh` |
 | How she looks: face, hair, every hat, coat and scarf, the dyes | `page/her/witch.js`, `page/her.py` | `./build.sh` |
 | The recipe book in the bag | `page/bag.py` | `./build.sh` |
+| The wardrobe, the home screen, and saved games | `page/ward.py`, `page/her/wear.js`, `home.js`, `view.js` (the camera), `wear.css`, `wear.html` | `./build.sh` |
+| The small pictures of her clothes | `page/her/icons.py`, makes `icons.webp` out of a finished page | `python3 page/her/icons.py index.html`, then `./build.sh` |
 | What places are called | `page/names.py`, `PLACES` in `page/game.py`, the map in `page/ui/map.js` | `./build.sh` |
 | Hugs, and keeping one after a hug | `page/hugs.py`, `page/wild/hug.js`, `invited` in `page/wild/fear.js`, `offer` and `vow` in `page/wild/circle.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
@@ -85,6 +87,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The outfits come from pictures: the rope, the old notes around the hat, the hood with the skull. How wide the notes are compared to the hat is measured in the picture. A hood goes all the way around her face, and only her bangs show.
 - An outfit has up to 1200 triangles, hers has 750. Ropes have three sides, that's enough from up there.
 - `page/her/sheet.py` takes pictures of her in any look, next to people from town.
+- `tests/home_test.py` goes through the home screen: the first time, going on, a second game, picking one, deleting one. `tests/real_test.py` opens the page exactly as it is online, with its own clock. `tests/ward_look.py` takes pictures of the wardrobe, the home screen and making your witch.
 
 ## The people of the village
 

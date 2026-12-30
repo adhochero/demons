@@ -217,7 +217,7 @@ function witch(){
       /* it's wrapped: one side lies over the other */
       paint(p,D){p.fillStyle=css(D.in,.85);p.beginPath();p.moveTo(-14,-2);p.lineTo(14,-2);p.lineTo(2,30);p.closePath();p.fill();swash(p,[[15,-2],[3,32],[-4,60],[-20,101]],()=>1.7,css(D.coatD));swash(p,[[-15,-2],[-4,20],[3,32]],()=>1.7,css(D.coatD));for(const[x,y,n]of[[-96,70,16],[88,64,18],[150,74,15],[-150,62,17],[52,78,12]])swash(p,[[x,y],[x+3,y+n*.6],[x+1,y+n*1.6]],t=>1.4*(1-t*.6),css(D.coatD,.8))}}};
   /* ---- around her neck ---- */
-  const throat=S=>blank(clay().loft(6,[{y:.850,r:.110,rz:.106,c:mixc(S.s,S.d,.55)},{y:.985,r:.100,rz:.100,z:.010,c:mixc(S.s,S.d,.45)}]));
+  const throat=S=>blank(clay().loft(6,[{y:-.130,r:.108,rz:.104,c:mixc(S.s,S.d,.55)},{y:.020,r:.098,rz:.098,z:.014,c:mixc(S.s,S.d,.45)}]));
   const NECK={
     /* wrapped twice, with both ends hanging down on one side */
     scarf([c,d]){const wr=(u,q,e,dip=0)=>a=>[1+Math.sin(a*2+u)*.05,Math.sin(a+q)*e-dip*Math.pow(Math.max(0,Math.cos(a)),1.5)],vv=k=>lerp(E1,E0,k);
@@ -249,10 +249,12 @@ function witch(){
   w.dress=L=>{L={...FIRST,...L};for(const k of['hair','hat','coat','neck'])if(!OUTFIT[k].includes(L[k]))L[k]=FIRST[k];for(const k of['skin','eyes','tone'])if(!OUTFIT[k][L[k]])L[k]=FIRST[k];for(const k of['hatC','coatC','neckC'])if(!OUTFIT.dye[L[k]])L[k]='';const k=JSON.stringify(L);if(k===now)return;now=k;w.look=L;w.tris=w.face;
     const old=skin.uniforms.tMap.value;skin.uniforms.tMap.value=sheet(L);old.dispose();
     const S=OUTFIT.skin[L.skin],H=OUTFIT.tone[L.tone],h=HAT[L.hat](DYED.hat(L.hat,L.hatC)),c=COATS[L.coat].make(DYED.coat(L.coat,L.coatC),L),N=DYED.neck(L.neck,L.neckC);
-    put(nod,'hair',join(hair(L.hair,H,L.hat),L.hair==='braids'||L.hair==='short'?ear(S.s,mixc(S.s,S.d,.5)):clay()));
+    put(nod,'hair',join(hair(L.hair,H,L.hat),L.hair==='braids'||L.hair==='short'?ear(S.s,mixc(S.s,S.d,.5)):clay(),throat(S)));
     put(w.hat,'hat',h.on);put(w.tip,'tip',h.top);w.tip.position.set(...h.at);w.hat.rotation.set(...h.sit);w.hat.position.y=.345;/* how it sits, and whether it's loose: a hood doesn't tip back in a hug, and it doesn't jump */w.sit=h.sit[0];w.loose=L.hat==='hood'?0:1;
-    put(w.up,'body',join(c.body,throat(S)));put(w.up,'neck',N?NECK[L.neck](N):null);SD.forEach((s,i)=>{put(w.arms[i],'arm'+i,c.arms[i]);put(w.legs[i],'leg'+i,c.legs[i])})};
+    put(w.up,'body',c.body);put(w.up,'neck',N?NECK[L.neck](N):null);SD.forEach((s,i)=>{put(w.arms[i],'arm'+i,c.arms[i]);put(w.legs[i],'leg'+i,c.legs[i])})};
   w.dress(FIRST);
+  /* the colors a piece comes in: cloth and trim */
+  w.cloth=(k,v)=>{const C=k==='hat'?HATS[v]:k==='coat'?DRESS[v]:NECKS[v];return!C?[0xffffff]:k==='neck'?[C[0],C[1]]:C.band?[C.band,C.hat]:k==='hat'?[C.hat,C.trim||C.rope||C.paper||C.hatL]:[C.coat,C.trim||C.coatL]};
   /* ---- faces: calm, blink, set on something, hurt, happy ---- */
   const NAMES={calm:0,blink:1,focus:2,hurt:3,happy:4};let next=2,shut=0;w.mood='calm';w.show=m=>w.faces.forEach((f,i)=>f.visible=i===(NAMES[m]===undefined?0:NAMES[m]));
   w.blink=dt=>{next-=dt;if(next<0){shut=.13;next=1.6+Math.random()*3.4}shut-=dt;w.show(shut>0&&w.mood!=='happy'?'blink':w.mood)};
