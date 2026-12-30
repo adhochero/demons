@@ -60,7 +60,7 @@ PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box
    else if(/^Tap it to lock/.test(h)){ME.off();if(late){ME.tapOn(D());ht=t}}
    else if(m=/^Swipe (\w+)/.exec(h)){if(late){ME.off();ME.swipe(W[m[1]]);ht=t}}
    else if(/^Go closer/.test(h)){const d=G.demons.filter(d=>d.stun&&!d.bye).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(d)ME.thumb(d.g.position,50)}
-   else if(/^Slash it off/.test(h)){ME.off();const d=G.demons.filter(d=>d.stun&&!d.bye).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(d&&late){ME.slash(d);ht=t}}
+   else if(/^Slash/.test(h)){ME.off();const d=G.demons.filter(d=>d.stun&&!d.bye).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0];if(d&&late){ME.slash(d);ht=t}}
    else if(/^Draw a circle to/.test(h)){ME.off();const d=G.demons.find(d=>d.offer);if(d&&late&&!o.letgo){ME.circle(d);ht=t+2}}
    else if(G.demons.some(d=>d.mad&&!d.stun&&!d.dead)){ME.fight(.25);continue}
    /* no hint, but this isn't the first time */

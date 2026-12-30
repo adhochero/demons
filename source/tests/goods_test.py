@@ -1,0 +1,55 @@
+# dyes, potions, food, and what people give her. python3 goods_test.py page.html
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import os,sys,json;os.environ.setdefault('KNOWS_CH','6');sys.path.insert(0,ROOT+'/tests')
+import tl,shots2
+page=sys.argv[1];bad=0
+def ok(b,t):
+    global bad
+    bad+=not b;print(('  ok   ' if b else '  !!   ')+str(t),flush=True)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={HOME,WARD,VIEW,SIPS,GIFTS,wear,gets,given,hero,st,cool:me.cd,",1)
+HELP="""()=>{window.$=i=>document.getElementById(i);window.Q={who:k=>G.TOWN.folk.find(p=>p.kind===k),
+ /* right next to somebody, and they talk. pick: which answer she gives each time, the text of it or the first one. What was said, and the pictures there were */
+ talk(k,pick){const p=Q.who(k),out=[],pics=[];G.TALK.stop();for(let a=0;a<8&&!G.TALK.talks();a++){const b=a*.785;G.goOut(p.x+Math.sin(b)*1.5,p.z+Math.cos(b)*1.5,b+3.1);G.run(12);if(!G.TALK.ask(p))continue;for(let i=0;i<260&&!G.TALK.talks();i++)G.run(1)}
+  if(!G.TALK.talks())return null;let last='';for(let i=0;i<5200&&G.TALK.on();i++){G.run(1);const t=$('tsay').textContent;if(t!==last){last=t;out.push(t);if(!$('tgift').hidden)pics.push(t)}if(i%6)continue;const c=[...$('tpick').querySelectorAll('.call')];if(c.length&&c.every(b=>b.classList.contains('in')))(c.find(b=>b.textContent===pick)||c[0]).click();else if(!c.length&&!$('tmore').hasAttribute('hidden'))$('tpaper').click()}
+  G.run(30);return{out,pics}},
+ day(k='people'){G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.run(60)}}}"""
+async def fn(pg):
+    ev=pg.evaluate;await ev(HELP);await ev("()=>Q.day()")
+    print('dyes');r=await ev("()=>{const B=G.BAG,l=Object.keys(B.BOOK).filter(k=>B.part(k)==='dye');G.sv.own=[];G.sv.pages=[];return[l.length,l.filter(k=>B.knows(k))]}");ok(r==[10,['dye:red','dye:green','dye:purple']],'three of ten she knows from the start: %s'%r)
+    r=await ev("""()=>{const B=G.BAG,o=[];for(const k of Object.keys(B.BOOK)){for(const[i]of B.BOOK[k].need)if(!B.THINGS[i][2])o.push(k+' '+i);if(!B.THINGS[k]||!B.svg(k,20).includes('path'))o.push(k)}return o}""");ok(not r,'everything that goes in grows somewhere: %s'%r)
+    r=await ev("""()=>{const B=G.BAG,o=[];G.sv.bag={};for(const k in B.BOOK)if(B.part(k)==='dye'){G.sv.bag={};for(const[i,n]of B.BOOK[k].need)G.sv.bag[i]=n;const a=B.able().includes(k),was=B.knows(k);B.teach(k);const b=B.able().includes(k);let end=0;B.cook(k,()=>end++);G.goHome(-.12,-.55);G.run(5);B.cooking||B.cook(k,()=>end++);document.querySelectorAll('#cook .tray button').forEach(e=>e.click());let n=0;while(B.cooking&&n++<900){G.run(1);if(B.cooking&&B.cooking.ph==='stir')B.cooking.turn=3}G.run(60);o.push([k,a===was,b,end,G.given(k),Object.keys(G.sv.bag).length,B.able().includes(k)])}return o}""")
+    ok(all(q[1:]==[True,True,1,True,0,False] for q in r),'all ten can be brewed, once, and then the color is hers: %s'%[q for q in r if q[1:]!=[True,True,1,True,0,False]])
+    print('at the pot')
+    r=await ev("""()=>{G.sv.own=[];G.sv.pages=[];G.sv.jobs=[{i:7,st:1,door:false}];G.sv.read=['ache'];G.sv.bag={bark:1,lavender:2,redcap:3,mallow:2,knitbone:1};G.goHome(-.12,-.55);G.run(40);const u=G.BAG.use,a=[u.hidden,u.textContent];u.click();G.run(3);const l=[...document.querySelectorAll('#pack .ln')].map(e=>e.dataset.k+': '+e.querySelector('i').textContent+' / '+(e.querySelector('small')||{textContent:''}).textContent+' / '+(e.querySelector('.c')||{textContent:''}).textContent);return[a,l,G.BAG.open,!!G.BAG.cooking]}""");print('      ',r);ok(r[0]==[False,'Brew'] and [q.split(':')[0] for q in r[1]][0]=='ache' and len(r[1])==4 and r[2]=='brews' and not r[3],'a list, and what somebody waits for comes first')
+    r=await ev("""()=>{document.querySelector('#pack .ln[data-k="dye:red"]').click();G.run(5);const c=G.BAG.cooking&&G.BAG.cooking.k;document.querySelectorAll('#cook .tray button').forEach(e=>e.click());let n=0;while(G.BAG.cooking&&n++<900){G.run(1);if(G.BAG.cooking&&G.BAG.cooking.ph==='stir')G.BAG.cooking.turn=3}G.run(80);return[c,G.given('dye:red'),G.sv.bag,document.getElementById('tip').textContent,G.BAG.able(),G.sv.fresh]}""");ok(r[0]=='dye:red' and r[1] and r[2]=={'bark':1,'lavender':2,'mallow':2,'knitbone':1} and 'wardrobe' in r[3] and 'dye:red' in r[5],r)
+    r=await ev("""()=>{G.goHome(-.12,-.55);G.run(40);G.BAG.recipe('ache');const g=document.querySelector('#pack .go').textContent;document.querySelector('#pack .go').click();G.run(40);G.BAG.use.click();G.run(3);const c=G.BAG.cooking&&G.BAG.cooking.k;G.BAG.quit();G.SCENE.free();G.run(60);return[g,c]}""");ok(r==['Brew it','ache'],'picked in the book already, so there is no list: %s'%r)
+    r=await ev("""()=>{G.sv.bag={plaster:3,cattail:1,mallow:3};G.sv.jobs=[{i:2,st:1,door:false},{i:14,st:1,door:true}];G.BAG.recipe('plaster');const t=[...document.querySelectorAll('#pack .row')].map(e=>e.textContent),n=[...document.querySelectorAll('#pack .note')].map(e=>e.textContent);G.BAG.recipe('@cure');const l=[...document.querySelectorAll('#pack .ln')].map(e=>e.textContent).filter(t=>/\\d/.test(t));G.BAG.shut();return[t,n,l]}""");ok('1/2' in r[0][0] and '3/1' in r[0][1] and any('3/2' in q for q in r[1]) and '3/2' in r[2][0],'how much she has and how much she needs: %s'%r)
+    print('eating and drinking')
+    await ev("()=>{Q.day();G.sv.jobs=[];G.goOut(...G.at(-20,-30),.8);G.calm();G.run(60)}")
+    r=await ev("""()=>{const o=[];const mad=()=>{G.me.hp=20;for(let i=0;i<4;i++)G.me.cd[i]=0};G.sv.bag={bread:1,heal:2,wind:1,quick:1};G.run(2);o.push([...document.querySelectorAll('#sips button')].map(b=>b.dataset.k).join(' '));
+      /* somebody is after her, or it comes back by itself */const d=G.place?0:0;const f=G.demons[0];const hold=()=>{for(const q of G.demons)q.mad=false};
+      mad();G.SIPS.take('bread');const w=G.SIPS.s.left;o.push(['bread',w]);G.run(90);o.push(G.me.hp>=55);
+      G.me.hp=100;o.push(['full',G.SIPS.take('heal'),G.sv.bag.heal]);G.me.hp=10;G.SIPS.s.sip=0;G.SIPS.take('heal');o.push(['heal',G.SIPS.s.left]);G.run(140);o.push(Math.round(G.me.hp));
+      G.SIPS.s.sip=0;G.SIPS.take('wind');G.st.v=50;const a=G.st.v;o.push(['wind',a]);return o}""");print('      ',r);ok(r[0]=='bread heal wind quick' and r[1]==['bread',35] and r[2] and r[3]==['full',False,2] and r[4]==['heal',100] and r[5]==100,'food heals a bit, the potion all of it, and nothing is wasted')
+    r=await ev("""()=>{G.run(60);G.st.v=100;const p=G.P.position,x=p.x,z=p.z;G.pad.id=1;G.pad.mode='sprint';G.pad.x=0;G.pad.y=-90;G.pad.ang=-1.57;let v=[];for(let i=0;i<300;i++){G.run(1);if(i===299)v.push(Math.round(G.st.v))}G.SIPS.s.t.wind=0;for(let i=0;i<300;i++)G.run(1);v.push(Math.round(G.st.v));G.pad.id=null;G.pad.mode='idle';G.pad.x=G.pad.y=0;G.run(5);return[v,Math.hypot(p.x-x,p.z-z)]}""");print('      ',r);ok(r[0][0]==100 and r[0][1]<60,'five seconds of running with it, and without: %s'%r[0])
+    r=await ev("""()=>{G.SIPS.s.sip=0;G.me.cd.fill(20);G.run(60);const a=20-G.me.cd[1];G.sv.bag.quick=1;G.SIPS.take('quick');G.me.cd.fill(20);G.run(60);const b=20-G.me.cd[1];const t=G.SIPS.s.t.quick;G.SIPS.s.t.quick=.05;G.run(10);return[+a.toFixed(2),+b.toFixed(2),t,G.SIPS.s.t.quick,document.getElementById('sips').textContent]}""");ok(r[0]==1 and r[1]==2 and r[3]==0,'spells come back twice as fast: %s'%r)
+    print('what everybody gives her, one after the other')
+    r=await ev("""()=>{G.sv.own=[];G.sv.pages=[];G.sv.bag={};G.sv.did=['people','knees','sheep','burn','small'];const o={};for(const k in G.GIFTS.OF){o[k]=[];for(let i=0;i<5;i++){const a=[...G.sv.own],b=[...G.sv.pages],c=JSON.stringify(G.sv.bag),l=G.GIFTS.from(k),z=l[l.length-1],n=[...G.sv.own.filter(q=>!a.includes(q)),...G.sv.pages.filter(q=>!b.includes(q)).map(q=>'r:'+q)];if(JSON.stringify(G.sv.bag)!==c)n.push('food');o[k].push(n.join('+')+(z[3]?'':' NO PICTURE')+(z[2]?'?':''))}}return o}""")
+    for k in r:print('      ',k,r[k])
+    ok(all(v[-1]=='food' and not any('NO' in q for q in v) for v in r.values()),'and in the end there is always something to eat')
+    a=[q for v in r.values() for w in v for q in w.replace('?','').split('+')];ok(len({q for q in a if ':' in q})==len([q for q in a if ':' in q]),'nothing twice');W=await ev("()=>[...['hat','coat','neck'].flatMap(k=>G.art.looks[k].map(v=>k+':'+v)),...Object.keys(G.art.looks.dye).map(c=>'r:dye:'+c),'r:wind','r:quick']");miss=[q for q in W if q not in a and q not in('hat:witch','hat:none','coat:witch','neck:scarf','neck:none','neck:silk','r:dye:red','r:dye:green','r:dye:purple')];ok(not miss,'and everything there is can be had: %s'%miss)
+    print('asking somebody does not change anything');r=await ev("""()=>{G.sv.own=[];G.sv.pages=[];G.sv.bag={plaster:1};G.sv.jobs=[{i:2,st:1,door:false}];const a=JSON.stringify([G.sv.own,G.sv.pages,G.sv.bag,G.sv.jobs]);for(let i=0;i<40;i++)for(const p of G.TOWN.folk){G.TUTOR.say&&G.TUTOR.say(p);G.LINES.about(p);G.LINES.of(p)}return[a===JSON.stringify([G.sv.own,G.sv.pages,G.sv.bag,G.sv.jobs]),Object.fromEntries(G.TOWN.folk.map(p=>[p.kind,G.LINES.about(p)]))]}""");ok(r[0],r[1])
+    print('and now for real')
+    for i,(pick,what) in enumerate((('Put it on','hat:rope'),('Save it for later','coat:robe'),(None,'r:dye:orange'),(None,'r:wind'))):
+        k=['woodcutter','digger','farmer','hunter'][i]
+        r=await ev("""([k,pick])=>{G.sv.did=['people','sheep','burn'];G.sv.own=[];G.sv.pages=[];G.wear({hat:'witch',coat:'witch'});const i=G.JOBS.ALL.findIndex(j=>j.w===k);G.sv.jobs=[{i,st:1,door:false}];G.sv.bag={[G.JOBS.ALL[i].k]:1};const t=Q.talk(k,pick);G.run(200);return t&&[t.out,t.pics,G.hero.look.hat,G.hero.look.coat,G.sv.own,G.sv.pages,G.sv.jobs.length,document.getElementById('tip').textContent]}""",[k,pick])
+        if not r:ok(False,k+' does not talk');continue
+        g=what if what[:2]!='r:' else what[2:];ok((g in r[4] or g in r[5]) and r[6]==0 and len(r[1])==1 and (r[2]=='rope' if i==0 else r[2]=='witch' and r[3]=='witch'),k+': '+' | '.join(r[0])+' => '+r[7])
+    print('from before there was any of this');await ev("()=>{G.TUTOR.tale.jump(21);let n=0;G.sv.ch=0;while(G.sv.ch!==12&&n++<400)G.run(1);G.run(100)}")
+    for k,d in(('shepherd','sheep'),('digger','small')):
+        r=await ev("""([k,d])=>{G.sv.did=['people','knees','sheep','burn','small'].filter(q=>q===d||q==='people');G.sv.own=[];G.sv.jobs=[];const p=Q.who(k),s=G.LINES.about(p),t=Q.talk(k,'Put it on');return[s,t&&t.out,G.sv.own,G.LINES.about(p),G.hero.look]}""",[k,d]);ok(r[0]=='talk' and len(r[2])==1 and r[3]!='talk',r[:4])
+    print('it is still there after closing the page')
+    a=await ev("()=>{G.sv.pages=['dye:pink','wind'];G.sv.news=['wind'];G.sv.own=['neck:wool','dye:red'];G.sv.bag={bread:2,heal:1,quick:1,carrots:3,apple:1};G.BAG.add('redcap');return JSON.stringify([G.sv.pages,G.sv.news,G.sv.own,G.sv.bag])}");await pg.reload();await pg.wait_for_function("()=>window.G&&G.run");b=await ev("()=>JSON.stringify([G.sv.pages,G.sv.news,G.sv.own,G.sv.bag])");ok(json.loads(a)==json.loads(b),b)
+    ok(not await ev("()=>G.TUTOR.oops.length+G.WILD.oops.length"),'no mistakes');print('all fine' if not bad else '%d not right'%bad)
+tl.go(page,fn,390,780,.5)

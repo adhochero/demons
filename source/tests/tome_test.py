@@ -24,8 +24,9 @@ async def fn(pg):
             if not await ev("G.TUTOR.no('smoke')") and not await ev("G.demons.some(d=>d.stun)"):return s
     async def pick():
         await ev("()=>{const n=G.BAG.round.find(n=>n.k==='tome');if(!n)return;G.draw();const[x,y]=G.onScreen(n.x,n.y+n.top*.6,n.z);G.BAG.tap(x,y)}")
-    # 1. on the way to the farmer
-    await ev("()=>{G.sv.bound=[];G.sv.active=null;G.TUTOR.tale.jump(3);let n=0;G.sv.ch=0;while(G.sv.ch!==4&&n++<400)G.run(1)}")
+    # 1. by the river, with everything for the salve in her bag
+    RIVER="()=>{G.sv.bound=[];G.sv.active=null;if(G.pet)G.summon(null);G.TUTOR.tale.jump(1);let n=0;G.sv.ch=0;while(G.sv.ch!==2&&n++<400)G.run(1);G.run(60);G.sv.bag={knitbone:3,bark:1};const[x,z]=G.at(-58,-85);G.P.position.x=x;G.P.position.z=z}"
+    await ev(RIVER)
     s=await dispelled();print('dispelled:',s['tip'],'|',s['did'],s['oops'][:1]);await shot('dispelled')
     seen=[];shots={}
     async def each(i,s):
@@ -53,10 +54,10 @@ async def fn(pg):
           const b=Object.values(G.berserk).find(b=>b.kind===k),P=G.P.position;n=0;G.goOut(b.x+3,b.z+3,0);while(!b.h.d&&n++<400)G.run(1);const d=b.h.d;for(const e of G.demons)if(e!==d&&e.fear)e.fear=0;G.me.inv=99;G.harm(d,9999);G.run(60);P.x=d.g.position.x+1.6;P.z=d.g.position.z+1.6;G.run(5);if(d.stun)G.choose(false);
           let t=0,lies=null,has=null,off=null;for(;t<30;t+=1/60){G.run(1);const q=G.BAG.round.find(n=>n.k==='tome');if(q&&lies===null){lies=+t.toFixed(1)}if(lies!==null&&has===null&&t>lies+1&&q&&!G.BAG.going){G.draw();const[x,y]=G.onScreen(q.x,q.y+q.top*.6,q.z);G.BAG.tap(x,y)}if(has===null&&!G.TUTOR.no('book')){has=+t.toFixed(1)}if(d.offer){off=+t.toFixed(1);break}}return[lies,has,off,G.TUTOR.oops.splice(0)]}""",k)
         ok(r[0] and r[1] and r[2] and not r[3],'%s: lies there after %s s, hers after %s, asks after %s %s'%(k,*r))
-    # 3. she goes on to the village without it, and the next one brings it
-    await ev("()=>{G.sv.bound=[];G.sv.active=null;if(G.pet)G.summon(null);G.TUTOR.tale.jump(3);let n=0;G.sv.ch=0;while(G.sv.ch!==4&&n++<400)G.run(1)}");await dispelled()
-    r=await ev('''()=>{const B=G.bot,T=G.TUTOR;let lies=0,was=0;/* she never looks at it */const w=G.BAG.wants;B.pick=1e9;B.take=false;let i=0;for(;i<60*200&&G.sv.ch<5;i++){B.pick=1e9;B.step();G.run(1);const n=G.BAG.round.find(n=>n.k==='tome');if(n&&!was)lies++;was=!!n}const left=[G.sv.ch,T.no('book'),!!T.tale.tome,lies,+(i/60).toFixed(0)];B.pick=0;G.bot.log.length=0;for(i=0;i<60*240&&!G.sv.bound.length;i++){B.step();G.run(1);if(!T.no('book')&&G.demons.some(d=>d.offer))G.choose(true)}return[left,G.sv.ch,!T.no('book'),G.sv.bound.join(),+(i/60).toFixed(0),T.oops.splice(0),G.WILD.oops.splice(0)]}''')
-    ok(r[0][0]==5 and r[0][1] and not r[0][2],'on to the village without it: %s'%r[0]);ok(r[2] and r[3]=='imp' and not r[5] and not r[6],'and the one at the farmer\'s brings it: %s'%r[1:])
+    # 3. she goes home without it. The story goes on, and somebody else will bring it
+    await ev(RIVER);await dispelled();await steps(90)
+    r=await ev('''()=>{const B=G.bot,T=G.TUTOR,a=[T.no('book'),!!T.tale.tome];G.goHome();G.run(60);let i=0;for(;i<60*200&&G.sv.ch<6;i++){B.step();G.run(1)}return[a,G.sv.ch,T.no('book'),!!T.tale.tome,+(i/60).toFixed(0),T.oops.splice(0),G.WILD.oops.splice(0)]}''')
+    ok(r[0]==[True,True] and r[1]==6 and r[2] and not r[3] and not r[5] and not r[6],'on with the story without it: %s'%r)
 def _true(v):
     async def f():return bool(v)
     return f()

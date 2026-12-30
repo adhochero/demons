@@ -5,11 +5,11 @@
     const YES_S='I’ll find them';
     const SHEEP=()=>{const yes=[YES_S,()=>{note('sheepAsk');cur='sheep';return[['You will? There are nine of them!','happy'],['I’ll wait by the signpost in the meadow.'],['Behind the signpost.','scared']]}];
       return[['It was a storm! On the ground! It ran right through my flock.','scared'],['Now my sheep are all over the meadow.','scared',[yes,['And where were you?',()=>[['In front of them. Running.','scared',[yes]]]]]]]};
-    const COUNT=n=>[...(n>9?[['… eight, nine, ten! All there.','happy',[['Didn’t you say nine?',()=>[['Nine, ten. They never stand still.','happy'],...CALM_S]],['All there',()=>CALM_S]]]]:[['… seven, eight, nine! All there.','happy'],...CALM_S])];
-    const CALM_S=[['Look at them. They’re not even scared.'],['Then I won’t be, either.','happy']];
+    const COUNT=n=>[...(n>9?[['… eight, nine, ten! All there.','happy',[['Didn’t you say nine?',()=>[['Nine, ten. They never stand still.','happy'],...CALM_S()]],['All there',()=>CALM_S()]]]]:[['… seven, eight, nine! All there.','happy'],...CALM_S()])];
+    const CALM_S=()=>[['Look at them. They’re not even scared.'],['Then I won’t be, either.','happy'],...GIFTS.story('shepherd')];
     const BURN=()=>{const yes=['I’ll make you something',()=>{note('burnAsk');cur='burn';sv.brew='burn';keep();return[['The last apothecary had a salve for that.'],['He used something that only grows where there has been a fire.'],['It smelled awful. But it helped!','happy']]}];
       return[['Do you have something for burns?','scared'],['It’s only a small one. It’s just … my whole hand.','scared',[yes,['What happened?',()=>[['Something was burning by the road, so I ran to help. And then it turned around.','scared'],['Now I can’t even go near my own oven.','scared',[yes]]]]]]]};
-    const BURNT=()=>[['Is that it? It smells just like his.',null,[['Give me your hand',()=>{BAG.add('burn',-1);note('burn');const p=folk_('baker');art.spark(p.x,p.o.g.position.y+.8,p.z,0xffb0d8,8,1.8,.06);return[['Ow. Ow! … Oh.'],['It doesn’t hurt any more!','happy'],['You know, he always said that fire is only afraid of going out.'],['I never knew what he meant by that.'],['I think I’ll go and sit by my oven for a while.','happy']]}]]]];
+    const BURNT=()=>[['Is that it? It smells just like his.',null,[['Give me your hand',()=>{BAG.add('burn',-1);note('burn');const p=folk_('baker');art.spark(p.x,p.o.g.position.y+.8,p.z,0xffb0d8,8,1.8,.06);return[['Ow. Ow! … Oh.'],['It doesn’t hurt any more!','happy'],['You know, he always said that fire is only afraid of going out.'],['I never knew what he meant by that.'],...GIFTS.story('baker',[['I think I’ll go and sit by my oven for a while.','happy']])]}]]]];
     /* which of the three she's busy with */
     let cur=null;
     /* after the second one the bell rings, and nothing else shows her the way until she has been to church */

@@ -13,6 +13,6 @@ async def fn(pg):
     print('said last:',said[-4:]);print('  ok  ' if r[0] and r[1]>2 and not r[3] else '  !!  ','still on the first day, part',r[1],'at home:',r[3])
     for k in range(40):
         if not await ev("()=>{ME.auto({max:20,pick:/^I know/,stop:()=>!G.TUTOR.on});return G.TUTOR.on}"):break
-    e=await ev("[G.sv.ch,G.sv.know.length,G.TUTOR.oops,ME.t]");print('  ok  ' if e[0]==1 and e[1]==7 and not e[2] else '  !!  ','the end of the first day:',e)
+    e=await ev("[G.sv.ch,G.sv.know.length,G.TUTOR.oops,ME.t]");print('  ok  ' if e[0]==1 and e[1]==9 and not e[2] else '  !!  ','the end of the first day:',e)
     print('  ok  ' if await ev("!/See you around|back to my carrots/.test(document.documentElement.innerHTML)") else '  !!  ','no way to skip it any more')
 asyncio.run(shots2.session(page,fn,390,844,1,True,"localStorage.clear()"))

@@ -32,7 +32,9 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Both hands out when she binds or calls one, calling from the book, sweat, a hug from Fire, the X on conversations, the camera after a fight, new kinds berserk first | `page/little.py`, `page/wild/hands.js` | `./build.sh` |
 | Spells: only a cooldown, no mana. And how much devils can take because of that | `page/cool.py` | `./build.sh` |
 | How she looks: face, hair, every hat, coat and scarf, the dyes | `page/her/witch.js`, `page/her.py` | `./build.sh` |
-| The recipe book in the bag | `page/bag.py` | `./build.sh` |
+| Dyes, potions, food, and what people give her | `page/goods.py`, `page/tale/goods.js` (what there is), `gifts.js` (who gives what), `sips.js` (eating and drinking) | `./build.sh` |
+| What the beginning is like now: the farmer runs after you, all four spells in the first fight, dispelling and keeping one by the river | `page/start.py`, `page/tale/start/` | `./build.sh` |
+| Her notes next to the map | `page/notes.py`, `page/tale/notes.js` | `./build.sh` |
 | The wardrobe, the home screen, and saved games | `page/ward.py`, `page/her/wear.js`, `home.js`, `view.js` (the camera), `wear.css`, `wear.html` | `./build.sh` |
 | The small pictures of her clothes | `page/her/icons.py`, makes `icons.webp` out of a finished page | `python3 page/her/icons.py index.html`, then `./build.sh` |
 | What places are called | `page/names.py`, `PLACES` in `page/game.py`, the map in `page/ui/map.js` | `./build.sh` |
@@ -118,15 +120,17 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 `page/wild/tutor.js` (`TUTOR`) has how it goes and what is said, and `page/tutor.py` puts it in. `hunter.js` is what the hunter looks like, `burn.js` how a devil burns up, `props.js` the boat, the luggage, the map and the stick.
 
-- You're the new apothecary. It's a list of eight parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, both of them walking you home, and your place, where they tell you about the last apothecary and she asks for something for her knees. What has changed in here since there is a story is in `page/story_tutor.py`.
+- You're the new apothecary. It's a list of eight parts (`PARTS`), each a script that goes on until you've done what it is about: the boat, the dock and the farmer, following her until the Fangs shows up, running, rolling and attacking, the hunter who kills it, both of them walking you home, and your place, where they tell you about the last apothecary and she asks for something for her knees. What has changed in here since there is a story is in `page/story_tutor.py`, and after that in `page/start.py`.
 - Whoever has something to say in there comes over to you and waits until you've heard it (`chat`). If you leave they stay where they are and a hint says to tap on them, and if you walk off they come after you.
 - The hunter's spear is a thing of its own (`gear` in `folk.js`). It goes along with his arm, except when he uses it: then `wield` puts it where the story wants it, and his hands and his body go along (`LOW`, `HIGH`, `BACK`, `IN`, `HELD`). `stab` has how it goes. Once it's in it stays where it is (`pin`), whatever he does.
 - `sv.tut` is the part you're in, 99 means it's over. After a reload it goes on at the start of that part, and on the long way home close to where you were (`sv.road`). `sv.know` has what you've been given and what you've learned (`KNOW` in `page/tutor.py` is all of it). A game from before there was a story starts over, and a copy of it stays in `demons-before`.
 - What isn't in there isn't on the screen and doesn't work yet (`no('stick')`, `no('s0')`, `no-map` and so on for the page). `give` brings it in.
 - Slow motion: `slow(f, o)` lets time go at the pace `f` says, everything but `o` gets dark, and `fast()` picks it up again. The clock is `TUTOR.clock`, called by `frame`. The hands on the screen keep their own time. The devil never gets there while you read (`q.u`), and nobody can lose this first fight (`soft`, `down`, `up`).
-- The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`). If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
+- You can't get past the farmer. If you walk off the dock without a word she runs after you (`after` in `page/tale/start/parts.js`). If you close the conversation twice she tells you the rest on the way. And if you just keep going, wherever that is, the Fangs comes for you there, she falls behind you, and it goes on as always. `tests/start_test.py` walks off in four directions, closes every conversation, and wanders off on the way home.
+- The first fight teaches everything you need for one: run, roll, lock on, Bolt, Ward, Frost, Blast. The Fangs doesn't go down before that.
+- The farmer walks along `ROAD` a few steps ahead of you (`led`, `follow`). If you wander off she stops and calls after you (`CALLS`), or comes and gets you. On the way home, once you've wandered off twice, both of them walk with you from wherever you are. If a road between the docks and the coven moves, `python3 page/road.py` prints it again.
 - `hint(words, how)` shows what to do next and a hand that does it (`SHOW`). It's gone as soon as you've done it (`done`). A tap goes to what the hint is about first (`tap`), and a tap or a circle can start right next to the thumbstick (`draws`). Before a hint about a devil comes up the devil has to be well in the picture (`inView`), and a phone held sideways has other corners to keep free than an upright one.
-- Everything else comes the first time it's needed (`later`, `L`): Ward, Frost and Blast in the first real fight, in that order (time goes on by itself after 15 seconds), the smoke, the slash, the circle, that a familiar hides, the grimoire. It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
+- Everything else comes the first time it's needed (`later`, `L`): the smoke, the slash, the circle, that a familiar hides, the grimoire. By the river that's one after the other: it only comes once you have the last thing for the salve, you won't kill it, you dispel it, it brings you the grimoire, and then you can keep it or let it go (`page/tale/start/dispel.js`, `tests/river_test.py`). It works with whichever devil you meet first. The same place has what you overhear on the square (`square`) and the baker who wants a word with you.
 - Tell the farmer you know your way around to skip it (`skip`).
 - To play it as a new player, add `?new` to the address. That game has a drawer of its own (`demons-new`), so your own one stays as it is. It starts over every time you open the address, and goes on after a reload. With `?tune` the "Go to" list has every part of it, and "First day: the boat" wipes the game you're in and opens the page again (`anew`). The other parts of the first day start right there, so `begin` clears everything by itself (`page/anew.py`).
 - What's saved is `sv`. It's read (`okSave`) before anything of the world is there, so nothing in there may ask the world for something: everything behind that line would be lost without a word. A save that can't be read says so in the console. `tests/save_test.py` checks that all of it is still there after closing the page, in every part of the story, and that nothing is left after starting over.
@@ -135,7 +139,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 
 `page/tale/` has it, and `page/story.py` puts it in. `TALE` in `story1.js` to `story6.js` is what happens and what is said, `story7.js` and `jobs.js` the people who need something in between (see Her job), `bag.js` (`BAG`) the bag, the recipes, what grows where, picking and the pot, `scene.js` the evening light (`EVE`), the camera in a scene (`SCENE`) and the church from the inside (`NAVE`), `stage.js` (`STAGE`) the people and things that only the story needs, and `angel.js` the angel.
 
-- It's twelve chapters (`CH`), each a script like in the beginning: 1 her place, 2 the river, 3 the pot, 4 the one that gets up again, 5 the farmer's knees, 6 the people who need help, 7 the girl, 8 the priest can't sleep, 9 the ruin, 10 the grave and the evening, 11 the village at her door and the angel, 12 after that.
+- It's twelve chapters (`CH`), each a script like in the beginning: 1 her place, 2 the river, 3 the pot, 4 to the farmer with the salve, 5 at her stall, where it comes out of her, 6 the people who need help, 7 the girl, 8 the priest can't sleep, 9 the ruin, 10 the grave and the evening, 11 the village at her door and the angel, 12 after that.
 - `sv.ch` is the chapter she's in and `sv.did` what has happened in it (`did`, `note`). After a reload, or if a script runs into an error, the chapter starts again and leaves out what has already happened. Errors are in `TUTOR.oops`.
 - In chapter 6 everything goes on at the same time (`together_`): the seamstress and the mill, the shepherd's sheep, the baker's hand and, once two of them are done, the sermon. The girl always comes last.
 - Whoever is in the church stays in there (`nave`): the church and her place are drawn at the same spot, so without that the priest would hover next to her pot while she brews his tea.
@@ -169,6 +173,20 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - `lead_` sends the lights to whatever is missing, then home, then to whoever waits, as long as the story doesn't want to go anywhere itself.
 - They come in chapter 6, after the end, and in two breaks: before the girl goes missing and before the priest can't sleep. `work(n)` waits there until she has helped `n` times `T.jobs` people ("People to help before the story goes on" in the tuning window, 0 is no breaks). The sermon waits for the first of them (`due_`).
 - `tests/jobs_test.py` goes through one of them step by step, `jobs_run.py` plays the middle of the story with a test player and prints every line, `jobs_look.py` takes the pictures.
+
+## What she gets for it
+
+Nobody pays her. People give her what they have: something to wear, a recipe, or something to eat.
+
+- `GIFTS.OF` in `page/tale/gifts.js` has what each of them gives her, and what they say with it. `story` is for the big things and comes only once, `list` for the small ones, in that order, and after that it's always `food`. If somebody still owes her something because she ran off in the middle of it they say so when she comes by (`owes`, `asks`).
+- `page/tale/goods.js` has the dyes, the potions and the food. A dye is a page in the recipe book like any other, and once it's brewed it's in her wardrobe for good. With `lock:1` she needs the recipe from somebody first (`teach`, `sv.pages`).
+- The recipe book has three parts, with a list in front of each: remedies, dyes, for yourself. The numbers are what she has and what it takes. At the pot she picks from a list of what she can brew (`choose` in `bag.js`).
+- `SIPS` is eating and drinking: the round buttons under her health while she's out. Food gives back some health, a healing potion all of it, Second wind keeps her from getting tired, and with Quick fingers her spells come back twice as fast.
+- `tests/goods_test.py` goes through all of it, `tests/goods_look.py` takes the pictures.
+
+## Her notes
+
+`NOTES` in `page/tale/notes.js` is the list next to the map: only what she has been told. An order has a box, it's checked once she has made it, and it's gone once they have it. A tap leads to where it goes on: where the things for it grow, to the pot, or to whoever is waiting. `tests/notes_test.py` checks it in every part of the story.
 
 ## When she goes down
 

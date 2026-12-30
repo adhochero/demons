@@ -2,8 +2,8 @@
     /* ================= the chapters ================= */
     /* where the things for the salve grow: her side of the river, next to the bridge. And the farmer's stall */
     const RIVER=[-57.2,-84.3],STALL=[3.4,-7.4];
-    const KNEES=()=>[['There you are! Did you find something for my knees?','happy',[['Here, try this',()=>{BAG.add('salve',-1);note('knees');const p=folk_('farmer');art.spark(p.x,p.o.g.position.y+.5,p.z,0xbfe09a,8,1.8,.06);
-      return[['What does it smell like? No, don’t tell me.','scared'],['Oh.'],['Oh! OH!','happy'],['Look at me! I’m seventy again!','happy'],['Here, carrots. An apothecary has to eat.','happy'],['And today I’m walking home. On my own two feet! Will you keep me company?','happy',[['I’d love to',()=>[['Come on, then. Try to keep up!','happy']]]]]]}]]]];
+    const KNEES=()=>[['There you are! Did you find something for my knees?','happy',[['Here, try this',()=>{BAG.add('salve',-1);BAG.add('carrots',2);note('knees');const p=folk_('farmer');art.spark(p.x,p.o.g.position.y+.5,p.z,0xbfe09a,8,1.8,.06);
+      return[['What does it smell like? No, don’t tell me.','scared'],['Oh.'],['Oh! OH!','happy'],['Look at me! I’m seventy again!','happy'],['Here, carrots. An apothecary has to eat.','happy',null,GIFTS.pic('carrots')],...GIFTS.story('farmer',[['And today I’m walking home. On my own two feet! Will you keep me company?','happy',[['I’d love to',()=>[['Come on, then. Try to keep up!','happy']]]]]])]}]]]];
     const CH={
     /* 1: her own place. The recipes are on the table with the herbs, the map is on the round one. She can take the map first, too */
     1:function*(){

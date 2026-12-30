@@ -35,7 +35,7 @@ const JOBS=(()=>{
   const waits=k=>{const q=l().filter(j=>j.st&&job(j).k===k);return q.length?'For '+q.map(j=>names(job(j).w)).join(' and '):''};
   const of=p=>l().find(j=>job(j).w===p.kind&&(p.actor?p===s.guest:!j.door||j.st));
   function drop(j){const i=l().indexOf(j);if(i>=0)l().splice(i,1);keep()}
-  function done(j,p){const q=job(j);BAG.add(q.k,-1);sv.cures++;if(!sv.heard.includes(j.i))sv.heard.push(j.i);drop(j);const g=p.o&&p.o.g.position;if(g)for(let i=0;i<3;i++)art.spark(g.x,g.y+1,g.z,[0xffe9a0,0xffb0d8,0xd7f0b0][i],4,1.7,.06);s.rest=Math.max(s.rest,room?16:10);return q.thx}
+  function done(j,p){const q=job(j);BAG.add(q.k,-1);sv.cures++;if(!sv.heard.includes(j.i))sv.heard.push(j.i);drop(j);const g=p.o&&p.o.g.position;if(g)for(let i=0;i<3;i++)art.spark(g.x,g.y+1,g.z,[0xffe9a0,0xffb0d8,0xd7f0b0][i],4,1.7,.06);s.rest=Math.max(s.rest,room?16:10);return[...q.thx,...GIFTS.from(p.kind)]}
   /* what they say to her */
   function says(p){const j=of(p);if(!j)return null;const q=job(j),ready=BAG.has(q.k);
     if(j.st){if(!ready)return j.door&&!p.actor?null:[['Take your time.'+(p.kind==='seamstress'||p.kind==='farmer'?' I’m not going anywhere, dear.':'')]];return[[BACK[p.kind]||'Is it ready?','happy',[['Here you are',()=>done(j,p)]]]]}

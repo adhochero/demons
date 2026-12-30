@@ -14,7 +14,7 @@ r("/* how she looks, see OUTFIT */look:{},","/* how she looks, see OUTFIT */look
 r("sv.look=o.look&&typeof o.look==='object'?{...o.look}:{};","sv.look=o.look&&typeof o.look==='object'?{...o.look}:{};sv.at=o.at>0?+o.at:0;sv.time=o.time>0?+o.time:0;sv.fresh=Array.isArray(o.fresh)?o.fresh.filter(k=>sv.own.includes(k)):[];")
 r("/^(hat|coat|neck):[a-z]+$/","/^(hat|coat|neck|dye):[a-z]+$/")
 r("gets=k=>{if(!given(k)){sv.own.push(k);keep()}};","gets=k=>{if(!given(k)){sv.own.push(k);sv.fresh.push(k);keep()}};")
-r("sv.own=[];wear({","sv.own=[];sv.fresh=[];wear({")
+r("sv.own=[];wear({","sv.own=[];sv.fresh=[];sv.pages=[];sv.news=[];wear({")
 # while the page loads. The home screen comes first, so there's nothing to hide unless a new game goes straight on to the boat
 i=s.index("<script>/* a new game begins on the boat: while it loads");j=s.index("</script>",i);s=s[:i]+"<script>/* while it loads there's nothing on the screen yet */document.body.className='fresh'"+s[j:]
 # ---- the code: after the bag and before the story, everything it needs is there by then
@@ -42,7 +42,7 @@ r("    const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;for(","    cons
 r("desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'}};","desk:{x:1.55,z:-3.25,at:[.9,2.6,-4.1],t:'Spells'},/* up: it's up there */wear:{x:-3.36,z:1.72,up:1,at:[-3.9,6.0,1.5],t:'Wardrobe'}};")
 r("if(!room||SCENE.busy||NAVE.in||trip||climb||up||brew_||","if(!room||SCENE.busy||NAVE.in||trip||climb||brew_||")
 r("const s=SPOTS[k],q=away(s);if(q<bd&&A(P.position.y-1.5)<.6){bd=q;b=[k,t]}","const s=SPOTS[k],q=away(s);if(!!s.up===!!up&&q<bd&&A(P.position.y-(s.up?4.35:1.5))<.6){bd=q;b=[k,t]}")
-r("if(k==='pot')return BAG.next()?'Brew':null;return null}","if(k==='pot')return BAG.next()?'Brew':null;if(k==='wear')return true;return null}")
+r("if(k==='pot')return BAG.able().length?'Brew':null;return null}","if(k==='pot')return BAG.able().length?'Brew':null;if(k==='wear')return true;return null}")
 r("else if(k==='herbs'){const j=JOBS.unread()[0]","else if(k==='wear')WARD.open({at:P.position,yaw:YAW+.20,pitch:.22,open:.40,step:[-3.45,1.03]});else if(k==='herbs'){const j=JOBS.unread()[0]")
 # ---- first of all the home screen
 r("function frame(now){if(first){first=false;","function frame(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);requestAnimationFrame(frame);return}\n  if(first){first=false;if(room===false)goHome();")
