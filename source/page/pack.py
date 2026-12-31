@@ -1,6 +1,6 @@
 # packs what the recorder wrote down into one small block of bytes. Everything is sorted by map tile (8 m, along the screen)
 import json,zlib,math,numpy as np,collections,cv2
-o=json.load(open('cook.json'));ly=np.load('lay.npy');K=.70710678118;TS=8;R0=-264;F0=-200;TW=66;TH=70  # tiles: r from -264, f from -200
+o=json.load(open('cook.json'));ly=np.load('lay.npy');exec(open('edge.py').read());K=.70710678118;TS=8;R0=-264;F0=-200;TW=66;TH=70  # tiles: r from -264, f from -200
 rf=lambda x,z:((x-z)*K,-(x+z)*K)
 blob=bytearray();man={}
 def put(name,a,t):

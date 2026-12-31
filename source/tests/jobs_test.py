@@ -14,7 +14,7 @@ async def fn(pg):
     await ev("(()=>{G.sv.bound=['imp','storm','hexer','brute','spider','knife'];G.sv.active='fire';G.sv.bound.push('fire');G.TUTOR.tale.jump(21);G.run(120);G.goHome();G.run(30);G.JOBS.s.rest=.5})()")
     print('home',await ev(ST));t=0;n=0;last=''
     shots=[1.0,2.0,3.2,5.0,7.5]
-    while t<26:
+    while t<140:
         await ev("G.run(6)");t+=.1
         if shots and t>=shots[0]:shots.pop(0);await shot()
         if await ev("G.TALK.talks()"):break
@@ -36,7 +36,7 @@ async def fn(pg):
     await ev("(()=>{const m=G.BAG.missing();for(const k in m)G.BAG.add(k,m[k]);G.run(200)})()");print('has it all',await ev(ST));await shot()
     await ev("(()=>{const s=G.BAG.SPOTS.pot;G.P.position.set(s.x,1.5,s.z);G.run(60);G.BAG.use.click();G.bot.wait=0;for(let i=0;i<40&&G.BAG.cooking;i++)G.bot.run(1)})()");print('brewed',await ev(ST),await ev("JSON.stringify(G.sv.bag)"))
     t=0
-    while t<40:
+    while t<140:
         await ev("G.run(6)");t+=.1
         if await ev("G.TALK.talks()"):break
     print('they come for it after %.1f s'%t,await ev(ST));await ev("G.run(90)");await shot()

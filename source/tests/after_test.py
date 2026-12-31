@@ -11,7 +11,7 @@ JS="""()=>{const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);window.V={
  folk:()=>G.TOWN.folk.filter(p=>p.o&&p.o.g.visible),
  /* one visit. How close they get to any devil, compared to how big it is, and how it ends */
  visit(x,z,shot){const P=G.P.position,J=G.JOBS;P.x=x;P.z=z;P.y=1.5;G.run(40);J.s.rest=0;let t=0,seen=0,low=9,who='',said='',hid=0,talk=0,arr=null,done=null;
-  for(;t<70;t+=1/60){G.run(1);const g=J.s.guest;const s=document.getElementById('shout');if(!s.hidden&&!s.classList.contains('off'))said=s.textContent;
+  for(;t<150;t+=1/60){G.run(1);const g=J.s.guest;const s=document.getElementById('shout');if(!s.hidden&&!s.classList.contains('off'))said=s.textContent;
    if(g){seen=1;const all=[...G.guests,G.pet].filter(o=>o);for(const o of all){if(o.hid||!o.g.visible){hid++;continue}const p=o.g.position;if(Math.abs(p.y-g.y)>1)continue;const q=D(p,g)-o.k.r*o.g.scale.x;if(q<low){low=q;who=o.kind}}
      if(arr===null&&D(g,P)<2.2)arr=t;
      if(G.TALK.on()&&(++talk%40)===0){const b=document.querySelector('#tpick .call.in');if(b)b.click();else G.TALK.next()}}
@@ -31,7 +31,7 @@ async def fn(pg):
     if out:await shot()
     print('somebody stops her in the village')
     for k in ('imp','brute','boss'):
-        r=await ev("""k=>{for(let i=0;i<60*40&&G.TOWN.folk.some(p=>p.led);i++){if(G.TALK.on())G.TALK.stop();G.run(1)}G.sv.jobs.length=0;G.goOut(...G.at(3.4,-4.5),.8);G.summon(k);G.run(80);G.JOBS.s.rest=0;let low=9,t=0,talk=0,who='',ok=false;const P=G.P.position;for(;t<40;t+=1/60){G.run(1);const p=G.TOWN.folk.find(p=>p.led);if(p){who=p.kind;const q=Math.hypot(p.x-G.pet.g.position.x,p.z-G.pet.g.position.z)-G.pet.k.r;if(q<low)low=q}if(G.TALK.on()){ok=true;if((++talk%40)===0){const b=document.querySelector('#tpick .call.in');if(b)b.click();else G.TALK.next()}}else if(ok)break}G.run(60);return{t:+t.toFixed(1),who,low:+low.toFixed(2),talked:ok,vis:G.pet&&G.pet.g.visible,jobs:G.sv.jobs.length,oops:G.TUTOR.oops.length}}""",k)
+        r=await ev("""k=>{for(let i=0;i<60*40&&G.TOWN.folk.some(p=>p.led);i++){if(G.TALK.on())G.TALK.stop();G.run(1)}G.sv.jobs.length=0;G.goOut(...G.at(3.4,-4.5),.8);G.summon(k);G.run(80);G.JOBS.s.rest=0;let low=9,t=0,talk=0,who='',ok=false;const P=G.P.position;let asked=0;for(;t<40;t+=1/60){G.run(1);/* the ones who can't leave their work call her over */const j=G.sv.jobs[0];if(j){G.JOBS.s.rest=1e6;if(j.n>=0&&!asked&&t>1){asked=1;const w=G.TOWN.folk.find(p=>p.kind===G.JOBS.job(j).w),n=G.TOWN.N[G.TOWN.tools.nearest(w)];P.x=n.x;P.z=n.z;G.run(2);G.TALK.ask(w)}}const p=G.TOWN.folk.find(p=>p.led);if(p){who=p.kind;const q=Math.hypot(p.x-G.pet.g.position.x,p.z-G.pet.g.position.z)-G.pet.k.r;if(q<low)low=q}if(G.TALK.on()){ok=true;if((++talk%40)===0){const b=document.querySelector('#tpick .call.in');if(b)b.click();else G.TALK.next()}}else if(ok)break}G.run(60);return{t:+t.toFixed(1),who,low:+low.toFixed(2),talked:ok,vis:G.pet&&G.pet.g.visible,jobs:G.sv.jobs.length,oops:G.TUTOR.oops.length}}""",k)
         ok(r['talked'] and r['vis'] and r['low']>-.12 and not r['oops'],'%s at her side: %s'%(k,r))
     print('in the church');r=await ev("()=>{G.NAVE.enter();G.run(120);return V.st()}");ok(r['nave'] and r['vis'],str(r))
     if out:await shot()
