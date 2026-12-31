@@ -7,7 +7,7 @@
   step(){const dt=1/60;B.t+=dt;const T=G.TALK,tip=document.getElementById('tip'),sh=document.getElementById('shout');
    if(!tip.classList.contains('gone'))B.note(tip.textContent);if(!sh.hidden&&!sh.classList.contains('off'))B.note('« '+sh.textContent+' »');
    if(B.god){G.me.hp=Math.max(G.me.hp,60);}
-   if(T.talks()){B.rest();const say=document.getElementById('tsay').textContent,who=document.getElementById('twho').textContent;B.note(who+': '+say);if((B.talk-=dt)<=0){const o=[...document.querySelectorAll('#tpick button.in')];if(o.length){const i=B.answers?B.answers(o.map(q=>q.textContent)):0;B.note('   > '+o[i||0].textContent);o[i||0].click()}else T.next();B.talk=.25}return}
+   if(T.talks()){B.rest();const say=document.getElementById('tsay').textContent,who=document.getElementById('twho').textContent;B.note(who+': '+say);if((B.talk-=dt)<=0){/* nobody opens their mouth and says nothing */if(!say)B.log.push([+B.t.toFixed(1),'EMPTY line, '+who]);const o=[...document.querySelectorAll('#tpick button.in')];if(o.length){const i=B.answers?B.answers(o.map(q=>q.textContent)):0;B.note('   > '+o[i||0].textContent);o[i||0].click()}else T.next();B.talk=.25}return}
    if(T.on()){B.rest();return}
    if(!document.getElementById('chart').hidden||!document.getElementById('book').hidden){if((B.wait-=dt)<=0){document.getElementById('dim').click();B.wait=.6}return}
    if(G.BAG.open){if((B.wait-=dt)<=0){const g=/* what somebody is waiting for comes first */G.BAG.open==='brews'?document.querySelector('#pack .ln'):G.BAG.open==='bag'&&G.JOBS&&G.JOBS.unread().length?document.querySelector('#pack .bk'):document.querySelector('#pack .go:not([disabled])')||document.querySelector('#pack .x');g.click();B.wait=.6}return}
@@ -41,6 +41,8 @@
    for(const p of G.TOWN.folk){const own=G.TUTOR.tale.sign(p),k=p.kind+G.MILL.state();if((own||G.sv.ch>5&&(p.kind==='seamstress'||p.kind==='baker')&&G.LINES.about(p)&&(B.asked[k]||0)<9)&&p.o&&p.o.g.visible&&gap(p,P)<6){if(gap(p,P)>2.3&&!T.on()){/* round whatever is in between */if((B.pq=(B.pq||0)-dt)<=0||!B.way_){B.pq=2.5;B.way_=G.TRAIL.way(P.x,P.z,...RF(p))||[{x:p.x,z:p.z}]}while(B.way_.length>1&&gap(B.way_[0],P)<1)B.way_.shift();B.near_=(B.near_||0)+dt;if(B.near_<6){B.push(B.way_[0].x-P.x,B.way_[0].z-P.z,false);return}if(B.near_>12)B.near_=0}if((B.wait-=dt)<=0){B.wait=.7;if(T.ask(p)&&!own)B.asked[k]=(B.asked[k]||0)+1}B.rest();return}}
    /* follow the farmer, walk to the door */
    const F_=G.TUTOR.crew.farmer;if(F_&&F_.road!==null&&F_.road!==undefined&&gap(F_,P)>1.2){const q=G.TUTOR.on_(G.TUTOR.me.s+1.8),far=G.TUTOR.me.d>2.5?G.TUTOR.on_(G.TUTOR.me.s):q;B.push(far.x-P.x,far.z-P.z,gap(F_,P)>5);return}
+   /* he wants to show her something, she only has to keep up */
+   {const W=G.TUTOR.crew.woodcutter,d=k=>G.sv.did.includes(k);if(W&&d('sled')&&!d('wood')&&!G.TRAIL.mark&&!G.room){if(gap(W,P)>2.6)B.push(W.x-P.x,W.z-P.z,gap(W,P)>6);else B.rest();return}}
    /* where the lights lead */
    const m=G.TRAIL.mark,goal=G.TRAIL.goal;if(m&&goal){const x=goal[0]-P.x,z=goal[1]-P.z,l=Math.hypot(x,z);const D=G.TRAIL.dbg();if((B.pt=(B.pt||0)-dt)<=0||!B.path){B.pt=.35;const q=D.pieces(D.land,D.steps,D.NR,D.NF,D.cellOf,D.spot,P.x,P.z,26,goal);B.path=q&&q.length>1?q[1]:goal}
      const a=B.path||goal;B.push(a[0]-P.x,a[1]-P.z);if(!B.last||gap(B.last,P)>.6){B.last={x:P.x,z:P.z};B.stuck=0}else if((B.stuck+=dt)>2.5){B.stuck=0;B.log.push([+B.t.toFixed(1),'STUCK at '+RF(P).map(v=>v.toFixed(1))+' on the way to '+m.n]);const[c]=G.at(0,0);const[sx,sz]=[a[0],a[1]];P.x+=(sx-P.x)*.6;P.z+=(sz-P.z)*.6}return}
@@ -50,7 +52,7 @@
      if(Math.hypot(x-P.x,z-P.z)>1.2){B.push(x-P.x,z-P.z,false);return}}
    /* home with what she has found, or into the village when nobody has asked for anything */
    if(G.JOBS&&(G.sv.ch===6||G.sv.ch===8||G.sv.ch===12)&&!m&&!w){const home=G.BAG.next()||G.JOBS.ready().some(j=>j.door);if(home){if(Math.hypot(P.x+2.9,P.z-125.52)<9){if(Math.hypot(P.x+2.9,P.z-125.52)>.75)B.push(-2.9-P.x,125.52-P.z,false);else B.push(-1,0,false);return}}
-     else if((B.idl=(B.idl||0)+dt)>4&&!Object.values(G.TUTOR.crew).some(p=>!p.off)){B.idl=0;if(Math.hypot(...RF(P))>12)G.TRAIL.set(0,-7,'the village')}}
+     else if(!(G.sv.did.includes('showAsk')&&!G.sv.did.includes('laughed'))&&(B.idl=(B.idl||0)+dt)>4&&!Object.values(G.TUTOR.crew).some(p=>!p.off)){B.idl=0;if(Math.hypot(...RF(P))>12)G.TRAIL.set(0,-7,'the village')}}
    if(g&&g===undefined)return;
    if(B.idle)B.idle();else B.rest()},
   run(sec,until){for(let i=0;i<sec*60;i++){B.step();G.run(1);if(until&&until())return i/60}return sec}};return 1}

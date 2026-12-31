@@ -15,7 +15,7 @@ JS=r"""()=>{const H=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),P=G.P.position;window.V={
  shout(){const t=document.getElementById('shout');return t.hidden||t.classList.contains('off')?'':t.textContent},tip(){const t=document.getElementById('tip');return t.classList.contains('gone')?'':t.textContent},
  say(){return document.getElementById('tsay').textContent},
  /* a fresh day on which people need things */
- fresh(ch=7,wild=false){G.TUTOR.tale.jump(ch);G.run(150);/* nothing rages out there today */if(!wild)G.calm();const s=G.sv;for(const k of['people','sheepAsk','cloud','sheep','bakerTold','burnAsk','burn'])if(!s.did.includes(k))s.did.push(k);G.run(30)},
+ fresh(ch=7,wild=false){G.TUTOR.tale.jump(ch);G.run(150);/* nothing rages out there today */if(!wild)G.calm();const s=G.sv;/* she's on her way to the big one in the woods, so the story doesn't want anybody in the village */for(const k of['people','sheepAsk','cloud','sheep','bakerTold','burnAsk','burn','mass','hand','wish','woodAsk'])if(!s.did.includes(k))s.did.push(k);G.TUTOR.tale.halt();G.run(30)},
  until(f,secs){let i=0;for(;i<secs*60;i++){G.me.hp=100;G.run(1);if(f())return+(i/60).toFixed(1)}return-1},
  /* reads what they say and answers. pick: which answer */
  talk(pick=0,secs=30){const said=[];let i=0;for(;i<secs*60&&G.TALK.on();i++){G.run(1);if(G.TALK.talks()&&i%25===0){const t=V.say();if(said[said.length-1]!==t)said.push(t);const b=[...document.querySelectorAll('#tpick button')].filter(b=>b.offsetParent!==null&&!b.disabled);if(b.length&&!document.getElementById('tpick').hidden)b[Math.min(pick,b.length-1)].click();else document.getElementById('tpaper').click()}}return said}}}"""

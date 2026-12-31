@@ -11,7 +11,8 @@ HOOK="""window.G={/* everybody out there is fine */calm(){for(const h of haunts)
 }"""
 import base64
 FD=ROOT+'/node_modules/@fontsource/'
-FONTS=''.join("@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode(open(FD+p+'/files/%s-latin-%d-normal.woff2'%(p,w),'rb').read()).decode()) for n,p,w in(('Fredoka','fredoka',400),('Fredoka','fredoka',600),('Almendra','almendra',700)))
+_CV='/tmp/caveat/package/files/caveat-latin-700-normal.woff2'
+FONTS="@font-face{font-family:'Caveat';font-weight:700;src:url(data:font/woff2;base64,%s) format('woff2')}"%base64.b64encode(open(_CV,'rb').read()).decode()+''.join("@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode(open(FD+p+'/files/%s-latin-%d-normal.woff2'%(p,w),'rb').read()).decode()) for n,p,w in(('Fredoka','fredoka',400),('Fredoka','fredoka',600),('Almendra','almendra',700)))
 # a game in which everything has been learned already. The tests of the beginning bring their own
 import os
 # ch: which part of the story it is. KNOWS_CH=12: after the end

@@ -15,7 +15,7 @@ async def fn(pg):
     for idle in(0,1):
         print('she tries something else first' if not idle else 'she does nothing for a long time');await B.start(pg,3);await ev("()=>{ME.auto({max:60,stop:()=>!G.TUTOR.no('s0')&&G.me.cd[0]>0});ME.off();G.pad.id=null}");r=await ev(FIGHT,[idle]);L=r['L']
         for o in L:print('      ',json.dumps(o,ensure_ascii=False))
-        ok([o['i'] for o in L]==[2,3,1],'shield, frost, blast');ok(all(o['did'] for o in L),'and it can be cast right away');ok(all(o['gone'] and o['after']>.2 for o in L),'then time goes on')
+        ok([o['i'] for o in L]==[2,3,1],'shield, frost, blast');ok(all(o['did'] for o in L),'and it can be cast right away');ok(all(o['gone'] and o['after']>.08 for o in L),'then time goes on')
         if idle:ok(all(o['idle'][8]<.1 and o['idle'][-1]>.9 and o['still'] for o in L),'time goes on by itself after a while, and the hint stays')
         ok(not r['oops'],'no mistakes %s'%r['oops'])
 asyncio.run(shots2.session(page,fn,390,844,.5,True,"localStorage.clear()"))

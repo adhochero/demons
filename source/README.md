@@ -53,6 +53,8 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | The little girl's flower | `page/moon.py` | `./build.sh` |
 | What everybody says, and when | `page/speak.py` | `./build.sh` |
 | The story on top of her notes | `page/goal.py` | `./build.sh` |
+| What happened back then: the cages, the three big quests, his two books, and what the priest shows | `page/past.py`, `page/tale/past/` | `./build.sh` |
+| How scared everybody is, and that they only hint at what they need | `page/wary.py` | `./build.sh` |
 | The shepherd's sheep: how they follow her, and the two storms by the last three | `page/flock.py` | `./build.sh` |
 | Rolling: what counts as a flick (`flick.js`), and one that comes a moment too early (`dash.py`) | `page/dash.py`, `page/flick.js` | `./build.sh` |
 | Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
@@ -164,6 +166,17 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - What's on the devils has no name in the game. The people say it looks evil, she doesn't call it anything, and taking it off is called dispelling. `page/words.py` has all of those lines. In the code it's still `smoke`.
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
+
+### What happened back then
+
+The priest wanted to know what they are, so his oldest friend, the last apothecary, caught five of them together with the hunter. They were wild as long as everybody was scared of them, and calm after a few days. He let them out again, the two of them fell out, and when he took the priest up there to show him, the priest killed him. All of it is in `page/tale/past/`, and she finds out one piece at a time:
+
+- `books.js`: his recipes and the grimoire have the same handwriting. The first piece, and it comes from things people have said along the way.
+- `bear.js`, `clown.js`, `snake.js`: the three big quests. The woodcutter, the innkeeper and the hunter each have one kind they're afraid of, and nobody asks her to go: they let something slip and take it back, and she offers (`lets`). At the end they tell her what they know, with pictures (`memory`). From then on that kind stays calm for good (`quiet_`), and its dark spots are gone from the map.
+- `truth.js`: what the priest shows her at the ruin. `mob.js`: the evening at her door, where everybody she has shown what they're really like walks over to her side.
+- `memory.js` has the five cages at the ruin, which are there all the time, and `memory(pics, back)`: each picture puts people, cages and light somewhere (`set`) and has something to say (`say`). It has a warm frame, so it's clear that this was long ago. `things.js` has the models.
+- In `sv.did`: `hand` his books, `woodAsk`, `bear`, `sled`, `wood` the woodcutter, `showAsk`, `heard`, `laughed`, `show` the innkeeper, `asked` the priest, `marshAsk`, `shed`, `marsh` the hunter. A game from before that is further along gets them all at once.
+- `past_test.py` plays all of it, also picked up in the middle. In `dies_test.py` she goes down at some point in every quest, and in `closed_test.py` the page is closed and opened again.
 - There are two storms by the last three sheep. One has gone berserk, the other one hides from it and won't come with her before that's over (`keeps_`). She can keep one of them, there's always one left for the sheep: the slots `cloud` and `other` in `flock.py` are filled again whenever one is missing, but never with one she has kept (`kept_`). A devil she has kept is still in `mine` for a while, so ask `alive`, never `h.d`.
 - Whoever walks behind her follows her path (`follows`), and comes running from out of sight if it's too far behind or stuck (`comes`).
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
@@ -216,6 +229,8 @@ Every remedy has one thing in it that only grows in one part of the world, and t
 ## What people say
 
 `SMALL` in `lines.js`, as `speak.py` writes it, is what they talk about when there's nothing else. Each entry is a function, so it can look at what has happened: `jumpy` is after the sermon, `told` after the little girl has been back. Nobody mentions anything the story still wants to reveal, and nobody says where the word devils comes from.
+
+Everybody is scared. They hardly ever come into the village, so people feel safer there, and nobody likes to go past the last house. She isn't scared, so they come to her, but nobody asks for much: they hint, they hesitate, and she offers. `wary.py` has those lines, the ones they shout to themselves (`HEARD`), how they look around every now and then, and what they say when she comes back in one piece.
 
 The story always has an entry on top of her notes, see `main` in `goal.py`. A new part of the story needs a line there.
 

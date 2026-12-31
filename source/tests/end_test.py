@@ -18,7 +18,7 @@ async def fn(pg):
     print('before the end there are none in town')
     for i,n in((6,'sheep'),(13,'priest'),(18,'grave')):
         r=await ev("i=>{G.TUTOR.tale.jump(i);G.run(160);const[x,z]=G.at(0,-9);G.goOut(x,z,.8);G.run(400);return E.on()}",i);ok(r==[],'%s: %s'%(n,r))
-    print('after the end');await ev("()=>{G.TUTOR.tale.jump(21);G.run(200);G.sv.own=['hat:straw','neck:wool','neck:kerchief','neck:silk','hat:pages'];G.sv.jobs=[];G.JOBS.s.rest=1e6}")
+    print('after the end');await ev("()=>{G.TUTOR.tale.jump(21);G.run(200);G.sv.own=['hat:straw','neck:wool','neck:kerchief','neck:silk','hat:pages','hat:rope','coat:rope'];G.sv.pages=[...new Set([...G.sv.pages,'quick'])];G.sv.jobs=[];G.JOBS.s.rest=1e6}")
     r=await ev("()=>{const[x,z]=G.at(-88,-93);G.goOut(x,z,3.9);G.run(60);return[E.on(),G.sv.met]}");ok(r[0]==['cherub'],'in front of the house: %s, she has met %s'%(r[0],r[1]))
     r=await ev("()=>{const[x,z]=G.at(0,-9);G.goOut(x,z,.8);G.run(60);return E.on()}");ok(sorted(r)==['dark','imp','spider','storm'],'in town, only kinds she knows: %s'%r);r=await ev("()=>{const[x,z]=G.at(44,24);G.goOut(x,z,.8);G.run(60);return E.on()}");ok('boss' in r,'and Death in the churchyard: %s'%r)
     # she comes on foot: the two of them are there by the time she is
