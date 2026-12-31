@@ -57,15 +57,11 @@ for(const k in VOICES){const v=VOICES[k],lv=v.lv||-20.5;
   S(k+'.hm',2,lv-3.5,i=>word({...v,mel:v.mel*1.1},i?"m'":"h m'",i?'end':'ask'),{b:.04});S(k+'.oh',1,lv-1,()=>word({...v,f:v.f*1.22,rate:v.rate*.95,mel:v.mel*1.6},v.oh,'end'),{b:.05})}
 /* laughing, for the ones who do */
 for(const k of['baker','girl','innkeeper','farmer','woodcutter','old']){const v=VOICES[k];S(k+'.ha',1,-21.5,()=>{const x=buf(1.1);const c=k==='girl'?'hi':'ha';[0,.17,.33,.48].forEach((t,i)=>add(x,word({...v,f:v.f*(1.30-.09*i),rate:v.rate*1.5,breath:v.breath*2.2,mel:.5},c+(i?'':"'"),'end'),t,1-.17*i));return x})}
-/* what she says without words: she's hit, she jumps, she's out of breath, she puts her arms around somebody */
+/* what she says without words: she's hit, she jumps, she puts her arms around somebody. Out of breath she doesn't make a sound, you only hear her steps */
 S('witch.ow',4,-20,i=>word({...VOICES.witch,f:[300,326,282,310][i],rate:[1.5,1.35,1.6,1.4][i],mel:1.5,breath:.09},["A'","o'","e'","hA'"][i],'end'),{b:.03});
 S('witch.hup',4,-26,i=>word({...VOICES.witch,f:[262,280,250,272][i],rate:1.7,breath:.13},["hA'","A'","h E'","ha'"][i],i%2?'end':'mid'),{b:.03});
 S('witch.aw',2,-24,i=>word({...VOICES.witch,f:246,rate:.62,mel:1.3,breath:.08},i?"m'":"a' u",'end'),{b:.06});
 const puff_=(T,f0,f1,g)=>{const x=noise(T);sv(x,'bp',t=>mix(f0,f1,t/T),1.5);const y=noise(T);bp(y,2100,1.2);add(x,y,0,.28);return amp(x,t=>g*pow(sin(min(1,t/T)*Math.PI),1.3))};
-/* out of breath. No voice in it, only air, in and out. It's the shape of an open mouth that makes it sound like somebody and not like the wind */
-const breath_=(T,F0,F1,air,env)=>{const n=noise(T),x=buf(T),d=drift(T,[2,3,5,7]);[[.36,2.4],[1,2.8],[.62,3.6],[.30,3.6]].forEach(([g,q],i)=>add(x,sv(n.slice(),'bp',t=>mix(F0[i],F1[i],smooth(t/T)),q),0,g));add(x,lp(hp(n.slice(),1100),5000),0,air);hs(x,3600,-4);return lp(amp(x,t=>env(t)*(1+.20*d(t))),6200)};
-S('witch.in',5,-37,i=>{const k=rr(.95,1.05),T=[.46,.42,.50,.44,.48][i];return breath_(T,[720,1950,3300,4600].map(f=>f*k),[860,1720,3150,4500].map(f=>f*k),.30,t=>pow(smooth(t/(T*.72)),1.25)*(1-smooth((t-T*.80)/(T*.20))))},{a:.01,b:.02});
-S('witch.out',5,-35.5,i=>{const k=rr(.95,1.05),T=[.74,.68,.80,.72,.76][i];return breath_(T,[960,1640,3050,4250].map(f=>f*k),[730,1380,2820,4050].map(f=>f*k),.20,t=>t<.12?smooth(t/.12):exp(-(t-.12)/.20)*(1-smooth((t-T*.75)/(T*.25))))},{a:.01,b:.03});
 S('sigh',2,-31,()=>{const x=buf(1.2);add(x,puff_(.42,500,950,.5));add(x,puff_(.72,1000,420,1),.44);return lp(x,2800)});
 S('gasp',3,-24,()=>{const k=rr(.94,1.1),x=puff_(.30,700*k,1500*k,1);return lp(x,3400)});
 /* a few people at once, some way off */

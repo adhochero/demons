@@ -16,7 +16,7 @@ async def fn(pg):
     await ev("()=>{G.TUTOR.tale.jump(5);let n=0;G.sv.ch=0;while(G.sv.ch!==6&&n++<400)G.run(1);G.run(200)}")
     if not FILM:
         # ---- who is calm out there
-        r=await ev("()=>{const calm={},wild={};for(const h of G.haunts){const out=!(h.g.fear&&!h.free)&&!G.met(h.kind);const o=h.g.fear&&!h.free?wild:out?null:calm;if(o)o[h.kind]=(o[h.kind]||0)+1}return[G.sv.met,calm,wild]}");ok(set(r[1])<=set(r[0]) and len(r[2])==10,'she has met %s, calm ones: %s, berserk: %s'%(r[0],r[1],r[2]))
+        r=await ev("()=>{const calm={},wild={};for(const h of G.haunts){const o=h.g.fear&&!h.free?wild:h.free?calm:null;if(o)o[h.kind]=(o[h.kind]||0)+1}return[G.sv.met,calm,wild]}");ok(set(r[1])<=set(r[0]) and len(r[2])==10,'she has met %s, calm ones: %s, berserk: %s'%(r[0],r[1],r[2]))
         # go to a home of calm ones she has never met: nobody's there. And once she has met one they're there
         r=await ev("()=>{const h=G.haunts.find(h=>h.kind==='fire'&&!h.g.fear);G.goOut(h.x+2.5,h.z+2.5,0);G.run(120);const a=!!h.d;G.sv.met.push('fire');G.run(60);const b=!!h.d;G.goOut(h.x+90,h.z,0);G.run(30);G.goOut(h.x+2.5,h.z+2.5,0);G.run(60);return[a,b,!!h.d&&!h.d.fear]}");ok(r==[False,False,True],'a calm home of a new kind is empty, and after she has met one it isn’t, but nobody pops up: %s'%r)
         r=await ev("()=>{G.TUTOR.tale.jump(21);let n=0;while((G.trip||G.sv.ch!==12)&&n++<900)G.run(1);G.run(200);return[G.sv.met,Object.values(G.berserk).map(b=>b.kind).filter((k,i,l)=>l.indexOf(k)===i).sort()]}");ok(not set(r[0])&set(r[1]) and len(r[0])+len(r[1])==10,'after the end only the ones she has never met are berserk: met %s, berserk %s'%tuple(r))

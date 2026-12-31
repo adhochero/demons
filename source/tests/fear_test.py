@@ -5,7 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import asyncio,sys,json
 sys.path.insert(0,ROOT+'/tests')
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={WISP:()=>wisps.length,berserk,HUG,SHADE,TUTOR,MILL,DENS,QUIET,TOWN,get emb(){return emb},PERK,get now(){return now2},flow,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={WISP:()=>wisps.length,berserk,HUG,SHADE,TUTOR,MILL,DENS,TOWN,get emb(){return emb},PERK,get now(){return now2},flow,",1)
 if 'get pet()' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={get pet(){return pet},",1)
 JS=r"""()=>{
  const at=o=>o.g.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),P=G.P.position,mad=()=>G.demons.filter(o=>o.mad&&!o.stun&&!o.dead),R=n=>{for(let i=0;i<n;i++)G.run(1)};
@@ -34,8 +34,8 @@ K=['fire','imp','brute','hexer','dark','snake','spider','knife','storm','boss']
 async def f(pg):
     e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS)
     print('on the first day:',await e("""()=>{G.first('imp');const n=G.packs.length,b=Object.keys(G.berserk),q=G.packs.filter(g=>!G.berserk[g.i]);const c={};for(const i of b)c[G.berserk[i].kind]=(c[G.berserk[i].kind]||0)+1;return{homes:n,berserk:b.length,kinds:c,calm:q.map(g=>g.i).join(),devils:G.haunts.length,'of them berserk':b.reduce((s,i)=>s+G.berserk[i].g.who.length,0)}}"""))
-    print('nobody is afraid of spiders any more:',await e("()=>{G.first('spider');const a=Object.values(G.berserk).filter(b=>b.kind==='spider').length;const b=G.rage.spider;G.goOut(b.x+13,b.z+4,.8);G.run(60);const d=b.h.d,w=[!!d.fear,!!d.fog];G.sv.mill=4;G.run(90);return[a+' homes',Object.values(G.berserk).filter(b=>b.kind==='spider').length+' homes','one that is right there:',w,'then',[!!d.fear,!!d.fog,+d.dark.value.toFixed(2)]]}"))
-    print('before she has learned about the smoke the calm ones stay hidden:',await e("()=>{const i=G.packs.findIndex(g=>!G.berserk[g.i]&&g.i!==G.MILL.home.i),g=G.packs[i];const see=()=>{G.goHome();G.run(3);G.goOut(g.x+14,g.z+5,.8);G.run(30);return g.who.filter(h=>h.d).length};const a=see();G.TUTOR.forget();const b=see();return[a,b]}"))
+    print('the seamstress isn’t afraid any more, the other spiders stay the way they are:',await e("()=>{G.first('spider');const n=()=>Object.values(G.berserk).filter(b=>b.kind==='spider').length,a=n(),b=G.rage.spider;G.goOut(b.x+13,b.z+4,.8);G.run(60);const d=b.h.d,w=[!!d.fear,!!d.fog];G.sv.mill=4;G.run(90);const q=[!!d.fear,!!d.fog,+d.dark.value.toFixed(2)];return[a===n()&&q[0]&&q[1]?'fine':'!!',a,n(),w,q]}"))
+    print('nobody is there who is neither berserk nor helped:',await e("()=>{const l=[];for(const g of G.packs)if(!g.pal&&!G.berserk[g.i]&&g.i!==G.MILL.home.i&&g.who.some(h=>!h.free)){G.goHome();G.run(3);G.goOut(g.x+14,g.z+5,.8);G.run(30);l.push([g.i,g.who.filter(h=>h.d&&!h.free).length])}return[l.every(q=>!q[1])?'fine':'!!',l]}"))
     for name,ks,a in(('watch',K,'20'),('full',K,''),('flee',K,''),('left',K,''),('home',range(70),'')):
         print('----',name,a)
         if name!='watch' and name=='watch':continue

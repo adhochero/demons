@@ -1,7 +1,7 @@
 # plays the beginning like somebody who does what the hints say, and prints what happens. python3 begin_test.py page.html [what ...]
 import asyncio,sys,json
 import shots2
-shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,QUIET,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},get R(){return T.R},HALL,PORCH,get wh(){return wh},get dg(){return dg},solid,",1)
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={frame,rf_:(x,z)=>[x*RT.x+z*RT.z,x*F.x+z*F.z].map(v=>+v.toFixed(1)),TUTOR,TALK,TOWN,LINES,HUG,MILL,SHADE,WORRY,hero,say,berserk,DENS,onScreen,drawPad,drawCombat,gest,evalPad,lull,unrest,vowing,openWin:typeof openWin==='undefined'?null:openWin,F_:F,RT_:RT,get emb(){return emb},get running(){return running},get cx(){return cx},get cy(){return cy},get R(){return T.R},HALL,PORCH,get wh(){return wh},get dg(){return dg},solid,",1)
 PLAYER=r"""()=>{const L=[],P=G.P.position,tip=document.getElementById('tip'),box=document.getElementById('shout');let t=0,lt='',ls='';
  const note=(k,v)=>L.push(t.toFixed(1)+' '+k+(v===undefined?'':': '+v));
  window.ME={L,note,get t(){return t},

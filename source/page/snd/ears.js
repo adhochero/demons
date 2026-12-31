@@ -5,7 +5,7 @@ const EARS=(()=>{
   const S=Math.sin,C=Math.cos,A=Math.abs,M=Math,lim=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+M.random()*(b-a),one=l=>l[M.floor(M.random()*l.length)],xz=(r,f)=>({x:RT.x*r+F.x*f,z:RT.z*r+F.z*f}),away=(x,z)=>M.hypot(x-P.position.x,z-P.position.z);
   const at=(o,v=1,far=20,m={})=>({x:o.x,z:o.z,v,far,...m});
   /* ---- her feet ---- */
-  let foot=0,used=0,puffT=0,tired=0,in_=false,was='';
+  let foot=0,used=0,was='';
   /* at home: where the rugs lie, on which floor, and the stone in front of the fire */
   const RUGS=[[.49,1.20,1.75,1.5],[-2.89,1.86,.55,1.5],[.85,-3.09,.60,1.5],[-2.40,5.30,.85,-1.2]];
   /* what she's walking on */
@@ -13,8 +13,8 @@ const EARS=(()=>{
     if(art.lift(x,z)>.012)return'wood';if(art.cobbleAt(x,z)<.05)return'stone';const w=art.waterAt(x,z),n=place;if(n==='The marsh'&&w<2.2||w<.62)return'mud';if(n==='Ember fields')return'ash';if(art.pathAt(x,z)<.02||art.tillAt(x,z)<0)return'dirt';return art.strewn(x,z)>.55?'leaves':'grass'}
   function steps(mode,v){const n=M.floor(phase/M.PI-.5);if(n===foot)return;foot=n;if(me.down||trip||TUTOR.rides||mode==='dodge'||v<.35&&mode!=='climb')return;
     if(mode==='climb'){SND.play('rung',{r:rnd(.96,1.05)});if(M.random()<.28)SND.play('creak',{v:.45});return}
-    const p=P.position,on=under(p.x,p.z),run=running,l=n&1;/* the longer she walks, the less you'd notice it */const g=(run?.94:.84)*(l?1:.86)*rnd(.80,1.06)*(1-.42*used);
-    SND.play('step.'+on,{v:g,r:(l?1:1.04)*rnd(.955,1.045)*(run?1.06:1),pan:l?-.07:.07,gap:.09});
+    const p=P.position,on=under(p.x,p.z),l=n&1,/* how fast she really is, 0: walking, 1: running. Out of breath it's the same steps, only at the pace she still manages */k=lim((v-T.walk)/M.max(.5,T.sprint-T.walk),0,1),run=k>.5;/* the longer she walks, the less you'd notice it */const g=(.84+.10*k)*(l?1:.86)*rnd(.80,1.06)*(1-.42*used);
+    SND.play('step.'+on,{v:g,r:(l?1:1.04)*rnd(.955,1.045)*(1+.06*k),pan:l?-.07:.07,gap:.09});
     /* a few leaves lie everywhere, and planks give way now and then */
     if(on==='grass'&&M.random()<.16+art.strewn(p.x,p.z))SND.play('step.leaves',{v:g*rnd(.25,.55),r:rnd(.95,1.1)});if(on==='wood'&&M.random()<(room?.05:.10))SND.play('creak',{v:rnd(.25,.5)});if(run&&M.random()<.13)SND.play('cloth',{v:rnd(.35,.6)})}
   /* ---- the country around her ---- */
@@ -109,7 +109,7 @@ const EARS=(()=>{
     let n=room?NAVE.in?'church':'home':TUTOR.rides?'water':TUNE[place]||'woods';if(n==='village'&&sv.ch>11)n='after';/* not back and forth on the border */if(n!==want){want=n;wantT=room||trip?0:SND.wish==='fight'||SND.wish==='grave'?.5:3.5}if((wantT-=dt)<=0)SND.music(n,SND.wish==='fight'||SND.wish==='grave'?{wait:rnd(9,16)}:{})}
   /* ---- every step of the game, and every picture ---- */
   let beat=0,lowT=0;
-  function step(dt,mode,v){steps(mode,v);used=lim(used+(v>1?dt/7:-dt/2.5),0,1);/* out of breath: at first there's nothing, it's there when the first drops fly off her (SWEAT), and it takes her a moment to calm down */const gasping=mode==='winded'&&v>.5;tired=lim(tired+(gasping?dt/2.1:-dt/(3.2+1.6*(1-tired))),0,1);if(tired<=.03)puffT=0;else if((puffT-=dt)<=0){in_=!in_;const k=M.pow(tired,1.5)*rnd(.86,1.08);SND.play(in_?'witch.in':'witch.out',{v:k,r:rnd(.96,1.05),gap:0});puffT=in_?.47:.66+.34*(1-tired)}
+  function step(dt,mode,v){steps(mode,v);used=lim(used+(v>1?dt/7:-dt/2.5),0,1);
     if(LOW.k>.05){const b=LOW.ph;if(b<beat)SND.play('heart',{v:lim(LOW.k*1.3,.25,1),r:.96+.10*LOW.k,gap:.2});beat=b}else beat=0}
   let mem='';
   function frame(dt){SND.ear.x=P.position.x;SND.ear.z=P.position.z;SND.ear.rx=RT.x;SND.ear.rz=RT.z;SND.step();if(!SND.on)return;if((lookT-=dt)<=0){lookT=.25;look();ahead()}
