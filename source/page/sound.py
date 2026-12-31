@@ -30,7 +30,7 @@ r("drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(f
 r("function frame(now){const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;now2+=dt;vel.set(0,0,0);","function frame(now){const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;now2+=dt;EARS.title();vel.set(0,0,0);")
 # ---- her
 r("TUTOR.rolled();me.cast=0;spend(T.dcost);","TUTOR.rolled();me.cast=0;if(me.hum){me.hum.stop(.08);me.hum=null}spend(T.dcost);SND.play('roll',{v:weak?.7:1});if(Math.random()<.5)SND.play('witch.hup',{v:.75});")
-r("start(x,z){stag.bar=.36;if(!(T.wstag>0))return;","start(x,z){stag.bar=.36;if(!(T.wstag>0))return;SND.play('stumble',{at:.05});SND.play('witch.puff',{at:.22});")
+r("start(x,z){stag.bar=.36;if(!(T.wstag>0))return;","start(x,z){stag.bar=.36;if(!(T.wstag>0))return;SND.play('stumble',{at:.05});")
 r("const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;","const o=art.orb(SPELL[kind],kind==='blast'?.8:.5),q=from||P.position;SND.play({chex:'hit.hexer',cburn:'torch',cweb:'hit.web'}[kind]||kind,{x:q.x,z:q.z,v:from?.6:1});")
 r("if(i===2){me.cd[2]=T.k2;me.ward=5;return}","if(i===2){me.cd[2]=T.k2;me.ward=5;SND.play('ward');return}")
 r("if(i===1){me.cast=.7;return}","if(i===1){me.cast=.7;me.hum=SND.play('charge');return}")

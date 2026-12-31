@@ -5,7 +5,7 @@ const EARS=(()=>{
   const S=Math.sin,C=Math.cos,A=Math.abs,M=Math,lim=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+M.random()*(b-a),one=l=>l[M.floor(M.random()*l.length)],xz=(r,f)=>({x:RT.x*r+F.x*f,z:RT.z*r+F.z*f}),away=(x,z)=>M.hypot(x-P.position.x,z-P.position.z);
   const at=(o,v=1,far=20,m={})=>({x:o.x,z:o.z,v,far,...m});
   /* ---- her feet ---- */
-  let foot=0,used=0,puffT=0,was='';
+  let foot=0,used=0,puffT=0,tired=0,in_=false,was='';
   /* at home: where the rugs lie, on which floor, and the stone in front of the fire */
   const RUGS=[[.49,1.20,1.75,1.5],[-2.89,1.86,.55,1.5],[.85,-3.09,.60,1.5],[-2.40,5.30,.85,-1.2]];
   /* what she's walking on */
@@ -109,7 +109,7 @@ const EARS=(()=>{
     let n=room?NAVE.in?'church':'home':TUTOR.rides?'water':TUNE[place]||'woods';if(n==='village'&&sv.ch>11)n='after';/* not back and forth on the border */if(n!==want){want=n;wantT=room||trip?0:SND.wish==='fight'||SND.wish==='grave'?.5:3.5}if((wantT-=dt)<=0)SND.music(n,SND.wish==='fight'||SND.wish==='grave'?{wait:rnd(9,16)}:{})}
   /* ---- every step of the game, and every picture ---- */
   let beat=0,lowT=0;
-  function step(dt,mode,v){steps(mode,v);used=lim(used+(v>1?dt/7:-dt/2.5),0,1);if(mode==='winded'){if((puffT-=dt)<=0){puffT=1.02;SND.play('witch.puff',{r:rnd(.97,1.04)})}}else puffT=M.min(puffT,.25);
+  function step(dt,mode,v){steps(mode,v);used=lim(used+(v>1?dt/7:-dt/2.5),0,1);/* out of breath: at first there's nothing, it's there when the first drops fly off her (SWEAT), and it takes her a moment to calm down */const gasping=mode==='winded'&&v>.5;tired=lim(tired+(gasping?dt/2.1:-dt/(3.2+1.6*(1-tired))),0,1);if(tired<=.03)puffT=0;else if((puffT-=dt)<=0){in_=!in_;const k=M.pow(tired,1.5)*rnd(.86,1.08);SND.play(in_?'witch.in':'witch.out',{v:k,r:rnd(.96,1.05),gap:0});puffT=in_?.47:.66+.34*(1-tired)}
     if(LOW.k>.05){const b=LOW.ph;if(b<beat)SND.play('heart',{v:lim(LOW.k*1.3,.25,1),r:.96+.10*LOW.k,gap:.2});beat=b}else beat=0}
   let mem='';
   function frame(dt){SND.ear.x=P.position.x;SND.ear.z=P.position.z;SND.ear.rx=RT.x;SND.ear.rz=RT.z;SND.step();if(!SND.on)return;if((lookT-=dt)<=0){lookT=.25;look();ahead()}

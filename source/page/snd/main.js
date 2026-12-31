@@ -48,7 +48,7 @@ const SND=(()=>{
   /* ---- playing one ---- */
   const ear={x:0,z:0,rx:.7071,rz:-.7071};let live=[];
   const TYPE=[['step',/^step\.(?!heavy)/],['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
-  const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.(mid|end|ask|hm|oh))/;
+  const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.(mid|end|ask|hm|oh|in|out))/;
   const type=q=>q.type||(q.type=(TYPE.find(t=>t[1].test(q.name))||['fx'])[0]);
   /* of these there's only one, so each time it's a few notes higher or lower */
   const TONES={dispel:[0,-2,3],summon:[0,-3,2,3],dismiss:[0,-3,2,3]},had={};
@@ -89,7 +89,7 @@ const SND=(()=>{
   function music(n,{quick=false,wait}={}){if(n===wish)return;wish=n;if(!ctx)return;const T=now();if(cur&&cur.n!==n)fade(quick?.7:2.6);
     for(const k in ready)if(k!==n&&k!=='fight'){close(ready[k]);delete ready[k]}
     if(n){const l=left[n];if(quick)hush=T+.25;else/* the one from before that goes on where it stopped */hush=T+(wait!==undefined?wait:cur?0:l&&T-l.when<90?4:3);if(!l)warm(n)}}
-  function step(){if(!ctx)return;const T=now();if(clock===null){const r=performance.now();if(ctx.state!=='running')clockAt=r;else{ran=true;if(T!==clockT){clockT=T;clockAt=r}else if(r-clockAt>700)stuck=true}}
+  function step(){if(!ctx)return;const T=now();if(clock===null){const r=performance.now();if(ctx.state!=='running')clockAt=r;else{ran=true;if(T!==clockT){clockT=T;clockAt=r;moves++}else if(r-clockAt>700)stuck=true}}
     /* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop?0:d:-d*1.15))}
     if(out.s&&!out.tuned)tune();rest();const w=wish&&tunes.get(wish);
     if(!cur&&w&&T>=hush&&set.m>0&&!set.off&&(full<PLENTY||w.loop||wish==='memory'||wish!==old_&&full<PLENTY*1.6||/* the village has a tune of its own, and that's there when you get there */(wish==='village'||wish==='after')&&T-(ended[wish]||-999)>75)){const l=left[wish],b=w.bar*4;delete left[wish];begin(wish,l&&T-l.when<240&&!w.loop?Math.floor(l.at/b)*b:0)}
@@ -101,25 +101,31 @@ const SND=(()=>{
   let ducked=0;function duck(k){if(!ctx||Math.abs(k-ducked)<.05&&k!==0&&k!==1||k===ducked)return;ducked=k;out.low.gain.setTargetAtTime(1-.48*k,now(),.25);out.amb.gain.setTargetAtTime(1-.30*k,now(),.25)}
 
   /* ---- awake ----
-     Whoever switches to another app on an iPhone and comes back finds the sound dead: it never wakes up again, or it says it's playing and isn't. A new one works, as long as it's made while somebody touches the glass. So the old one is thrown away when the page goes, and the first touch afterwards makes a new one. The tune goes on where it was */
-  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,TOUCH=/^(pointerup|touchend|click|keydown)$/;
-  let ran=false,stuck=false,again=false,woke=false,age=0,clockT=-1,clockAt=0;
+     Whoever switches to another app on an iPhone and comes back finds the sound dead: it never wakes up again, or it says it's playing and isn't. A new one works, but only when it's made while somebody taps. A finger on the thumbstick doesn't count. So there's always a spare one: it was woken up by a tap once, and has been asleep since. That one takes over when the page is back, and with the next tap everything moves on to a brand new one, with a new spare. Everywhere else the old one just goes on */
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+  let ran=false,stuck=false,moves=0,again=false,woke=false,away=false,age=0,clockT=-1,clockAt=0,spare=null,parked=null,turn=0;
+  const tried=p=>{if(p&&p.catch)p.catch(()=>{})},put_=(q,f)=>{try{if(q&&q[f]&&q.state!=='closed')tried(q[f]())}catch(e){}},works=()=>!!ctx&&ctx.state==='running'&&moves>3&&!stuck;
   function tune(){out.tuned=true;inRoom('out',.5)}
   /* everything that was counted on the old clock */
-  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){close(cur);if(cur.t0!==null)left[cur.n]={at:cur.from+T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;clockT=-1}
-  function drop(){if(!ctx||clock!==null)return;const c=ctx;forget(c.currentTime||0);ctx=null;try{const p=c.close&&c.close();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-  function make(){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=!woke;return false}}age=clockAt=performance.now();build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}return true}
-  function wake(e){if(dead||clock!==null||document.hidden)return;const n=e&&e.type||'',real=TOUCH.test(n);
-    /* the little bell makes a new one, too: that's where you go when you hear nothing */
-    if(ctx&&performance.now()-age>600&&(ctx.state==='closed'||ran&&ctx.state!=='running'||stuck||real&&(again||IOS&&e.target&&e.target.closest&&e.target.closest('.bell'))))drop();
-    if(!ctx){if(!make())return;if(real)again=false}woke=true;
-    if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{})}
-  if(!dead){born();for(const e of['pointerdown','pointerup','touchend','click','keydown'])W.addEventListener(e,wake,{capture:true,passive:true});
-    const back=()=>{if(!woke)return;again=IOS;setTimeout(()=>{if(!ctx)wake({type:'back'})},IOS?400:30)};
-    document.addEventListener('visibilitychange',()=>document.hidden?drop():back());W.addEventListener('pagehide',drop);W.addEventListener('pageshow',e=>{if(e.persisted)back()})}
+  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){close(cur);if(cur.t0!==null)left[cur.n]={at:cur.from+T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;moves=0;clockT=-1}
+  function fresh(){let q=null;try{q=new AC({latencyHint:'interactive'})}catch(e){try{q=new AC()}catch(_){dead=!woke;return null}}/* an old iPhone wants to have played something in the same moment */try{const s=q.createBufferSource();s.buffer=q.createBuffer(1,1,22050);s.connect(q.destination);s.start(0)}catch(e){}return q}
+  /* from now on it's this one. What the last one was playing fades out */
+  function use(q){const o=ctx,e=out.end;if(o){try{e.gain.setTargetAtTime(0,o.currentTime,.1)}catch(_){}forget(o.currentTime||0);if(o!==q)setTimeout(()=>put_(o,'close'),450)}ctx=q;age=clockAt=performance.now();build()}
+  function wake(e){if(dead||clock!==null||document.hidden)return;const n=e&&e.type||'',tap=n==='click'||n==='keydown',ill=!!ctx&&(ctx.state==='closed'||ran&&ctx.state!=='running'||stuck);
+    if(ctx&&performance.now()-age>600){/* the little bell makes a new one, too: that's where you go when you hear nothing */if(tap&&(again||ill||IOS&&e.target&&e.target.closest&&e.target.closest('.bell'))){const q=fresh();if(q){use(q);again=false}}else if(ill&&spare){const q=spare;spare=null;use(q)}}
+    if(!ctx){if(away&&!tap)return;const q=fresh();if(!q)return;use(q)}woke=true;if(tap){again=away=false;turn++;if(parked){put_(parked,'close');parked=null}}
+    if(ctx.state!=='running')put_(ctx,'resume');
+    if(tap&&IOS&&!spare&&(spare=fresh())){const q=spare;put_(q,'resume');setTimeout(()=>{if(q===spare)put_(q,'suspend')},250)}}
+  function gone(){if(!ctx||clock!==null)return;const c=ctx,T=c.currentTime||0;try{out.end.disconnect()}catch(e){}forget(T);ctx=null;away=true;turn++;if(parked)put_(parked,'close');parked=c;put_(c,'suspend');if(spare&&spare.state==='running')put_(spare,'suspend')}
+  function back(){if(!woke||!away||document.hidden)return;const k=++turn,in_=(ms,f)=>setTimeout(()=>{if(k===turn&&!document.hidden&&clock===null)f()},ms),take=()=>{let q=IOS&&spare;if(q)spare=null;else{q=parked;parked=null}if(q){away=false;use(q);put_(q,'resume')}};
+    if(!IOS){in_(30,take);return}
+    /* not right away: the phone needs a moment itself. And if it doesn't, once more, and then the old one */
+    again=true;in_(350,take);in_(1100,()=>{if(!works())put_(ctx,'suspend')});in_(1350,()=>{if(!works())put_(ctx,'resume')});in_(2200,()=>{if(works()){put_(parked,'close');parked=null}else if(parked)take()});in_(3000,()=>{if(!works())put_(ctx,'suspend')});in_(3250,()=>{if(!works())put_(ctx,'resume')})}
+  if(!dead){born();for(const e of['pointerdown','pointerup','touchstart','touchend','click','keydown'])W.addEventListener(e,wake,{capture:true,passive:true});
+    document.addEventListener('visibilitychange',()=>document.hidden?gone():back());W.addEventListener('pagehide',gone);W.addEventListener('pageshow',back);W.addEventListener('focus',back)}
   function vol(k,v){set[k]=v;if(k==='off'){if(ctx)out.all.gain.setTargetAtTime(v?0:LIFT,now(),.05)}else if(ctx){const c=curve(set[k]);if(k==='s'){out.s.gain.setTargetAtTime(c,now(),.03);out.rs.gain.setTargetAtTime(c,now(),.03)}else{out.m.gain.setTargetAtTime(c*SOFT,now(),.03);out.rm.gain.setTargetAtTime(c*SOFT*.10,now(),.03)}}keep()}
   /* asked for, but there's no such sound */const lost=new Set();const levels=()=>[...rounds].map(([k,l])=>k+' '+l.v.toFixed(2));const oops=[],safe=f=>(...a)=>{try{return f(...a)}catch(e){if(oops.length<20)oops.push(String(e.stack||e));return null}};
-  return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,warm:safe(warm),/* how many tunes there are */get tunes(){return tunes.size},get waiting(){return[...flows.values()].reduce((n,c)=>n+c.open,0)},taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,room,cur:cur&&cur.n}),
+  return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,warm:safe(warm),/* how many tunes there are */get tunes(){return tunes.size},get waiting(){return[...flows.values()].reduce((n,c)=>n+c.open,0)},taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,spare:spare&&spare.state,room,cur:cur&&cur.n}),
     has:n=>{const q=list.get(n);return!!q&&(q.raw.some(Boolean)||q.buf.some(Boolean))},long:(n,i)=>{const q=list.get(n);if(!q)return 0;const b=q.buf[i%q.n]||q.raw[i%q.n];return b?b.duration||b[0].length/RATE:0},count:n=>{const q=list.get(n);return q?q.n:0},
     /* for testing: plays into a file instead, and the clock goes as fast as the game does */
     lab(sec){if(ctx&&clock===null)throw new Error('too late');if(ctx)forget(clock);ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();
