@@ -30,6 +30,8 @@ S('lock',2,-32,()=>{const x=buf(.3);add(x,glass(784,.5,.030));add(x,glass(1174.7
 S('unlock',2,-36,()=>{const x=buf(.3);add(x,glass(784,.5,.030));add(x,glass(587.3,.45,.040),.055);return ends(x,.002)});
 /* it comes back to her: the lights that fly over when one of them goes down */
 S('gift',4,-32,i=>glass(nt([24,27,31,34][i]),.4,.10));
+/* two notes for the slider of the music */
+S('taste',1,-24,()=>{const x=buf(1.6);add(x,glass(nt(15),.5,.34));add(x,glass(nt(22),.42,.40),.13);return x});
 /* ---- what happens to her ---- */
 S('hurt',4,-19,()=>{const x=buf(.45),k=rr(.94,1.07);add(x,thump(138*k,.030,1,1),0,.8);const n=noise(.2);sv(n,'lp',u=>mix(2100,500,min(1,u/.07)),.8);amp(n,u=>ad(u,.002,.036));add(x,n,0,1.7);return lp(x,2800)});
 S('sting',3,-29,()=>{const x=noise(.2);bp(x,1700,1);amp(x,u=>ad(u,.004,.03));add(x,thump(180,.014,1,.7),0,.5);return lp(x,3400)});

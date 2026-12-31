@@ -116,7 +116,7 @@ const EARS=(()=>{
     quiet=TUTOR.quiet&&TUTOR.tale.acts?1:0;SND.inRoom(room?NAVE.in?'church':P.position.y<-1.9?'stone':'wood':'out',room?NAVE.in?1:.8:.55);if(room)inside(dt);else country(dt);devils(dt);herd(dt);people();talks();watch();tune(dt);if(extra)for(const k in extra)SND.loop(k,extra[k],0,1,.8);SND.duck(TALK.talks()?1:line_>now2?.6:0)}
   let line_=0;
   /* whoever comes closer: their sounds are made in time */
-  function ahead(){const l=[],p=P.position;for(const d of demons)if(d.g.visible&&!d.dead&&dist2(d.g.position,p)<34){l.push(d.kind+'.');if(d.fear||d.mad)l.push('rise.'+d.kind,'hit.'+d.kind)}if(pet)l.push(pet.kind+'.','hit.'+pet.kind);for(const o of guests)l.push(o.kind+'.');for(const q of room?[JOBS.s.guest]:TOWN.folk)if(q&&HAS.test(q.kind)&&away(q.x,q.z)<30)l.push(q.kind+'.');for(const b of HERD.near||[])l.push(b.k);if(l.length)SND.need([...new Set(l)],true)}
+  function ahead(){const l=[],p=P.position;for(const d of demons)if(d.g.visible&&!d.dead&&dist2(d.g.position,p)<34){l.push(d.kind+'.');if(d.fear||d.mad)l.push('rise.'+d.kind,'hit.'+d.kind)}if(pet)l.push(pet.kind+'.','hit.'+pet.kind);for(const o of guests)l.push(o.kind+'.');for(const q of room?[JOBS.s.guest]:TOWN.folk)if(q&&HAS.test(q.kind)&&away(q.x,q.z)<30)l.push(q.kind+'.');for(const b of HERD.near||[])l.push(b.k);if(l.length)SND.need([...new Set(l)],true);/* a fight doesn't wait for its music */if(DUEL.left>0||demons.some(d=>(d.mad||d.fear)&&!d.dead&&d.g.visible&&dist2(d.g.position,p)<34))SND.warm('fight')}
   /* what else there is in a scene, until it's over: how loud each of them */
   let extra=null;
   /* on the home screen: only the wind, and the tune from home */

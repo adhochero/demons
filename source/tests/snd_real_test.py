@@ -21,12 +21,13 @@ async def main():
         await c.route('**/*',h_);await pg.goto('http://x.test/');ev=pg.evaluate;st=lambda:ev("SND.stats()")
         await pg.wait_for_timeout(2500);q=await st();ok(q['state'] is None and q['made']>5,'some of them are ready before the first touch: %s'%q)
         await pg.wait_for_selector('#hnew',state='visible');await pg.touchscreen.tap(W/2,H*.5);await pg.wait_for_timeout(1500);q=await st();ok(q['state']=='running','a touch wakes it up: %s'%q)
-        for i in range(12):
+        m=await ev('SND.tunes');k='m' if m else 's'
+        for i in range(12 if m else 2):
             await pg.wait_for_timeout(1500);q=await st()
             if q['cur']:break
-        ok(q['cur']=='home' and 'wind' in q['rounds'],'the home screen has its tune: %s'%q)
-        await pg.click('#home .bell');await pg.wait_for_timeout(400);v=await ev("[...document.querySelectorAll('#knobs')].map(e=>[e.hidden,e.className])");ok(v==[[False,'']],v);r=await ev("()=>{const r=document.querySelector('#knobs .rail[data-k=m]').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}");await pg.touchscreen.tap(r[0]+r[2]*.5,r[1]+r[3]/2);await pg.wait_for_timeout(200);v=await ev("SND.set.m");ok(.4<v<.6,'a tap on the slider sets it: %s'%v);await pg.touchscreen.tap(20,H-20);await pg.wait_for_timeout(500);v=await ev("document.getElementById('knobs').hidden");ok(v,'a tap next to it closes it')
-        await pg.reload();await pg.wait_for_timeout(2000);v=await ev("SND.set.m");ok(.4<v<.6,'and it is still like that the next time: %s'%v)
+        ok(q['cur']==('home' if m else None) and 'wind' in q['rounds'],'the home screen has its tune, if there are any: %s'%q)
+        await pg.click('#home .bell');await pg.wait_for_timeout(400);v=await ev("[...document.querySelectorAll('#knobs')].map(e=>[e.hidden,e.className])");ok(v==[[False,'']],v);r=await ev("()=>{const r=document.querySelector('#knobs .rail[data-k=%s]').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}"%k);v=await ev("document.querySelectorAll('#knobs .rail').length");ok(v==(2 if m else 1),'as many sliders as it needs: %s'%v);await pg.touchscreen.tap(r[0]+r[2]*.5,r[1]+r[3]/2);await pg.wait_for_timeout(200);v=await ev("SND.set."+k);ok(.4<v<.6,'a tap on the slider sets it: %s'%v);await pg.touchscreen.tap(20,H-20);await pg.wait_for_timeout(500);v=await ev("document.getElementById('knobs').hidden");ok(v,'a tap next to it closes it')
+        await pg.reload();await pg.wait_for_timeout(2000);v=await ev("SND.set."+k);ok(.4<v<.6,'and it is still like that the next time: %s'%v)
         await pg.click('#hnew');await pg.wait_for_timeout(3000);q=await st();ok(q['state']=='running',q)
         d=await ev("document.getElementById('wdone')&&document.getElementById('wdone').offsetParent!==null")
         if d:

@@ -1,5 +1,5 @@
 # sound: puts snd/ into the page, and tells every place in the game where something happens to say so.
-# main.js and music.js run in front of the game, ears.js inside of it, and everything that makes the sounds lies in the page as plain text for the worker
+# main.js runs in front of the game, ears.js inside of it, and everything that makes the sounds lies in the page as plain text for the worker
 import re as _re
 _d=ROOT+'/page/snd/'
 def _js(n):
@@ -8,8 +8,10 @@ def r(a,b,n=1):
     global s
     c=s.count(a)
     assert c==n,(c,'times',a[:120]);s=s.replace(a,b)
-_make='\n'.join(_js(n) for n in('core.js','foley.js','nature.js','magic.js','voice.js','beings.js','instr.js'))
-_i=s.rindex('<script>\n');s=s[:_i]+'<script type="text/plain" id="snd-src">\n'+_make+'\n</script>\n<script>\n'+_js('music.js')+'\n'+_js('main.js')+'\n'+_js('knobs.js')+'\n</script>\n'+s[_i:]
+# there is no music for now: until there's some that he likes, only the world makes a sound. True puts the band (band.js, desk.js, tunes.js) back in, and its slider
+_MUSIC=False
+_make='\n'.join(_js(n) for n in('core.js','foley.js','nature.js','magic.js','voice.js','beings.js')+(('band.js','desk.js','tunes.js') if _MUSIC else ()))+('' if _MUSIC else '\nconst about=()=>[],flow=()=>()=>null;')
+_i=s.rindex('<script>\n');s=s[:_i]+'<script type="text/plain" id="snd-src">\n'+_make+'\n</script>\n<script>\n'+_js('main.js')+'\n'+_js('knobs.js').replace('/*music*/true',str(_MUSIC).lower())+'\n</script>\n'+s[_i:]
 r("const book=$('book'),chart=$('chart'),",_js('ears.js')+"\nconst book=$('book'),chart=$('chart'),")
 # ---- what the ears need to know
 r("const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};","""const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};

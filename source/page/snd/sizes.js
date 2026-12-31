@@ -1,4 +1,4 @@
-const fs=require('fs');const D=__dirname+'/';const src=['core.js','foley.js','nature.js','magic.js','voice.js','beings.js','instr.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n')+'\nreturn{SND_,make}';const Y=new Function(src)();
+const fs=require('fs');const D=__dirname+'/';const src=['core.js','foley.js','nature.js','magic.js','voice.js','beings.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n')+'\nreturn{SND_,make}';const Y=new Function(src)();
 const m=fs.readFileSync(D+'main.js','utf8').match(/const BASE=\[([^\]]*)\]/)[1].split(',').map(s=>s.replace(/'/g,''));
 const l=[];for(const q of Y.SND_){let b=0;const t=process.hrtime.bigint();for(let i=0;i<q.n;i++)for(const x of Y.make(q.name,i))b+=x.length*4;l.push([q.name,q.n,b/1e6,Number(process.hrtime.bigint()-t)/1e6,m.some(a=>a===q.name||a.endsWith('.')&&q.name.startsWith(a))])}
 const S=(f,k)=>l.filter(f).reduce((a,q)=>a+q[k],0).toFixed(1);console.log('base',S(q=>q[4],2)+' MB',S(q=>q[4],3)+' ms','everything',S(()=>1,2)+' MB',S(()=>1,3)+' ms');

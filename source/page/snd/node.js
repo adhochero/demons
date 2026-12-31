@@ -1,6 +1,6 @@
 // makes the sounds outside the page, as files: node node.js OUTDIR [part of the name ...]
 const fs=require('fs'),path=require('path');const D=__dirname+'/',out=process.argv[2],want=process.argv.slice(3);
-const FILES=['core.js','foley.js','nature.js','magic.js','voice.js','beings.js','instr.js'].filter(f=>fs.existsSync(D+f));
+const FILES=['core.js','foley.js','nature.js','magic.js','voice.js','beings.js'].filter(f=>fs.existsSync(D+f));
 const src=FILES.map(f=>fs.readFileSync(D+f,'utf8')).join('\n')+'\nreturn{SND_,make,SR,loud}';
 const Y=new Function(src)();fs.mkdirSync(out,{recursive:true});
 function wav(l,f){const n=l[0].length,c=l.length,b=Buffer.alloc(44+n*c*2);b.write('RIFF',0);b.writeUInt32LE(36+n*c*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(c,22);b.writeUInt32LE(Y.SR,24);b.writeUInt32LE(Y.SR*c*2,28);b.writeUInt16LE(c*2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*c*2,40);for(let i=0;i<n;i++)for(let k=0;k<c;k++)b.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(l[k][i]*32767))),44+(i*c+k)*2);fs.writeFileSync(f,b)}

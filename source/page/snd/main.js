@@ -6,7 +6,7 @@ const SND=(()=>{
   /* how loud somebody wants it. That belongs to the phone, not to the saved game */
   const set={m:.75,s:.85,off:false};try{Object.assign(set,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
   const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}};
-  /* the music stays behind everything else. And all of it a bit louder, for the small speaker of a phone */const SOFT=.82,LIFT=1.33;
+  /* the music stays behind everything else. And all of it a bit louder, for the small speaker of a phone */const SOFT=.27,LIFT=1.33;
   /* a slider goes evenly for the ear, not for the numbers */
   const curve=v=>v<=0?0:Math.pow(v,1.8)*1.15;
   let ctx=null,clock=null,out={},conv=null,dead=!AC;
@@ -14,22 +14,22 @@ const SND=(()=>{
 
   /* ---- making them ---- */
   const list=new Map();let work=null,line=[],asked=new Set(),slow=null;
-  const known=l=>{for(const[name,n,loop,held,notes]of l)list.set(name,{name,n,loop,held,notes,raw:[],buf:[],more:[],last:-1,at:-9})};
-  const take=(name,i,l,more)=>{const q=list.get(name);if(q){q.raw[i]=l;q.more[i]=more}};
+  const known=(l,t)=>{for(const[name,n]of l)list.set(name,{name,n,raw:[],buf:[],at:-9});for(const[n,q]of t)tunes.set(n,q)};
+  const take=(name,i,l)=>{const q=list.get(name);if(q)q.raw[i]=l};
   function born(){const src=document.getElementById('snd-src').textContent;
-    const boss='\nconst out_=[];let busy_=false;const go_=()=>{const q=out_.shift();if(!q){busy_=false;return}try{const l=make(q[0],q[1]).map(x=>x.byteOffset||x.length*4!==x.buffer.byteLength?x.slice():x);postMessage([q[0],q[1],l,MORE],l.map(x=>x.buffer))}catch(e){postMessage([q[0],q[1],null,String(e)])}setTimeout(go_,0)};onmessage=e=>{const[l,first]=e.data;if(first)out_.unshift(...l);else out_.push(...l);if(!busy_){busy_=true;go_()}};postMessage(["list",SND_.map(q=>[q.name,q.n,!!q.o.loop,!!q.o.held,q.o.notes||null])]);';
-    const late=()=>{/* no worker here: a little at a time, in between */if(slow||dead)return;work=null;try{const t=document.createElement('script');t.textContent='window.sndMake=function(){'+src+'\nreturn{l:SND_.map(q=>[q.name,q.n,!!q.o.loop,!!q.o.held,q.o.notes||null]),make:(n,i)=>[make(n,i),MORE]}}';document.head.append(t);slow=W.sndMake()}catch(e){/* not even that: then it stays quiet */dead=true;return}known(slow.l);need(BASE);const l=line;line=[];asked.clear();for(const[a,f]of l)need(a,f)};
+    const boss='\nconst out_=[];let busy_=false;const go_=()=>{const q=out_.shift();if(!q){busy_=false;return}try{const l=make(q[0],q[1]).map(x=>x.byteOffset||x.length*4!==x.buffer.byteLength?x.slice():x);postMessage([q[0],q[1],l],l.map(x=>x.buffer))}catch(e){postMessage([q[0],q[1],null,String(e)])}setTimeout(go_,0)};const flows_=new Map(),song_=d=>{if(d.stop){flows_.delete(d.id);return}let f=flows_.get(d.id),o;if(!f)flows_.set(d.id,f=flow(d.name,d.from||0));do o=f();while(o===undefined);if(!o){flows_.delete(d.id);postMessage({id:d.id,over:true});return}o.id=d.id;postMessage(o,o.l.map(x=>x.buffer))};onmessage=e=>{if(e.data.id){song_(e.data);return}const[l,first]=e.data;if(first)out_.unshift(...l);else out_.push(...l);if(!busy_){busy_=true;go_()}};postMessage(["list",SND_.map(q=>[q.name,q.n]),about()]);';
+    const late=()=>{/* no worker here: a little at a time, in between */if(slow||dead)return;work=null;try{const t=document.createElement('script');t.textContent='window.sndMake=function(){'+src+'\nreturn{l:SND_.map(q=>[q.name,q.n]),t:about(),make:(n,i)=>[make(n,i)],flow}}';document.head.append(t);slow=W.sndMake()}catch(e){/* not even that: then it stays quiet */dead=true;return}known(slow.l,slow.t);need(BASE);const l=line;line=[];asked.clear();for(const[a,f]of l)need(a,f)};
     try{const u=URL.createObjectURL(new Blob([src+boss],{type:'text/javascript'}));work=new Worker(u);
-      work.onmessage=e=>{const d=e.data;if(d[0]==='list'){known(d[1]);need(BASE);for(const[a,f]of line)need(a,f);line=[]}else if(d[2])take(d[0],d[1],d[2],d[3])};
+      work.onmessage=e=>{const d=e.data;if(d.id)came(d);else if(d[0]==='list'){known(d[1],d[2]);need(BASE);for(const[a,f]of line)need(a,f);line=[]}else if(d[2])take(d[0],d[1],d[2])};
       work.onerror=e=>{e.preventDefault&&e.preventDefault();if(!list.size)late()}}catch(e){late()}}
   const todo=[];
   /* what is made right at the beginning, and in which order. Everything else when it's close: the voice of somebody, a devil, an instrument */
-  const BASE=['tap','pop','cloth','room.out','wind','leaves','i.box','i.harp','i.pad','step.wood','step.grass','step.leaves','step.dirt','step.stone','step.mud','lake','bump','oar','stream','room.wood','roll','witch.','pick.','deny','door','knock','creak','book.','map.','bag.','page','got','allgot','scratch','bird.','fire','pot','i.oca','i.clar','i.bass','i.pizz','bolt','bolt.hit','ward','ward.hit','frost','frost.hit','charge','blast','blast.hit','hurt','stumble','fall','lock','unlock','slash','slash.hit','stun','dispel','wisp','snap','berry','mushroom','step.soft','step.rug','rung','plop','stir','blub','brewed','circle','bind','summon','dismiss','inked','gift','drink','fountain','wheel','falls','bell','dread','heart','down','sting','crack','burst','burnup','torch','shot','gasp','sigh','cloth','splash','step.water','step.ash','step.heavy','flap','crow','owl','frog','crickets','hall','room.stone','room.church','mercy','shock','brew.no','circle.no','ward.end','dig','clink','log','scrape','clap','i.doum','i.tek','i.shake','i.wood','i.acc'];
+  const BASE=['tap','pop','cloth','room.out','wind','leaves','step.wood','step.grass','step.leaves','step.dirt','step.stone','step.mud','lake','bump','oar','stream','room.wood','roll','witch.','pick.','deny','door','knock','creak','book.','map.','bag.','page','got','allgot','scratch','bird.','fire','pot','bolt','bolt.hit','ward','ward.hit','frost','frost.hit','charge','blast','blast.hit','hurt','stumble','fall','lock','unlock','slash','slash.hit','stun','dispel','wisp','snap','berry','mushroom','step.soft','step.rug','rung','plop','stir','blub','brewed','circle','bind','summon','dismiss','inked','gift','drink','fountain','wheel','falls','bell','dread','heart','down','sting','crack','burst','burnup','torch','shot','gasp','sigh','cloth','splash','step.water','step.ash','step.heavy','flap','crow','owl','frog','crickets','hall','room.stone','room.church','mercy','shock','brew.no','circle.no','ward.end','dig','clink','log','scrape','clap','taste'];
   /* these will be needed: names, or how they begin ("priest."). first: before everything else that's still waiting */
   function need(l,first){if(dead)return;if(!list.size){line.push([l,first]);return}const o=[];for(const a of l)if(!asked.has(a)){asked.add(a);for(const q of list.values())if(q.name===a||a.endsWith('.')&&q.name.startsWith(a))if(!q.ask){q.ask=true;for(let i=0;i<q.n;i++)o.push([q.name,i])}}
     if(!o.length)return;if(work)work.postMessage([o,!!first]);else{if(first)todo.unshift(...o);else todo.push(...o);if(slow&&!at_)at_=setTimeout(chore,30)}}
   /* one after the other when there's no worker, with a break after each that's three times as long */
-  let at_=0;function chore(){at_=0;if(!todo.length)return;const t=performance.now(),[n,i]=todo.shift(),[l,m]=slow.make(n,i);take(n,i,l,m);at_=setTimeout(chore,Math.max(12,(performance.now()-t)*3))}
+  let at_=0;function chore(){at_=0;if(!todo.length)return;const t=performance.now(),[n,i]=todo.shift(),[l]=slow.make(n,i);take(n,i,l);at_=setTimeout(chore,Math.max(12,(performance.now()-t)*3))}
   const get=(q,i)=>{if(q.buf[i])return q.buf[i];const l=q.raw[i];if(!l)return null;const b=ctx.createBuffer(l.length,l[0].length,RATE);l.forEach((x,c)=>b.copyToChannel?b.copyToChannel(x,c):b.getChannelData(c).set(x));q.raw[i]=null;return q.buf[i]=b};
 
   /* ---- where they go ----
@@ -37,8 +37,8 @@ const SND=(()=>{
   const GROUP={amb:[1.9,0],foot:[1,.16],/* steps: you hear them all the time, so they stay far behind everything */step:[.36,.05],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
   const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;if(to)g.connect(to);return g};
   function build(){const c=ctx.createDynamicsCompressor();c.threshold.value=-7;c.knee.value=6;c.ratio.value=14;c.attack.value=.002;c.release.value=.18;out.end=gain(.94,ctx.destination);c.connect(out.end);out.all=gain(set.off?0:LIFT,c);
-    out.s=gain(curve(set.s),out.all);out.m=gain(curve(set.m)*SOFT,out.all);out.low=gain(1,out.m);conv=ctx.createConvolver();out.wet=gain(.9,out.all);conv.connect(out.wet);out.rs=gain(curve(set.s),conv);out.rm=gain(curve(set.m)*SOFT*.24,conv);out.low.connect(out.rm);
-    for(const k in GROUP){let to=out.s;if(k==='step'){to=ctx.createBiquadFilter();to.type='lowpass';to.frequency.value=2100;to.Q.value=.4;to.connect(out.s)}out[k]=gain(GROUP[k][0],to);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}out.pan=[-.55,-.28,0,.28,.55].map(p=>side(p,out.low));out.fade=null}
+    out.s=gain(curve(set.s),out.all);out.m=gain(curve(set.m)*SOFT,out.all);out.low=gain(1,out.m);conv=ctx.createConvolver();out.wet=gain(.9,out.all);conv.connect(out.wet);out.rs=gain(curve(set.s),conv);out.rm=gain(curve(set.m)*SOFT*.10,conv);out.low.connect(out.rm);
+    for(const k in GROUP){let to=out.s;if(k==='step'){to=ctx.createBiquadFilter();to.type='lowpass';to.frequency.value=2100;to.Q.value=.4;to.connect(out.s)}out[k]=gain(GROUP[k][0],to);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}}
   /* left and right. An old phone doesn't have that one */
   function side(p,to){if(ctx.createStereoPanner){const s=ctx.createStereoPanner();s.pan.value=p;s.connect(to);return s}return gain(1,to)}
   /* the room she's in: how it answers. Made once for each */
@@ -70,29 +70,33 @@ const SND=(()=>{
     l.want=v;l.seen=now();if(Math.abs(v-l.v)>Math.max(.006,l.v*.04)||v===0&&l.v>0){l.v=v;l.g.gain.setTargetAtTime(v,now(),tc)}if(l.n.pan&&Math.abs(p-l.p)>.04){l.p=p;l.n.pan.setTargetAtTime(p,now(),.12)}if(Math.abs(r-l.r)>.01){l.r=r;l.s.playbackRate.setTargetAtTime(r,now(),.1)}}
   function rest(){const T=now();for(const[k,l]of rounds){if(T-l.seen>.5&&l.v>0){l.v=0;l.g.gain.setTargetAtTime(0,T,.25)}if(l.v>0)l.idle=T;else if(T-l.idle>2.5){try{l.s.stop()}catch(e){}l.n.disconnect();rounds.delete(k)}}}
 
-  /* ---- the music ---- */
-  const REL={clar:.07,oca:.08,acc:.10,org:.14,pad:.9,ooh:.7,bass:.10};
-  let cur=null,wish=null,hush=0,left={},full=0,seen_=0;
+  /* ---- the music ----
+     The worker plays it (band.js, desk.js, tunes.js) and sends it over in parts of three seconds. Here they're put together again */
+  let cur=null,wish=null,hush=0,left={},full=0,seen_=0,ids=0;const tunes=new Map(),flows=new Map(),ready={},PART=3,LAP=.02;
   /* seconds. A tune that hasn't been the last one may come a little earlier */
-  const PLENTY=62,ended={};let old_=null;
-  const insts=n=>[...new Set(MUSIC.get(n).E.map(e=>'i.'+e.i))];
-  function note(e,t,to,wob){const q=list.get('i.'+e.i);if(!q)return;let i=0,r=1;if(q.notes){q.notes.forEach((m,j)=>{if(Math.abs(m-e.m)<Math.abs(q.notes[i]-e.m))i=j})}else i=Math.floor(Math.random()*q.n);
-    const b=get(q,i);if(!b)return;const M=q.more[i];if(q.notes)r=440*Math.pow(2,(e.m-69)/12)/(M?M.f:440*Math.pow(2,(q.notes[i]-69)/12));
-    const s=ctx.createBufferSource(),g=gain(e.v,to[Math.max(0,Math.min(4,Math.round(e.p/.27)+2))]);s.buffer=b;s.connect(g);const w=k=>r*(1+wob*(.012*Math.sin(k*2.1)+.008*Math.sin(k*5.3+1)));if(wob){s.playbackRate.setValueAtTime(w(t),t);s.playbackRate.linearRampToValueAtTime(w(t+e.d),t+e.d)}else s.playbackRate.value=r;
-    if(q.held){s.loop=true;s.loopStart=M.a/RATE;s.loopEnd=b.duration}s.start(t);const rel=REL[e.i]||0;if(rel){g.gain.setValueAtTime(e.v,t+Math.max(.02,e.d));g.gain.setTargetAtTime(0,t+Math.max(.02,e.d),rel/2.5);s.stop(t+e.d+rel*2.6)}}
-  function begin(n,from=0){const q=MUSIC.P[n],r=MUSIC.get(n),T=now(),g=gain(from?0:1,null);if(from){g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(1,T+1.6)}const to=[-.55,-.28,0,.28,.55].map(p=>side(p,g));g.connect(out.low);old_=n;cur={n,q,r,g,to,t0:T+.12-from,k:0};while(cur.k<r.E.length&&r.E[cur.k].t<from)cur.k++}
-  function fade(s){if(!cur)return;const c=cur,T=now();cur=null;ended[c.n]=T;const at=T-c.t0;if(!c.q.loop&&at>6&&at<c.r.T-12)left[c.n]={at,when:T};c.g.gain.cancelScheduledValues(T);c.g.gain.setValueAtTime(c.g.gain.value,T);c.g.gain.setTargetAtTime(0,T,s/3.2);if(clock===null)setTimeout(()=>c.g.disconnect(),s*1000+900)}
-  /* two notes, so you hear how loud the music would be */
-  function taste(){if(!ctx||cur||set.off)return;need(['i.box'],true);const T=now()+.02;note({i:'box',m:72,v:.30,d:1,p:-.2},T,out.pan,0);note({i:'box',m:79,v:.26,d:1,p:.2},T+.12,out.pan,0)}
+  const PLENTY=70,ended={};let old_=null;
+  const more=c=>{c.asked++;c.open++;const d={id:c.id,name:c.n,from:c.from};if(work)work.postMessage(d);else if(slow){const f=c.f||(c.f=slow.flow(c.n,c.from)),go=()=>{if(!flows.has(c.id))return;const o=f();if(o===undefined)setTimeout(go,24);else came(o?Object.assign(o,{id:c.id}):{id:c.id,over:true})};setTimeout(go,24)}};
+  const came=d=>{const c=flows.get(d.id);if(!c)return;c.open--;if(d.l)c.parts.push(d);if(d.over)c.over=true};
+  function open(n,from=0){const c={n,id:++ids,from,q:tunes.get(n),parts:[],src:[],asked:0,open:0,over:false,t0:null,g:null};flows.set(c.id,c);more(c);more(c);return c}
+  function close(c){flows.delete(c.id);if(work)work.postMessage({id:c.id,stop:1})}
+  /* its beginning is there before it's needed. Fights don't wait */
+  function warm(n){if(!dead&&!ready[n]&&tunes.has(n)&&!(cur&&cur.n===n))ready[n]=open(n)}
+  function begin(n,from=0){let c=!from&&ready[n];if(c)delete ready[n];else c=open(n,from);const T=now(),g=c.g=gain(from?0:1,out.low);if(from){g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(1,T+1.6)}old_=n;cur=c}
+  function fade(s){if(!cur)return;const c=cur,T=now();cur=null;ended[c.n]=T;close(c);if(c.t0===null)return;const at=c.from+T-c.t0;if(!c.q.loop&&at>6&&at<c.q.T-12)left[c.n]={at,when:T};c.g.gain.cancelScheduledValues(T);c.g.gain.setValueAtTime(c.g.gain.value,T);c.g.gain.setTargetAtTime(0,T,s/3.2);for(const q of c.src)try{q.stop(T+s+.9)}catch(e){}}
+  /* so you hear how loud the music would be */
+  function taste(){if(!cur)play('taste',{to:'low',gap:.1})}
   /* what should be playing. n: the name of a tune, or null for none. quick: right now (a fight) */
   function music(n,{quick=false,wait}={}){if(n===wish)return;wish=n;if(!ctx)return;const T=now();if(cur&&cur.n!==n)fade(quick?.7:2.6);
-    if(n){need(insts(n),true);if(quick)hush=T+.25;else{const l=left[n];/* the one from before that goes on where it stopped */hush=T+(wait!==undefined?wait:cur?0:l&&T-l.when<90?4:3)}}}
+    for(const k in ready)if(k!==n&&k!=='fight'){close(ready[k]);delete ready[k]}
+    if(n){const l=left[n];if(quick)hush=T+.25;else/* the one from before that goes on where it stopped */hush=T+(wait!==undefined?wait:cur?0:l&&T-l.when<90?4:3);if(!l)warm(n)}}
   function step(){if(!ctx)return;const T=now();if(clock===null){const r=performance.now();if(ctx.state!=='running')clockAt=r;else{ran=true;if(T!==clockT){clockT=T;clockAt=r}else if(r-clockAt>700)stuck=true}}
-    /* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop!==undefined?0:d:-d*1.15))}
-    if(out.s&&!out.tuned)tune();rest();
-    if(!cur&&wish&&T>=hush&&set.m>0&&!set.off&&(full<PLENTY||MUSIC.P[wish].loop!==undefined||wish==='memory'||wish!==old_&&full<PLENTY*1.6||/* the village has a tune of its own, and that's there when you get there */(wish==='village'||wish==='after')&&T-(ended[wish]||-999)>75)){if(insts(wish).every(k=>{const q=list.get(k);return q&&(q.raw.filter(Boolean).length+q.buf.filter(Boolean).length)>=q.n})){const l=left[wish];delete left[wish];begin(wish,l&&T-l.when<240&&!MUSIC.P[wish].loop?Math.floor(l.at/(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4))*(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4):0)}else need(insts(wish),true)}
-    if(cur){const c=cur,E=c.r.E;for(;;){if(c.k>=E.length){if(c.q.loop!==undefined){/* round again, but not the first bars */const b=60/c.q.bpm*c.q.beats*c.q.loop;c.t0+=c.r.T-b;c.k=0;while(E[c.k].t<b-.01)c.k++;continue}if(T>c.t0+c.r.T+1.5){const[a,b]=c.q.rest;cur=null;ended[c.n]=T;hush=T+a+Math.random()*(b-a)}break}
-        const e=E[c.k],t=c.t0+e.t;if(t>T+.28)break;c.k++;if(t>T-.12)note(e,Math.max(t,T+.004),c.to,c.q.wob||0)}}}
+    /* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop?0:d:-d*1.15))}
+    if(out.s&&!out.tuned)tune();rest();const w=wish&&tunes.get(wish);
+    if(!cur&&w&&T>=hush&&set.m>0&&!set.off&&(full<PLENTY||w.loop||wish==='memory'||wish!==old_&&full<PLENTY*1.6||/* the village has a tune of its own, and that's there when you get there */(wish==='village'||wish==='after')&&T-(ended[wish]||-999)>75)){const l=left[wish],b=w.bar*4;delete left[wish];begin(wish,l&&T-l.when<240&&!w.loop?Math.floor(l.at/b)*b:0)}
+    if(cur){const c=cur;while(c.parts.length){const d=c.parts.shift();let t=c.t0===null?T+.05:c.t0+d.k*PART-(d.k?LAP:0);if(c.t0===null)c.t0=t;if(t<T+.01){/* it came too late: everything after it moves */c.t0+=T+.03-t;t=T+.03}
+        const b=ctx.createBuffer(2,d.l[0].length,RATE*2),s=ctx.createBufferSource();d.l.forEach((x,i)=>b.copyToChannel?b.copyToChannel(x,i):b.getChannelData(i).set(x));s.buffer=b;s.connect(c.g);s.start(t);c.src.push(s);if(c.src.length>4)c.src.shift()}
+      if(!c.over&&!c.open&&(c.t0===null||c.t0+c.asked*PART<T+5.5))more(c);
+      if(c.over&&!c.open&&(c.t0===null||T>c.t0+c.q.T-c.from+2)){const[a,b]=c.q.rest;cur=null;close(c);ended[c.n]=T;hush=T+a+Math.random()*(b-a)}}}
   /* everything but the talking gets out of the way a little */
   let ducked=0;function duck(k){if(!ctx||Math.abs(k-ducked)<.05&&k!==0&&k!==1||k===ducked)return;ducked=k;out.low.gain.setTargetAtTime(1-.48*k,now(),.25);out.amb.gain.setTargetAtTime(1-.30*k,now(),.25)}
 
@@ -102,7 +106,7 @@ const SND=(()=>{
   let ran=false,stuck=false,again=false,woke=false,age=0,clockT=-1,clockAt=0;
   function tune(){out.tuned=true;inRoom('out',.5)}
   /* everything that was counted on the old clock */
-  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){left[cur.n]={at:T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;clockT=-1}
+  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){close(cur);if(cur.t0!==null)left[cur.n]={at:cur.from+T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;clockT=-1}
   function drop(){if(!ctx||clock!==null)return;const c=ctx;forget(c.currentTime||0);ctx=null;try{const p=c.close&&c.close();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
   function make(){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=!woke;return false}}age=clockAt=performance.now();build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}return true}
   function wake(e){if(dead||clock!==null||document.hidden)return;const n=e&&e.type||'',real=TOUCH.test(n);
@@ -113,9 +117,9 @@ const SND=(()=>{
   if(!dead){born();for(const e of['pointerdown','pointerup','touchend','click','keydown'])W.addEventListener(e,wake,{capture:true,passive:true});
     const back=()=>{if(!woke)return;again=IOS;setTimeout(()=>{if(!ctx)wake({type:'back'})},IOS?400:30)};
     document.addEventListener('visibilitychange',()=>document.hidden?drop():back());W.addEventListener('pagehide',drop);W.addEventListener('pageshow',e=>{if(e.persisted)back()})}
-  function vol(k,v){set[k]=v;if(k==='off'){if(ctx)out.all.gain.setTargetAtTime(v?0:LIFT,now(),.05)}else if(ctx){const c=curve(set[k]);if(k==='s'){out.s.gain.setTargetAtTime(c,now(),.03);out.rs.gain.setTargetAtTime(c,now(),.03)}else{out.m.gain.setTargetAtTime(c*SOFT,now(),.03);out.rm.gain.setTargetAtTime(c*SOFT*.24,now(),.03)}}keep()}
+  function vol(k,v){set[k]=v;if(k==='off'){if(ctx)out.all.gain.setTargetAtTime(v?0:LIFT,now(),.05)}else if(ctx){const c=curve(set[k]);if(k==='s'){out.s.gain.setTargetAtTime(c,now(),.03);out.rs.gain.setTargetAtTime(c,now(),.03)}else{out.m.gain.setTargetAtTime(c*SOFT,now(),.03);out.rm.gain.setTargetAtTime(c*SOFT*.10,now(),.03)}}keep()}
   /* asked for, but there's no such sound */const lost=new Set();const levels=()=>[...rounds].map(([k,l])=>k+' '+l.v.toFixed(2));const oops=[],safe=f=>(...a)=>{try{return f(...a)}catch(e){if(oops.length<20)oops.push(String(e.stack||e));return null}};
-  return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,room,cur:cur&&cur.n}),
+  return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,warm:safe(warm),/* how many tunes there are */get tunes(){return tunes.size},get waiting(){return[...flows.values()].reduce((n,c)=>n+c.open,0)},taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,room,cur:cur&&cur.n}),
     has:n=>{const q=list.get(n);return!!q&&(q.raw.some(Boolean)||q.buf.some(Boolean))},long:(n,i)=>{const q=list.get(n);if(!q)return 0;const b=q.buf[i%q.n]||q.raw[i%q.n];return b?b.duration||b[0].length/RATE:0},count:n=>{const q=list.get(n);return q?q.n:0},
     /* for testing: plays into a file instead, and the clock goes as fast as the game does */
     lab(sec){if(ctx&&clock===null)throw new Error('too late');if(ctx)forget(clock);ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();
