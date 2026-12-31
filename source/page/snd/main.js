@@ -34,7 +34,7 @@ const SND=(()=>{
 
   /* ---- where they go ----
      everything -> its group -> sounds or music -> a brake for when it gets too loud -> out. And from every group a little into the room around her */
-  const GROUP={amb:[1.9,0],foot:[1,.16],/* steps: you hear them all the time, so they stay far behind everything */step:[.36,.05],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
+  const GROUP={amb:[1.9,0],foot:[1,.16],/* steps: you hear them all the time, so they stay far behind everything */step:[.36,.05],/* magic hangs in the air for a while */fx:[.80,.34],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
   const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;if(to)g.connect(to);return g};
   function build(){const c=ctx.createDynamicsCompressor();c.threshold.value=-7;c.knee.value=6;c.ratio.value=14;c.attack.value=.002;c.release.value=.18;out.end=gain(.94,ctx.destination);c.connect(out.end);out.all=gain(set.off?0:LIFT,c);
     out.s=gain(curve(set.s),out.all);out.m=gain(curve(set.m)*SOFT,out.all);out.low=gain(1,out.m);conv=ctx.createConvolver();out.wet=gain(.9,out.all);conv.connect(out.wet);out.rs=gain(curve(set.s),conv);out.rm=gain(curve(set.m)*SOFT*.10,conv);out.low.connect(out.rm);
@@ -50,9 +50,6 @@ const SND=(()=>{
   const TYPE=[['step',/^step\.(?!heavy)/],['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
   const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.(mid|end|ask|hm|oh|in|out))/;
   const type=q=>q.type||(q.type=(TYPE.find(t=>t[1].test(q.name))||['fx'])[0]);
-  /* of these there's only one, so each time it's a few notes higher or lower */
-  const TONES={dispel:[0,-2,3],summon:[0,-3,2,3],dismiss:[0,-3,2,3]},had={};
-  const tone=n=>{const l=TONES[n];if(!l)return 1;let i;do i=Math.floor(Math.random()*l.length);while(i===had[n]);had[n]=i;return Math.pow(2,l[i]/12)};
   /* x, z: where. far: how far it can be heard. v: how loud, r: how fast, at: in how many seconds, off: from where on, i: which one of them, gap: not twice within that time */
   function play(name,o={}){if(!ctx||set.off||set.s<=0||(clock===null&&ctx.state!=='running'))return null;const q=list.get(name);if(!q){lost.add(name);return null}if(!q.ask){need([name],true);return null}
     const t=now()+(o.at||0);if(t-q.at<(o.gap===undefined?.045:o.gap))return null;let v=o.v===undefined?1:o.v,p=o.pan||0;
@@ -61,7 +58,7 @@ const SND=(()=>{
     if(!CALM.test(name)){q.heat=(q.heat||0)*Math.exp(-(t-q.at)/.7);v/=1+.75*q.heat;q.heat+=1}
     if(v<.012)return null;if(live.length>26){const T=now();live=live.filter(l=>l.end>T);if(live.length>(/foot|step|beast/.test(type(q))?26:38))return null}
     let i=o.i;if(i===undefined){/* not one of the last few again */const u=q.used||(q.used=[]);do i=Math.floor(Math.random()*q.n);while(u.includes(i));u.push(i);if(u.length>Math.min(3,q.n>>1))u.shift()}i%=q.n;const b=get(q,i);if(!b)return null;q.at=t;
-    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=(o.r||1)*tone(name);s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
+    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=o.r||1;s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
     const off=o.off||0;if(off>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03)}s.start(t,off);const T=(b.duration-off)/r,h={s,g,v,t,end:t+T,stop(f=.06){const n=now();if(n>=h.end)return;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,f/3);try{s.stop(n+f+.02)}catch(e){}h.end=n+f}};live.push(h);if(clock!==null&&W.LOG)W.LOG.push([+t.toFixed(2),name,+v.toFixed(2),+(T).toFixed(2)]);return h}
 
   /* ---- the ones that go on and on. Every picture says how loud each should be, and what nobody asks for any more stops ---- */
