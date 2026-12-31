@@ -308,10 +308,11 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 
 ## Rolling
 
-- Rather a roll too many than one that doesn't come. An accidental one costs a bit of stamina, a missed one costs health.
-- A flick is judged by its fastest moment (`flickIn`), not by the average. So short and gentle ones count, and so do ones where the thumb rests before it lets go. How fast it has to be is `flick` in the tuning window, for a fight. Outside of one it takes a quarter more.
-- In a fight, and in the lesson, a hard one counts at once, without letting go (`jerked`). Pulling straight out is also how a sprint starts, so that has to be harder.
-- One flick is one roll (`used`). Out and straight back counts as the way out (`meant`). Sliding the thumb back to the middle is how you stop walking (`stops`), so that isn't one.
+- She only rolls when the thumb lets go (`flung`). As long as it's down, nothing it does is a flick.
+- A flick is judged by its fastest moment (`flickIn`), not by the average, and that may be a moment ago. So one where the thumb rests briefly before it lets go counts as well.
+- `flick` in the tuning window is how fast it has to be if it takes a tenth of a second. A shorter one may be up to a fifth slower, a longer one has to be faster. That's what keeps a quick push forward from being a flick.
+- `far` is how far it has to go. While a thumb lifts, the spot it touches slips a few mm, fast but not far.
+- It takes a bit more when nothing is after her, when she was walking that way anyway, and when it ends in the middle of the stick: sliding back there is how you stop.
 - While she's rolling or stumbling, a flick waits for up to half a second (`soonRoll`) and comes as soon as she can.
 - Change the numbers in `flick.js` only together with `tests/flick_sim.js`: it shows how often each kind of flick is recognized, and how often she'd roll by accident.
 
@@ -342,7 +343,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from a berserk one and come back, does her familiar hide from them. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
-- `flick_sim.js` thousands of flicks that are meant as one, and everything else a thumb does. `dash_test.py` the same through the page itself (give it an older page as well to compare), and flicks that come too early. `roll_test.py` the lesson on the first day with a thumb like a real one
+- `flick_sim.js` thousands of thumbs that let go, some of them with a flick, and how often she rolls. `dash_test.py` the same through the page itself (give it an older page as well to compare), and flicks that come too early. `roll_test.py` the lesson on the first day with a thumb like a real one
 - `winded_test.py` how far a roll goes with and without breath, and how long she stumbles, at 20, 30, 60 and 120 pictures a second
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
