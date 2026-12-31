@@ -34,31 +34,34 @@ const SND=(()=>{
 
   /* ---- where they go ----
      everything -> its group -> sounds or music -> a brake for when it gets too loud -> out. And from every group a little into the room around her */
-  const GROUP={amb:[1.9,0],foot:[1,.16],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
+  const GROUP={amb:[1.9,0],foot:[1,.16],/* steps: you hear them all the time, so they stay far behind everything */step:[.36,.05],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
   const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;if(to)g.connect(to);return g};
   function build(){const c=ctx.createDynamicsCompressor();c.threshold.value=-7;c.knee.value=6;c.ratio.value=14;c.attack.value=.002;c.release.value=.18;out.end=gain(.94,ctx.destination);c.connect(out.end);out.all=gain(set.off?0:LIFT,c);
     out.s=gain(curve(set.s),out.all);out.m=gain(curve(set.m)*SOFT,out.all);out.low=gain(1,out.m);conv=ctx.createConvolver();out.wet=gain(.9,out.all);conv.connect(out.wet);out.rs=gain(curve(set.s),conv);out.rm=gain(curve(set.m)*SOFT*.24,conv);out.low.connect(out.rm);
-    for(const k in GROUP){out[k]=gain(GROUP[k][0],out.s);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}out.pan=[-.55,-.28,0,.28,.55].map(p=>side(p,out.low));out.fade=null}
+    for(const k in GROUP){let to=out.s;if(k==='step'){to=ctx.createBiquadFilter();to.type='lowpass';to.frequency.value=2100;to.Q.value=.4;to.connect(out.s)}out[k]=gain(GROUP[k][0],to);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}out.pan=[-.55,-.28,0,.28,.55].map(p=>side(p,out.low));out.fade=null}
   /* left and right. An old phone doesn't have that one */
   function side(p,to){if(ctx.createStereoPanner){const s=ctx.createStereoPanner();s.pan.value=p;s.connect(to);return s}return gain(1,to)}
   /* the room she's in: how it answers. Made once for each */
   const rooms={};let room='';
-  function inRoom(k,wet){if(!ctx)return;if(k!==room){if(!rooms[k]){const q=list.get('room.'+k);need(['room.'+k],true);if(!q||!q.raw[0])return;/* this one has to have as many numbers a second as everything else on this phone */const l=q.raw[0],R=ctx.sampleRate,n=Math.floor(l[0].length*R/RATE),b=ctx.createBuffer(2,n,R);l.forEach((x,c)=>{const o=b.getChannelData(c);for(let i=0;i<n;i++){const p=i*RATE/R,j=p|0,f=p-j;o[i]=x[j]*(1-f)+(j+1<x.length?x[j+1]:0)*f}});rooms[k]=b;q.raw[0]=null;q.buf[0]=b}room=k;conv.buffer=rooms[k]}out.wet.gain.setTargetAtTime(wet,now(),.15)}
+  function inRoom(k,wet){if(!ctx)return;if(k!==room){const R=ctx.sampleRate;if(!rooms[k]||rooms[k].sampleRate!==R){const q=list.get('room.'+k);need(['room.'+k],true);if(!q||!q.keep&&!q.raw[0])return;/* this one has to have as many numbers a second as everything else on this phone. With other headphones that can be another number */const l=q.keep||(q.keep=q.raw[0]),n=Math.floor(l[0].length*R/RATE),b=ctx.createBuffer(2,n,R);l.forEach((x,c)=>{const o=b.getChannelData(c);for(let i=0;i<n;i++){const p=i*RATE/R,j=p|0,f=p-j;o[i]=x[j]*(1-f)+(j+1<x.length?x[j+1]:0)*f}});rooms[k]=b;q.raw[0]=null;q.buf[0]=b}room=k;conv.buffer=rooms[k]}out.wet.gain.setTargetAtTime(wet,now(),.15)}
 
   /* ---- playing one ---- */
   const ear={x:0,z:0,rx:.7071,rz:-.7071};let live=[];
-  const TYPE=[['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
+  const TYPE=[['step',/^step\.(?!heavy)/],['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
   const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.(mid|end|ask|hm|oh))/;
   const type=q=>q.type||(q.type=(TYPE.find(t=>t[1].test(q.name))||['fx'])[0]);
+  /* of these there's only one, so each time it's a few notes higher or lower */
+  const TONES={dispel:[0,-2,3],summon:[0,-3,2,3],dismiss:[0,-3,2,3]},had={};
+  const tone=n=>{const l=TONES[n];if(!l)return 1;let i;do i=Math.floor(Math.random()*l.length);while(i===had[n]);had[n]=i;return Math.pow(2,l[i]/12)};
   /* x, z: where. far: how far it can be heard. v: how loud, r: how fast, at: in how many seconds, off: from where on, i: which one of them, gap: not twice within that time */
   function play(name,o={}){if(!ctx||set.off||set.s<=0||(clock===null&&ctx.state!=='running'))return null;const q=list.get(name);if(!q){lost.add(name);return null}if(!q.ask){need([name],true);return null}
     const t=now()+(o.at||0);if(t-q.at<(o.gap===undefined?.045:o.gap))return null;let v=o.v===undefined?1:o.v,p=o.pan||0;
     if(o.x!==undefined){const dx=o.x-ear.x,dz=o.z-ear.z,d=Math.hypot(dx,dz),far=o.far||22;if(d>=far)return null;const k=1-Math.max(0,d-1.5)/(far-1.5);v*=Math.pow(Math.min(1,k),1.7);p=lim((dx*ear.rx+dz*ear.rz)/9,-.8,.8)*Math.min(1,d/2)}
     /* the same thing again and again in a short time: each time a bit less */
     if(!CALM.test(name)){q.heat=(q.heat||0)*Math.exp(-(t-q.at)/.7);v/=1+.75*q.heat;q.heat+=1}
-    if(v<.012)return null;if(live.length>26){const T=now();live=live.filter(l=>l.end>T);if(live.length>(type(q)==='foot'||type(q)==='beast'?26:38))return null}
-    let i=o.i;if(i===undefined){i=Math.floor(Math.random()*q.n);if(q.n>1&&i===q.last)i=(i+1+Math.floor(Math.random()*(q.n-1)))%q.n}i%=q.n;const b=get(q,i);if(!b)return null;q.last=i;q.at=t;
-    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=o.r||1;s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
+    if(v<.012)return null;if(live.length>26){const T=now();live=live.filter(l=>l.end>T);if(live.length>(/foot|step|beast/.test(type(q))?26:38))return null}
+    let i=o.i;if(i===undefined){/* not one of the last few again */const u=q.used||(q.used=[]);do i=Math.floor(Math.random()*q.n);while(u.includes(i));u.push(i);if(u.length>Math.min(3,q.n>>1))u.shift()}i%=q.n;const b=get(q,i);if(!b)return null;q.at=t;
+    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=(o.r||1)*tone(name);s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
     const off=o.off||0;if(off>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03)}s.start(t,off);const T=(b.duration-off)/r,h={s,g,v,t,end:t+T,stop(f=.06){const n=now();if(n>=h.end)return;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,f/3);try{s.stop(n+f+.02)}catch(e){}h.end=n+f}};live.push(h);if(clock!==null&&W.LOG)W.LOG.push([+t.toFixed(2),name,+v.toFixed(2),+(T).toFixed(2)]);return h}
 
   /* ---- the ones that go on and on. Every picture says how loud each should be, and what nobody asks for any more stops ---- */
@@ -84,7 +87,8 @@ const SND=(()=>{
   /* what should be playing. n: the name of a tune, or null for none. quick: right now (a fight) */
   function music(n,{quick=false,wait}={}){if(n===wish)return;wish=n;if(!ctx)return;const T=now();if(cur&&cur.n!==n)fade(quick?.7:2.6);
     if(n){need(insts(n),true);if(quick)hush=T+.25;else{const l=left[n];/* the one from before that goes on where it stopped */hush=T+(wait!==undefined?wait:cur?0:l&&T-l.when<90?4:3)}}}
-  function step(){if(!ctx)return;const T=now();/* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop!==undefined?0:d:-d*1.15))}
+  function step(){if(!ctx)return;const T=now();if(clock===null){const r=performance.now();if(ctx.state!=='running')clockAt=r;else{ran=true;if(T!==clockT){clockT=T;clockAt=r}else if(r-clockAt>700)stuck=true}}
+    /* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop!==undefined?0:d:-d*1.15))}
     if(out.s&&!out.tuned)tune();rest();
     if(!cur&&wish&&T>=hush&&set.m>0&&!set.off&&(full<PLENTY||MUSIC.P[wish].loop!==undefined||wish==='memory'||wish!==old_&&full<PLENTY*1.6||/* the village has a tune of its own, and that's there when you get there */(wish==='village'||wish==='after')&&T-(ended[wish]||-999)>75)){if(insts(wish).every(k=>{const q=list.get(k);return q&&(q.raw.filter(Boolean).length+q.buf.filter(Boolean).length)>=q.n})){const l=left[wish];delete left[wish];begin(wish,l&&T-l.when<240&&!MUSIC.P[wish].loop?Math.floor(l.at/(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4))*(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4):0)}else need(insts(wish),true)}
     if(cur){const c=cur,E=c.r.E;for(;;){if(c.k>=E.length){if(c.q.loop!==undefined){/* round again, but not the first bars */const b=60/c.q.bpm*c.q.beats*c.q.loop;c.t0+=c.r.T-b;c.k=0;while(E[c.k].t<b-.01)c.k++;continue}if(T>c.t0+c.r.T+1.5){const[a,b]=c.q.rest;cur=null;ended[c.n]=T;hush=T+a+Math.random()*(b-a)}break}
@@ -92,15 +96,26 @@ const SND=(()=>{
   /* everything but the talking gets out of the way a little */
   let ducked=0;function duck(k){if(!ctx||Math.abs(k-ducked)<.05&&k!==0&&k!==1||k===ducked)return;ducked=k;out.low.gain.setTargetAtTime(1-.48*k,now(),.25);out.amb.gain.setTargetAtTime(1-.30*k,now(),.25)}
 
-  /* ---- awake ---- */
+  /* ---- awake ----
+     Whoever switches to another app on an iPhone and comes back finds the sound dead: it never wakes up again, or it says it's playing and isn't. A new one works, as long as it's made while somebody touches the glass. So the old one is thrown away when the page goes, and the first touch afterwards makes a new one. The tune goes on where it was */
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,TOUCH=/^(pointerup|touchend|click|keydown)$/;
+  let ran=false,stuck=false,again=false,woke=false,age=0,clockT=-1,clockAt=0;
   function tune(){out.tuned=true;inRoom('out',.5)}
-  function wake(){if(dead)return;if(!ctx){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=true;return}}build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}}
-    if(clock===null&&ctx.state!=='running'&&!document.hidden)ctx.resume&&ctx.resume().catch(()=>{})}
+  /* everything that was counted on the old clock */
+  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){left[cur.n]={at:T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;clockT=-1}
+  function drop(){if(!ctx||clock!==null)return;const c=ctx;forget(c.currentTime||0);ctx=null;try{const p=c.close&&c.close();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+  function make(){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=!woke;return false}}age=clockAt=performance.now();build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}return true}
+  function wake(e){if(dead||clock!==null||document.hidden)return;const n=e&&e.type||'',real=TOUCH.test(n);
+    /* the little bell makes a new one, too: that's where you go when you hear nothing */
+    if(ctx&&performance.now()-age>600&&(ctx.state==='closed'||ran&&ctx.state!=='running'||stuck||real&&(again||IOS&&e.target&&e.target.closest&&e.target.closest('.bell'))))drop();
+    if(!ctx){if(!make())return;if(real)again=false}woke=true;
+    if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{})}
   if(!dead){born();for(const e of['pointerdown','pointerup','touchend','click','keydown'])W.addEventListener(e,wake,{capture:true,passive:true});
-    document.addEventListener('visibilitychange',()=>{if(!ctx||clock!==null)return;if(document.hidden)ctx.suspend&&ctx.suspend().catch(()=>{});else if(ctx.resume)ctx.resume().catch(()=>{})})}
+    const back=()=>{if(!woke)return;again=IOS;setTimeout(()=>{if(!ctx)wake({type:'back'})},IOS?400:30)};
+    document.addEventListener('visibilitychange',()=>document.hidden?drop():back());W.addEventListener('pagehide',drop);W.addEventListener('pageshow',e=>{if(e.persisted)back()})}
   function vol(k,v){set[k]=v;if(k==='off'){if(ctx)out.all.gain.setTargetAtTime(v?0:LIFT,now(),.05)}else if(ctx){const c=curve(set[k]);if(k==='s'){out.s.gain.setTargetAtTime(c,now(),.03);out.rs.gain.setTargetAtTime(c,now(),.03)}else{out.m.gain.setTargetAtTime(c*SOFT,now(),.03);out.rm.gain.setTargetAtTime(c*SOFT*.24,now(),.03)}}keep()}
   /* asked for, but there's no such sound */const lost=new Set();const levels=()=>[...rounds].map(([k,l])=>k+' '+l.v.toFixed(2));const oops=[],safe=f=>(...a)=>{try{return f(...a)}catch(e){if(oops.length<20)oops.push(String(e.stack||e));return null}};
   return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,room,cur:cur&&cur.n}),
     has:n=>{const q=list.get(n);return!!q&&(q.raw.some(Boolean)||q.buf.some(Boolean))},long:(n,i)=>{const q=list.get(n);if(!q)return 0;const b=q.buf[i%q.n]||q.raw[i%q.n];return b?b.duration||b[0].length/RATE:0},count:n=>{const q=list.get(n);return q?q.n:0},
     /* for testing: plays into a file instead, and the clock goes as fast as the game does */
-    lab(sec){if(ctx)throw new Error('too late');ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();
+    lab(sec){if(ctx&&clock===null)throw new Error('too late');if(ctx)forget(clock);ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();

@@ -7,21 +7,21 @@ const thump=(f,d,g=1,m=.5)=>add(thud(f,d,g),ring(d*5,[[f*2.3,.9*m,d*.60],[f*3.7,
 const heel=(x,at,g,f=88)=>add(x,thud(f*rr(.92,1.08),rr(.026,.034)),at,g);
 /* the second half of the step */
 const toe=()=>rr(.062,.088);
-S('step.grass',6,-33,()=>{const x=buf(.30),T=toe();for(const[t,g]of[[0,1],[T,.62]]){const n=noise(.16);sv(n,'bp',u=>mix(2900,1500,min(1,u/.10))*rr(.96,1.04),.9);lp(n,3500);amp(n,u=>g*ad(u,.016,.030)*(.72+.28*sin(u*rr(170,230)+R()*6)));add(x,n,t,.9)}
+S('step.grass',6,-33.5,()=>{const x=buf(.30),T=toe();for(const[t,g]of[[0,1],[T,.62]]){const n=noise(.16);sv(n,'bp',u=>mix(2900,1500,min(1,u/.10))*rr(.96,1.04),.9);lp(n,3500);amp(n,u=>g*ad(u,.016,.030)*(.72+.28*sin(u*rr(170,230)+R()*6)));add(x,n,t,.9)}
   /* single blades */add(x,crumbs(.20,14,()=>pow(R(),1.3),()=>rr(1700,3600),()=>rr(.0025,.007),1.6),0,.75);heel(x,.002,.34,82);heel(x,T,.16,96);return lp(x,4200)});
-S('step.leaves',7,-32,()=>{const x=buf(.34),T=toe();add(x,crumbs(.26,30,()=>pow(R(),1.55),u=>rr(1100,3900)*(1-.2*u),()=>rr(.003,.012),1.1),0,1.1);add(x,crumbs(.15,16,()=>pow(R(),1.2),()=>rr(900,3100),()=>rr(.003,.010),1.2),T,.8);
+S('step.leaves',7,-34,()=>{const x=buf(.34),T=toe();add(x,crumbs(.26,30,()=>pow(R(),1.55),u=>rr(1100,3900)*(1-.2*u),()=>rr(.003,.012),1.1),0,1.1);add(x,crumbs(.15,16,()=>pow(R(),1.2),()=>rr(900,3100),()=>rr(.003,.010),1.2),T,.8);
   const n=noise(.2);bp(n,1900,.7);amp(n,u=>.30*ad(u,.010,.045));add(x,n);heel(x,.002,.30,84);heel(x,T,.14,92);return lp(x,4600)});
 S('step.dirt',6,-33,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(900,1200),.8);hp(n,220);amp(n,u=>g*ad(u,.004,.020));add(x,n,t,1.7);heel(x,t+.001,g*.40,rr(96,112))}add(x,crumbs(.13,9,()=>pow(R(),1.3),()=>rr(1500,3000),()=>rr(.0015,.004),1.4),.004,.42);return lp(x,3600)});
 /* two small notes in the stone, short and dull */
-S('step.stone',6,-32,()=>{const x=buf(.22),T=toe(),k=rr(.93,1.08);for(const[t,g,q]of[[0,1,1],[T,.46,1.16]]){const n=noise(.05);bp(n,1500*k*q,.8);amp(n,u=>g*ad(u,.0022,.0052));add(x,n,t,1.15);add(x,ring(.10,[[560*k*q,.30,.011],[905*k*q,.24,.008],[1480*k*q,.13,.006]],1,1,1),t+.0008,g);heel(x,t,g*.24,rr(110,126))}
+S('step.stone',6,-35.5,()=>{const x=buf(.22),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.46,1.16]]){const n=noise(.07);bp(n,1050*k*q,.8);amp(n,u=>g*ad(u,.0045,.0095));add(x,n,t,1.15);add(x,ring(.10,[[560*k*q,.30,.011],[905*k*q,.24,.008],[1480*k*q,.13,.006]],1,1,1),t+.0008,g);heel(x,t,g*.24,rr(110,126))}
   const s=noise(.09);bp(s,2300,.9);amp(s,u=>.075*ad(u,.022,.020));add(x,s,.018);return lp(x,3900)});
 /* boards with nothing under them */
-S('step.wood',6,-31,()=>{const x=buf(.34),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.5,1.09]]){add(x,ring(.30,[[132*k*q,.34,.040],[214*k*q,.44,.034],[338*k*q,.50,.026],[512*k*q,.40,.018],[790*k*q,.20,.010]],1,1,1),t,g);const n=noise(.05);bp(n,900*k,.9);amp(n,u=>g*ad(u,.002,.008));add(x,n,t,.95)}return lp(ends(x,.002),3000)});
-S('step.rug',5,-37,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(420,560),.8);amp(n,u=>g*ad(u,.010,.026));add(x,n,t,1.6);heel(x,t,g*.30,98)}return x});
+S('step.wood',6,-34,()=>{const x=buf(.34),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.5,1.09]]){add(x,ring(.30,[[132*k*q,.34,.040],[214*k*q,.44,.034],[338*k*q,.50,.026],[512*k*q,.40,.018],[790*k*q,.20,.010]],1,1,1),t,g);const n=noise(.05);bp(n,900*k,.9);amp(n,u=>g*ad(u,.002,.008));add(x,n,t,.95)}return lp(ends(x,.002),3000)});
+S('step.rug',5,-35.5,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(420,560),.8);amp(n,u=>g*ad(u,.010,.026));add(x,n,t,1.6);heel(x,t,g*.30,98)}return x});
 /* it sticks to the foot, and lets go again */
-S('step.mud',6,-32,()=>{const x=buf(.36),T=toe()+.03;heel(x,0,.5,84);const n=noise(.16);sv(n,'bp',u=>mix(950,330,min(1,u/.07)),2.2);amp(n,u=>ad(u,.008,.030));add(x,n,0,1.1);const m=noise(.18);sv(m,'bp',u=>mix(380,1250,smooth(u/.085)),3.6);amp(m,u=>.55*smooth(u/.07)*(u<.085?1:exp(-(u-.085)/.012)));add(x,m,T);
+S('step.mud',6,-33.5,()=>{const x=buf(.36),T=toe()+.03;heel(x,0,.5,84);const n=noise(.16);sv(n,'bp',u=>mix(950,330,min(1,u/.07)),2.2);amp(n,u=>ad(u,.008,.030));add(x,n,0,1.1);const m=noise(.18);sv(m,'bp',u=>mix(380,1250,smooth(u/.085)),3.6);amp(m,u=>.55*smooth(u/.07)*(u<.085?1:exp(-(u-.085)/.012)));add(x,m,T);
   for(let i=0;i<3;i++)add(x,bubble(rr(3.2,6.5),.14),T+rr(.05,.13),rr(.10,.24));return lp(x,3400)});
-S('step.water',6,-31,()=>{const x=buf(.42),n=noise(.26);sv(n,'bp',u=>mix(2600,1100,min(1,u/.12)),.8);amp(n,u=>.8*ad(u,.010,.045));add(x,n);for(let i=0;i<16;i++)add(x,bubble(rr(1.3,5.2),.12),.02+.26*pow(R(),1.4),rr(.05,.24));heel(x,.001,.30,90);return lp(x,4600)});
+S('step.water',6,-33,()=>{const x=buf(.42),n=noise(.26);sv(n,'bp',u=>mix(2600,1100,min(1,u/.12)),.8);amp(n,u=>.8*ad(u,.010,.045));add(x,n);for(let i=0;i<16;i++)add(x,bubble(rr(1.3,5.2),.12),.02+.26*pow(R(),1.4),rr(.05,.24));heel(x,.001,.30,90);return lp(x,4600)});
 /* fine and dry, like flour with crumbs in it */
 S('step.ash',6,-34,()=>{const x=buf(.28),T=toe();for(const[t,g]of[[0,1],[T,.6]]){const n=noise(.14);lp(n,1700,.7);hp(n,260);amp(n,u=>g*ad(u,.012,.032));add(x,n,t)}add(x,crumbs(.18,22,()=>pow(R(),1.2),()=>rr(900,2600),()=>rr(.0015,.004),1.5),0,.5);heel(x,.002,.32,80);return lp(x,3200)});
 /* the same feet, somebody else's: only used for people further away */

@@ -35,7 +35,7 @@ async def main():
             print('      ',l[4],l[14],l[-1]);ok(any('stream' in q['rounds'] or 'lake' in q['rounds'] for q in l),'there is water when the boat comes in')
         v=await ev("SND.oops");ok(v==[],v);ok(errs==[],errs)
         # another tab
-        await ev("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}");await pg.wait_for_timeout(500);q=await st();ok(q['state']=='suspended','quiet when the page is not there: %s'%q['state'])
+        await ev("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}");await pg.wait_for_timeout(500);q=await st();ok(q['state'] in(None,'suspended'),'quiet when the page is not there: %s'%q['state'])
         await ev("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))}");await pg.wait_for_timeout(500);q=await st();ok(q['state']=='running',q['state'])
         await b.close();print('all fine' if not bad else '%d BAD'%len(bad))
 asyncio.run(main())

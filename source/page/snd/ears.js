@@ -13,7 +13,7 @@ const EARS=(()=>{
     if(art.lift(x,z)>.012)return'wood';if(art.cobbleAt(x,z)<.05)return'stone';const w=art.waterAt(x,z),n=place;if(n==='The marsh'&&w<2.2||w<.62)return'mud';if(n==='Ember fields')return'ash';if(art.pathAt(x,z)<.02||art.tillAt(x,z)<0)return'dirt';return art.strewn(x,z)>.55?'leaves':'grass'}
   function steps(mode,v){const n=M.floor(phase/M.PI-.5);if(n===foot)return;foot=n;if(me.down||trip||TUTOR.rides||mode==='dodge'||v<.35&&mode!=='climb')return;
     if(mode==='climb'){SND.play('rung',{r:rnd(.96,1.05)});if(M.random()<.28)SND.play('creak',{v:.45});return}
-    const p=P.position,on=under(p.x,p.z),run=running,l=n&1;/* the longer she walks, the less you'd notice it */const g=(run?1.10:.84)*(l?1:.90)*rnd(.84,1.06)*(1-.34*used);
+    const p=P.position,on=under(p.x,p.z),run=running,l=n&1;/* the longer she walks, the less you'd notice it */const g=(run?.94:.84)*(l?1:.86)*rnd(.80,1.06)*(1-.42*used);
     SND.play('step.'+on,{v:g,r:(l?1:1.04)*rnd(.955,1.045)*(run?1.06:1),pan:l?-.07:.07,gap:.09});
     /* a few leaves lie everywhere, and planks give way now and then */
     if(on==='grass'&&M.random()<.16+art.strewn(p.x,p.z))SND.play('step.leaves',{v:g*rnd(.25,.55),r:rnd(.95,1.1)});if(on==='wood'&&M.random()<(room?.05:.10))SND.play('creak',{v:rnd(.25,.5)});if(run&&M.random()<.13)SND.play('cloth',{v:rnd(.35,.6)})}
@@ -54,12 +54,12 @@ const EARS=(()=>{
   function treads(o,x,z,l){let q=trod.get(o);if(!q){trod.set(o,{x,z,d:0});return false}const s=M.hypot(x-q.x,z-q.z);q.x=x;q.z=z;if(s>1.5||s<1e-4)return false;if((q.d+=s)<l)return false;q.d=0;return true}
   /* ---- the devils: calm ones hum to themselves, wild ones don't ---- */
   function devils(dt){callT-=dt;const p=P.position;let who=null,wq=99;for(const d of demons){if(d.dead||!d.g.visible)continue;const o=d.g.position,q=dist2(o,p);if(q>19)continue;
-      if(d.kind==='brute'&&treads(d,o.x,o.z,d.rush?1.2:.85))SND.play('step.heavy',at(o,d.mad?1:.45,18,{r:rnd(.93,1.06),gap:.1}));if(d.kind==='spider'&&!d.hop&&treads(d,o.x,o.z,1.2))SND.play('spider.calm',at(o,.42,13,{i:0,r:rnd(1.05,1.3),gap:.3}));
+      if(d.kind==='brute'&&treads(d,o.x,o.z,d.rush?1.2:.85))SND.play('step.heavy',at(o,d.mad?1:.24,18,{r:rnd(.93,1.06),gap:.1}));if(d.kind==='spider'&&!d.hop&&treads(d,o.x,o.z,1.2))SND.play('spider.calm',at(o,.42,13,{i:0,r:rnd(1.05,1.3),gap:.3}));
       if(d.kind==='fire'&&q<8)fires=M.max(fires,.34*M.pow(1-q/8,1.5));
       if(d.stun||d.vow||d.ash!==undefined)continue;d.voice=(d.voice===undefined?rnd(1,7):d.voice)-dt;if(d.voice<=0&&q<(d.fear||d.mad?15:12)&&q<wq){who=d;wq=q}}
     if(who&&callT<=0){const d=who,o=d.g.position;if(d.mad){d.voice=rnd(3,6);callT=.9;SND.play(d.kind+'.mad',at(o,.42,19,{r:rnd(1.04,1.12)}))}else if(d.fear){d.voice=rnd(3.5,8);callT=1.4;SND.play(d.kind+'.mad',at(o,.30,17,{r:rnd(.86,.95)}))}else{d.voice=rnd(6,15);callT=1.3;SND.play(d.kind+'.calm',at(o,.8,14,{r:rnd(.95,1.06)}))}}
     /* the one that goes along with her, and the ones at home */
-    const all=pet?[pet,...(room?guests:[])]:room?guests:[];for(const o of all){const g=o.g.position,q=dist2(g,p);if(!o.g.visible||q>12)continue;if(o.kind==='brute'&&o===pet&&treads(o,g.x,g.z,.95))SND.play('step.heavy',at(g,.24,12,{r:rnd(1.05,1.2),gap:.1}));if(o.kind==='fire'&&q<6)fires=M.max(fires,.2*M.pow(1-q/6,1.5));
+    const all=pet?[pet,...(room?guests:[])]:room?guests:[];for(const o of all){const g=o.g.position,q=dist2(g,p);if(!o.g.visible||q>12)continue;if(o.kind==='brute'&&o===pet&&treads(o,g.x,g.z,.95))SND.play('step.heavy',at(g,.10,12,{r:rnd(1.05,1.2),gap:.1}));if(o.kind==='fire'&&q<6)fires=M.max(fires,.2*M.pow(1-q/6,1.5));
       o.voice=(o.voice===undefined?rnd(6,20):o.voice)-dt;if(o.voice<=0){o.voice=rnd(o===pet?22:14,o===pet?48:36);if(callT<=0&&!fighting()&&!TALK.talks()&&!HUG.with(o)){callT=1.5;SND.play(o.kind+'.calm',at(g,.62,12,{r:rnd(.97,1.06)}))}}}
     if(fires>.01&&!room)SND.loop('fire',fires,0,1.1);fires=0}
   let fires=0;

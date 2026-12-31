@@ -342,21 +342,21 @@ const thump=(f,d,g=1,m=.5)=>add(thud(f,d,g),ring(d*5,[[f*2.3,.9*m,d*.60],[f*3.7,
 const heel=(x,at,g,f=88)=>add(x,thud(f*rr(.92,1.08),rr(.026,.034)),at,g);
 /* the second half of the step */
 const toe=()=>rr(.062,.088);
-S('step.grass',6,-33,()=>{const x=buf(.30),T=toe();for(const[t,g]of[[0,1],[T,.62]]){const n=noise(.16);sv(n,'bp',u=>mix(2900,1500,min(1,u/.10))*rr(.96,1.04),.9);lp(n,3500);amp(n,u=>g*ad(u,.016,.030)*(.72+.28*sin(u*rr(170,230)+R()*6)));add(x,n,t,.9)}
+S('step.grass',6,-33.5,()=>{const x=buf(.30),T=toe();for(const[t,g]of[[0,1],[T,.62]]){const n=noise(.16);sv(n,'bp',u=>mix(2900,1500,min(1,u/.10))*rr(.96,1.04),.9);lp(n,3500);amp(n,u=>g*ad(u,.016,.030)*(.72+.28*sin(u*rr(170,230)+R()*6)));add(x,n,t,.9)}
   /* single blades */add(x,crumbs(.20,14,()=>pow(R(),1.3),()=>rr(1700,3600),()=>rr(.0025,.007),1.6),0,.75);heel(x,.002,.34,82);heel(x,T,.16,96);return lp(x,4200)});
-S('step.leaves',7,-32,()=>{const x=buf(.34),T=toe();add(x,crumbs(.26,30,()=>pow(R(),1.55),u=>rr(1100,3900)*(1-.2*u),()=>rr(.003,.012),1.1),0,1.1);add(x,crumbs(.15,16,()=>pow(R(),1.2),()=>rr(900,3100),()=>rr(.003,.010),1.2),T,.8);
+S('step.leaves',7,-34,()=>{const x=buf(.34),T=toe();add(x,crumbs(.26,30,()=>pow(R(),1.55),u=>rr(1100,3900)*(1-.2*u),()=>rr(.003,.012),1.1),0,1.1);add(x,crumbs(.15,16,()=>pow(R(),1.2),()=>rr(900,3100),()=>rr(.003,.010),1.2),T,.8);
   const n=noise(.2);bp(n,1900,.7);amp(n,u=>.30*ad(u,.010,.045));add(x,n);heel(x,.002,.30,84);heel(x,T,.14,92);return lp(x,4600)});
 S('step.dirt',6,-33,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(900,1200),.8);hp(n,220);amp(n,u=>g*ad(u,.004,.020));add(x,n,t,1.7);heel(x,t+.001,g*.40,rr(96,112))}add(x,crumbs(.13,9,()=>pow(R(),1.3),()=>rr(1500,3000),()=>rr(.0015,.004),1.4),.004,.42);return lp(x,3600)});
 /* two small notes in the stone, short and dull */
-S('step.stone',6,-32,()=>{const x=buf(.22),T=toe(),k=rr(.93,1.08);for(const[t,g,q]of[[0,1,1],[T,.46,1.16]]){const n=noise(.05);bp(n,1500*k*q,.8);amp(n,u=>g*ad(u,.0022,.0052));add(x,n,t,1.15);add(x,ring(.10,[[560*k*q,.30,.011],[905*k*q,.24,.008],[1480*k*q,.13,.006]],1,1,1),t+.0008,g);heel(x,t,g*.24,rr(110,126))}
+S('step.stone',6,-35.5,()=>{const x=buf(.22),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.46,1.16]]){const n=noise(.07);bp(n,1050*k*q,.8);amp(n,u=>g*ad(u,.0045,.0095));add(x,n,t,1.15);add(x,ring(.10,[[560*k*q,.30,.011],[905*k*q,.24,.008],[1480*k*q,.13,.006]],1,1,1),t+.0008,g);heel(x,t,g*.24,rr(110,126))}
   const s=noise(.09);bp(s,2300,.9);amp(s,u=>.075*ad(u,.022,.020));add(x,s,.018);return lp(x,3900)});
 /* boards with nothing under them */
-S('step.wood',6,-31,()=>{const x=buf(.34),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.5,1.09]]){add(x,ring(.30,[[132*k*q,.34,.040],[214*k*q,.44,.034],[338*k*q,.50,.026],[512*k*q,.40,.018],[790*k*q,.20,.010]],1,1,1),t,g);const n=noise(.05);bp(n,900*k,.9);amp(n,u=>g*ad(u,.002,.008));add(x,n,t,.95)}return lp(ends(x,.002),3000)});
-S('step.rug',5,-37,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(420,560),.8);amp(n,u=>g*ad(u,.010,.026));add(x,n,t,1.6);heel(x,t,g*.30,98)}return x});
+S('step.wood',6,-34,()=>{const x=buf(.34),T=toe(),k=rr(.90,1.10);for(const[t,g,q]of[[0,1,1],[T,.5,1.09]]){add(x,ring(.30,[[132*k*q,.34,.040],[214*k*q,.44,.034],[338*k*q,.50,.026],[512*k*q,.40,.018],[790*k*q,.20,.010]],1,1,1),t,g);const n=noise(.05);bp(n,900*k,.9);amp(n,u=>g*ad(u,.002,.008));add(x,n,t,.95)}return lp(ends(x,.002),3000)});
+S('step.rug',5,-35.5,()=>{const x=buf(.24),T=toe();for(const[t,g]of[[0,1],[T,.5]]){const n=noise(.12);lp(n,rr(420,560),.8);amp(n,u=>g*ad(u,.010,.026));add(x,n,t,1.6);heel(x,t,g*.30,98)}return x});
 /* it sticks to the foot, and lets go again */
-S('step.mud',6,-32,()=>{const x=buf(.36),T=toe()+.03;heel(x,0,.5,84);const n=noise(.16);sv(n,'bp',u=>mix(950,330,min(1,u/.07)),2.2);amp(n,u=>ad(u,.008,.030));add(x,n,0,1.1);const m=noise(.18);sv(m,'bp',u=>mix(380,1250,smooth(u/.085)),3.6);amp(m,u=>.55*smooth(u/.07)*(u<.085?1:exp(-(u-.085)/.012)));add(x,m,T);
+S('step.mud',6,-33.5,()=>{const x=buf(.36),T=toe()+.03;heel(x,0,.5,84);const n=noise(.16);sv(n,'bp',u=>mix(950,330,min(1,u/.07)),2.2);amp(n,u=>ad(u,.008,.030));add(x,n,0,1.1);const m=noise(.18);sv(m,'bp',u=>mix(380,1250,smooth(u/.085)),3.6);amp(m,u=>.55*smooth(u/.07)*(u<.085?1:exp(-(u-.085)/.012)));add(x,m,T);
   for(let i=0;i<3;i++)add(x,bubble(rr(3.2,6.5),.14),T+rr(.05,.13),rr(.10,.24));return lp(x,3400)});
-S('step.water',6,-31,()=>{const x=buf(.42),n=noise(.26);sv(n,'bp',u=>mix(2600,1100,min(1,u/.12)),.8);amp(n,u=>.8*ad(u,.010,.045));add(x,n);for(let i=0;i<16;i++)add(x,bubble(rr(1.3,5.2),.12),.02+.26*pow(R(),1.4),rr(.05,.24));heel(x,.001,.30,90);return lp(x,4600)});
+S('step.water',6,-33,()=>{const x=buf(.42),n=noise(.26);sv(n,'bp',u=>mix(2600,1100,min(1,u/.12)),.8);amp(n,u=>.8*ad(u,.010,.045));add(x,n);for(let i=0;i<16;i++)add(x,bubble(rr(1.3,5.2),.12),.02+.26*pow(R(),1.4),rr(.05,.24));heel(x,.001,.30,90);return lp(x,4600)});
 /* fine and dry, like flour with crumbs in it */
 S('step.ash',6,-34,()=>{const x=buf(.28),T=toe();for(const[t,g]of[[0,1],[T,.6]]){const n=noise(.14);lp(n,1700,.7);hp(n,260);amp(n,u=>g*ad(u,.012,.032));add(x,n,t)}add(x,crumbs(.18,22,()=>pow(R(),1.2),()=>rr(900,2600),()=>rr(.0015,.004),1.5),0,.5);heel(x,.002,.32,80);return lp(x,3200)});
 /* the same feet, somebody else's: only used for people further away */
@@ -482,20 +482,22 @@ const harp=(f,g=1,d=.7)=>{const x=ring(d*5,[[f,g,d],[f*2,g*.42,d*.62],[f*3,g*.22
 /* notes: A3 is 0 */
 const nt=n=>220*pow(2,n/12);
 const chord=(l,make,gap=0,g=1)=>{let T=0;const a=l.map((n,i)=>{const x=make(nt(n),g);T=max(T,x.length/SR+i*gap);return x});const x=buf(T);a.forEach((y,i)=>add(x,y,i*gap));return x};
-/* ---- her spells ---- */
-S('bolt',4,-23,()=>{const x=buf(.7),k=rr(.96,1.05);add(x,swoosh(.13,620,2300,1.1,.35),0,1.1);add(x,tone(.2,t=>k*(1050-430*smooth(t/.09)),t=>ad(t,.004,.040),p=>sin(p)+.25*sin(2*p)),.015,.34);add(x,glass(1174.7*k,.14,.10),.03);return lp(x,4200)});
-S('bolt.hit',4,-22,()=>{const x=buf(.8),k=rr(.96,1.05);add(x,thump(150*k,.020,1,.8),0,.7);add(x,glass(880*k,.32,.12));add(x,glass(1318.5*k,.20,.10),.012);const n=noise(.16);sv(n,'bp',u=>mix(2100,700,min(1,u/.07)),.8);amp(n,u=>ad(u,.002,.028));add(x,n,0,.8);return lp(x,4200)});
+/* ---- her spells ----
+   Every one of them has a note of its own, all from the same scale. So no two casts in a row sound alike, and none of them is out of tune */
+const up=(l,i)=>pow(2,l[i%l.length]/12);
+S('bolt',9,-23,i=>{const x=buf(.7),n=[29,24,31,27,34,22,26,32,19][i],k=pow(nt(n)/nt(28),.55)*rr(.99,1.01),w=i%3;add(x,swoosh(rr(.11,.16),w===1?520:680,w===1?2500:1900,1.1,rr(.28,.42)),0,1.1);/* a fall, a hop and a fall, or upwards like a whip */const f=[t=>1050-430*smooth(t/.09),t=>690+330*smooth(t/.075),t=>t<.045?880+190*smooth(t/.045):1070-520*smooth((t-.045)/.10)][w];add(x,tone(.22,t=>k*f(t),t=>ad(t,.004,w===2?.050:.040),p=>sin(p)+.25*sin(2*p)),.015,.34);add(x,glass(nt(n),.15,.11),.03);return lp(x,4200)});
+S('bolt.hit',7,-22,i=>{const x=buf(.8),[a,b]=[[24,31],[22,29],[27,34],[19,27],[26,31],[24,29],[22,31]][i];add(x,thump(150*rr(.88,1.12),.020,1,.8),0,.7);add(x,glass(nt(a),.32,.12));add(x,glass(nt(b),.20,.10),rr(.008,.03));const n=noise(.16);sv(n,'bp',u=>mix(2100,700,min(1,u/.07))*rr(.99,1.01),.8);amp(n,u=>ad(u,.002,.028));add(x,n,0,.8);return lp(x,4200)});
 /* the big one is wound up first: .7 seconds, and it has to sound like it */
-S('charge',1,-27,()=>{const T=.74,x=noise(T);sv(x,'bp',t=>380*pow(5.2,t/T),1.2);each(x,(t,v)=>v*.55*pow(t/T,1.4));add(x,tone(T,t=>146.8*pow(2.6,pow(t/T,1.3)),t=>.42*pow(t/T,1.1)*(.8+.2*sin(t*TAU*mix(7,24,t/T))),reed(5,i=>1/i/i)));for(let i=0;i<26;i++){const t=T*pow(R(),.6);add(x,grain(rr(1100,2900),1.3,rr(.002,.006),.5*t/T),t)}return lp(x,4000)},{b:.03});
-S('blast',3,-19,()=>{const x=buf(.9),k=rr(.96,1.04);add(x,swoosh(.30,340,1250,.8,.22),0,1.5);add(x,thump(92*k,.050,1,.7),0,.8);add(x,tone(.35,t=>k*mix(520,170,smooth(t/.22)),t=>ad(t,.006,.085),reed(3,i=>1/i)),0,.40);return lp(x,3600)});
-S('blast.hit',4,-17,()=>{const x=buf(1.3),k=rr(.94,1.05);add(x,thump(64*k,.115,1,.75),0,1);const n=noise(.9);sv(n,'lp',u=>mix(2600,260,smooth(u/.30)),.7);amp(n,u=>ad(u,.004,.120));add(x,n,0,1.25);for(let i=0;i<34;i++){const t=.03+.6*pow(R(),1.6);add(x,grain(rr(900,3000),1.3,rr(.002,.008),pow(R(),1.6)*.9),t)}add(x,chord([5,12,17],(f,g)=>glass(f*k,g*.16,.20)),.01);return lp(soft(x,1.2),3800)});
+S('charge',4,-27,i=>{const T=.74,k=up([0,-3,4,2],i),x=noise(T);sv(x,'bp',t=>380*pow(k,.6)*pow(5.2,t/T),1.2);each(x,(t,v)=>v*.55*pow(t/T,1.4));const w=[7,5,9,6][i];add(x,tone(T,t=>146.8*k*pow(2.6,pow(t/T,1.3)),t=>.42*pow(t/T,1.1)*(.8+.2*sin(t*TAU*mix(w,24,t/T))),reed(5,i=>1/i/i)));for(let i=0;i<26;i++){const t=T*pow(R(),.6);add(x,grain(rr(1100,2900),1.3,rr(.002,.006),.5*t/T),t)}return lp(x,4000)},{b:.03});
+S('blast',6,-19,i=>{const x=buf(.9),k=up([0,-3,3,-5,5,-2],i)*rr(.99,1.01);add(x,swoosh(rr(.25,.35),340*rr(.85,1.2),1250*rr(.85,1.2),.8,.22),0,1.5);add(x,thump(92*pow(k,.6),.050,1,.7),0,.8);add(x,tone(.35,t=>k*mix(520,170,smooth(t/[.22,.16,.27][i%3])),t=>ad(t,.006,.085),reed(3,i=>1/i)),0,.40);return lp(x,3600)});
+S('blast.hit',6,-17,i=>{const x=buf(1.3),k=rr(.90,1.10);add(x,thump(64*k,rr(.10,.13),1,.75),0,1);const n=noise(.9);sv(n,'lp',u=>mix(2600,260,smooth(u/.30)),.7);amp(n,u=>ad(u,.004,.120));add(x,n,0,1.25);for(let i=0;i<34;i++){const t=.03+.6*pow(R(),1.6);add(x,grain(rr(900,3000),1.3,rr(.002,.008),pow(R(),1.6)*.9),t)}add(x,chord([[5,12,17],[3,10,15],[7,12,19],[0,7,12],[5,10,14],[2,10,17]][i],(f,g)=>glass(f,g*.16,.20)),.01);return lp(soft(x,1.2),3800)});
 /* a bubble around her */
-S('ward',2,-23,()=>{const T=.95,x=buf(T+.5);for(const[n,g,d]of[[12,.34,0],[19,.26,.05],[24,.16,.09]])add(x,tone(T,t=>nt(n)*(1-.10*exp(-t/.05)),t=>g*smooth(t/.10)*exp(-max(0,t-.16)/.22)*(1+.22*sin(t*TAU*9)),p=>sin(p)+.12*sin(2*p)),d);add(x,swoosh(.34,420,1700,1.1,.55),0,.75);add(x,bubble(7,.5,.5),.02);return lp(x,3800)});
-S('ward.hit',3,-19,()=>{const x=buf(1.0),k=rr(.96,1.04);add(x,ring(.9,[[330*k,.6,.10],[495*k,.4,.09],[742*k,.28,.07],[1180*k,.14,.05]]));add(x,bubble(9,.7,.8),0);add(x,thump(120,.024,1,.6),0,.6);add(x,glass(1318.5*k,.14,.14),.02);const n=noise(.14);bp(n,1500,.8);amp(n,u=>ad(u,.002,.022));add(x,n,0,.55);return lp(ends(x,.002),4000)});
-S('ward.end',2,-31,()=>{const x=tone(.34,t=>mix(700,330,smooth(t/.2)),t=>ad(t,.02,.06),p=>sin(p)+.15*sin(2*p));return add(x,swoosh(.18,1500,600,1,.3),0,.4)});
+S('ward',6,-23,i=>{const T=.95,x=buf(T+.5),l=[[12,19,24],[10,17,22],[15,19,27],[12,17,24],[7,14,19],[10,15,22]][i],w=rr(6.5,10.5);l.forEach((n,j)=>add(x,tone(T,t=>nt(n)*(1-.10*exp(-t/.05)),t=>[.34,.26,.16][j]*smooth(t/.10)*exp(-max(0,t-.16)/.22)*(1+.22*sin(t*TAU*w)),p=>sin(p)+.12*sin(2*p)),j*rr(.035,.065)));add(x,swoosh(.34,420*rr(.85,1.2),1700*rr(.85,1.15),1.1,.55),0,.75);add(x,bubble(rr(5.8,8.4),.5,.5),.02);return lp(x,3800)});
+S('ward.hit',5,-19,i=>{const x=buf(1.0),k=up([0,-3,3,-5,2],i)*rr(.99,1.01);add(x,ring(.9,[[330*k,.6,.10],[495*k,.4,.09],[742*k,.28,.07],[1180*k,.14,.05]]));add(x,bubble(9*k,.7,.8),0);add(x,thump(120*k,.024,1,.6),0,.6);add(x,glass(1318.5*k,.14,.14),.02);const n=noise(.14);bp(n,1500,.8);amp(n,u=>ad(u,.002,.022));add(x,n,0,.55);return lp(ends(x,.002),4000)});
+S('ward.end',4,-31,i=>{const k=up([0,-3,3,-5],i),x=tone(.34,t=>k*mix(700,330,smooth(t/.2)),t=>ad(t,.02,.06),p=>sin(p)+.15*sin(2*p));return add(x,swoosh(.18,1500,600,1,.3),0,.4)});
 /* cold: a handful of glass, very small, and breath */
-S('frost',3,-23,()=>{const x=buf(1.0);add(x,swoosh(.22,2900,1300,.9,.25),0,.9);const l=[31,27,24,29,22,34];for(let i=0;i<6;i++)add(x,glass(nt(l[i])*rr(.995,1.005),.17-.012*i,rr(.07,.15)),i*rr(.020,.034));add(x,tone(.24,t=>mix(860,560,t/.2),t=>ad(t,.01,.05)),0,.20);return lp(x,4600)});
-S('frost.hit',3,-22,()=>{const x=buf(1.2);add(x,thump(170,.018,1,.6),0,.55);/* it creeps outward */add(x,crumbs(.55,58,()=>pow(R(),1.5),u=>rr(1300,3600)*(1-.25*u),()=>rr(.0015,.006),2.2),0,1);for(const[n,t]of[[27,0],[22,.05],[31,.11],[24,.19],[34,.27]])add(x,glass(nt(n)*rr(.99,1.01),.12,.16),t);const n=noise(.5);bp(n,2300,.8);amp(n,u=>ad(u,.02,.10));add(x,n,0,.35);return lp(x,4600)});
+S('frost',7,-23,i=>{const x=buf(1.0);add(x,swoosh(rr(.18,.26),2900*rr(.85,1.05),1300*rr(.85,1.15),.9,.25),0,.9);/* down, up, or back and forth */const l=[[31,27,24,29,22,34],[22,24,27,31,34,36],[34,31,29,27,24,22],[27,34,24,31,19,29],[36,29,34,27,31,24],[24,31,22,29,27,36],[29,26,31,22,34,24]][i];l.forEach((n,j)=>add(x,glass(nt(n)*rr(.997,1.003),.17-.012*j,rr(.07,.15)),j*rr(.018,.038)));const k=up([0,-3,3,-5,5,2,-2],i);add(x,tone(.24,t=>k*mix(860,560,t/.2),t=>ad(t,.01,.05)),0,.20);return lp(x,4600)});
+S('frost.hit',6,-22,i=>{const x=buf(1.2);add(x,thump(170*rr(.88,1.12),.018,1,.6),0,.55);/* it creeps outward */add(x,crumbs(.55,58,()=>pow(R(),1.5),u=>rr(1300,3600)*(1-.25*u),()=>rr(.0015,.006),2.2),0,1);[[27,22,31,24,34],[24,31,19,27,36],[22,29,34,26,31],[31,24,27,22,29],[29,34,24,31,27],[26,19,31,22,34]][i].forEach((n,j)=>add(x,glass(nt(n)*rr(.997,1.003),.12,.16),[0,.05,.11,.19,.27][j]*rr(.85,1.15)));const n=noise(.5);bp(n,2300*rr(.9,1.1),.8);amp(n,u=>ad(u,.02,.10));add(x,n,0,.35);return lp(x,4600)});
 /* she picks one out, and lets go of it */
 S('lock',2,-32,()=>{const x=buf(.3);add(x,glass(784,.5,.030));add(x,glass(1174.7,.5,.045),.055);return ends(x,.002)});
 S('unlock',2,-36,()=>{const x=buf(.3);add(x,glass(784,.5,.030));add(x,glass(587.3,.45,.040),.055);return ends(x,.002)});
@@ -563,7 +565,7 @@ S('hit.storm',5,-17,()=>{const x=buf(1.25);/* it cracks, and then it rolls */con
 S('hit.fallen',3,-16,()=>{const x=buf(2.2),k=rr(.98,1.02);add(x,thump(55,.16,1,.75),0,1);const n=noise(1);sv(n,'lp',u=>mix(2400,260,smooth(u/.4)),.7);amp(n,u=>ad(u,.006,.15));add(x,n,0,.95);for(const q of[-9,-2,3,10,15,19])add(x,tone(2,t=>nt(q)*k*(1+.004*sin(t*TAU*5+q)),t=>.12*ad(t,.03,.42),reed(5,i=>1/i/i)));return lp(soft(x,1.15),3300)});
 /* somebody is stunned by a bolt */
 S('shock',2,-21,()=>{const x=buf(.7);let p=0;const z=each(buf(.5),t=>{p+=94*(1+.25*N())/SR;p%=1;return(p<.13?1:-.15)*ad(t,.003,.12)*rr(.4,1)});bp(z,1300,.7);add(x,z);for(let i=0;i<16;i++)add(x,grain(rr(1300,3200),1.3,.0014,1.1),.35*pow(R(),1.4));return lp(x,3400)});
-/* what's left when a wild one is wounded to half: smoke bursts out of it. Its voice does the rest */
+/* what's left when a wild one is wounded to half: dark wisps burst out of it. Its voice does the rest */
 S('burst',2,-17,()=>{const x=buf(1.4),n=noise(1.2);sv(n,'lp',u=>mix(1500,260,smooth(u/.5)),.8);amp(n,u=>ad(u,.03,.20));add(x,n,0,1.4);add(x,thump(60,.11,1,.7),.02,.8);add(x,n,.27,.5);return lp(soft(x,1.2),2400)});
 /* the first one, dead: it burns up */
 S('burnup',1,-19,()=>{const x=buf(3.6),n=pink(3.4),d=drift(3.4,[5,9,14]);sv(n,'bp',u=>300+900*smooth(u/1.2),.6);each(n,(t,v)=>v*ad(t,.25,.9)*(.6+.4*d(t)));add(x,n,0,1.6);add(x,crumbs(3.2,120,()=>pow(R(),.9),()=>rr(800,3000),()=>rr(.0015,.006),1.2),0,.7);[22,19,15,10].forEach((q,i)=>add(x,tone(1.6,t=>nt(q)*(1-.03*t),t=>.10*ad(t,.12,.4)),.7+i*.36));return lp(x,3600)});
@@ -932,31 +934,34 @@ const SND=(()=>{
 
   /* ---- where they go ----
      everything -> its group -> sounds or music -> a brake for when it gets too loud -> out. And from every group a little into the room around her */
-  const GROUP={amb:[1.9,0],foot:[1,.16],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
+  const GROUP={amb:[1.9,0],foot:[1,.16],/* steps: you hear them all the time, so they stay far behind everything */step:[.36,.05],fx:[.80,.18],beast:[.85,.22],talk:[.78,.12],ui:[1,0]};
   const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;if(to)g.connect(to);return g};
   function build(){const c=ctx.createDynamicsCompressor();c.threshold.value=-7;c.knee.value=6;c.ratio.value=14;c.attack.value=.002;c.release.value=.18;out.end=gain(.94,ctx.destination);c.connect(out.end);out.all=gain(set.off?0:LIFT,c);
     out.s=gain(curve(set.s),out.all);out.m=gain(curve(set.m)*SOFT,out.all);out.low=gain(1,out.m);conv=ctx.createConvolver();out.wet=gain(.9,out.all);conv.connect(out.wet);out.rs=gain(curve(set.s),conv);out.rm=gain(curve(set.m)*SOFT*.24,conv);out.low.connect(out.rm);
-    for(const k in GROUP){out[k]=gain(GROUP[k][0],out.s);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}out.pan=[-.55,-.28,0,.28,.55].map(p=>side(p,out.low));out.fade=null}
+    for(const k in GROUP){let to=out.s;if(k==='step'){to=ctx.createBiquadFilter();to.type='lowpass';to.frequency.value=2100;to.Q.value=.4;to.connect(out.s)}out[k]=gain(GROUP[k][0],to);if(GROUP[k][1])out[k].connect(out['r_'+k]=gain(GROUP[k][1],out.rs))}out.pan=[-.55,-.28,0,.28,.55].map(p=>side(p,out.low));out.fade=null}
   /* left and right. An old phone doesn't have that one */
   function side(p,to){if(ctx.createStereoPanner){const s=ctx.createStereoPanner();s.pan.value=p;s.connect(to);return s}return gain(1,to)}
   /* the room she's in: how it answers. Made once for each */
   const rooms={};let room='';
-  function inRoom(k,wet){if(!ctx)return;if(k!==room){if(!rooms[k]){const q=list.get('room.'+k);need(['room.'+k],true);if(!q||!q.raw[0])return;/* this one has to have as many numbers a second as everything else on this phone */const l=q.raw[0],R=ctx.sampleRate,n=Math.floor(l[0].length*R/RATE),b=ctx.createBuffer(2,n,R);l.forEach((x,c)=>{const o=b.getChannelData(c);for(let i=0;i<n;i++){const p=i*RATE/R,j=p|0,f=p-j;o[i]=x[j]*(1-f)+(j+1<x.length?x[j+1]:0)*f}});rooms[k]=b;q.raw[0]=null;q.buf[0]=b}room=k;conv.buffer=rooms[k]}out.wet.gain.setTargetAtTime(wet,now(),.15)}
+  function inRoom(k,wet){if(!ctx)return;if(k!==room){const R=ctx.sampleRate;if(!rooms[k]||rooms[k].sampleRate!==R){const q=list.get('room.'+k);need(['room.'+k],true);if(!q||!q.keep&&!q.raw[0])return;/* this one has to have as many numbers a second as everything else on this phone. With other headphones that can be another number */const l=q.keep||(q.keep=q.raw[0]),n=Math.floor(l[0].length*R/RATE),b=ctx.createBuffer(2,n,R);l.forEach((x,c)=>{const o=b.getChannelData(c);for(let i=0;i<n;i++){const p=i*RATE/R,j=p|0,f=p-j;o[i]=x[j]*(1-f)+(j+1<x.length?x[j+1]:0)*f}});rooms[k]=b;q.raw[0]=null;q.buf[0]=b}room=k;conv.buffer=rooms[k]}out.wet.gain.setTargetAtTime(wet,now(),.15)}
 
   /* ---- playing one ---- */
   const ear={x:0,z:0,rx:.7071,rz:-.7071};let live=[];
-  const TYPE=[['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
+  const TYPE=[['step',/^step\.(?!heavy)/],['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|scratch|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
   const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.(mid|end|ask|hm|oh))/;
   const type=q=>q.type||(q.type=(TYPE.find(t=>t[1].test(q.name))||['fx'])[0]);
+  /* of these there's only one, so each time it's a few notes higher or lower */
+  const TONES={dispel:[0,-2,3],summon:[0,-3,2,3],dismiss:[0,-3,2,3]},had={};
+  const tone=n=>{const l=TONES[n];if(!l)return 1;let i;do i=Math.floor(Math.random()*l.length);while(i===had[n]);had[n]=i;return Math.pow(2,l[i]/12)};
   /* x, z: where. far: how far it can be heard. v: how loud, r: how fast, at: in how many seconds, off: from where on, i: which one of them, gap: not twice within that time */
   function play(name,o={}){if(!ctx||set.off||set.s<=0||(clock===null&&ctx.state!=='running'))return null;const q=list.get(name);if(!q){lost.add(name);return null}if(!q.ask){need([name],true);return null}
     const t=now()+(o.at||0);if(t-q.at<(o.gap===undefined?.045:o.gap))return null;let v=o.v===undefined?1:o.v,p=o.pan||0;
     if(o.x!==undefined){const dx=o.x-ear.x,dz=o.z-ear.z,d=Math.hypot(dx,dz),far=o.far||22;if(d>=far)return null;const k=1-Math.max(0,d-1.5)/(far-1.5);v*=Math.pow(Math.min(1,k),1.7);p=lim((dx*ear.rx+dz*ear.rz)/9,-.8,.8)*Math.min(1,d/2)}
     /* the same thing again and again in a short time: each time a bit less */
     if(!CALM.test(name)){q.heat=(q.heat||0)*Math.exp(-(t-q.at)/.7);v/=1+.75*q.heat;q.heat+=1}
-    if(v<.012)return null;if(live.length>26){const T=now();live=live.filter(l=>l.end>T);if(live.length>(type(q)==='foot'||type(q)==='beast'?26:38))return null}
-    let i=o.i;if(i===undefined){i=Math.floor(Math.random()*q.n);if(q.n>1&&i===q.last)i=(i+1+Math.floor(Math.random()*(q.n-1)))%q.n}i%=q.n;const b=get(q,i);if(!b)return null;q.last=i;q.at=t;
-    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=o.r||1;s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
+    if(v<.012)return null;if(live.length>26){const T=now();live=live.filter(l=>l.end>T);if(live.length>(/foot|step|beast/.test(type(q))?26:38))return null}
+    let i=o.i;if(i===undefined){/* not one of the last few again */const u=q.used||(q.used=[]);do i=Math.floor(Math.random()*q.n);while(u.includes(i));u.push(i);if(u.length>Math.min(3,q.n>>1))u.shift()}i%=q.n;const b=get(q,i);if(!b)return null;q.at=t;
+    const s=ctx.createBufferSource(),g=gain(v);s.buffer=b;const r=(o.r||1)*tone(name);s.playbackRate.value=r;s.connect(g);const to=out[o.to||type(q)];if(Math.abs(p)>.04)g.connect(side(p,to));else g.connect(to);
     const off=o.off||0;if(off>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03)}s.start(t,off);const T=(b.duration-off)/r,h={s,g,v,t,end:t+T,stop(f=.06){const n=now();if(n>=h.end)return;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,f/3);try{s.stop(n+f+.02)}catch(e){}h.end=n+f}};live.push(h);if(clock!==null&&W.LOG)W.LOG.push([+t.toFixed(2),name,+v.toFixed(2),+(T).toFixed(2)]);return h}
 
   /* ---- the ones that go on and on. Every picture says how loud each should be, and what nobody asks for any more stops ---- */
@@ -982,7 +987,8 @@ const SND=(()=>{
   /* what should be playing. n: the name of a tune, or null for none. quick: right now (a fight) */
   function music(n,{quick=false,wait}={}){if(n===wish)return;wish=n;if(!ctx)return;const T=now();if(cur&&cur.n!==n)fade(quick?.7:2.6);
     if(n){need(insts(n),true);if(quick)hush=T+.25;else{const l=left[n];/* the one from before that goes on where it stopped */hush=T+(wait!==undefined?wait:cur?0:l&&T-l.when<90?4:3)}}}
-  function step(){if(!ctx)return;const T=now();/* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop!==undefined?0:d:-d*1.15))}
+  function step(){if(!ctx)return;const T=now();if(clock===null){const r=performance.now();if(ctx.state!=='running')clockAt=r;else{ran=true;if(T!==clockT){clockT=T;clockAt=r}else if(r-clockAt>700)stuck=true}}
+    /* how much music there has been lately. After a minute or so it's time for a while without, wherever she goes */{const d=Math.min(.2,Math.max(0,T-seen_));seen_=T;full=Math.max(0,full+(cur?cur.q.loop!==undefined?0:d:-d*1.15))}
     if(out.s&&!out.tuned)tune();rest();
     if(!cur&&wish&&T>=hush&&set.m>0&&!set.off&&(full<PLENTY||MUSIC.P[wish].loop!==undefined||wish==='memory'||wish!==old_&&full<PLENTY*1.6||/* the village has a tune of its own, and that's there when you get there */(wish==='village'||wish==='after')&&T-(ended[wish]||-999)>75)){if(insts(wish).every(k=>{const q=list.get(k);return q&&(q.raw.filter(Boolean).length+q.buf.filter(Boolean).length)>=q.n})){const l=left[wish];delete left[wish];begin(wish,l&&T-l.when<240&&!MUSIC.P[wish].loop?Math.floor(l.at/(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4))*(60/MUSIC.P[wish].bpm*MUSIC.P[wish].beats*4):0)}else need(insts(wish),true)}
     if(cur){const c=cur,E=c.r.E;for(;;){if(c.k>=E.length){if(c.q.loop!==undefined){/* round again, but not the first bars */const b=60/c.q.bpm*c.q.beats*c.q.loop;c.t0+=c.r.T-b;c.k=0;while(E[c.k].t<b-.01)c.k++;continue}if(T>c.t0+c.r.T+1.5){const[a,b]=c.q.rest;cur=null;ended[c.n]=T;hush=T+a+Math.random()*(b-a)}break}
@@ -990,18 +996,29 @@ const SND=(()=>{
   /* everything but the talking gets out of the way a little */
   let ducked=0;function duck(k){if(!ctx||Math.abs(k-ducked)<.05&&k!==0&&k!==1||k===ducked)return;ducked=k;out.low.gain.setTargetAtTime(1-.48*k,now(),.25);out.amb.gain.setTargetAtTime(1-.30*k,now(),.25)}
 
-  /* ---- awake ---- */
+  /* ---- awake ----
+     Whoever switches to another app on an iPhone and comes back finds the sound dead: it never wakes up again, or it says it's playing and isn't. A new one works, as long as it's made while somebody touches the glass. So the old one is thrown away when the page goes, and the first touch afterwards makes a new one. The tune goes on where it was */
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/^Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,TOUCH=/^(pointerup|touchend|click|keydown)$/;
+  let ran=false,stuck=false,again=false,woke=false,age=0,clockT=-1,clockAt=0;
   function tune(){out.tuned=true;inRoom('out',.5)}
-  function wake(){if(dead)return;if(!ctx){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=true;return}}build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}}
-    if(clock===null&&ctx.state!=='running'&&!document.hidden)ctx.resume&&ctx.resume().catch(()=>{})}
+  /* everything that was counted on the old clock */
+  function forget(T){live=[];rounds.clear();room='';ducked=0;out={};conv=null;for(const k in left)left[k].when-=T;for(const k in ended)ended[k]-=T;if(cur){left[cur.n]={at:T-cur.t0,when:0};cur=null;hush=.1}else hush=Math.max(0,hush-T);seen_=0;for(const q of list.values()){q.at=-9;q.heat=0}ran=stuck=false;clockT=-1}
+  function drop(){if(!ctx||clock!==null)return;const c=ctx;forget(c.currentTime||0);ctx=null;try{const p=c.close&&c.close();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+  function make(){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(_){dead=!woke;return false}}age=clockAt=performance.now();build();/* an old iPhone wants to have played something in the same moment */try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}return true}
+  function wake(e){if(dead||clock!==null||document.hidden)return;const n=e&&e.type||'',real=TOUCH.test(n);
+    /* the little bell makes a new one, too: that's where you go when you hear nothing */
+    if(ctx&&performance.now()-age>600&&(ctx.state==='closed'||ran&&ctx.state!=='running'||stuck||real&&(again||IOS&&e.target&&e.target.closest&&e.target.closest('.bell'))))drop();
+    if(!ctx){if(!make())return;if(real)again=false}woke=true;
+    if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{})}
   if(!dead){born();for(const e of['pointerdown','pointerup','touchend','click','keydown'])W.addEventListener(e,wake,{capture:true,passive:true});
-    document.addEventListener('visibilitychange',()=>{if(!ctx||clock!==null)return;if(document.hidden)ctx.suspend&&ctx.suspend().catch(()=>{});else if(ctx.resume)ctx.resume().catch(()=>{})})}
+    const back=()=>{if(!woke)return;again=IOS;setTimeout(()=>{if(!ctx)wake({type:'back'})},IOS?400:30)};
+    document.addEventListener('visibilitychange',()=>document.hidden?drop():back());W.addEventListener('pagehide',drop);W.addEventListener('pageshow',e=>{if(e.persisted)back()})}
   function vol(k,v){set[k]=v;if(k==='off'){if(ctx)out.all.gain.setTargetAtTime(v?0:LIFT,now(),.05)}else if(ctx){const c=curve(set[k]);if(k==='s'){out.s.gain.setTargetAtTime(c,now(),.03);out.rs.gain.setTargetAtTime(c,now(),.03)}else{out.m.gain.setTargetAtTime(c*SOFT,now(),.03);out.rm.gain.setTargetAtTime(c*SOFT*.24,now(),.03)}}keep()}
   /* asked for, but there's no such sound */const lost=new Set();const levels=()=>[...rounds].map(([k,l])=>k+' '+l.v.toFixed(2));const oops=[],safe=f=>(...a)=>{try{return f(...a)}catch(e){if(oops.length<20)oops.push(String(e.stack||e));return null}};
   return{oops,lost,levels,play:safe(play),loop:safe(loop),need:safe(need),music:safe(music),duck:safe(duck),step:safe(step),vol,set,ear,inRoom:safe(inRoom),wake,taste:safe(taste),get on(){return!!ctx&&!set.off&&(clock!==null||ctx.state==='running')},get playing(){return cur&&cur.n},get wish(){return wish},stats:()=>({live:live.filter(l=>l.end>now()).length,rounds:[...rounds.keys()],made:[...list.values()].filter(q=>q.ask&&(q.raw.some(Boolean)||q.buf.some(Boolean))).length,all:list.size,state:ctx&&ctx.state,room,cur:cur&&cur.n}),
     has:n=>{const q=list.get(n);return!!q&&(q.raw.some(Boolean)||q.buf.some(Boolean))},long:(n,i)=>{const q=list.get(n);if(!q)return 0;const b=q.buf[i%q.n]||q.raw[i%q.n];return b?b.duration||b[0].length/RATE:0},count:n=>{const q=list.get(n);return q?q.n:0},
     /* for testing: plays into a file instead, and the clock goes as fast as the game does */
-    lab(sec){if(ctx)throw new Error('too late');ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();
+    lab(sec){if(ctx&&clock===null)throw new Error('too late');if(ctx)forget(clock);ctx=new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(2,Math.ceil(sec*44100),44100);clock=0;build();return ctx},tick(dt){if(clock!==null)clock+=dt},now:()=>ctx?now():0,end:()=>ctx.startRendering(),list}})();
 /* ================= louder, softer =================
    A small bell on the home screen and on her bag. It opens a slip of paper with two sliders: one for the music, one for everything else. SND keeps what you choose */
 const KNOBS=(()=>{
@@ -9582,7 +9599,7 @@ const EARS=(()=>{
     if(art.lift(x,z)>.012)return'wood';if(art.cobbleAt(x,z)<.05)return'stone';const w=art.waterAt(x,z),n=place;if(n==='The marsh'&&w<2.2||w<.62)return'mud';if(n==='Ember fields')return'ash';if(art.pathAt(x,z)<.02||art.tillAt(x,z)<0)return'dirt';return art.strewn(x,z)>.55?'leaves':'grass'}
   function steps(mode,v){const n=M.floor(phase/M.PI-.5);if(n===foot)return;foot=n;if(me.down||trip||TUTOR.rides||mode==='dodge'||v<.35&&mode!=='climb')return;
     if(mode==='climb'){SND.play('rung',{r:rnd(.96,1.05)});if(M.random()<.28)SND.play('creak',{v:.45});return}
-    const p=P.position,on=under(p.x,p.z),run=running,l=n&1;/* the longer she walks, the less you'd notice it */const g=(run?1.10:.84)*(l?1:.90)*rnd(.84,1.06)*(1-.34*used);
+    const p=P.position,on=under(p.x,p.z),run=running,l=n&1;/* the longer she walks, the less you'd notice it */const g=(run?.94:.84)*(l?1:.86)*rnd(.80,1.06)*(1-.42*used);
     SND.play('step.'+on,{v:g,r:(l?1:1.04)*rnd(.955,1.045)*(run?1.06:1),pan:l?-.07:.07,gap:.09});
     /* a few leaves lie everywhere, and planks give way now and then */
     if(on==='grass'&&M.random()<.16+art.strewn(p.x,p.z))SND.play('step.leaves',{v:g*rnd(.25,.55),r:rnd(.95,1.1)});if(on==='wood'&&M.random()<(room?.05:.10))SND.play('creak',{v:rnd(.25,.5)});if(run&&M.random()<.13)SND.play('cloth',{v:rnd(.35,.6)})}
@@ -9623,12 +9640,12 @@ const EARS=(()=>{
   function treads(o,x,z,l){let q=trod.get(o);if(!q){trod.set(o,{x,z,d:0});return false}const s=M.hypot(x-q.x,z-q.z);q.x=x;q.z=z;if(s>1.5||s<1e-4)return false;if((q.d+=s)<l)return false;q.d=0;return true}
   /* ---- the devils: calm ones hum to themselves, wild ones don't ---- */
   function devils(dt){callT-=dt;const p=P.position;let who=null,wq=99;for(const d of demons){if(d.dead||!d.g.visible)continue;const o=d.g.position,q=dist2(o,p);if(q>19)continue;
-      if(d.kind==='brute'&&treads(d,o.x,o.z,d.rush?1.2:.85))SND.play('step.heavy',at(o,d.mad?1:.45,18,{r:rnd(.93,1.06),gap:.1}));if(d.kind==='spider'&&!d.hop&&treads(d,o.x,o.z,1.2))SND.play('spider.calm',at(o,.42,13,{i:0,r:rnd(1.05,1.3),gap:.3}));
+      if(d.kind==='brute'&&treads(d,o.x,o.z,d.rush?1.2:.85))SND.play('step.heavy',at(o,d.mad?1:.24,18,{r:rnd(.93,1.06),gap:.1}));if(d.kind==='spider'&&!d.hop&&treads(d,o.x,o.z,1.2))SND.play('spider.calm',at(o,.42,13,{i:0,r:rnd(1.05,1.3),gap:.3}));
       if(d.kind==='fire'&&q<8)fires=M.max(fires,.34*M.pow(1-q/8,1.5));
       if(d.stun||d.vow||d.ash!==undefined)continue;d.voice=(d.voice===undefined?rnd(1,7):d.voice)-dt;if(d.voice<=0&&q<(d.fear||d.mad?15:12)&&q<wq){who=d;wq=q}}
     if(who&&callT<=0){const d=who,o=d.g.position;if(d.mad){d.voice=rnd(3,6);callT=.9;SND.play(d.kind+'.mad',at(o,.42,19,{r:rnd(1.04,1.12)}))}else if(d.fear){d.voice=rnd(3.5,8);callT=1.4;SND.play(d.kind+'.mad',at(o,.30,17,{r:rnd(.86,.95)}))}else{d.voice=rnd(6,15);callT=1.3;SND.play(d.kind+'.calm',at(o,.8,14,{r:rnd(.95,1.06)}))}}
     /* the one that goes along with her, and the ones at home */
-    const all=pet?[pet,...(room?guests:[])]:room?guests:[];for(const o of all){const g=o.g.position,q=dist2(g,p);if(!o.g.visible||q>12)continue;if(o.kind==='brute'&&o===pet&&treads(o,g.x,g.z,.95))SND.play('step.heavy',at(g,.24,12,{r:rnd(1.05,1.2),gap:.1}));if(o.kind==='fire'&&q<6)fires=M.max(fires,.2*M.pow(1-q/6,1.5));
+    const all=pet?[pet,...(room?guests:[])]:room?guests:[];for(const o of all){const g=o.g.position,q=dist2(g,p);if(!o.g.visible||q>12)continue;if(o.kind==='brute'&&o===pet&&treads(o,g.x,g.z,.95))SND.play('step.heavy',at(g,.10,12,{r:rnd(1.05,1.2),gap:.1}));if(o.kind==='fire'&&q<6)fires=M.max(fires,.2*M.pow(1-q/6,1.5));
       o.voice=(o.voice===undefined?rnd(6,20):o.voice)-dt;if(o.voice<=0){o.voice=rnd(o===pet?22:14,o===pet?48:36);if(callT<=0&&!fighting()&&!TALK.talks()&&!HUG.with(o)){callT=1.5;SND.play(o.kind+'.calm',at(g,.62,12,{r:rnd(.97,1.06)}))}}}
     if(fires>.01&&!room)SND.loop('fire',fires,0,1.1);fires=0}
   let fires=0;
