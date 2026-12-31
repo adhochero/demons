@@ -10,7 +10,7 @@ def ok(b,t):
 shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={HOME,WARD,VIEW,SAVE,GAMES,keep,wear,gets,given,hero,",1)
 A=dict(ch=6,tut=99,road=0,did=['people'],know=['stick'],bound=['imp'],active='imp',at=1000,time=3000,look={'hat':'none','hair':'bob','tone':5,'skin':4,'eyes':2},own=[])
 B=dict(ch=3,tut=99,road=0,did=[],know=['stick'],bound=[],at=5000,time=60,look={'hat':'hood','coat':'robe'},own=['hat:hood','coat:robe'])
-C=dict(ch=12,tut=99,road=0,did=[],know=['stick'],bound=['imp','fire','boss'],at=3000,time=9000,look={},own=[])
+C=dict(ch=12,tut=99,road=0,did=[],know=['stick'],bound=['imp','fire','boss'],active='fire',at=3000,time=9000,look={},own=[])
 async def fn(pg):
     ev=pg.evaluate
     async def ready():
@@ -55,9 +55,25 @@ async def fn(pg):
     await ready();s=await ev("()=>[G.SAVE,G.sv.ch,G.sv.bound.length,G.HOME.first(t_,()=>{over++})]");ok(s==['demons-save-4',12,3,False],s)
     print('deleting')
     await load(demons_save=A,demons_save_2=B,demons_save_4=C);await first();await pg.click('#hold');await pg.click('.hg[data-k=demons-save] .hx');await pg.click('.hq .bad');s=await ev("()=>[Object.keys(localStorage).sort(),document.querySelectorAll('.hg').length]");ok(s==[['demons-save-2','demons-save-4'],2],s)
-    await pg.click('.hg[data-k=demons-save-2] .hx');await ev("()=>{window.__old=1}")
-    async with pg.expect_navigation():await pg.click('.hq .bad')
-    await ready();s=await ev("()=>[G.SAVE,Object.keys(localStorage).sort()]");ok(s==['demons-save-4',['demons-save-4']],'the one that was running: %s'%s)
+    # the one that's running: the list stays, nothing opens and nothing starts, not even with a second tap on the same spot
+    here="()=>[window.__old||0,G.HOME.on,over,Object.keys(localStorage).sort().join(' '),[...document.querySelectorAll('.hg')].map(c=>c.dataset.k).join(' '),G.hero.look.hair||'',G.pet?G.pet.kind:'',(%s)()]"%vis
+    await load(demons_save=A,demons_save_2={**B,'bound':['imp'],'active':'imp'},demons_save_4=C);await first();ok(await ev("()=>G.SAVE+' '+G.pet.kind")=='demons-save-2 imp','the last one is running');await ev("()=>{window.__old=1}")
+    await pg.click('#hold');await pg.click('.hg[data-k=demons-save-2] .hx');q=await pg.locator('.hq .bad').bounding_box();x,y=q['x']+q['width']/2,q['y']+q['height']/2;await pg.mouse.click(x,y)
+    for i in range(3):await pg.mouse.click(x,y)
+    await pg.wait_for_timeout(900);await ev("()=>fr(5)");s=await ev(here);ok(s==[1,True,0,'demons-save demons-save-4','demons-save-4 demons-save','long','fire','home hlist'.replace('home ','')],s)
+    await ev("()=>{G.keep();dispatchEvent(new Event('pagehide'));document.dispatchEvent(new Event('visibilitychange'))}");ok(await ev("()=>Object.keys(localStorage).sort().join(' ')")=='demons-save demons-save-4','and it doesn’t come back')
+    await pg.click('#hshut');s=await ev(here);t=await ev("()=>document.getElementById('hgo').textContent");ok(s[:3]==[1,True,0] and s[-1]=='hgo hnew hold hbtn' and 'After it all' in t,[s,t])
+    await pg.click('#hold');await pg.click('.hg[data-k=demons-save] .hx');await pg.click('.hq .bad');await pg.wait_for_timeout(600);await pg.click('#hshut');s=await ev(here);ok(s[:4]==[1,True,0,'demons-save-4'] and s[-1]=='hgo hnew hbtn',s)
+    async with pg.expect_navigation():await pg.click('#hgo')
+    await ready();s=await ev("()=>[G.SAVE,G.sv.ch,G.sv.bound.length,G.HOME.first(t_,()=>{over++})]");ok(s==['demons-save-4',12,3,False],'only when you pick it: %s'%s)
+    # a new game right after it: nothing of the old one is left
+    await load(demons_save=A,demons_save_2=B);await first();await pg.click('#hold');await pg.click('.hg[data-k=demons-save-2] .hx');await pg.click('.hq .bad');await pg.wait_for_timeout(600);await pg.click('#hshut');s=await ev(here);ok(s[4:7]==['demons-save','bob',''],s);await ev("()=>{window.__old=1}")
+    async with pg.expect_navigation():await pg.click('#hnew')
+    await ready();v=await first();await pg.wait_for_timeout(520);await ev("()=>fr(3)");await pg.click('#wdone');await pg.wait_for_timeout(520);s=await ev("()=>[G.SAVE,G.HOME.on,G.sv.ch,G.sv.tut,G.sv.bound.length,G.sv.did.length,G.sv.own.length,!!G.pet,Object.keys(localStorage).sort().join(' ')]");ok(v is True and s==['demons-save-2',False,0,0,0,0,0,False,'demons-save demons-save-2'],s)
+    # the only one there is
+    await load(demons_save=A);await first();await pg.evaluate("()=>G.HOME.list()");await ev("()=>{window.__old=1}");await pg.click('.hg .hx');await pg.click('.hq .bad');await ev("()=>fr(3)");s=await ev(here);ok(s==[1,True,0,'','demons-save','long','','hnew hbtn'],s)
+    async with pg.expect_navigation():await pg.click('#hnew')
+    await ready();v=await first();await pg.wait_for_timeout(520);await ev("()=>fr(3)");s=await ev("()=>[G.SAVE,G.WARD.on,G.sv.ch,G.sv.bound.length,Object.keys(localStorage).length]");ok(s==['demons-save',True,0,0,0],s)
     print('no room left')
     await load(**{('demons_save' if i<2 else 'demons_save_%d'%i):{**A,'at':i} for i in range(1,7)});await first();await pg.click('#hnew');s=await ev("()=>[document.getElementById('hlist').hidden,document.getElementById('hfull').hidden,document.querySelectorAll('.hg').length]");ok(s==[False,False,6],s)
     print('things you get')
