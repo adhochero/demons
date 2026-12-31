@@ -1,5 +1,5 @@
 /* ================= how everything sounds =================
-   There are no recordings. Every sound is worked out from scratch when the page opens, on the side, so nothing has to wait for it.
+   Nearly every sound is worked out from scratch when the page opens, on the side, so nothing has to wait for it. Only paper, cloth, leather and wood are recordings (rec/list.py).
    This part knows nothing about the game: it only makes sounds and gives them back as lists of numbers.
    S(name, how many versions, how loud, how it's made) puts one on the list. Loud is what it would measure on its own, in LUFS: the quietest are around -40, the loudest around -12.
    With several versions no two footsteps sound the same */
@@ -51,6 +51,9 @@ function loud(l){let w=0;const H=floor(.4*SR),n=l[0].length,sum=new Float64Array
 /* what comes out: one list, or two for left and right. rate: how many numbers a second */
 /* a note that can be held: MORE says from where on it goes round, and how high it really is */
 let MORE=null;
+/* the speaker of a phone is all treble: whatever hisses, sizzles or crackles gets harsh on it. So these get softer from a certain pitch on, and above another there's nothing left. [who, from where (Hz), how much (dB), where it ends (Hz)] */
+const TAME=[[/^room\./,1500,-6,3200],[/^(snake\.|goose\.hiss|rise\.(snake|fire)|gasp|sigh|hit\.snake)/,1300,-9,2500],[/^(leaves|lake)$/,1500,-7,2600],[/^(rise|hit|shot|shock|crack|sting|burst|burnup|torch|splash|oar|flap|sled|scrape|clap|brew|fire\.|spider\.|storm\.|purr|frost|slash|stun|step\.water)/,1900,-6,3600]];
+const tame=(name,x,loop)=>{const q=TAME.find(q=>q[0].test(name));if(!q)return x;fil(x,'hs',q[1],.7,q[2],loop);return fil(x,'lp',q[3],.6,0,loop)};
 function make(name,i){const q=SND_.find(q=>q.name===name);MORE=null;let h=7;for(const c of name)h=(h*31+c.charCodeAt(0))%2147483000;sd=1+(h*97+i*7919)%2147483000;for(let k=0;k<5;k++)R();
-  let l=q.f(i);if(l instanceof Float32Array)l=[l];if(!q.o.loop)l=l.length>1?l:[trim(l[0])];for(const x of l){/* what's below that, nobody hears. It only takes up room */if(!q.o.held)fil(x,'hp',45,.6,0,!!q.o.loop);if(!q.o.loop)ends(x,q.o.a===undefined?.0015:q.o.a,q.o.b===undefined?.012:q.o.b)}
+  let l=q.f(i);if(l instanceof Float32Array)l=[l];if(!q.o.loop)l=l.length>1?l:[trim(l[0])];for(const x of l){/* what's below that, nobody hears. It only takes up room */if(!q.o.held)fil(x,'hp',45,.6,0,!!q.o.loop);tame(name,x,!!q.o.loop);if(!q.o.loop)ends(x,q.o.a===undefined?.0015:q.o.a,q.o.b===undefined?.012:q.o.b)}
   const g=pow(10,(q.db-loud(l))/20);let m=0;for(const x of l)for(let j=0;j<x.length;j++){x[j]*=g;m=max(m,abs(x[j]))}/* the very tips of a short, hard one are rounded off */if(m>.7)for(const x of l)for(let j=0;j<x.length;j++)x[j]=.7*tanh(x[j]/.7);return l}

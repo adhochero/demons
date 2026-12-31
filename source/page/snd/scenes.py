@@ -27,7 +27,7 @@ r("EVE.lights([]);EVE.now(1,1);veil.style.opacity='.75';yield .5;veil.style.opac
 # ---- his books, next to each other
 r("yield .05;two_.classList.add('on');yield .7;","yield .05;two_.classList.add('on');SND.play('book.open');SND.play('page',{at:.35});yield .7;")
 r("two_.classList.add('lit');yield .5;","two_.classList.add('lit');SND.play('gift',{i:2});SND.play('gift',{i:3,at:.12});yield .5;")
-r("for(let i=0;i<4;i++){two_.classList.add('o'+i);","for(let i=0;i<4;i++){two_.classList.add('o'+i);SND.play('scratch',{gap:0});")
+r("for(let i=0;i<4;i++){two_.classList.add('o'+i);","for(let i=0;i<4;i++){two_.classList.add('o'+i);SND.play('mark',{gap:0});")
 # ---- the sled
 r("s=Math.min(T_,s+v*D);place();if((q+=D*v*2)>1)","s=Math.min(T_,s+v*D);place();SND.loop('sled',Math.min(1.1,v/6.5),0,.72+v*.045,.15);if((q+=D*v*2)>1)")
 # ---- the show: paper and noise

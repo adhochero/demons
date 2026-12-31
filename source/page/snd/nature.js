@@ -4,7 +4,7 @@
 const drift=(s,ks)=>{const q=ks.map(k=>[k,R()*TAU,rr(.6,1)]);let m=0;for(const[,,a]of q)m+=a;return t=>{let v=0;for(const[k,p,a]of q)v+=a*sin(t/s*TAU*k+p);return.5+.5*v/m}};
 S('wind',1,-34,()=>{const T=9,x=pink(T),a=drift(T,[1,2,3,5]),b=drift(T,[1,3,4,7]);sv(x,'bp',t=>210+430*pow(a(t),1.6),.55,true);const y=pink(T);sv(y,'bp',t=>620+620*b(t),1.5,true);for(let i=0;i<x.length;i++){const t=i/SR;x[i]=x[i]*(.30+.70*a(t))+y[i]*.22*pow(b(t),2)}return lp(x,1900,.7,true)},{loop:1});
 /* leaves in the wind. It comes and goes with it */
-S('leaves',1,-37,()=>{const T=9,x=noise(T),a=drift(T,[1,2,4,7]);bp(x,2500,.6,true);const g=drift(T,[23,31,47]);each(x,(t,v)=>v*(.10+.90*pow(a(t),2.2))*(.55+.45*g(t)));const n=170;for(let i=0;i<n;i++){const u=R();wrap(x,grain(rr(1500,3900),1.5,rr(.003,.010),pow(R(),1.8)*.75*pow(a(u*T),1.5)),u*T)}return lp(x,4800,.7,true)},{loop:1});
+S('leaves',1,-40,()=>{const T=9,x=noise(T),a=drift(T,[1,2,4,7]);bp(x,2500,.6,true);const g=drift(T,[23,31,47]);each(x,(t,v)=>v*(.10+.90*pow(a(t),2.2))*(.55+.45*g(t)));const n=170;for(let i=0;i<n;i++){const u=R();wrap(x,grain(rr(1500,3900),1.5,rr(.003,.010),pow(R(),1.8)*.75*pow(a(u*T),1.5)),u*T)}return lp(x,4800,.7,true)},{loop:1});
 /* a brook: a few hundred bubbles every second, most of them tiny */
 const brook=(T,n,r0,r1,k,hiss,hf)=>{const x=buf(T);for(let i=0;i<n*T;i++){const r=r0*pow(r1/r0,pow(R(),k));wrap(x,bubble(r,.1*rr(.4,1.7),rr(.15,1)*pow(r/3,.7)),R()*T)}const h=pink(T),d=drift(T,[2,3,5,9]);bp(h,hf,.6,true);each(h,(t,v)=>v*(.7+.3*d(t)));return add(x,h,0,hiss)};
 S('stream',1,-38,()=>{const x=brook(8,230,1.1,7.5,.9,.55,900);hp(x,200,.7,true);return lp(x,4200,.7,true)},{loop:1});
@@ -24,7 +24,7 @@ S('wheel',1,-32.5,()=>{const n=12,D=.92,T=n*D,x=buf(T);for(let k=0;k<n;k++){cons
       /* wood on wood */const q=rr(.95,1.06);for(const[a,b]of[[.30,.42],[.76,.28]])wrap(x,ring(.25,[[148*q,.7,.045],[236*q,.5,.034],[391*q,.34,.022],[640*q,.14,.012]],1,1,1),t+a,b*g)}
     for(const[a,l]of[[1.1,1.1],[4.9,.8],[7.6,1.3]]){const c=buf(l+.1);let p=0;for(let i=0;i<c.length;i++){const u=i/SR/l;if(u>1)break;p+=mix(26,41,sin(u*3.1))/SR;if(p>=1){p-=1;add(c,ring(.04,[[290,.5,.007],[540,.42,.005],[910,.18,.003]],1,1,1),i/SR,sin(u*3.1)*rr(.6,1))}}wrap(x,c,a,.36)}
     const w=brook(T,90,1.6,8,.8,.45,700);add(x,w,0,.30);return lp(x,3600,.7,true)},{loop:1});
-S('crickets',1,-41,()=>{const T=6.4,x=buf(T);for(const[f,d,n,g,o]of[[3350,.0375,3,1,0],[3090,.041,4,.6,.27]]){const m=round_(T/(o?.80:.64));for(let k=0;k<m;k++){const a=k*T/m+o+rr(-.02,.02);if(R()<.14)continue;for(let i=0;i<n;i++)wrap(x,tone(d*.9,t=>f*(1-.02*t/d),t=>g*pow(sin(min(1,t/(d*.9))*Math.PI),1.2)*(.6+.4*i/n)),a+i*d)}}return x},{loop:1});
+S('crickets',1,-46,()=>{const T=6.4,x=buf(T);for(const[f,d,n,g,o]of[[2480,.0375,3,1,0],[2260,.041,4,.6,.27]]){const m=round_(T/(o?.80:.64));for(let k=0;k<m;k++){const a=k*T/m+o+rr(-.02,.02);if(R()<.14)continue;for(let i=0;i<n;i++)wrap(x,tone(d*.9,t=>f*(1-.02*t/d),t=>g*pow(sin(min(1,t/(d*.9))*Math.PI),1.2)*(.6+.4*i/n)),a+i*d)}}return x},{loop:1});
 
 /* where something has gone wild: the air itself is uneasy. Hardly there, only when you're close */
 S('dread',1,-36,()=>{const T=8,x=pink(T),a=drift(T,[1,2,3]),b=drift(T,[2,3,5]);sv(x,'bp',t=>300+520*a(t),3.2,true);const y=pink(T);sv(y,'bp',t=>820+620*b(t),5,true);for(let i=0;i<x.length;i++){const t=i/SR;x[i]=x[i]*(.5+.5*b(t))+y[i]*.8*pow(a(t),2)}for(const[f,g]of[[73.5,.16],[110,.12],[116.5,.08]]){const k=round_(f*T)/T,q=drift(T,[1,2]);each(x,(t,v)=>v+g*.35*sin(t*k*TAU)*q(t))}return lp(x,1800,.7,true)},{loop:1});

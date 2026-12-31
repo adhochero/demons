@@ -100,7 +100,7 @@ const EARS=(()=>{
   function watch(){const o=target&&!target.dead&&!target.stun?target:null;if(o!==aimed){if(o)SND.play('lock');else if(aimed&&!aimed.dead&&!aimed.stun&&!trip)SND.play('unlock');aimed=o}
     if(shield>0&&shield<.12&&me.ward<=0&&me.inv<=0)SND.play('ward.end');shield=me.ward;
     for(const g of gest.values())if(g.rite&&!g.rite.stun&&g.pts.length>2){const n=g.pts.length;SND.loop('circle',M.min(1,.35+n/60),0,.92+.22*M.min(1,n/70),.08);break}
-    const m=TRAIL.mark;if(m!==cross_){if(!chart.hidden)SND.play('scratch');cross_=m}}
+    const m=TRAIL.mark;if(m!==cross_){if(!chart.hidden)SND.play(m?'mark':'unmark');cross_=m}}
   /* ---- what's playing ---- */
   const TUNE={'The village':'village','Small homes':'village','Church':'village','The mill':'water','Lakeside':'water','Waterfall':'water','The gorge':'water','The meadow':'meadow','Far farm':'meadow','Travelling show':'show','The old ruin':'dark','The marsh':'dark','Ember fields':'dark','Churchyard':'dark'};
   let want='',wantT=0,sceneTune=null,calmT=0;

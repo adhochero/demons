@@ -63,6 +63,6 @@ S('witch.hup',4,-26,i=>word({...VOICES.witch,f:[262,280,250,272][i],rate:1.7,bre
 S('witch.aw',2,-24,i=>word({...VOICES.witch,f:246,rate:.62,mel:1.3,breath:.08},i?"m'":"a' u",'end'),{b:.06});
 const puff_=(T,f0,f1,g)=>{const x=noise(T);sv(x,'bp',t=>mix(f0,f1,t/T),1.5);const y=noise(T);bp(y,2100,1.2);add(x,y,0,.28);return amp(x,t=>g*pow(sin(min(1,t/T)*Math.PI),1.3))};
 S('sigh',2,-31,()=>{const x=buf(1.2);add(x,puff_(.42,500,950,.5));add(x,puff_(.72,1000,420,1),.44);return lp(x,2800)});
-S('gasp',3,-24,()=>{const k=rr(.94,1.1),x=puff_(.30,700*k,1500*k,1);return lp(x,3400)});
+S('gasp',3,-30,()=>{const k=rr(.94,1.1),x=puff_(.30,700*k,1500*k,1);return lp(x,3400)});
 /* a few people at once, some way off */
 S('murmur',1,-37,()=>{const T=9,x=buf(T),who=['baker','seamstress','shepherd','innkeeper','woodcutter','farmer'];let t=0;while(t<T-.2){const v=VOICES[pick(who)],w=word({...v,mel:v.mel*rr(.8,1.2),f:v.f*rr(.94,1.06)},pick(v.mid),pick(['mid','end','mid','ask']));wrap(x,w,t,rr(.35,1));t+=rr(.12,.5)}lp(x,1150,.7,true);return x},{loop:1});
