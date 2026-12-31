@@ -55,6 +55,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | The story on top of her notes | `page/goal.py` | `./build.sh` |
 | What happened back then: the cages, the three big quests, his two books, and what the priest shows | `page/past.py`, `page/tale/past/` | `./build.sh` |
 | How scared everybody is, and that they only hint at what they need | `page/wary.py` | `./build.sh` |
+| Everything you hear | `page/sound.py`, `page/snd/` | `./build.sh` |
 | The shepherd's sheep: how they follow her, and the two storms by the last three | `page/flock.py` | `./build.sh` |
 | Rolling: what counts as a flick (`flick.js`), and one that comes a moment too early (`dash.py`) | `page/dash.py`, `page/flick.js` | `./build.sh` |
 | Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
@@ -234,6 +235,19 @@ Everybody is scared. They hardly ever come into the village, so people feel safe
 
 The story always has an entry on top of her notes, see `main` in `goal.py`. A new part of the story needs a line there.
 
+## What you hear
+
+There are no recordings. The game makes every sound itself, on the side, in a worker (`born` in `page/snd/main.js`), so the page never waits for it, and only what's needed soon: the ground she walks on, whoever is close, the tune of the place. `page/sound.py` puts it all into the page and tells the game where to make a noise.
+
+- **Making them.** `core.js` has the tools. Every other file is a list of `S(name, versions, loudness, how)`: `foley.js` steps, cloth, doors, books, picking, `nature.js` wind, water, fire, the wheel, the pot and the rooms, `magic.js` spells and hits, `beings.js` devils and animals, `voice.js` people, `instr.js` the instruments. Each is brought to its loudness (LUFS) by itself, so a new one fits in right away. More versions of the same thing are what keeps steps from getting on your nerves.
+- **Playing them.** `main.js` is `SND`: `play(name, {x, z, v, r})` once, `loop(name, how loud)` as long as you keep calling it, `music(name)`. Every group (steps, spells, devils, people, the world) has its own loudness in `GROUP`, the music is `SOFT`, all of it together `LIFT`. The same sound again and again in a short time gets quieter. Music steps back while somebody talks.
+- **Music.** `music.js` is written notes, twelve tunes. The one for home is the village tune as a lullaby, and after the end the village has it in major. A tune plays for about a minute, then there's a break with only the world. `TUNE` in `ears.js` says which one belongs where.
+- **The ears.** `ears.js` is `EARS`. It looks at what's around her (the ground, water, trees, the time of day, devils, animals, people at work) and says what's heard and from where. When somebody says something, `speak` turns the line into gibberish that's just as long, sentence by sentence: the voice falls at the end and goes up for a question. A berserk one silences the birds.
+- **Scenes** have their own: `scenes.py` puts in the boat, the spear, the church bell, the pages of the flashbacks, the night at her door, the angel. `EARS.tune` is a tune for a scene, `''` is silence, `null` gives it back to the place.
+- **The two sliders** are in `knobs.js`: the little bell on the home screen and on her bag. How loud somebody wants it belongs to the phone, not to the saved game.
+- Nothing in here can stop the game. Whatever goes wrong is written into `SND.oops` and `EARS.oops`, a name that doesn't exist into `SND.lost`, and it stays quiet.
+- To listen without playing: `node page/snd/node.js out/ step. bird.` writes sounds as WAV files, `node page/snd/render_music.js out/ village` a tune, and `tests/lab.py` plays a piece of the game and records what you'd hear, much faster than real time: `python3 lab.py ../../index.html walk.wav 20 "G.goOut(...Object.values(G.at(0,-8)),.8)" "G.keys.KeyD=t>2&&t<6"`. `lufs.py` says how loud that is, `labpic.py` draws it, `clicks.py` looks for clicks.
+
 ## After the end
 
 - Devils hang out in town. `TOWNIES` in `page/tale/end/pals.js` says who with whom: everybody with the devil they used to be afraid of. Each of them is a home with one devil in it (`pal`), at the end of the list of homes, because saved games know homes by their number. Before the end they're empty.
@@ -412,5 +426,6 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `end_test.py` after the end: who is in town with whom, over many visits, whether anybody gets stuck or stands inside somebody else, and the small god devil: hugged, kept, at home, and catching her
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
+- `snd_test.py` whether everything makes the right sound: every ground, every devil, every spell, the pot, the windows, every voice, every place. `snd_real_test.py` opens the page like a phone does and looks whether the first touch wakes the sound up, and whether it stops when the page is put away. `snd_story.py` plays the whole story and writes down what was heard
 - `perf.py` start-up time and how much is drawn
 - `favor_test.py` lets everybody ask for everything with every present, and checks that she gets what they've promised. `herbs_test.py` walks up to every plant and picks it, and looks at where the requests lead. `moon_test.py` plays the little girl's story from her wish to the locked church

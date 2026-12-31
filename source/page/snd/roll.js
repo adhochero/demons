@@ -1,0 +1,1 @@
+const fs=require('fs');const M=new Function(fs.readFileSync(__dirname+'/music.js','utf8')+';return MUSIC')();const o={};for(const n of process.argv.slice(2)){const r=M.get(n);o[n]={T:r.T,E:r.E.map(e=>[e.t,e.d,e.m,e.i,e.v]),B:M.P[n].beats*60/M.P[n].bpm}}console.log(JSON.stringify(o));

@@ -1,0 +1,5 @@
+const fs=require('fs');const D=__dirname+'/';const src=['core.js','foley.js','nature.js','magic.js','voice.js','beings.js','instr.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n')+'\nreturn{SND_,make}';const Y=new Function(src)();
+const m=fs.readFileSync(D+'main.js','utf8').match(/const BASE=\[([^\]]*)\]/)[1].split(',').map(s=>s.replace(/'/g,''));
+const l=[];for(const q of Y.SND_){let b=0;const t=process.hrtime.bigint();for(let i=0;i<q.n;i++)for(const x of Y.make(q.name,i))b+=x.length*4;l.push([q.name,q.n,b/1e6,Number(process.hrtime.bigint()-t)/1e6,m.some(a=>a===q.name||a.endsWith('.')&&q.name.startsWith(a))])}
+const S=(f,k)=>l.filter(f).reduce((a,q)=>a+q[k],0).toFixed(1);console.log('base',S(q=>q[4],2)+' MB',S(q=>q[4],3)+' ms','everything',S(()=>1,2)+' MB',S(()=>1,3)+' ms');
+l.sort((a,b)=>b[2]-a[2]);console.log(l.slice(0,46).map(q=>q[0]+' '+q[1]+'x '+q[2].toFixed(2)+'MB '+q[3].toFixed(0)+'ms'+(q[4]?'*':'')).join(', '));l.sort((a,b)=>b[3]-a[3]);console.log('slow:',l.slice(0,16).map(q=>q[0]+' '+(q[3]/q[1]).toFixed(0)+'ms').join(', '))
