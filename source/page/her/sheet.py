@@ -14,7 +14,7 @@ async def fn(pg):
     print(await ev("""([src,L,GAP,YAW])=>{G.summon(null);const[x,z]=G.at(125,83);G.goOut(x,z,.785);G.run(40);const mk=G.art.EV('(()=>{'+src+';return witch})()'),R=G.at(1,0),out=[];
       L.forEach((q,i)=>{let o,t=0;if(q.folk){const f=G.art.folk(q.folk);f.show&&f.show('calm');o=f.g}else{const t0=performance.now();const w=mk();w.dress(q);t=performance.now()-t0;w.show(q.mood||'calm');w.lean(1,0);o=w.root;out.push([w.tris,Math.round(t)])}
         const s=(i-(L.length-1)/2)*GAP;o.position.set(G.P.position.x+R[0]*s,G.P.position.y,G.P.position.z+R[1]*s);o.rotation.y=.785+(YAW[i%YAW.length]||0);G.scene.add(o)});return JSON.stringify(out)+" now "+G.hero.tris}""",[src,L,GAP,YAW]))
-    await pg.add_style_tag(content='#hud,#bars,#pet,#sootp,#tip,#pad,#talk,#compass,button{display:none!important}');await pg.wait_for_timeout(300)
+    await pg.add_style_tag(content='#hud,#bars,#pet,#sootp,#tip,#pad,#talk,#compass,#safe,button{display:none!important}');await pg.wait_for_timeout(300)
     await ev("""([f,up,pitch])=>{for(const p of G.TOWN.folk)if(p.o)p.o.g.visible=false;G.rig.visible=false;G.floats.length=0;G.trails.length=0;const c=G.cam_;c.fov=f;c.updateProjectionMatrix();const w=G.P.position.clone();w.y+=up;const y=Math.PI/4,d=w.clone().set(Math.sin(y)*Math.cos(pitch),Math.sin(pitch),Math.cos(y)*Math.cos(pitch));c.position.copy(w).addScaledVector(d,22);c.lookAt(w);c.updateMatrixWorld(true);G.renderer.render(G.scene,c)}""",[FOV,UP,PITCH])
     b=await pg.screenshot(type='png');Image.open(io.BytesIO(b)).convert('RGB').save(out)
 tl.go(page,fn,W,H,1.5)

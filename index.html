@@ -275,12 +275,12 @@ body.talks #pad,body.talks #kit,body.talks #bars,body.talks #tip{opacity:0;point
 <script>
 {
 const $=i=>document.getElementById(i);
-const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:1.3,dodge:3.2,
+const D={R:64,pop:60,give:8,walk:3,sprint:6,flick:.4,dodge:3.2,
   drain:13,rest:23,rwait:2,dcost:20,tired:4.4,wroll:50,wstag:.5,
   swipe:28,tele:1,edmg:1,cut:1,ehp:1,aim:.4,rage:.5,ccd:1,crowd:.42,back:7,last:2,jobs:2,gift:10,cheer:5,k0:.9,d0:9,k1:7,d1:45,k3:8,k2:10};
 const T=Object.assign({},D);
 /* the pop-through distance went from 80 to 60: that replaces an older saved one, once. After that the slider is remembered as before */
-try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}if(!o.cool)for(const k of['k0','k1','k2','k3','d0','d1','ehp','crowd','back','gift','cheer'])delete o[k];Object.assign(T,o)}catch(e){}T.pop60=T.rest23=T.cool=1;
+try{const o=JSON.parse(localStorage.getItem('wm-tune2')||'{}');if(!o.pop60)delete o.pop;if(!o.rest23){delete o.drain;delete o.rest}if(!o.cool)for(const k of['k0','k1','k2','k3','d0','d1','ehp','crowd','back','gift','cheer'])delete o[k];if(!o.easy)delete o.flick;Object.assign(T,o)}catch(e){}T.pop60=T.rest23=T.cool=T.easy=1;
 /* what the player owns */
 const sv={bound:[],active:null,mark:null,mill:0,/* how she looks, see OUTFIT */look:{},/* when it was saved, and how long somebody has played it, in seconds */at:0,time:0,/* what she got and hasn't looked at yet */fresh:[],/* recipes people gave her, and the ones she hasn't looked at yet */pages:[],news:[],/* what she has been given to wear */own:[],worry:null,tut:0,road:0,know:[],free:[],seen:[],/* the kinds she has calmed down at least once */met:[],vow:null,/* what lies where she went down, and how often the hunter has carried her */lost:[],/* where the one from the river lies, right and up */left:null,camp:0,/* which of his spots he's at */fire:0,/* what people are waiting for, see JOBS */jobs:[],cures:0,heard:[],read:[],/* the story: the chapter, what has happened, the bag, the recipe she's working on */ch:0,did:[],bag:{},brew:null};
 /* everything there is to get and to learn, see TUTOR */
@@ -3291,7 +3291,7 @@ function puff(x,z,vx,vz){const p=puffs[pi++%puffs.length];p.o.position.set(x,gro
 
 /* ---------- pad ---------- */
 const pc=$('pad'),ctx=pc.getContext('2d');let cw=0,ch=0,dpr=1;
-const pad={id:null,x:0,y:0,mode:'walk',ten:0,ang:0,samples:[],rip:0};
+const pad={id:null,x:0,y:0,mode:'walk',ten:0,ang:0,samples:[],/* the last flick that didn't wait for the thumb to let go, until when everything belongs to it, and how many ms a picture takes */did:null,spent:0,f:17,rip:0};
 let cx=0,cy=0;
 const spr=()=>({p:0,v:0});
 const kX=spr(),kY=spr(),rimS=spr(),sqS=spr();sqS.p=1;
@@ -3323,25 +3323,57 @@ function popFx(){
 /* when the finger did it. While a picture takes long the news arrives late, and a good flick would look slow */
 const when=e=>{const n=performance.now(),t=e.timeStamp;return t>n-400&&t<=n?t:n};
 function feed(x,y,t){
-  pad.samples.push([t,x,y]);
-  while(pad.samples.length&&t-pad.samples[0][0]>160)pad.samples.shift();
+  track(x,y,t);
   pad.x=x-cx;pad.y=y-cy;evalPad();
 }
+/* ================= a flick =================
+   What counts is the fastest moment of it, not how fast the thumb was on average. So a short flick is one, too, and so is one where the thumb rests for a moment before it lets go.
+   Rather one too many than one too few: a roll she didn't mean costs a bit of stamina, one that doesn't come costs health. T.flick is how fast it has to be in a fight, in px per ms */
+/* where the thumb has been: [when, x, y], oldest first. No news for longer than a picture takes: until just now it was where it was before. On a slow phone that is half of the flick */
+function track(x,y,t){const s=pad.samples,l=s[s.length-1],g=Math.max(pad.f,17);if(l&&t<l[0])return;if(l&&t-l[0]>g*1.6)s.push([t-g,l[1],l[2]]);s.push([t,x,y]);while(t-s[0][0]>800)s.shift()}
+/* some phones also tell where it was between two pictures */
+function between(e){const c=e.getCoalescedEvents?e.getCoalescedEvents():[],n=c.length-1;if(n>0&&Math.hypot(c[n].clientX-e.clientX,c[n].clientY-e.clientY)<1)for(let i=0;i<n;i++)track(c[i].clientX,c[i].clientY,when(c[i]))}
+/* the fastest one that ended in that time: which way it went, how fast at its fastest, how far (px), and when and where it began */
+function flickIn(since,till){
+  const a=pad.samples;let v=0,I=0,J=0;
+  for(let j=a.length-1;j>0&&a[j][0]>=since;j--)if(a[j][0]<=till)for(let i=j-1;i>=0;i--){const t=a[j][0]-a[i][0];if(t<20&&i)continue;const q=Math.hypot(a[j][1]-a[i][1],a[j][2]-a[i][2])/Math.max(t,16);if(q>v){v=q;I=i;J=j}if(t>50)break}
+  if(!v)return null;
+  /* all of it: as long as it goes the same way and isn't much slower */
+  const x=a[J][1]-a[I][1],y=a[J][2]-a[I][2],l=Math.hypot(x,y),on=(p,q)=>((q[1]-p[1])*x+(q[2]-p[2])*y)/l>v*.25*Math.max(q[0]-p[0],1);
+  while(I>0&&on(a[I-1],a[I]))I--;while(J<a.length-1&&on(a[J],a[J+1]))J++;
+  const dx=a[J][1]-a[I][1],dy=a[J][2]-a[I][2],d=Math.hypot(dx,dy)||1;return{x:dx/d,y:dy/d,v,d,from:a[I][0],at:a[I]}}
+/* out and straight back again: it's the way out that was meant. Not if it goes well past where it came from, or if the way back is a lot faster: then she had only been walking there */
+function meant(f){const o=flickIn(f.from-320,f.from);return o&&o.d>=18&&o.v>=Math.max(T.flick*.8,f.v*.75)&&o.x*f.x+o.y*f.y<-.7&&f.d<o.d*1.3+12?o:f}
+/* one flick is one roll: whatever the thumb begins in the next quarter of a second belongs to it, and coming back to where it was isn't another one */
+function used(f,t){const o=pad.did;if(f.from<pad.spent)return true;if(!o||t>pad.spent+350)return false;const p=pad.samples[pad.samples.length-1];return f.x*o.x+f.y*o.y<-.5&&(p[1]-o.at[1])*o.x+(p[2]-o.at[2])*o.y>-14}
+/* something is after her. The lesson counts, too */
+const hunted=()=>DUEL.on||DUEL.left>0||TUTOR.slow;
+/* it ends in the middle: that is also how to stop walking */
+const stops=()=>Math.hypot(pad.x,pad.y)<T.R*.35;
+/* the thumb lets go. A flick that has just ended may be a gentle one. If the thumb has rested since, it has to have been a bit clearer.
+   When nothing is after her it takes a little more */
+function flung(t,duel){
+  const v=T.flick*(duel?1:1.25),ok=(f,v,w)=>{if(!f||f.v<v||f.d<18||used(f,t))return null;const o=meant(f);return o===f&&f.v<w&&stops()||used(o,t)?null:o};
+  return ok(flickIn(t-90,t),v,duel?0:v*2)||ok(flickIn(t-260,t),v*1.4,1e9)}
+/* the thumb stays down: in a fight a hard one counts right away, unless it's on its way to the middle. Pulling straight out is also how she starts to sprint, so that has to be harder still. Out and back counts anyway.
+   With fewer pictures a second the fastest moment falls between two of them more often, so there it takes less */
+function jerked(t){
+  const f=flickIn(t-1,t);if(!f||f.d<40||used(f,t))return null;
+  const o=meant(f),d=Math.hypot(pad.x,pad.y),to=pad.x*f.x+pad.y*f.y,k=T.flick*Math.max(.7,1-Math.max(0,pad.f-17)*.005);if(o===f?to<T.R*.2&&Math.abs(pad.x*f.y-pad.y*f.x)<T.R*.6||f.v<k*(d>T.R&&to>d*.8?3.4:2.8):used(o,t)||o.v<k*1.6)return null;
+  pad.spent=t+250;pad.did=o;return o}
 const gEl=$('game');
 gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
   if(pad.id!==null)return;
   if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
-  pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];pad.from=[when(e),e.clientX,e.clientY];
+  pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];pad.spent=0;pad.did=null;pad.from=[when(e),e.clientX,e.clientY];
   try{gEl.setPointerCapture(e.pointerId)}catch(err){}
   feed(e.clientX,e.clientY,when(e));e.preventDefault();
 });
-gEl.addEventListener('pointermove',e=>{if(e.pointerId===pad.id)feed(e.clientX,e.clientY,when(e))});
+gEl.addEventListener('pointermove',e=>{if(e.pointerId!==pad.id)return;const t=when(e);between(e);feed(e.clientX,e.clientY,t);if(hunted()){const f=jerked(t);if(f)startDodge(f.x,f.y)}});
 function release(e){
   if(e.pointerId!==pad.id)return;
-  feed(e.clientX,e.clientY,when(e));
-  const s=pad.samples,last=s[s.length-1],rec=s.filter(q=>q[0]>=last[0]-100);
-  if(rec.length>=2){const a=rec[0],dt=Math.max(last[0]-a[0],8),dx=last[1]-a[1],dy=last[2]-a[2],dist=Math.hypot(dx,dy);
-    if(dist/dt>=T.flick&&dist>T.R*.35)startDodge(dx/dist,dy/dist)}
+  const t=when(e);if(e.type==='pointerup')feed(e.clientX,e.clientY,t);
+  const f=flung(t,hunted());if(f)startDodge(f.x,f.y);
   const[t0,x0,y0]=pad.from||[0,0,0],short=e.type==='pointerup'&&when(e)-t0<280&&Math.hypot(e.clientX-x0,e.clientY-y0)<10&&Math.hypot(x0-cx,y0-cy)>T.R*1.12;
   pad.id=null;pad.mode='walk';pad.ten=0;pad.x=pad.y=0;pad.samples=[];if(short)tapAt(x0,y0);
 }
@@ -3470,9 +3502,11 @@ const stag={t:0,len:1,x:0,z:0,k:0,w:0,bar:0,next:null,
   /* bent over, arms out so she doesn't fall, her hat all over the place */
   pose(){const K=stag.k,w=stag.w;if(!K)return;hero.up.rotation.x+=.26*K;hero.up.rotation.z+=Math.sin(w)*.15*K;hero.head.rotation.x+=.02*K;hero.head.rotation.z-=Math.sin(w+.7)*.15*K;hero.hat.rotation.x-=.16*K;
     hero.arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.z+=(q*(1.28+.32*Math.sin(w+q))-a.rotation.z)*K;a.rotation.x+=(.32*Math.sin(w*.8+q)-.3-a.rotation.x)*K})}};
+/* a flick that came a moment too early, and until when it counts */
+let soonRoll=null;
 function startDodge(sx,sy,facing){
-  if(dg||cool>0||me.down||climb||trip||TALK.talks()||TUTOR.holds||TUTOR.aims||TUTOR.no('roll'))return;
-  const weak=st.v<=0;if(stag.t>0||weak&&!(T.wroll>0)){stag.no();return}
+  if(me.down||climb||trip||TALK.talks()||TUTOR.holds||TUTOR.aims||TUTOR.no('roll'))return;
+  const weak=st.v<=0,s=stag.t>0;if(s||weak&&!(T.wroll>0))stag.no();if(weak&&!(T.wroll>0))return;if(dg||cool>0||s){soonRoll=[sx,sy,facing,now2+(s?.6:.5)];return}soonRoll=null;
   TUTOR.rolled();me.cast=0;spend(T.dcost);
   let x,z;if(facing){x=Math.sin(yaw);z=Math.cos(yaw)}else{x=RT.x*sx+F.x*(-sy);z=RT.z*sx+F.z*(-sy);const d=Math.hypot(x,z);x/=d;z/=d}
   dg={t:0,dur:.34,x,z,weak,far:weak?Math.max(.1,T.dodge*T.wroll/100-.33):T.dodge};cool=.55;yaw=Math.atan2(x,z);
@@ -3654,7 +3688,7 @@ function update(dt,whole=dt){
   stag.step(dt);spd*=stag.grip;
   if(!dg&&(mode==='idle'||mode==='walk')){st.wait-=dt;if(st.wait<=0){st.v=Math.min(100,st.v+T.rest*dt)}}
   const wx=RT.x*ix+F.x*(-iy),wz=RT.z*ix+F.z*(-iy);
-  cool=Math.max(0,cool-dt);
+  cool=Math.max(0,cool-dt);if(soonRoll&&!dg&&cool<=0&&stag.t<=0){const q=soonRoll;soonRoll=null;if(now2<q[3])startDodge(q[0],q[1],q[2])}
   let far=0;
   if(dg){const u0=dg.t/dg.dur;dg.t+=dt;const u=Math.min(dg.t/dg.dur,1),on=dg.weak?3.6:spd,sp=2*dg.far/dg.dur*(1-u)+on*u*.5;
     far=.952*dg.far*(u-u0)*(2-u-u0)+on*.5*((u*u-u0*u0)*dg.dur/2+Math.max(0,dg.t-dg.dur));
@@ -7680,7 +7714,7 @@ function drawPad(dt){
 }
 
 /* ---------- tuning panel ---------- */
-const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.5,3,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
+const S=[['R','Stick size',44,96,1,'px'],['pop','Pop-through distance',12,200,1,'px'],['give','Rim give',0,30,1,'px'],['walk','Walk speed',1,5,.1,'m/s'],['sprint','Sprint speed',3,10,.1,'m/s'],['flick','Flick speed needed to dodge',.1,1.5,.1,'px/ms'],['dodge','Dodge distance',1.5,6,.1,'m'],
   ['Stamina'],['drain','Sprint drain',2,50,1,'per s'],['dcost','Dodge cost',0,60,1,''],['rwait','Wait once it has run out',0,5,.1,'s'],['rest','Refill walking or still',4,60,1,'per s'],['tired','Winded run speed',3,6,.1,'m/s'],['wroll','Winded dodge (0 = none)',0,100,5,'%'],['wstag','Winded stumble',0,1.5,.1,'s'],
   ['Fight'],['tele','Enemy warning time',.5,2,.1,'×'],['edmg','Enemy damage',0,2,.1,'×'],['last','The last third of your health lasts',1,4,.25,'×'],['cut','Enemy cut-off speed',0,2,.1,'×'],['ehp','Devil health',.3,3,.1,'×'],['crowd','Health each, three at once',.2,1,.05,'×'],['back','Cooldowns shorter when one of several goes down',0,12,1,'s'],['gift','Cooldowns shorter when Death goes wild',0,12,1,'s'],['cheer','Cooldowns shorter when somebody calls out to her',0,12,1,'s'],['aim','How often they aim ahead of you',0,1,.1,''],['rage','Go wild when worn down to',0,.9,.1,''],['ccd','Companion cooldown',.2,2,.1,'×'],['swipe','Swipe length to cast',14,70,1,'px'],
   ['Her job'],['jobs','People to help before the story goes on',0,6,1,''],
@@ -8559,7 +8593,7 @@ function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
 let last=performance.now(),first=true;
 function frame(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);requestAnimationFrame(frame);return}
-  if(first){first=false;if(room===false)goHome();TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;sv.time+=dt;
+  if(first){first=false;if(room===false)goHome();TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);pad.f+=(Math.min(now-last,90)-pad.f)*.15;const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;sv.time+=dt;
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   const go=TUTOR.clock(dt);for(let n=stepsIn(dt),i=1;i<=n;i++)update(go/n,i===n?go:null);
   drawPad(dt);drawCombat(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}

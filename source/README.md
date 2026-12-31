@@ -45,6 +45,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
+| Rolling: what counts as a flick (`flick.js`), and one that comes a moment too early (`dash.py`) | `page/dash.py`, `page/flick.js` | `./build.sh` |
 | Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
 | Bars, grimoire and map | `page/screen.py`, `page/ui/` | `./build.sh` |
@@ -305,6 +306,15 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - At home there is a small map of where it can walk (`explore`). It takes a free place near her (`choose`) and stays there until she is a few steps away, comes close or goes down the stairs. Then it walks after her, and it's only set down next to her if it can't keep up. Up a ladder she goes alone.
 - None of them shows that its move is ready. When a hit is about to land, the Bear jumps round her and in between (`leap`). The hit is blocked at once, not when it lands.
 
+## Rolling
+
+- Rather a roll too many than one that doesn't come. An accidental one costs a bit of stamina, a missed one costs health.
+- A flick is judged by its fastest moment (`flickIn`), not by the average. So short and gentle ones count, and so do ones where the thumb rests before it lets go. How fast it has to be is `flick` in the tuning window, for a fight. Outside of one it takes a quarter more.
+- In a fight, and in the lesson, a hard one counts at once, without letting go (`jerked`). Pulling straight out is also how a sprint starts, so that has to be harder.
+- One flick is one roll (`used`). Out and straight back counts as the way out (`meant`). Sliding the thumb back to the middle is how you stop walking (`stops`), so that isn't one.
+- While she's rolling or stumbling, a flick waits for up to half a second (`soonRoll`) and comes as soon as she can.
+- Change the numbers in `flick.js` only together with `tests/flick_sim.js`: it shows how often each kind of flick is recognized, and how often she'd roll by accident.
+
 ## The same at every frame rate
 
 - The game moves in steps of about 1/60 of a second. If a picture takes longer, `frame()` takes several steps for it (`stepsIn`), so a phone with 30 pictures a second plays like one with 60. Below 10 a second the game slows down instead of jumping.
@@ -332,6 +342,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `town_test.py` a few minutes in the village at 20, 60 and 120 pictures a second: does everybody get around, do they make way, do they run from a berserk one and come back, does her familiar hide from them. `ways.py` checks the streets and the places they stand at
 - `beside_test.py` walks her around with each devil at her side and measures whether it falls behind, stands inside her or hides her
 - `stick.py` whether a thumb can sprint in every direction before it runs off the screen, on eight sizes of phone
+- `flick_sim.js` thousands of flicks that are meant as one, and everything else a thumb does. `dash_test.py` the same through the page itself (give it an older page as well to compare), and flicks that come too early. `roll_test.py` the lesson on the first day with a thumb like a real one
 - `winded_test.py` how far a roll goes with and without breath, and how long she stumbles, at 20, 30, 60 and 120 pictures a second
 - `smalls.py` small things don't stop her, big things do (needs `rebuild-world.sh` to have run once)
 - `rates.py` the same actions at 120, 60, 30 and 20 pictures a second and with hiccups, `loop.py` the same from the finger on, `runes.py` the slash and the circle
