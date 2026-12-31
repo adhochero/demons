@@ -42,7 +42,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Hugs, and keeping one after a hug | `page/hugs.py`, `page/wild/hug.js`, `invited` in `page/wild/fear.js`, `offer` and `vow` in `page/wild/circle.js` | `./build.sh` |
 | Starting over, and what's saved | `page/anew.py`, `okSave` in `base.html`, `page/story.py`, `page/camp.py` | `./build.sh` |
 | Her familiar: hiding from people and coming out again | `page/tutor.py`, `page/wild/shade.js` | `./build.sh` |
-| Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
+| Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`), `page/stay.py` who stays that way and who is calm, `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
 | Getting out of the way of a fight: people, animals, and whoever is in a scene | `page/shun.py`, `page/wild/shun.js` | `./build.sh` |
@@ -104,6 +104,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - The outfits come from pictures: the rope, the old notes around the hat, the hood with the skull. How wide the notes are compared to the hat is measured in the picture. A hood goes all the way around her face, and only her bangs show.
 - An outfit has up to 1200 triangles, hers has 750. Ropes have three sides, that's enough from up there.
 - `page/her/sheet.py` takes pictures of her in any look, next to people from town.
+- A new game next to another one opens the page again before she's made (`MAKE`), not after it, because an iPhone is silent after that until somebody taps, and while you make her there are plenty of taps. For another saved game it waits for one: "Tap to go on" (`first` in `home.js`). `tests/snd_boat_test.py` plays that on a pretend iPhone.
 - `tests/home_test.py` goes through the home screen: the first time, going on, a second game, picking one, deleting one. `tests/real_test.py` opens the page exactly as it is online, with its own clock. `tests/ward_look.py` takes pictures of the wardrobe, the home screen and making your witch.
 
 ## The people of the village
@@ -283,7 +284,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - Once it's calm again it cleans up (`tidy`): it pulls in its webs one by one, the sacks go next to the door, the wheel breaks loose, and it brings her the silk. Whatever interrupts it, she gets the silk in the end (`finish`).
 - The wheel (`WHEEL` in `web.js`) strains against the webs a little (`held`). When the last web is off it breaks loose with a splash (`burst`), fast at first, and the camera stays on it until you've seen it turn.
 - Then the seamstress comes up the road to see for herself (`visit`), so her familiar has to hide for the first time. If the witch leaves before that, the seamstress waits in the village.
-- At 4 nobody is afraid of spiders any more, and all the Spiders calm down (`over` in `fear.js`). If she has let the first one go, one of them stays the way it is until she has a Spider of her own.
+- At 4 the seamstress isn't afraid of spiders any more. The others still are, and all the other Spiders stay the way they are until she gets to them.
 - To play it again: add `?tune` to the address and pick "The mill quest, all over" from the list.
 
 ## Nobody may see it
@@ -323,7 +324,7 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 
 ## Berserk devils and hugs
 
-- The village has been afraid for so long that most of them are berserk when a game begins. `DENS` has the spots where they rage, `QUIET` the homes far out that it never reached. In every home the first one is the worst, the others can take half as much and don't go wild (`easy`).
+- The village has been afraid for so long that most of them are berserk when a game begins. `DENS` has the spots where they rage. In every home the first one is the worst, the others can take half as much and don't go wild (`easy`).
 - They don't like the roads: on a road, or a step or two next to it, she can walk right past them (`onRoad`, `PASSES`), anywhere else they go for her when she comes within `GOES` metres. `python3 page/dens.py page.html` finds the spots: off the roads, but in sight of them, and not next to anybody's house. The calm ones can't be hurt, spells pass them by.
 - Worn out, a devil still has the smoke on it. The slash takes it off, always (`freed`). If she has none like it, it stays for a while, looks at her and shows a circle (`offer`): draw that, and it's hers (`vow`, `taken`). Or let it go. Either way it stays calm for good (`eased`, saved in `sv.free`). Before she has the grimoire nobody asks. After that everybody does, except for the few that the story still needs (`offers`, `keeps_`).
 - The grimoire: the first one she dispels goes and gets it for her (`brings`), on the way to the farmer with the salve. It digs, comes back with it (in its mouth, if it's a Fangs), and lays it down next to her. If she walks off without it, it brings it along, and if she goes to the village without it, the next one she dispels brings it, whoever that is (`fetches`). It lies there like something she can pick (`BAG.gift`). Then it goes up to its corner, shakes and flashes until she has opened it once (`NEWS`, the same as the map), and once she has had a look inside, whoever brought it asks to come along. As long as she has nobody the book shows how to make a friend (`pagesOf`). Once the circle is closed it's hers even if the page is closed during the hug (`sv.vow`).
@@ -334,7 +335,8 @@ The hunter finds her, and she wakes up by his fire. `page/tale/camp.js` has it, 
 - A conversation stays until somebody closes it with the X (`tshut`). A tap next to the paper does nothing, and neither does one in the first .4 seconds.
 - When a fight is over the camera stays on both of them for two seconds and then comes back slowly (`fcam`).
 - Calling one from the grimoire closes it, she puts both hands out, the ring opens and there it is (`CALL`). The same hands when she binds one (`HANDS`). A hug from Fire costs a little health (`singe`), never the last bit.
-- When people stop being afraid of a kind, all of that kind calm down by themselves (`over`, `relieve`).
+- Nothing calms them down from afar, not a quest and not the end of the story (`page/stay.py`). Out there a devil is either berserk or one she has helped, and one that's neither isn't there (`out`). The ones that are only there for a quest get a home, too, the closest one of their kind (`eased`), and the one that's with her is missing at its own (`sv.from`, `with_`). Five homes by her place and by the lake road are empty until one of them moves in.
+- How afraid people still are of a kind is `fears(kind)`: one for whoever it has hurt (`brave` in the story says whether they're over it), and three for the others, one less for every place of its kind where all of them are calm. At 0 nobody is afraid any more (`over`): then nobody comes and tells her about one, and the sermon doesn't turn them again (`relapse`). The ones that are berserk already stay that way.
 - Wisps are fear, and they are only there to be seen. They come off a devil when she saves it and pour into her. Nobody counts them, and nothing costs any.
 - At most three come at once, and nobody joins once a fight is on. If she runs, they calm down again and go back to their spot, still berserk.
 - There is only one Death. It lives in front of the old ruin and takes a bit longer to wear out than the others: 455 health, and worn down to half, when it goes wild, all her spells are ready at once (`gift`), so the second half hits as hard as the first. Whoever goes down there wakes up by the hunter's fire like everywhere else. While it lives with her, nobody else moves in there (`out` in `main.js`). After the end it's in the churchyard instead.

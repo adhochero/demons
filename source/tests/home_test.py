@@ -34,10 +34,11 @@ async def fn(pg):
     await pg.click('#hgo');await pg.wait_for_timeout(520);s=await ev("()=>[G.HOME.on,over,G.hero.look.hair,G.sv.ch,G.SAVE,!!G.pet]");ok(s==[False,1,'bob',6,'demons-save',True],s)
     await ev("()=>{G.goHome();G.run(120)}");ok(not await ev("()=>G.TUTOR.oops.length+G.WILD.oops.length"),'and it runs')
     print('a second game next to it')
-    await load(demons_save=A);await first();await pg.click('#hnew');await pg.wait_for_timeout(520);await ev("()=>{fr(3);window.__old=1}")
-    await pg.click('#wtabs [data-t=hair]');await pg.click('#wgrid [data-v=braids]')
-    async with pg.expect_navigation():await pg.click('#wdone')
-    await ready();v=await first();s=await ev("()=>[G.SAVE,G.HOME.on,G.sv.look.hair,G.sv.ch,G.sv.tut,G.hero.look.hair]");ok(v is False and s==['demons-save-2',False,'braids',0,0,'braids'],'straight to the boat: %s %s'%(v,s))
+    await load(demons_save=A);await first();await ev("()=>{window.__old=1}")
+    async with pg.expect_navigation():await pg.click('#hnew')
+    # the page opens again first, then she's made, and from there it goes on to the boat without opening again
+    await ready();v=await first();await pg.wait_for_timeout(520);await ev("()=>fr(3)");s=await ev("()=>[G.SAVE,G.HOME.on,G.WARD.on,Object.keys(localStorage).sort()]");ok(v is True and s==['demons-save-2',True,True,['demons-save']],'she is made on a fresh page: %s'%s)
+    await pg.click('#wtabs [data-t=hair]');await pg.click('#wgrid [data-v=braids]');await pg.click('#wdone');await pg.wait_for_timeout(520);s=await ev("()=>[G.SAVE,G.HOME.on,G.sv.look.hair,G.sv.ch,G.sv.tut,G.hero.look.hair,document.body.classList.contains('fresh')]");ok(s==['demons-save-2',False,'braids',0,0,'braids',True],'straight to the boat: %s'%s);await ev("()=>G.keep()")
     await ev("()=>G.run(60)");o=await store();ok(o['demons-save']['ch']==6 and o['demons-save']['look']==A['look'] and o['demons-save']['time']==3000,'the first one is untouched')
     # closed on the boat already: then nothing has begun
     await ev("()=>{window.__old=1}");await pg.reload();await ready();await first();s=await ev("()=>[G.SAVE,document.getElementById('hgo').textContent]");ok('People who need you' in s[1] and await ev(vis)=='hgo hnew hbtn','closed on the boat: you can still go on with the other one: %s %s'%(s,await ev(vis)))

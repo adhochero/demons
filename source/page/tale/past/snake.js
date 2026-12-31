@@ -9,9 +9,9 @@
     const WAITS=()=>[['You came. I wasn’t waiting.'],['I’ve been standing here since noon.','scared',[['Are you scared of it?',()=>[['It hasn’t got any legs. How can it be so fast without any legs?','scared'],['You go first.','scared']]],['Come on',()=>[['Right behind you. A bit further behind you.','scared']]]]]];
     const FOOT=()=>[['What does it want from me?','scared',[['It’s cold',()=>[['It’s cold? That’s all?'],['… So am I.','happy']]],['It likes you',()=>[['Nothing out here has ever liked me.'],['I never let it.','scared']]]]]];
     const FIRE1=()=>[...GIFTS.story('hunter',[['It’s asleep. On my foot.','happy'],['We caught some of them once. He and I.',null,[['For the cages?',()=>null]]]])],
-      FIRE2=()=>[['And then the priest told us that Death had got him.'],['I thought it was one of our five. And I was the one who’d helped him catch them.','scared'],['So I’ve been after them ever since. And they always burned up, and I never looked.','scared',[['You didn’t know',()=>SECRET()],['And now?',()=>[['Now I’m sitting here with one on my foot.'],...SECRET()]]]]],
+      FIRE2=()=>[['And then the priest told us that a devil had got him.'],['I thought it was one of our five. And I was the one who’d helped him catch them.','scared'],['So I’ve been after them ever since. And they always burned up, and I never looked.','scared',[['You didn’t know',()=>SECRET()],['And now?',()=>[['Now I’m sitting here with one on my foot.'],...SECRET()]]]]],
       SECRET=()=>[['There’s something I’ve never told anybody.','scared'],['I went up there, the morning after. Only as far as the gate.','scared']],
-      FIRE3=()=>[['I always told myself that the other ones were Death’s.',null,[['Does Death wear shoes?',()=>[['…'],['No.','scared']]]]]];
+      FIRE3=()=>[['I always told myself that the other ones were the devil’s.',null,[['Do devils wear shoes?',()=>[['…'],['No.','scared']]]]]];
     /* the five of them, in the first night. Everybody is scared to death */
     const FIRST={set(){then1(()=>cages_(false));pic_(137.5,261.3,.70,1,[[138.0,261.5,3.4,.85],[135.6,262.0,3.0,.45]]);['brute','snake','hexer','spider','imp'].forEach((k,i)=>in_(k,i,{rage:1}));
         elder_(138.7,260.9,137.6,263.4,'scared');who_('hunter',135.9,260.6,136.4,263.6,'scared').panic=.35},

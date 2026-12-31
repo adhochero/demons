@@ -30,18 +30,20 @@ S('step.soft',4,-38,()=>{const x=buf(.16),n=noise(.1);lp(n,1100,.8);amp(n,u=>ad(
 /* The Bear */
 S('step.heavy',4,-24,()=>{const x=buf(.55);add(x,thump(60,.066,1,.55),0,.9);add(x,thud(112,.045),.004,.5);const n=noise(.3);lp(n,820,.7);amp(n,u=>ad(u,.008,.055));add(x,n,0,1.7);add(x,crumbs(.3,26,()=>pow(R(),1.4),()=>rr(500,1900),()=>rr(.003,.010),1.2),.01,.55);return x});
 /* ---- small things in her hands ---- */
+/* a soft mallet on wood: it comes up gently, and there's hardly anything above the note itself */
+const mallet=(s,f,d)=>ends(lp(add(ring(s,[[f,.5,d],[f*2,.10,d*.5]]),ring(.06,[[f*3.9,.035,.012]]),0,1),2200),.009,.03);
 /* something tapped: a small wooden sound, soft like a fingertip */
 S('tap',4,-32,()=>{const k=rr(.97,1.04),x=ring(.12,[[520*k,.55,.014],[780*k,.26,.010],[1290*k,.10,.006]]);return ends(add(x,thud(170,.010),0,.35),.0025)});
 /* an answer that pops in, and the one she picks */
 S('pop',4,-34,()=>{const k=rr(.96,1.05);return tone(.09,t=>k*(430+520*smooth(t/.035)),t=>ad(t,.004,.016))});
-S('pick.yes',2,-27,()=>{const x=buf(.4);add(x,ring(.3,[[523.3,.5,.06],[1046.5,.16,.035],[2093,.04,.02]]),0,.8);add(x,ring(.36,[[784,.5,.08],[1568,.13,.04]]),.075,.8);return ends(x,.003)});
-S('pick.no',2,-28,()=>{const x=buf(.4);add(x,ring(.26,[[440,.5,.05],[880,.14,.03]]),0,.8);add(x,ring(.34,[[349.2,.5,.07],[698.5,.12,.035]]),.085,.8);return ends(x,.003)});
+S('pick.yes',2,-33,i=>{const x=buf(.45),k=i?1.0595:1;add(x,mallet(.3,392*k,.06),0,.8);add(x,mallet(.36,587.3*k,.075),.085,.6);return x});
+S('pick.no',2,-33,i=>{const x=buf(.45),k=i?1.0595:1;add(x,mallet(.3,440*k,.05),0,.7);add(x,mallet(.36,349.2*k,.07),.095,.7);return x});
 S('deny',2,-30,()=>{const x=buf(.24);add(x,ring(.2,[[392,.6,.030],[588,.2,.018],[196,.3,.030]]),0);add(x,ring(.2,[[311,.6,.036],[466,.2,.020],[155,.3,.034]]),.085,.9);return ends(x,.003)});
 /* ---- picking things ---- */
-/* what you can use glimmers: one tiny bell, and it goes into the bag */
-S('glint',5,-36,i=>{const f=[1318.5,1568,1760,2093,2349.3][i];return ends(ring(.7,[[f,.5,.13],[f*2.01,.10,.06],[f*3.0,.03,.03]]),.006)});
-S('got',5,-29,i=>{const f=[523.3,587.3,659.3,784,880][i],x=buf(.62);add(x,ring(.4,[[f,.5,.09],[f*2,.16,.05],[f*5.4,.03,.015]]),0,.7);add(x,ring(.5,[[f*1.5,.5,.12],[f*3,.12,.06]]),.085,.75);return ends(x,.003)});
-S('allgot',1,-26,()=>{const x=buf(1.3);[523.3,659.3,784,1046.5].forEach((f,i)=>add(x,ring(1,[[f,.5,.20],[f*2,.14,.09],[f*5.4,.02,.02]]),i*.085,.7));return ends(x,.003)});
+/* what you can use glimmers, and it goes into the bag */
+S('glint',5,-40,i=>{const f=[659.3,784,880,987.8,1174.7][i];return ends(lp(ring(.6,[[f,.5,.12],[f*2,.06,.05]]),2400),.012)});
+S('got',5,-35,i=>{const f=[349.2,392,440,493.9,587.3][i],x=buf(.5);add(x,mallet(.34,f,.075),0,.8);add(x,mallet(.40,f*1.5,.085),.095,.42);return x});
+S('allgot',1,-32,()=>{const x=buf(1.2);[349.2,440,523.3,698.5].forEach((f,i)=>add(x,mallet(.8,f,.15),i*.105,[.8,.7,.62,.55][i]));return x});
 /* ---- what people do all day ---- */
 S('clink',4,-32,()=>{const x=buf(.5),k=rr(.94,1.08);add(x,ring(.3,[[1240*k,.4,.035],[2090*k,.2,.024],[2870*k,.07,.014]],1,1,1));add(x,ring(.2,[[1390*k,.3,.028],[2310*k,.12,.018]],1,1,1),rr(.05,.09),.6);add(x,thump(210,.012,1,.8),0,.5);return lp(ends(x,.002),3800)});
 S('scrape',3,-31,()=>{const x=noise(.6);sv(x,'bp',t=>620+420*sin(min(1,t/.55)*Math.PI),1.2);amp(x,t=>pow(sin(min(1,t/.55)*Math.PI),.9)*(.7+.3*sin(t*190)));add(x,ring(.2,[[260,.5,.03],[430,.3,.02]],1,1,1),.42,.3);return lp(x,2600)});

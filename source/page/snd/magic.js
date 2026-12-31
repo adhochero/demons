@@ -37,7 +37,7 @@ S('frost.hit',6,-21.5,i=>{const x=buf(1.3),a=[-5,-9,-2,-7,0,-4][i];add(x,whoomp(
 S('lock',3,-32,i=>{const k=[1,.94,1.06][i],x=buf(.3);add(x,ring(.1,[[410*k,.5,.014],[655*k,.3,.010],[1180*k,.10,.005]],1,1,1));add(x,ring(.14,[[307*k,.5,.026],[461*k,.3,.018]],1,1,1),.055,.9);add(x,rush(.07,700,1300,1,.4),0,.35);return lp(ends(x,.0015),2600)});
 S('unlock',3,-36,i=>{const k=[1,.94,1.06][i],x=buf(.3);add(x,ring(.14,[[307*k,.5,.022],[461*k,.3,.015]],1,1,1));add(x,ring(.14,[[230*k,.5,.026],[345*k,.3,.018]],1,1,1),.055,.9);return lp(ends(x,.0015),2200)});
 /* it comes back to her: the lights that fly over when one of them goes down */
-S('gift',4,-32,i=>glass(nt([12,15,19,22][i]),.4,.15));
+S('gift',4,-36,i=>ends(lp(glass(nt([5,8,12,15][i]),.45,.15),2000),.010));
 /* two notes for the slider of the music */
 S('taste',1,-24,()=>{const x=buf(1.6);add(x,glass(nt(15),.5,.34));add(x,glass(nt(22),.42,.40),.13);return x});
 /* ---- what happens to her ---- */

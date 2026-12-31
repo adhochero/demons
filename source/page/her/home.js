@@ -1,6 +1,7 @@
 /* ================= the home screen =================
    Before anything else: her in front of her house, with whoever is with her. Go on, start a new game, or pick another one. Every game saves itself, each in its own place (GAMES).
-   A new game begins with making your witch, then the boat comes. When another game is running already the page opens once more for it, so nothing of the old one is left */
+   A new game begins with making your witch, then the boat comes. When another game is running already the page opens once more for it, so nothing of the old one is left.
+   After that an iPhone is silent until somebody taps, and a thumb on the stick isn't a tap. So for a new game the page opens again before she's made (MAKE), and there are plenty of taps until the boat comes. For another game it waits for one */
 const HOME=(()=>{
   const el=$('home'),cover=$('hcover'),C=Math.cos,S=Math.sin,at_=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f];
   /* what every part of the story is called */
@@ -25,11 +26,12 @@ const HOME=(()=>{
   /* into the game that's running already */
   function play(){hide();dark(()=>{on=false;VIEW.free(1);for(const o of props||[])o.visible=false;document.body.classList.remove('title');hero.dress(sv.look);if(pet)pet.g.visible=true;last_();light()})}
   let last_=()=>{};
-  /* another one: the page opens again and goes straight there */
-  const open_=k=>{try{sessionStorage.setItem('demons-go',k)}catch(e){}location.reload()};
+  /* another one: the page opens again and goes straight there. make: to where she's made. Can this browser remember that */
+  const open_=(k,make)=>{try{sessionStorage.setItem('demons-go',k);if(make)sessionStorage.setItem('demons-make','1')}catch(e){}location.reload()},minds=()=>{try{sessionStorage.setItem('demons-t','1');sessionStorage.removeItem('demons-t');return true}catch(e){return false}};
   function other(k){if(k===SAVE)return play();hide();dark(()=>open_(k),'One moment …')}
   /* first the witch, then the boat */
-  function fresh(){hide();dark(()=>{const v=stand('dock');WARD.open(v,true,{...FIRST_},L=>{const k=games().some(q=>q[0]===SAVE)&&!NEW?GAMES.find(k=>!games().some(q=>q[0]===k)):SAVE;
+  const taken_=()=>!NEW&&games().some(q=>q[0]===SAVE);
+  function fresh(){hide();if(taken_()&&minds()){dark(()=>open_(GAMES.find(k=>!games().some(q=>q[0]===k)),1),'One moment …');return}dark(()=>{const v=stand('dock');WARD.open(v,true,{...FIRST_},L=>{const k=taken_()?GAMES.find(k=>!games().some(q=>q[0]===k)):SAVE;
       if(k===SAVE){sv.look=L;keep();dark(()=>{on=false;VIEW.free(1);for(const o of props)o.visible=false;document.body.classList.remove('title');document.body.classList.add('fresh');last_();light()});return}
       try{localStorage.setItem(k,JSON.stringify({ch:0,tut:0,look:L,at:Date.now()}))}catch(e){}dark(()=>open_(k),'The boat is on its way …')});light()})}
   /* ---- all the games ---- */
@@ -41,7 +43,7 @@ const HOME=(()=>{
   $('hgo').addEventListener('click',()=>mine&&other(mine[0]));$('hnew').addEventListener('click',()=>{if(!NEW&&games().length>=GAMES.length){list(true);return}fresh()});$('hold').addEventListener('click',()=>list());$('hshut').addEventListener('click',()=>{$('hlist').hidden=true;$('hbtn').hidden=false;todo=[]});
   $('hgames').addEventListener('click',e=>{const c=e.target.closest('.hg');if(!c)return;const b=e.target.closest('button'),k=c.dataset.k,q=c.querySelector('.hq');
     if(b&&b.classList.contains('hx')){const d=document.createElement('div');d.className='hq';d.innerHTML='<span>Delete this game?</span><button class="call">Keep</button><button class="call bad">Delete</button>';c.append(d);return}
-    if(q){if(b&&b.classList.contains('bad')){try{localStorage.removeItem(k)}catch(_){}if(k===SAVE){/* that was the one that's running */wiped=true;const g=games();g.length?other(g[0][0]):location.reload();return}list()}else if(b)q.remove();return}
+    if(q){if(b&&b.classList.contains('bad')){try{localStorage.removeItem(k)}catch(_){}if(k===SAVE){/* that was the one that's running */wiped=true;location.reload();return}list()}else if(b)q.remove();return}
     other(k)});
   /* ---- while it's there: she stands and breathes, the leaves fall, and that's all that happens ---- */
   function frame(now){const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;now2+=dt;vel.set(0,0,0);WARD.step(dt);VIEW.step(dt);rig.rotation.set(0,yaw,0);bob.position.y=0;tip.rotation.x=0;tip.rotation.z=S(now2*1.3)*.05;pose(dt,0,1,0);
@@ -50,4 +52,7 @@ const HOME=(()=>{
     art.frame(dt,P.position,P.position,pet&&pet.g.visible?pet.g.position:null,DIST,1);if(todo.length)portrait();VIEW.apply();renderer.render(scene,cam)}
   return{PLACE,get on(){return on},frame,show,list,games,PART,name,
     /* the page has just opened. Is there something to choose first? f: what happens when it's over */
-    first(now,f){if(used)return false;used=true;last=now;last_=f;if(GO)return false;on=true;document.body.classList.remove('fresh');if(NEW){document.body.classList.add('title');cover.hidden=false;cover.classList.add('on');fresh()}else show();return true}}})();
+    first(now,f){if(used)return false;used=true;last=now;last_=f;const make=NEW||MAKE;if(GO&&!make){if(!SND.mute)return false;
+      /* one tap, and everything is there from the first moment */
+      on=true;cover.hidden=false;cover.classList.add('on','tap');cover.firstChild.textContent='Tap to go on';cover.onclick=()=>{cover.onclick=null;cover.classList.remove('tap');play()};return true}
+    on=true;document.body.classList.remove('fresh');if(make){document.body.classList.add('title');cover.hidden=false;cover.classList.add('on');fresh()}else show();return true}}})();

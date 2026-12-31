@@ -11,9 +11,9 @@ const LONG={m:.070,n:.062,b:.052,d:.046,g:.052,l:.058,w:.060,y:.055,r:.052,h:.07
 const pole=()=>{let a=1,b=0,c=0,p=0,q=0;return{set(f,w){f=min(f,SR*.46);const r=exp(-Math.PI*w/SR);c=-r*r;b=2*r*cos(TAU*f/SR);a=1-b-c},run(x){const y=a*x+b*p+c*q;q=p;p=y;return y}}};
 /* o: T how long, f(t) how high, shape(t) the mouth. oq: how open the throat is, tilt: how bright, jit/shim: how uneven, breath, growl: every other push of the throat is weaker */
 function throat(o){const n=ceil(o.T*SR),x=new Float32Array(n),sc=o.sc||1,F=[pole(),pole(),pole(),pole(),pole()],oq=o.oq||.62,ta=1-exp(-TAU*(o.tilt||2200)/SR);let ph=0,f0=100,j=1,sh=1,odd=0,ty=0,S=null,nh=0,nz=0;
-  F[3].set(3450*sc,280);F[4].set(4350*sc,360);
-  for(let i=0;i<n;i++){if(!(i%48)){const t=i/SR;f0=o.f(t);S=o.shape(t);const w=S[5];F[0].set(S[0]*sc,(66+60*w)*(o.wide||1));F[1].set(S[1]*sc,(92+190*w)*(o.wide||1));F[2].set(S[2]*sc,(150+260*w)*(o.wide||1))}
-    const d=f0*j/SR;ph+=d;if(ph>=1){ph-=1;odd^=1;j=1+(o.jit||.008)*N()*1.7;sh=(1+(o.shim||.05)*N()*1.7)*(odd?1-(o.growl||0):1)}
+  F[3].set(3450*sc,420);F[4].set(4350*sc,520);
+  for(let i=0;i<n;i++){if(!(i%48)){const t=i/SR;f0=o.f(t);S=o.shape(t);const w=S[5];F[0].set(S[0]*sc*.94,(118+50*w)*(o.wide||1));F[1].set(S[1]*sc*.96,(165+170*w)*(o.wide||1));F[2].set(S[2]*sc,(270+200*w)*(o.wide||1))}
+    const d=f0*j/SR;ph+=d;if(ph>=1){ph-=1;odd^=1;j=1+(o.jit||.008)*N()*1.2;sh=(1+(o.shim||.05)*N()*1.1)*(odd?1-(o.growl||0)*.7:1)}
     /* one push of the throat: it opens slowly and closes at once */
     const u=ph/oq;let g=u<1?2*u-3*u*u:0,c=(ph-oq)/d;if(c>=0&&c<1)g+=.5*(c+c-c*c-1);else if(c<0&&c>-1)g+=.5*(c*c+c+c+1);
     ty+=ta*(g*sh-ty);const r=N();nh+=.12*(r-nh);const air=(r-nh)*(u<1?1:.4)*(S[4]*.34+(o.breath||.02)*S[3]);
@@ -25,15 +25,15 @@ function word(v,w,how='mid'){const L=[];let T=.012;const syl=w.split(' ').filter
   const H=.002,n=ceil(TT/H)+2,C=[...Array(6)].map(()=>new Float32Array(n));for(let k=0;k<n;k++){const t=k*H,q=L.find(q=>t>=q.t&&t<q.t+q.d)||null,m=q?q.m:t<L[0].t?L[0].m:L[L.length-1].m;for(let j=0;j<6;j++)C[j][k]=(j===3||j===4)&&!q?0:m[j]}
   /* the mouth is never in two places at once: it glides from one to the next */
   const glide=(a,s)=>{const k=1-exp(-H/s);for(let p=0;p<2;p++){let y=a[0];for(let i=0;i<n;i++)a[i]=y+=k*(a[i]-y);y=a[n-1];for(let i=n;i--;)a[i]=y+=k*(a[i]-y)}return a};
-  for(let j=0;j<3;j++)glide(C[j],.0095);glide(C[3],.0052);glide(C[4],.007);glide(C[5],.008);
+  for(let j=0;j<3;j++)glide(C[j],.0095);glide(C[3],.0105);glide(C[4],.007);glide(C[5],.008);
   /* the tune of it */
   const P=new Float32Array(n),m=syl.length;for(let k=0;k<n;k++){const t=k*H,u=t/TT;let c=0;for(let i=0;i<m;i++){const a=L.filter(q=>q.i===i),t0=a[0].t,t1=a[a.length-1].t+a[a.length-1].d,z=(t-t0)/(t1-t0);if(z>-.4&&z<1.4)c+=(a[0].hit?1:.42)*exp(-pow((z-.42)/.42,2))}
     let q=1+v.mel*.25*c+.06*(1-u);if(how==='end')q*=1-.27*pow(u,1.5);else if(how==='ask')q*=.95+.50*pow(smooth((u-.35)/.6),1.3);else if(how==='sad')q*=.97-.16*u;P[k]=q}
   glide(P,.012);const at=(a,t)=>{const p=min(n-1.001,t/H),i=floor(p);return a[i]+(a[i+1]-a[i])*(p-i)},vib=R()*TAU,S=[0,0,0,0,0,0];
-  const x=throat({T:TT,sc:v.sc,oq:v.oq,tilt:v.tilt*1.28,jit:v.jit,shim:v.shim,breath:v.breath,growl:v.growl,f:t=>v.f*at(P,t)*(1+(v.vib||.004)*sin(t*TAU*(v.vr||5.3)+vib)),shape:t=>{for(let j=0;j<6;j++)S[j]=at(C[j],t);return S}});
+  const x=throat({T:TT,sc:v.sc,oq:min(.78,v.oq+.08),tilt:v.tilt*.86,jit:v.jit,shim:v.shim,breath:v.breath,growl:v.growl,f:t=>v.f*at(P,t)*(1+(v.vib||.004)*sin(t*TAU*(v.vr||5.3)+vib)),shape:t=>{for(let j=0;j<6;j++)S[j]=at(C[j],t);return S}});
   /* lips and tongue let go: a tiny puff */
-  for(const q of L){const f={b:620,d:2300,g:1350}[q.c];if(f)add(x,grain(f*v.sc,1.1,.0035,v.pop||.030),q.t+q.d-.002)}
-  hs(x,4200,-4);return ends(x,.006,.03)}
+  for(const q of L){const f={b:620,d:2300,g:1350}[q.c];if(f)add(x,grain(f*v.sc,1.1,.0045,v.pop||.012),q.t+q.d-.002)}
+  /* not so much of what a small speaker screams, and a bit more of what's warm */pk(x,980*v.sc,-3.5,.9);pk(x,300,2.5,.8);hs(x,1700,-7);lp(x,3100,.6);return ends(x,.016,.045)}
 const VOICES={
   /* old friends with God, he thinks. Never in a hurry */
   priest:{f:112,sc:.97,oq:.60,tilt:2300,breath:.018,jit:.006,rate:.80,mel:.75,vib:.008,mid:["mou' na","o' ma na","lu' no","na wo' nai","do' ma","ho' na lu"],end:["no' ma","mo'","na lo'"],ask:["hu' no","mo na'"],oh:"o'"},
@@ -51,7 +51,7 @@ const VOICES={
   witch:{f:252,sc:1.18,oq:.70,tilt:2400,breath:.04,jit:.006,rate:1.04,mel:1.0,mid:["la' na","mo na'","ne' ma","na wa'"],end:["na'","la na'"],ask:["na'","hu' na"],oh:"o'"},
   /* before all this. An old man who was never in a hurry either, but a kind one */
   old:{f:126,sc:.98,oq:.64,tilt:2000,breath:.05,jit:.016,shim:.09,rate:.88,mel:1.05,vib:.012,mid:["na' mo","lo na' ma","wa' na","ma' no la","ho na'","me' na lo"],end:["na'","mo na'","lo'"],ask:["na ma'","hu'"],oh:"a'"}};
-for(const k in VOICES){const v=VOICES[k],lv=v.lv||-20.5;
+for(const k in VOICES){const v=VOICES[k],lv=v.lv||-23;
   S(k+'.mid',v.mid.length,lv,i=>word(v,v.mid[i]),{b:.02});S(k+'.end',v.end.length,lv,i=>word(v,v.end[i],'end'),{b:.03});S(k+'.ask',v.ask.length,lv,i=>word(v,v.ask[i],'ask'),{b:.02});
   /* hm. And: oh! */
   S(k+'.hm',2,lv-3.5,i=>word({...v,mel:v.mel*1.1},i?"m'":"h m'",i?'end':'ask'),{b:.04});S(k+'.oh',1,lv-1,()=>word({...v,f:v.f*1.22,rate:v.rate*.95,mel:v.mel*1.6},v.oh,'end'),{b:.05})}

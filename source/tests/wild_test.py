@@ -13,7 +13,7 @@ JS="""([i,secs])=>{const W=G.WILD,g=G.packs[i],K=G.KINDS;G.goOut(g.x+22,g.z+22,.
  delete o.lp;o.moving=Math.round(100*o.moving/N)+'%';o.far=+o.far.toFixed(1);o.err=W.oops.slice(0,3);return o}"""
 async def f(pg):
     secs=float(sys.argv[2]) if len(sys.argv)>2 else 60
-    n=await pg.evaluate("G.packs.length");tot=0
+    n=await pg.evaluate("()=>{/* everybody has been helped, so all of them are at home and calm */G.calm();return G.packs.length}");tot=0
     for i in range(n):
         o=await pg.evaluate(JS,[i,secs]);e=o.pop('err');h=o.pop('habits');bad=[k for k in('wet','stuck','nan') if o[k]] + (['far'] if o['far']>8.6 else [])
         print(('!! ' if bad or e else '   ')+json.dumps(o),'habits',len(h));tot+=len(e)

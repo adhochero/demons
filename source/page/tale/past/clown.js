@@ -31,7 +31,7 @@
       *say(){aloud(cast[0],'They’re only scared! Of us!');yield 2.3;aloud(cast[1],'That’s what they want you to think!');yield 1.9;yield*tells('innkeeper',[['And then, one night, they were shouting at each other.','scared'],['I stayed in the kitchen, love.']]);mute_()}};
     const ALONE_={set(){inn_(1,.42);sat('old',2,0,'calm').nod=.16},*say(){yield .9;yield*tells('innkeeper',[['After that he always came alone.'],['And he still ordered two.']])}};
     const TABLE1=()=>[['He sat right there. Every week.'],['And you know who sat next to him? The priest.','calm',[['The priest?',()=>null]]]],
-      TABLE2=()=>[['And then, one morning, the priest told us that Death had got him.','scared'],['He cried so much that nobody dared to ask him anything.',null,[['What did they fight about?',()=>[['I don’t know. You don’t ask the priest, love. Nobody does.'],['That’s all I can tell you.']]],['Thank you',()=>[['Don’t tell anybody that I said that.','scared']]]]]];
+      TABLE2=()=>[['And then, one morning, the priest told us that a devil had got him.','scared'],['He cried so much that nobody dared to ask him anything.',null,[['What did they fight about?',()=>[['I don’t know. You don’t ask the priest, love. Nobody does.'],['That’s all I can tell you.']]],['Thank you',()=>[['Don’t tell anybody that I said that.','scared']]]]]];
     function*show(){if(did('show'))return;
       if(!did('showAsk'))yield*lets('innkeeper',INN_,[1],'showAsk',['baker',[3]],[['baker','Did you hear it, too? Last night?'],['innkeeper','Shh! Not so loud.']]);
       let h=null;if(!did('laughed')){goto_(...SHOW_,'the travelling show');let n=0,g=null,t=1,calm=0,eve=false,lost=0;const clear=()=>{if(g){oldsOff();g=null}};

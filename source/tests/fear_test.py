@@ -30,7 +30,7 @@ JS=r"""()=>{
  /* the whole home: how many rage, how many come at once, and that every one of them is remembered by itself */
  home(i){G.first('imp');G.alone();const g=G.packs[i],b=G.berserk[i],r={home:i+' '+g.kinds.join('+')};if(!b)return{...r,calm:true};G.goOut(b.x+13,b.z+4,.8);R(3);const l=g.who.filter(h=>h.d&&h.d.fear);r.berserk=l.length;r.worst=l.filter(h=>!h.d.easy).length;P.x=b.x+3;P.z=b.z+2;let mx=0;for(let k=0;k<60*14;k++){G.me.hp=100;G.me.down=0;R(1);mx=Math.max(mx,mad().length)}r['at once']=mx;for(const o of mad())o.mad=false;l[0].free||(G.harm(l[0].d,9999),R(2),G.choose(false,l[0].d),R(2));r.saved=G.sv.free.map(n=>(n>>5)+':'+(n&31).toString(2)).join();r.left=g.who.filter(h=>h.d&&h.d.fear).length;r.ok=finite();return r}};
  G.goOut();G.run(3);return 1}"""
-K=['fire','imp','brute','hexer','dark','snake','spider','knife','storm','boss']
+K=['fire','imp','brute','hexer','dark','snake','spider','knife','storm'] # Death is only there for the story
 async def f(pg):
     e=pg.evaluate;await e(open(ROOT+'/tests/play.js').read());await e(JS)
     print('on the first day:',await e("""()=>{G.first('imp');const n=G.packs.length,b=Object.keys(G.berserk),q=G.packs.filter(g=>!G.berserk[g.i]);const c={};for(const i of b)c[G.berserk[i].kind]=(c[G.berserk[i].kind]||0)+1;return{homes:n,berserk:b.length,kinds:c,calm:q.map(g=>g.i).join(),devils:G.haunts.length,'of them berserk':b.reduce((s,i)=>s+G.berserk[i].g.who.length,0)}}"""))
