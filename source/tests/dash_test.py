@@ -42,8 +42,9 @@ async def fn(pg):
     for k,on in(('rest',1),('rest',0),('pause',1),('fresh',1),('held',1),('held',0),('snap',1),('other',1),('lift',1),('lift',0),('walk',1),('walk',0),('sprint',1),('sprint',0),('tap',1)):
         R[k,on]=[await ev("a=>D_.each(...a)",[k,on,f,60]) for f in(60,30,20)];print('   ',k.ljust(7),'in a fight' if on else 'walking   ','  '.join('%3d%% after %3d ms%s%s'%(q['r'],q['after'],' WRONG %d'%q['wrong'] if q['wrong'] else '',' TWICE %d'%q['twice'] if q['twice'] else '') for q in R[k,on]),flush=True)
     if 'f' not in await ev("()=>Object.keys(G.pad)"):return
+    # with the setting as it is (0.6): softer ones aren't meant to count
     for (k,on),q in R.items():
-        if k in('rest','pause','fresh','held','snap','other') and (on or k!='held'):ok(min(x['r'] for x in q)>=(80 if k=='held' else 92),f"{k}: comes ({'in a fight' if on else 'walking'})")
+        if k in('rest','pause','fresh','held','snap','other') and (on or k!='held'):ok(min(x['r'] for x in q)>=(35 if k=='held' else 75),f"{k}: comes ({'in a fight' if on else 'walking'})")
         elif k!='sprint':ok(max(x['r'] for x in q)==0,f"{k}: doesn't roll")
     # a flick that comes while she can't: how many rolls, and when the second one starts. stam: 0 is out of breath, so the roll is short and she stumbles after it
     TWO=r"""([gap,stam])=>{const D=D_,[cx,cy]=G.mid,el=document.getElementById('game');D.rest();D.fight(1);D.still();G.st.v=stam;G.st.wait=stam?0:3;G.pad.f=17;let c=performance.now()+2000;performance.now=()=>c;
@@ -65,7 +66,7 @@ for p in sys.argv[1:]:print(p);tl.go(p,both,390,780,.5)
 
 # an older saved speed doesn't count any more, a newer one does
 if '--saved' in sys.argv or True:
-    for v,want in(('{"pop60":1,"rest23":1,"cool":1,"flick":1.3,"walk":3.4}',.4),('{"pop60":1,"rest23":1,"cool":1,"easy":1,"flick":0.9,"walk":3.4}',.9)):
+    for v,want in(('{"pop60":1,"rest23":1,"cool":1,"flick":1.3,"walk":3.4}',.6),('{"pop60":1,"rest23":1,"cool":1,"easy":1,"flick":0.9,"walk":3.4}',.9)):
         async def s_(pg):
             q=await pg.evaluate("()=>[G.T_.flick,G.T_.walk]");ok(q==[want,3.4],f'saved {v}: {q}')
         tl.go(sys.argv[-1],s_,390,780,.5,init=shots2.KNOWS+";localStorage.setItem('wm-tune2','"+v+"')")

@@ -1,6 +1,6 @@
 // flicks that are meant as one, and everything else a thumb does, 3000 of each, at 60, 30 and 20 pictures a second. How often does she roll?
 // First number: how it was until December, a flick was the average of the last 100 ms. Second: page/flick.js. node flick_sim.js [px/ms needed] [more: the phone tells where the thumb was between two pictures]
-const fs=require('fs'),V=+(process.argv[2]||.4);
+const fs=require('fs'),V=+(process.argv[2]||.6);
 const DUEL={},TUTOR={},T={R:64,pop:60,flick:V},pad={samples:[],x:0,y:0,spent:-1};
 eval(fs.readFileSync(fs.existsSync(__dirname+'/flick.js')?__dirname+'/flick.js':__dirname+'/../page/flick.js','utf8').replace(/^function (\w+)/gm,'globalThis.$1=function $1').replace(/^const (\w+)=/gm,'globalThis.$1='));
 let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},U=(a,b)=>a+(b-a)*rnd(),jerk=u=>u<=0?0:u>=1?1:u*u*u*(10-15*u+6*u*u);

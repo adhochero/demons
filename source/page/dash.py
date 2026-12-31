@@ -1,6 +1,6 @@
 # rolling out of the way: easier to do. What a flick is, see flick.js. It counts as soon as the thumb does it, in a fight also without letting go, and one that comes a moment too early isn't lost
 # ---- how fast it has to be. An older saved one is dropped once, after that the slider is remembered as before
-r("sprint:6,flick:1.3,dodge:3.2,","sprint:6,flick:.4,dodge:3.2,")
+r("sprint:6,flick:1.3,dodge:3.2,","sprint:6,flick:.6,dodge:3.2,")
 r("Object.assign(T,o)}catch(e){}T.pop60=T.rest23=T.cool=1;","if(!o.easy)delete o.flick;Object.assign(T,o)}catch(e){}T.pop60=T.rest23=T.cool=T.easy=1;")
 r("['flick','Flick speed needed to dodge',.5,3,.1,'px/ms']","['flick','Flick speed needed to dodge',.1,1.5,.1,'px/ms']")
 # ---- where the thumb has been
