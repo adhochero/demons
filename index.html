@@ -6074,11 +6074,15 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
  S.torch=(r,f,yaw)=>{const o=A.clay().tube(5,[[-.42,.05,0,.026],[.20,.05,0,.030]],[0x7a5140,0xa5744f]).tube(6,[[.18,.05,0,.050],[.30,.05,0,.062],[.40,.05,0,.040]],[0x5a3626,0x3a2430,0x2a1a26]);return S.add(o,r,f,yaw)};
 
  /* a young willow by the water: what you need of it is the bark */
- S.willow=(r,f,k=1,s=3)=>{const o=A.clay(),n=rnd(s*71+5),B=0x7a5a44,BL=0xa8805c,top=[.10,1.75,-.04];o.tube(7,[[0,0,0,.17],[.03,.5,.02,.13],[.10,1.1,0,.105],[top[0],top[1],top[2],.075]],[0x5a4034,B,BL,BL]);
+ S.willow=(r,f,k=1,s=3)=>{const o=A.clay(),n=rnd(s*71+5),m=rnd(s*37+11),/* which way it stands: what the dice say after 11 twigs */yaw=(()=>{const q=rnd(s*71+5);for(let i=0;i<121;i++)q();return q()*6})(),/* to the right on the screen */RX=RT.x*Math.cos(yaw)-RT.z*Math.sin(yaw),RZ=RT.x*Math.sin(yaw)+RT.z*Math.cos(yaw),B=0x7a5a44,BL=0xa8805c,top=[.10,1.75,-.04];o.tube(7,[[0,0,0,.17],[.03,.5,.02,.13],[.10,1.1,0,.105],[top[0],top[1],top[2],.075]],[0x5a4034,B,BL,BL]);
   /* where a strip is missing already */o.face([[.10,.52,.115],[.165,.54,.085],[.185,.92,.060],[.125,.95,.092]],0xf0d3a0);
-  for(let i=0;i<11;i++){const a=i/11*TAU+n()*.4,l=.62+n()*.42,h=top[1]+.28+n()*.34,x=Math.sin(a),z=Math.cos(a),e=.32+n()*.55,c=[0xb8b24a,0xd3b843,0xe3c65a][i%3],p=[[top[0],top[1]-.05,top[2],.040],[top[0]+x*l*.5,h,top[2]+z*l*.5,.026],[top[0]+x*l,h-.22,top[2]+z*l,.016],[top[0]+x*l*1.12,h-.62-e,top[2]+z*l*1.12,.004]];o.tube(4,p,[BL,0x9a8a4a,0xa8a04a,c]);
-   /* leaves hang down along it */for(let j=0;j<7;j++){const t=.30+j*.105,u=t<.6?t/.6:1,v=t<.6?0:(t-.6)/.4,X=top[0]+x*l*(u*.98+v*.14),Z=top[2]+z*l*(u*.98+v*.14),Y=(t<.6?lerp(h-.05,h-.2,u):lerp(h-.22,h-.62-e,v)),w=.045,L=.24+n()*.08,s_=j%2?1:-1,q=[[X,Y,Z],[X+z*w*s_,Y-L*.45,Z-x*w*s_],[X+x*.05,Y-L,Z+z*.05],[X-z*w*.6*s_,Y-L*.5,Z+x*w*.6*s_]],cc=mix(c,j%2?0xffe28a:0x7f8a3a,.22);o.face(q,cc,{sw:1});o.face([...q].reverse(),cc,{sw:1})}}
-  return S.add(o,r,f,n()*6,0,k)};
+  for(let i=0;i<11;i++){const a=i/11*TAU+n()*.4,l=.62+n()*.42,h=top[1]+.28+n()*.34,x=Math.sin(a),z=Math.cos(a),e=.32+n()*.55,c=[0xb8b24a,0xd3b843,0xe3c65a][i%3],p=[[top[0],top[1]-.05,top[2],.040],[top[0]+x*l*.5,h,top[2]+z*l*.5,.028],[top[0]+x*l,h-.22,top[2]+z*l,.019],[top[0]+x*l*1.12,h-.62-e,top[2]+z*l*1.12,.008]];o.tube(4,p,[BL,0x9a8a4a,0xa8a04a,c]);
+   /* leaves hang down on both sides of it. Each of them starts right on the twig, and you see it from its broad side */const g=[1,2,3].map(q=>Math.hypot(...[0,1,2].map(u=>p[q][u]-p[q-1][u]))),all=g[0]+g[1]+g[2],on=t=>{let d=t*all,q=0;while(q<2&&d>g[q])d-=g[q++];return[0,1,2].map(u=>lerp(p[q][u],p[q+1][u],d/g[q]))};
+   for(let j=0;j<11;j++){const[X,Y,Z]=on(.30+j*.069),L=.26+(j<7?n():m())*.09,w=.048,sd=j%2?1:-1,t=(.30+m()*.42)*sd,b=(m()-.5)*1.1,hx=RX*Math.cos(b)-RZ*Math.sin(b),hz=RX*Math.sin(b)+RZ*Math.cos(b),
+     /* a: how far along the leaf, e: how far to its side */pt=(a,e)=>{const h=Math.sin(t)*a+Math.cos(t)*e;return[X+hx*h,Y-Math.cos(t)*a+Math.sin(t)*e,Z+hz*h]},q=[pt(0,0),pt(L*.42,-w),pt(L,0),pt(L*.42,w)],cc=mix(c,j%2?0xffe28a:0x7f8a3a,.22);o.face(q,cc,{up:true})}}
+  /* the wind takes a twig and its leaves along as one. How far only depends on where they are: not at all at the trunk, the most down at the tips */
+  for(let i=0;i<o.s.length;i++){const q=Math.hypot(o.p[i*3]-top[0],o.p[i*3+2]-top[2]);o.s[i]=q<.2?0:Math.min(1,(q-.2)*2)*(.02+.11*Math.max(0,top[1]+.4-o.p[i*3+1]))}
+  return S.add(o,r,f,yaw,0,k)};
  /* the light in the church. It isn't there in the coven's room, so it's worked out here: dim and violet, warm around the candles, and some blue from the windows.
     Same shape as the coven's: six directions next to each other, two heights on two storeys below each other */
  S.churchLight=()=>{const W=156,Hh=96,d=new Uint8Array(W*Hh*4),C=S.CH,dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],y=C.y,
