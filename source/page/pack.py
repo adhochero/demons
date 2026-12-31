@@ -1,6 +1,6 @@
 # packs what the recorder wrote down into one small block of bytes. Everything is sorted by map tile (8 m, along the screen)
 import json,zlib,math,numpy as np,collections,cv2
-o=json.load(open('cook.json'));K=.70710678118;TS=8;R0=-264;F0=-200;TW=66;TH=70  # tiles: r from -264, f from -200
+o=json.load(open('cook.json'));ly=np.load('lay.npy');K=.70710678118;TS=8;R0=-264;F0=-200;TW=66;TH=70  # tiles: r from -264, f from -200
 rf=lambda x,z:((x-z)*K,-(x+z)*K)
 blob=bytearray();man={}
 def put(name,a,t):
@@ -78,7 +78,7 @@ def pmap(name,a):
     a=a.astype(np.int16);l=np.zeros_like(a);l[:,1:]=a[:,:-1];u=np.zeros_like(a);u[1:]=a[:-1];ul=np.zeros_like(a);ul[1:,1:]=a[:-1,:-1];d=((a-np.clip(l+u-ul,0,255))&255).astype(np.uint8)
     # check that it comes back the same
     man[name]=[len(blob),a.shape[0],'m'];blob.extend(d.tobytes());print(name,a.shape,len(zlib.compress(d.tobytes(),9)))
-fi=np.load('field.npy');la=np.load('land.npy');zo=np.load('zone.npy');ly=np.load('lay.npy');sm=lambda a,n:cv2.resize(a,(n,n),interpolation=cv2.INTER_AREA)
+fi=np.load('field.npy');la=np.load('land.npy');zo=np.load('zone.npy');sm=lambda a,n:cv2.resize(a,(n,n),interpolation=cv2.INTER_AREA)
 pmap('path',fi[:,:,0]);
 for c,n in enumerate(('water','till','gorge','cobble')):pmap(n,sm(la[:,:,c],1024))
 for c,n in enumerate(('wood_','meadow','marsh','heath')):pmap(n,zo[:,:,c])

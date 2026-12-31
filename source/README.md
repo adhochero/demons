@@ -45,6 +45,7 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Which devils are berserk, and where they rage | `page/fear.py`, `page/wild/fear.js` (`DENS`, `QUIET`), `page/dens.py` finds the spots | `./build.sh` |
 | The small quests: who had a fright, where, and what they say | `page/asks.py`, `page/wild/ask.js`, `page/wild/lines.js` | `./build.sh` |
 | Frost, the spell that slows a devil down: the snowflake on the wheel and under the devil | `page/frost.py`, `page/wild/frost.js` | `./build.sh` |
+| The shepherd's sheep: how they follow her, and the two storms by the last three | `page/flock.py` | `./build.sh` |
 | Rolling: what counts as a flick (`flick.js`), and one that comes a moment too early (`dash.py`) | `page/dash.py`, `page/flick.js` | `./build.sh` |
 | Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
 | What moves by itself: animals, water, flames, signs, the pot in the coven | `page/lively.py`, `page/wild/wind.js`, `beasts.js`, `herd.js`, `brew.js` | `./build.sh` |
@@ -153,6 +154,8 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - What's on the devils has no name in the game. The people say it looks evil, she doesn't call it anything, and taking it off is called dispelling. `page/words.py` has all of those lines. In the code it's still `smoke`.
 - What people say about the last apothecary is small talk in `story.py`. Nobody says a word about what happened, she finds out at the ruin.
 - Whoever is in `gone` walks off first if she can see them (`leaving_`): to church when the bell rings, or simply out of sight.
+- There are two storms by the last three sheep. One has gone berserk, the other one hides from it and won't come with her before that's over (`keeps_`). She can keep one of them, there's always one left for the sheep: the slots `cloud` and `other` in `flock.py` are filled again whenever one is missing, but never with one she has kept (`kept_`). A devil she has kept is still in `mine` for a while, so ask `alive`, never `h.d`.
+- Whoever walks behind her follows her path (`follows`), and comes running from out of sight if it's too far behind or stuck (`comes`).
 - While the sermon is due nothing else shows her the way (`church_`). The sheep come first if she has already said yes to the shepherd.
 - At home `goalStep` in `bag.js` shows where she should go: a picture over it, a light on the floor, the little lights fly there (`TRAIL.inside`), and the camera has a look first if it's something new. `SPOTS` says where. In the first evening that's the recipes and then the map, but she can take the map first, too, then the recipes are still what's next. With `round` she can use it from any side, like the table with the map and the pot: the light is a ring around it then, and the little lights lead to the side with the shortest walk (`TRAIL.closest`, in `page/sides.py`). At the pot she stirs from the left or from the right (`STAND`), whichever is closer, and never from the front, or you couldn't see much.
 - The map never opens by itself. She takes it from the table (`takeMap` in `story6.js`), it flies up into the corner, and there it shakes and flashes (`flash`) until she has opened it once (`chart` in `sv.did`).
@@ -357,6 +360,7 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `tome_test.py` how she gets the grimoire, from the digging to her first familiar, what happens when she walks off without it, and all the other kinds bringing it. `film out.jpg` takes pictures
 - `wildhug_test.py` hugging the calm ones out there with a real finger, every kind: it asks to come along after that, and the circle takes it home without a second hug. Also leaving without it and coming back, and hugging one that is asking. `film out.jpg` takes pictures. `hug_test.py` all the other hugs
 - `swap_test.py` the second devil: the grimoire flashes, opens on the right page and points at Summon until she has switched. `film out.jpg` takes pictures
+- `flock_test.py` the shepherd's sheep to the end, whatever she does with the storms: keeps one before or after she has found the last sheep, lets both go, goes down, goes home, closes the page. Nobody may pop up in the picture
 - `little_test.py` new kinds berserk first, calling one from the book, the hug from Fire, the X, and the camera after a fight. `film out.jpg` takes pictures. `cloud_test.py` the storm by the shepherd's sheep: with the circle, after a hug, left alone, and when she has one already
 - `insist_test.py` she says she knows her way: the farmer insists, and nothing is skipped
 - `heal_test.py` she keeps backing away while she fights: it never gets its health back in the middle of it. `blocked_test.py` something is in between a devil and her: does it get to her, and how fast
