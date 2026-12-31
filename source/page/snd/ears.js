@@ -32,8 +32,11 @@ const EARS=(()=>{
     const[w,l]=AIR[place]||[.6,.65],far=scared;SND.loop('wind',(.35+.75*gust)*w*(1+.25*far),0,.94+.12*gust,.8);SND.loop('leaves',l*M.pow(gust,1.5)*1.05,.15*S(t*.11),1,.8);
     {const d=water.d,k=d<16?M.pow(1-d/16,1.8):0,s=water.d<3.6?0:side(water);if(water.lake)SND.loop('lake',M.min(1,k*1.25),s,1,.5);else if(place!=='The marsh')SND.loop('stream',k*(place==='The gorge'?1.35:1),s,1,.5);else SND.loop('lake',k*.25,s,.8,.5)}
     let f=0,o=null;for(const q of FALLS){const g=near(q,46);if(g>f){f=g;o=q}}if(o)SND.loop('falls',f*1.15,side(o),1,.5);
-    {const g=near(FOUNT,17);if(g>.01)SND.loop('fountain',g,side(FOUNT))}
-    {const g=near(MILL.hub,34),v=MILL.spin;if(g>.01&&v>.03)SND.loop('wheel',g*M.min(1,v/.5)*1.1,side(MILL.hub),lim(v/.569,.3,2.2),.3)}
+    {const g=near(FOUNT,13);if(g>.01)SND.loop('fountain',g,side(FOUNT))}
+    /* the mill: the water that pushes the wheel, each of its twelve boards in the moment it goes in, the axle that groans at the same spot of every round, and the cogs inside. While the webs hold it, it only strains now and then */
+    {const o=MILL.hub,g=near(o,30),v=MILL.spin,w=MILL.wheel;if(g>.01){SND.loop('wheel',g*(.30+.70*M.min(1,v/.5)),side(o),lim(.84+.25*v,.84,1.12),.4);const n=w?M.floor((w.rotation.z+7)/.5236)%12:0,at_=m=>({x:o.x,z:o.z,far:28,...m});
+      if(n!==board){board=n;if(v>.06){const k=lim(v/.62,.3,1.6);SND.play('wheel.dip',at_({v:rnd(.6,1)*(.55+.45*k),r:rnd(.92,1.07)*(.94+.06*k),gap:.2}));if(n%3===1)SND.play('wheel.tok',at_({v:rnd(.5,.9),r:rnd(.92,1.06),at:.18}));if(n===4||n===10&&M.random()<.4)SND.play('wheel.creak',at_({v:rnd(.6,1),r:rnd(.92,1.05),gap:1.5}))}}
+      else if(v<.02&&(strainT-=dt)<=0){strainT=rnd(5,11);if(!fighting())SND.play('wheel.creak',at_({v:.6,r:rnd(.78,.90)}))}}}
     {const c=TUTOR.tale.camp&&TUTOR.tale.camp();if(c){const g=near(c,15);if(g>.01){SND.loop('fire',g,side(c));if((popT-=dt)<=0){popT=rnd(1.6,6);SND.play('crack',{v:g*rnd(.4,.9),pan:side(c),r:rnd(.8,1.25)})}}}}
     if(e>.35)SND.loop('crickets',lim((e-.35)*1.5,0,1)*(place==='Ember fields'?.2:1),.25,1,1.2);
     /* the closest one that has gone wild. Where it is, no bird sings */
@@ -42,6 +45,7 @@ const EARS=(()=>{
     /* the bell of the church, now and then. You hear it a long way off */
     if((bellT-=dt)<=0){bellT=rnd(210,340);if(!fighting()&&!quiet&&away(...Object.values(xz(33,19)))<120){strikes=3;loud_=.40}}
     if(strikes&&(strikeT-=dt)<=0){strikeT=2.7;strikes--;bell(loud_)}}
+  let board=-1,strainT=3;
   let loud_=.40;/* the church calls them together: louder, and for a while */const toll=n=>{strikes=n;strikeT=0;loud_=.78;bellT=rnd(260,340)};
   const bell=v=>{const c=xz(33,19),d=room&&!NAVE.in?999:away(c.x,c.z);if(d<170)SND.play('bell',{v:v*M.pow(1-d/170,1.4),pan:side(c)*.6,to:'amb'})};
   const fighting=()=>DUEL.left>0||unrest();let scared=0;

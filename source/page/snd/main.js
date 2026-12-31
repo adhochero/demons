@@ -19,9 +19,11 @@ const SND=(()=>{
      Paper, cloth and wood are there right away. The voices are a lot more, so everybody's are only taken out when they're close (need) */
   let D=null;function unpack(){for(const[id,now_]of[['snd-rec',true],['snd-vox',false]]){let o;try{o=JSON.parse(document.getElementById(id).textContent);D=D||new(W.OfflineAudioContext||W.webkitOfflineAudioContext)(1,1,44100)}catch(e){continue}
     for(const name in o){const q={name,n:o[name].length,raw:[],buf:[],at:-9,rec:o[name],T:o[name].map(v=>v[2])};list.set(name,q);if(now_)out_(q)}}}
-  function out_(q){const l=q.rec;q.ask=true;q.rec=null;l.forEach(([g,t],i)=>{const s=atob(t),u=new Uint8Array(s.length);for(let j=0;j<u.length;j++)u[j]=s.charCodeAt(j);const p=D.decodeAudioData(u.buffer,b=>take(q.name,i,[whole(b,g)]),()=>{});if(p&&p.catch)p.catch(()=>{})})}
+  function out_(q){const l=q.rec;q.ask=true;q.rec=null;l.forEach(([g,t,,round_],i)=>{const s=atob(t),u=new Uint8Array(s.length);for(let j=0;j<u.length;j++)u[j]=s.charCodeAt(j);const p=D.decodeAudioData(u.buffer,b=>take(q.name,i,[round_?circle(whole(b,g)):whole(b,g)]),()=>{});if(p&&p.catch)p.catch(()=>{})})}
   /* as many numbers a second as everything else has, and without the silence that every MP3 begins with */
   const whole=(b,g)=>{const x=b.getChannelData(0),k=b.sampleRate/RATE;let a=0,m=0;for(const v of x)m=Math.max(m,Math.abs(v));while(a<x.length&&Math.abs(x[a])<m*.015)a++;a=Math.max(0,a-b.sampleRate*.003);const n=Math.max(1,Math.floor((x.length-1-a)/k)),y=new Float32Array(n);for(let i=0;i<n;i++){const p=a+i*k,j=p|0,f=p-j;y[i]=(x[j]*(1-f)+x[j+1]*f)*g*Math.min(1,i/48)}return y};
+  /* one that goes round and round: without what an MP3 has at its end, and the last bit of it is mixed into the beginning */
+  const circle=x=>{let m=0,n=x.length;for(let i=0;i<n;i+=7)m=Math.max(m,Math.abs(x[i]));while(n>9&&Math.abs(x[n-1])<m*.02)n--;const F=Math.min(9600,n>>2),y=x.slice(0,n-F);for(let i=0;i<F;i++){const t=i/F*Math.PI/2;y[i]=x[i]*Math.sin(t)+x[n-F+i]*Math.cos(t)}return y};
   const take=(name,i,l)=>{const q=list.get(name);if(q)q.raw[i]=l};
   function born(){const src=document.getElementById('snd-src').textContent;
     const boss='\nconst out_=[];let busy_=false;const go_=()=>{const q=out_.shift();if(!q){busy_=false;return}try{const l=make(q[0],q[1]).map(x=>x.byteOffset||x.length*4!==x.buffer.byteLength?x.slice():x);postMessage([q[0],q[1],l],l.map(x=>x.buffer))}catch(e){postMessage([q[0],q[1],null,String(e)])}setTimeout(go_,0)};const flows_=new Map(),song_=d=>{if(d.stop){flows_.delete(d.id);return}let f=flows_.get(d.id),o;if(!f)flows_.set(d.id,f=flow(d.name,d.from||0));do o=f();while(o===undefined);if(!o){flows_.delete(d.id);postMessage({id:d.id,over:true});return}o.id=d.id;postMessage(o,o.l.map(x=>x.buffer))};onmessage=e=>{if(e.data.id){song_(e.data);return}const[l,first]=e.data;if(first)out_.unshift(...l);else out_.push(...l);if(!busy_){busy_=true;go_()}};postMessage(["list",SND_.map(q=>[q.name,q.n]),about()]);';
@@ -55,7 +57,7 @@ const SND=(()=>{
   /* ---- playing one ---- */
   const ear={x:0,z:0,rx:.7071,rz:-.7071};let live=[];
   const TYPE=[['step',/^step\.(?!heavy)/],['foot',/^(step|cloth|roll|stumble|fall|rung|creak|door|knock|flap|sled)/],['ui',/^(tap|pop|pick|deny|page|book|map|bag|mark|unmark|allgot|got|inked|lock|unlock)/],['amb',/^(wind|leaves|stream|fountain|falls|lake|fire$|pot|wheel|crickets|dread|hall|bird|owl|crow|frog|bell|crack|blub|murmur)/],['beast',/^(sheep|goose|duck|hen|cat|purr|(imp|brute|hexer|boss|fire|dark|snake|spider|knife|storm|cherub|fallen)\.)/],['talk',/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old|sigh|gasp)/]];
-  const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|[a-z]+\.([sqxw]|hm|oh|ha|in|out)$)/;
+  const CALM=/^(step|gift|wisp|got|pop|tap|bell|plop|wheel|[a-z]+\.([sqxw]|hm|oh|ha|in|out)$)/;
   const type=q=>q.type||(q.type=(TYPE.find(t=>t[1].test(q.name))||['fx'])[0]);
   /* x, z: where. far: how far it can be heard. v: how loud, r: how fast, at: in how many seconds, off: from where on, i: which one of them, gap: not twice within that time */
   function play(name,o={}){if(!ctx||set.off||set.s<=0||(clock===null&&ctx.state!=='running'))return null;const q=list.get(name);if(!q){lost.add(name);return null}if(!q.ask){need([name],true);return null}

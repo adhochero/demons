@@ -56,12 +56,14 @@ BANK={}
 def S(name,db,top,*versions):BANK[name]=[mixdown(v,top,db) for v in versions]
 exec(open(HERE+'list.py').read())
 if __name__=='__main__':
+    # water.py takes its tools from here, so it only comes in now
+    from water import water
     out=sys.argv[1]+'/' if len(sys.argv)>1 else None;J={};size=0;sec=0;import wave
     if out:os.makedirs(out,exist_ok=True)
-    for n,l in BANK.items():
+    for n,(l,go) in {**{n:(l,0) for n,l in BANK.items()},**water()}.items():
         J[n]=[]
         for i,x in enumerate(l):
             sec+=len(x)/SR
             if out:w=wave.open(out+f'{n}_{i}.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());w.close()
-            pk_=float(np.abs(x).max());r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-map_metadata','-1','-c:a','libmp3lame','-b:a','56k','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=np.concatenate([x/pk_*.8,np.zeros(600)]).astype('<f4').tobytes(),capture_output=True);assert r.stdout,r.stderr;size+=len(r.stdout);J[n].append([round(pk_/.8,4),base64.b64encode(r.stdout).decode()])
+            pk_=float(np.abs(x).max());r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-map_metadata','-1','-c:a','libmp3lame','-b:a','56k','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=np.concatenate([x/pk_*.8,np.zeros(600)]).astype('<f4').tobytes(),capture_output=True);assert r.stdout,r.stderr;size+=len(r.stdout);J[n].append([round(pk_/.8,4),base64.b64encode(r.stdout).decode()]+([0,1] if go else []))
     json.dump(J,open(HERE+'rec.json','w'),separators=(',',':'));print(len(J),'sounds,',sum(map(len,J.values())),'versions, %.1f s, %d KB of MP3, %d KB in the page'%(sec,size/1024,os.path.getsize(HERE+'rec.json')/1024))

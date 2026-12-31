@@ -8,7 +8,6 @@ S('leaves',1,-40,()=>{const T=9,x=noise(T),a=drift(T,[1,2,4,7]);bp(x,2500,.6,tru
 /* a brook: a few hundred bubbles every second, most of them tiny */
 const brook=(T,n,r0,r1,k,hiss,hf)=>{const x=buf(T);for(let i=0;i<n*T;i++){const r=r0*pow(r1/r0,pow(R(),k));wrap(x,bubble(r,.1*rr(.4,1.7),rr(.15,1)*pow(r/3,.7)),R()*T)}const h=pink(T),d=drift(T,[2,3,5,9]);bp(h,hf,.6,true);each(h,(t,v)=>v*(.7+.3*d(t)));return add(x,h,0,hiss)};
 S('stream',1,-38,()=>{const x=brook(8,230,1.1,7.5,.9,.55,900);hp(x,200,.7,true);return lp(x,4200,.7,true)},{loop:1});
-S('fountain',1,-37,()=>{const x=brook(7,420,.9,4.2,1.0,.55,1500);hp(x,320,.7,true);return lp(x,4600,.7,true)},{loop:1});
 S('falls',1,-32,()=>{const T=8,x=pink(T),d=drift(T,[1,3,5,8]);fil(x,'hs',2600,.7,-7,true);each(x,(t,v)=>v*(.86+.14*d(t)));const r=brown(T);lp(r,170,.7,true);add(x,r,0,.55);add(x,brook(T,120,1.6,9,.8,0,800),0,.35);hp(x,70,.7,true);return lp(x,4600,.7,true)},{loop:1});
 /* small waves on the shore */
 S('lake',1,-38,()=>{const T=10,x=buf(T);for(const[at,g]of[[.4,1],[3.1,.7],[5.2,.95],[7.9,.75]]){const n=noise(3);sv(n,'bp',t=>380+720*sin(min(1,t/2.2)*Math.PI),.7);amp(n,t=>g*pow(sin(min(1,t/2.4)*Math.PI),2.2));wrap(x,n,at,1);for(let i=0;i<26;i++)wrap(x,bubble(rr(1.8,7),.1,rr(.05,.24)*g),at+.7+1.5*R())}return lp(x,3000,.7,true)},{loop:1});
@@ -18,12 +17,6 @@ S('fire',1,-31,()=>{const T=8,x=pink(T),d=drift(T,[2,3,7,11]),e=drift(T,[1,2,3])
 S('pot',1,-32,()=>{const T=8,x=buf(T);for(let i=0;i<58;i++){const r=4.2+13*pow(R(),1.7);wrap(x,bubble(r,.30,rr(.35,1)),R()*T);if(R()<.4)wrap(x,bubble(r*.55,.2,rr(.12,.3)),R()*T)}const n=pink(T),d=drift(T,[2,5,9]);bp(n,520,.8,true);each(n,(t,v)=>v*(.4+.6*d(t)));add(x,n,0,.34);return lp(x,2600,.7,true)},{loop:1});
 /* stirring it: round and round, with the spoon along the side */
 S('stir',1,-31,()=>{const T=2.4,x=noise(T);sv(x,'bp',t=>430+260*sin(t/T*TAU*2),1.3,true);each(x,(t,v)=>v*(.62+.38*sin(t/T*TAU*2-.6)));for(let i=0;i<26;i++)wrap(x,bubble(rr(5,13),.22,rr(.10,.42)),R()*T);for(const a of[.35,1.55]){const w=noise(.34);bp(w,760,2.6);amp(w,t=>.55*pow(sin(min(1,t/.32)*Math.PI),1.4));wrap(x,w,a)}return lp(x,2600,.7,true)},{loop:1});
-/* the wheel of the mill: every paddle goes into the water, the axle groans, and the gears knock inside. Twelve paddles, once around */
-S('wheel',1,-32.5,()=>{const n=12,D=.92,T=n*D,x=buf(T);for(let k=0;k<n;k++){const t=k*D+rr(-.03,.03),g=rr(.75,1),s=noise(.8);sv(s,'bp',u=>mix(1500,560,min(1,u/.35)),.7);amp(s,u=>g*ad(u,.045,.17));wrap(x,s,t,.95);wrap(x,thud(rr(74,92),.07),t+.02,.5*g);for(let i=0;i<34;i++)wrap(x,bubble(rr(1.8,8.5),.1,rr(.06,.32)*g),t+.03+.62*pow(R(),1.5));
-      /* what runs off it again */for(let i=0;i<16;i++)wrap(x,bubble(rr(1.2,3.4),.1,rr(.03,.12)),t+.45+.45*R());
-      /* wood on wood */const q=rr(.95,1.06);for(const[a,b]of[[.30,.42],[.76,.28]])wrap(x,ring(.25,[[148*q,.7,.045],[236*q,.5,.034],[391*q,.34,.022],[640*q,.14,.012]],1,1,1),t+a,b*g)}
-    for(const[a,l]of[[1.1,1.1],[4.9,.8],[7.6,1.3]]){const c=buf(l+.1);let p=0;for(let i=0;i<c.length;i++){const u=i/SR/l;if(u>1)break;p+=mix(26,41,sin(u*3.1))/SR;if(p>=1){p-=1;add(c,ring(.04,[[290,.5,.007],[540,.42,.005],[910,.18,.003]],1,1,1),i/SR,sin(u*3.1)*rr(.6,1))}}wrap(x,c,a,.36)}
-    const w=brook(T,90,1.6,8,.8,.45,700);add(x,w,0,.30);return lp(x,3600,.7,true)},{loop:1});
 S('crickets',1,-46,()=>{const T=6.4,x=buf(T);for(const[f,d,n,g,o]of[[2480,.0375,3,1,0],[2260,.041,4,.6,.27]]){const m=round_(T/(o?.80:.64));for(let k=0;k<m;k++){const a=k*T/m+o+rr(-.02,.02);if(R()<.14)continue;for(let i=0;i<n;i++)wrap(x,tone(d*.9,t=>f*(1-.02*t/d),t=>g*pow(sin(min(1,t/(d*.9))*Math.PI),1.2)*(.6+.4*i/n)),a+i*d)}}return x},{loop:1});
 
 /* where something has gone wild: the air itself is uneasy. Hardly there, only when you're close */

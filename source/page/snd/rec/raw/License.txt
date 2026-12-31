@@ -1,6 +1,9 @@
-The recordings in this folder are from "RPG Sounds" and "Impact Sounds (1.0)" by Kenney (www.kenney.nl).
+The recordings in this folder are from "RPG Sounds" and "Impact Sounds (1.0)" by Kenney (www.kenney.nl), except:
+
+stream_a.ogg, stream_b.ogg, stream_c.ogg: cut out of "Stream" by gluckose (https://freesound.org/people/gluckose/sounds/333987/)
+boat.ogg: cut out of "Boat" by Falcet (https://freesound.org/people/Falcet/sounds/439365/)
 
 License: Creative Commons Zero, CC0
 http://creativecommons.org/publicdomain/zero/1.0/
 
-They are free to use in personal, educational and commercial projects. Crediting Kenney or www.kenney.nl isn't mandatory.
+All of them are free to use in personal, educational and commercial projects. Crediting anybody isn't mandatory.
