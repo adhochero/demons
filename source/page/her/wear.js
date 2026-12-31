@@ -30,10 +30,10 @@ const WARD=(()=>{
   /* what she has been given since she last looked */
   const fresh_=k=>!make&&sv.fresh.some(q=>q.startsWith(k+':')||q.startsWith('dye:')&&k!=='face'&&k!=='hair');
   const glitter=()=>{const p=P.position;for(const[c,n]of[[0xffe7b0,7],[0xd9c8ff,4]])art.spark(p.x,p.y+1.0,p.z,c,n,1.9,.028)};
-  function put(k,v){if(L[k]===v)return;L={...L,[k]:v};if(make)hero.dress(L);else wear({[k]:v});fit();vs+=k==='skin'||k==='eyes'?0:3.4;glitter();draw()}
+  function put(k,v){if(L[k]===v)return;L={...L,[k]:v};if(make)hero.dress(L);else wear({[k]:v});fit();glitter();draw()}
   tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leave_();tab=b.dataset.t;$('wsheet').scrollTop=0;draw()});
   grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.no){let p=grid.querySelector('.hint');if(!p){p=document.createElement('p');p.className='hint';b.parentNode.after(p)}p.textContent='Not yours yet. People in town give you things like that when you help them.';return}const v=b.dataset.v;put(b.dataset.k,/^(skin|eyes|tone)$/.test(b.dataset.k)?+v:v)});
-  $('wluck').addEventListener('click',()=>{const any=l=>l[Math.floor(Math.random()*l.length)],n={...L};for(const k of['skin','eyes','tone'])n[k]=Math.floor(Math.random()*OUTFIT_[k].length);n.hair=any(OUTFIT_.hair);n.hat=Math.random()<.75?'witch':'none';n.neck=Math.random()<.75?'scarf':'none';L=n;hero.dress(L);fit();vs+=7;glitter();draw()});
+  $('wluck').addEventListener('click',()=>{const any=l=>l[Math.floor(Math.random()*l.length)],n={...L};for(const k of['skin','eyes','tone'])n[k]=Math.floor(Math.random()*OUTFIT_[k].length);n.hair=any(OUTFIT_.hair);n.hat=Math.random()<.75?'witch':'none';n.neck=Math.random()<.75?'scarf':'none';L=n;hero.dress(L);fit();glitter();draw()});
   $('wdone').addEventListener('click',()=>shut());$('wshut').addEventListener('click',()=>shut());
   /* a finger on her turns her around */
   const sp=$('wspin');sp.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};try{sp.setPointerCapture(e.pointerId)}catch(_){}});sp.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const d=(e.clientX-drag.x)*.014;drag.x=e.clientX;spin+=d;vs=d*24});for(const k of['pointerup','pointercancel'])sp.addEventListener(k,()=>{drag=null});
@@ -48,4 +48,4 @@ const WARD=(()=>{
   function shut(){if(!on)return;leave_();on=false;const f=done;done=null;el.classList.add('off');document.body.classList.remove('dressing');setTimeout(()=>{if(!on)el.hidden=true},300);if(was){P.position.x=was.x;P.position.z=was.z;was=null}if(f)f(L);else VIEW.free()}
   addEventListener('keydown',e=>{if(e.code==='Escape'&&on&&!make)shut()});
   return{open,shut,get on(){return on},get look(){return L},FREE,NAME,DYE,ICONS,icon,
-    step(dt){if(!on)return;if(!drag){spin+=vs*dt;vs*=Math.exp(-3.2*dt);/* and she turns back to you */if(Math.abs(vs)<.9){const w=Math.atan2(Math.sin(spin),Math.cos(spin));spin=w+(0-w)*(1-Math.exp(-1.6*dt))}}else vs*=Math.exp(-14*dt);yaw=VIEW.q.yaw+spin}}})();
+    step(dt){if(!on)return;/* she stays the way you turned her, whatever she puts on */if(!drag){spin+=vs*dt;vs*=Math.exp(-3.2*dt)}else vs*=Math.exp(-14*dt);yaw=VIEW.q.yaw+spin}}})();
