@@ -48,6 +48,11 @@ Her home is called The apothecary in the game. In the code, in the names of file
 | Getting out of the way of a fight: people, animals, and whoever is in a scene | `page/shun.py`, `page/wild/shun.js` | `./build.sh` |
 | The people who walk to her place, wait at the door and walk back | `page/calls.py`, `page/tale/calls.js`, `lane.txt` (the way, made by `tests/lane.py`) | `./build.sh` |
 | The edge of the world: cliffs, boulders and water where it ends | `page/edge.py`, runs in `pack.py` | `./rebuild-world.sh` |
+| Plants that only grow in one part of the world, and what goes into the remedies | `page/herbs.py`, `page/herbs/plants.js` | `./build.sh` |
+| How people ask, what they offer, and the two answers | `page/favor.py`, `page/tale/jobs.js`, `gifts.js` | `./build.sh` |
+| The little girl's flower | `page/moon.py` | `./build.sh` |
+| What everybody says, and when | `page/speak.py` | `./build.sh` |
+| The story on top of her notes | `page/goal.py` | `./build.sh` |
 | The shepherd's sheep: how they follow her, and the two storms by the last three | `page/flock.py` | `./build.sh` |
 | Rolling: what counts as a flick (`flick.js`), and one that comes a moment too early (`dash.py`) | `page/dash.py`, `page/flick.js` | `./build.sh` |
 | Out of breath: a roll only goes half as far, then she stumbles | `page/winded.py`, `page/wild/winded.js` | `./build.sh` |
@@ -176,7 +181,7 @@ Out of places that are equally good they mostly take one she can see (`shown`), 
 - One tap picks everything of a kind that stands together, but not more than she needs if she's looking for it (`next`, `wants`). She walks around fences and railings (`TRAIL.around`).
 - `missing` is what still has to be found for everything she's working on (`active`). It has a picture over it and a light on the ground (`lights`), and the map shows where there's a lot of it (`places`, `best`, `pins`).
 - `BOOK` is the recipe book: one page for each remedy, what it's for, what goes in. Where something grows is in `THINGS`. A new remedy needs a page there, a color (`DYE`) and a picture (`ICON` or `TUB`).
-- `ALL` in `jobs.js` is a list: `w` who, `k` which remedy, `ask` what's wrong, `thx` what they say when it has worked. A new one is one more line. Whoever is in the middle of something in the story doesn't come (`may`), and there are never two who need the same thing.
+- `ALL` in `jobs.js` is a list: `w` who, `k` which remedy, `ask` what has happened, `q` what they'd like to have, `thx` what they say when it has worked. The last thing they say is `q` and what she gets for it (`GIFTS.offer`), with its picture (`GIFTS.tag`), and only then she says yes or no. `pays` settles what it is the moment they ask, and it's kept in `j.g`. A new one is one more line. Whoever is in the middle of something in the story doesn't come (`may`), and there are never two who need the same thing. `next` leaves out whatever she has been out for lately, so it's another part of the world every time, and at the beginning nothing that's far away (`FAR`).
 - The first time somebody needs a remedy she has to look it up. The bag gets a dot, and nothing leads her anywhere before that (`unread`, `learn`). After that she knows it (`sv.read`).
 - Whoever can get away from their work comes to her on foot: `COMING` in `calls.js` has everybody who is on the way, `st` says where they are (`comes`, `waits`, `in`, `talks`, `goes`). The baker, the seamstress and the innkeeper can't leave (`TIED`). They stay where they are, with a bubble over their head, and call her over. The priest would never come.
 - The way is the streets (`TOWN.route`) and then `LANE`. As long as she can't see somebody only `s` counts up, the metres they've done. Close to her they really walk (`body_`), step around her, and stop and ask right there if they run into her (`meets`). If nobody has looked at somebody for a while they may have set off long ago, so she never has to wait for the whole walk (`eyed`).
@@ -201,6 +206,18 @@ Nobody pays her. People give her what they have: something to wear, a recipe, or
 ## Her notes
 
 `NOTES` in `page/tale/notes.js` is the list next to the map: only what she has been told. An order has a box, it's checked once she has made it, and it's gone once they have it. A tap leads to where it goes on: where the things for it grow, to the pot, or to whoever is waiting. `tests/notes_test.py` checks it in every part of the story.
+
+## The plants and the areas
+
+Every remedy has one thing in it that only grows in one part of the world, and the rest is on the way. `BEDS` in `bag.js` and `herbs.py` has the ones with places of their own: right and up from the village square, how big, which one. `herbs/plants.js` has the models. Witch hazel and moss come in two parts (`TWO`), so the bush and the stone stay when she has picked what's on them.
+
+`best` finds the closest place with a lot of it. Where she has been for it lately comes last (`went`). The burnt spot by the road is only there until the baker's hand is fine, after that fireweed only grows in the Ember fields.
+
+## What people say
+
+`SMALL` in `lines.js`, as `speak.py` writes it, is what they talk about when there's nothing else. Each entry is a function, so it can look at what has happened: `jumpy` is after the sermon, `told` after the little girl has been back. Nobody mentions anything the story still wants to reveal, and nobody says where the word devils comes from.
+
+The story always has an entry on top of her notes, see `main` in `goal.py`. A new part of the story needs a line there.
 
 ## After the end
 
@@ -381,3 +398,4 @@ Run these from `tests/`, with the page as the first argument, for example `pytho
 - `camp_test.py` she goes down in a lot of places: does she wake up by the fire, does what she picked wait for her, and is everybody back where they belong afterwards. `after_test.py` devils that don't hide any more once the story is over, and still do before that
 - `walls_test.py` puts her next to every house, on every side, and measures how much of the picture is opened and how much of her would be hidden without it
 - `perf.py` start-up time and how much is drawn
+- `favor_test.py` lets everybody ask for everything with every present, and checks that she gets what they've promised. `herbs_test.py` walks up to every plant and picks it, and looks at where the requests lead. `moon_test.py` plays the little girl's story from her wish to the locked church
