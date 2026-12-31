@@ -12,7 +12,7 @@ def r(a,b,n=1):
 # there is no music for now: until there's some that he likes, only the world makes a sound. True puts the band (band.js, desk.js, tunes.js) back in, and its slider
 _MUSIC=False
 _make='\n'.join(_js(n) for n in('core.js','foley.js','nature.js','magic.js','voice.js','beings.js')+(('band.js','desk.js','tunes.js') if _MUSIC else ()))+('' if _MUSIC else '\nconst about=()=>[],flow=()=>()=>null;')
-_i=s.rindex('<script>\n');s=s[:_i]+'<script type="text/plain" id="snd-src">\n'+_make+'\n</script>\n<script type="text/plain" id="snd-rec">'+open(_d+'rec/rec.json').read().strip()+'</script>\n<script>\n'+_js('main.js')+'\n'+_js('knobs.js').replace('/*music*/true',str(_MUSIC).lower())+'\n</script>\n'+s[_i:]
+_i=s.rindex('<script>\n');s=s[:_i]+'<script type="text/plain" id="snd-src">\n'+_make+'\n</script>\n<script type="text/plain" id="snd-rec">'+open(_d+'rec/rec.json').read().strip()+'</script>\n<script type="text/plain" id="snd-vox">'+open(_d+'vox/vox.json').read().strip()+'</script>\n<script>\n'+_js('main.js')+'\n'+_js('knobs.js').replace('/*music*/true',str(_MUSIC).lower())+'\n</script>\n'+s[_i:]
 r("const book=$('book'),chart=$('chart'),",_js('ears.js')+"\nconst book=$('book'),chart=$('chart'),")
 # ---- what the ears need to know
 r("const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};","""const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):0};
@@ -60,7 +60,7 @@ r("function burnUp(d,then,wait=0){","function burnUp(d,then,wait=0){SND.play('bu
 # ---- hugs, familiars
 r("function hold(){emb.ph='hug';emb.t=0;vel.set(0,0,0);const o=emb.o,p=P.position,q=o.g.position;","function hold(){emb.ph='hug';emb.t=0;vel.set(0,0,0);const o=emb.o,p=P.position,q=o.g.position;SND.play('cloth',{at:.1});SND.play('witch.aw',{at:.55,v:.8});SND.play(o.kind+'.hug',{x:q.x,z:q.z,at:.85,gap:0});")
 r("s.hat=1;say_('Bzzt!','#ffe88a')}","s.hat=1;say_('Bzzt!','#ffe88a');SND.play('shock',{v:.4})}")
-r("function singe(o){","function singe(o){SND.play('crack',{v:.9});SND.play('witch.oh',{v:.6,at:.1});")
+r("function singe(o){","function singe(o){SND.play('crack',{v:.9});SND.play('witch.oh',{i:0,v:.6,at:.1});")
 r("if(at(t,b,1.05))say_('Too tight!','#fff1d9');","if(at(t,b,1.05)){say_('Too tight!','#fff1d9');SND.play('witch.hup',{r:1.1,v:.9})}")
 r("  if(kind){pet=pets[kind]||(pets[kind]=Object.assign(body(kind),{kind,k:KINDS[kind]}));","  if(kind&&!SHADE.calls){SND.play('summon');SND.play(kind+'.calm',{at:.8,gap:0,v:.9})}else if(!kind)SND.play('dismiss');\n  if(kind){pet=pets[kind]||(pets[kind]=Object.assign(body(kind),{kind,k:KINDS[kind]}));")
 r("BESIDE.leap(pet,a,1.05);pet.yaw=a;pet.mode='hold';pet.t=.6;rest();me.inv=.5;","BESIDE.leap(pet,a,1.05);pet.yaw=a;pet.mode='hold';pet.t=.6;rest();me.inv=.5;SND.play('ward.hit',{r:.72});SND.play('brute.hurt',{v:.7,at:.06});")

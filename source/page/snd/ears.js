@@ -76,25 +76,33 @@ const EARS=(()=>{
   const past=(p,k,u,t)=>{const a=p.ear||(p.ear={}),w=a[k];a[k]=u;return w!==undefined&&w<t&&u>=t&&u-w<1};
   function people(){if(room&&!JOBS.s.guest)return;for(const p of room?[JOBS.s.guest]:TOWN.folk){if(!p||!p.o||!p.o.g.visible)continue;const q=away(p.x,p.z);if(q>15)continue;const fast=(p.v||0)>2;
       if(treads(p,p.x,p.z,fast?.95:.62)&&q<9)SND.play(room?'step.wood':'step.soft',at(p,room?.4:fast?1:.7,10,{r:rnd(.92,1.08),gap:.06}));if(TALK.with(p)||p.run||room)continue;
-      const h=p.wave>1.3;if(h&&!p.wasW)SND.play(p.kind+(p.kind==='priest'?'.hm':'.oh'),at(p,.7,12,{i:1}));p.wasW=h;const s=p.start>0;if(s&&!p.wasS){SND.play('gasp',at(p,.8,10));SND.play(p.kind+'.oh',at(p,.8,12,{at:.12,r:1.08}))}p.wasS=s;if(p.path||p.v>.25||p.talk)continue;const u=p.since;
+      const h=p.wave>1.3;if(h&&!p.wasW)SND.play(p.kind+(p.kind==='priest'?'.hm':'.oh'),at(p,.7,12,{i:0}));p.wasW=h;const s=p.start>0;if(s&&!p.wasS){SND.play('gasp',at(p,.8,10));SND.play(p.kind+'.oh',at(p,.8,12,{i:0,at:.12,r:1.06}))}p.wasS=s;if(p.path||p.v>.25||p.talk)continue;const u=p.since;
       if(p.act==='dig'){if(u%9.6<7.2&&past(p,'d',u%9.6%2.4,.6))SND.play('dig',at(p,.9,14,{r:rnd(.94,1.06)}))}else if(p.act==='stack'||p.act==='stack2'){if(past(p,'s',u%6.4,1.5))SND.play('log',at(p,.8,13))}else if(p.act==='serve'){if(past(p,'c',u%6.2,1.3)||past(p,'e',u%6.2,2.9))SND.play('clink',at(p,rnd(.5,.9),12))}
       else if(p.act==='bake'||p.act==='oven'){if(past(p,'b',u%6.4,.9))SND.play('scrape',at(p,.8,12))}else if(p.act==='hang'){if(past(p,'h',u%5.2,.6))SND.play('cloth',at(p,.9,11))}else if(p.act==='pick'){if(past(p,'p',u%6,1.6))SND.play('snap',at(p,.35,10))}
       else if(p.act==='claps'){if(past(p,'k',(u*8.5/M.PI)%1,.5))SND.play('clap',at(p,rnd(.6,1),12,{gap:.1}))}else if(p.act==='laughs'){if(past(p,'l',u%2,.1))SND.play(p.kind+(SND.list.has(p.kind+'.ha')?'.ha':'.oh'),at(p,.8,13))}else if(p.act==='hop'||p.act==='jumps'){if(past(p,'j',u%6.8,.4))SND.play('girl.ha',at(p,.6,13))}else if(p.act==='preach'){if(q>2.5&&past(p,'r',u%4.4,.4))gab('priest',2.4,'.',p,.62)}
       if(p.mate&&p.wave<=0&&q>2.5&&!TALK.on()&&!/bake|dig|hang|pick/.test(p.act)){const T=3.2,n=M.floor(now2/T);if((n+(p.i<p.mate.i?1:0))%2&&past(p,'m',now2-n*T,.3))gab(p.kind,rnd(1,1.9),M.random()<.3?'?':'.',p,.55)}}}
   /* ---- talking ----
-     how long, how it ends, where from. Small words one after the other until the time is up, and the last one goes down, or up when it was a question */
-  const HAS=/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old)$/;let words=[];
-  function gab(kind,T,end,p,v=1,t=0,r=1,far=13){if(!HAS.test(kind)||!SND.on)return t;SND.need([kind+'.'],true);const o=p?at(p,v,far):{v},q=now2,last=end==='?'?'.ask':'.end';/* a sentence starts a little higher than it ends */let k=0;const go=(n,i)=>{const h=SND.play(n,{...o,i,at:t,r:r*rnd(.975,1.03)*(1.045-.02*M.min(4,k++)),gap:0});if(h)words.push(h);t+=SND.long(n,i)/r*.86};
-    const n=SND.count(kind+last);if(!n)return t;const z=M.floor(M.random()*n),Z=SND.long(kind+last,z)/r;let g=0,w=-1;while(t+Z*.7<T&&g++<14){const m=SND.count(kind+'.mid');let i=M.floor(M.random()*m);if(i===w)i=(i+1)%m;w=i;if(t+SND.long(kind+'.mid',i)*.8/r+Z*.6>T&&g>1)break;go(kind+'.mid',i)}go(kind+last,z);return t}
-  const hush=(f=.07)=>{const t=SND.now();for(const h of words)if(h.end>t)h.stop(h.t>t?0:f);words=[]};
-  /* a whole line, the way it's written: every sentence on its own. s: how many letters a second */
-  function speak(kind,text,mood,p,s=46,v=1){hush(.09);if(!HAS.test(kind))return;let t=Math.max(.04,hers-now2);const r=mood==='happy'?1.035:mood==='scared'?1.05:mood==='sad'?.955:1,l=text.match(/[^.!?…]+[.!?…]*/g)||[text];if(/^(hm|mm)/i.test(text)){SND.need([kind+'.'],true);SND.play(kind+'.hm',{...(p?at(p,v,13):{v}),i:0,at:t});t+=.5}
-    for(const q of l){const n=q.trim().length;if(n<2)continue;const e=/\?/.test(q)?'?':/!/.test(q)?'!':'.',T=n/s*(s>30?1.18:1)+(e==='!'?0:.05);if(n<5&&e!=='?'){const h=SND.play(kind+(/^o/i.test(q.trim())?'.oh':'.end'),{...(p?at(p,v,13):{v}),at:t,r,gap:0});if(h)words.push(h);t+=.36;continue}t=gab(kind,t+T,e,p,v*(e==='!'?1.12:1),t,r*(e==='!'?1.03:1))+(/…$/.test(q)?.28:.10)}}
-  /* and what she answers. Only a word, and they wait for it */
-  let hers=0;function answer(t){hush(.06);const n=/\?/.test(t)?'witch.ask':/^(no\b|not|never)/i.test(t)?'witch.hm':'witch.end',i=M.floor(M.random()*2);if(SND.play(n,{i,v:.95,gap:0}))hers=now2+SND.long(n,i)*.82}
-  /* what the paper says is said aloud. Tapped on to the end: they stop */
-  let line=null,typed=0;
-  function talks(){const q=TALK.saying;if(q!==line){line=q;typed=0;if(q){speak(q.kind,q.text,TALK.s.mood,q.p&&q.p.voice?null:q.p)}else hush(.12)}if(q&&!q.cut&&q.done()){if(q.quick())hush(.10);q.cut=true}}
+     Everybody has a handful of whole sentences in a language that doesn't exist (vox/): .s said, .q asked, .x called out, .w worried, each from short to long. And .hm, .oh, and .ha for those who laugh.
+     Out of those comes the one that fits what's written: about as long as it takes to read, and it ends the same way */
+  const HAS=/^(priest|hunter|woodcutter|baker|shepherd|digger|farmer|seamstress|innkeeper|girl|witch|old)$/,said={};let words=[];
+  /* the best one of those that haven't been heard for a while */
+  function fit(n,T){const c=SND.count(n),w=said[n]||(said[n]=[]);let b=-1,bd=1e9;for(let i=0;i<c;i++){if(!SND.ready(n,i))continue;const a=w.lastIndexOf(i),d=A(M.log(SND.long(n,i)/T))+(a<0?0:.35+.8*(a+1)/w.length)+M.random()*.20;if(d<bd){bd=d;b=i}}if(b>=0){w.push(b);if(w.length>c-1>>1)w.shift()}return b}
+  const say_=(n,i,p,v,t,r,far=13)=>{const h=SND.play(n,{...(p?at(p,v,far):{v}),i,at:t,r,gap:0});if(h)words.push(h);return t+SND.long(n,i)/r};
+  /* one sentence. T: about how long, end: . ? ! or …, t: in how many seconds. Gives back when it's over */
+  function gab(kind,T,end,p,v=1,t=0,r=1,far=13){if(!HAS.test(kind)||!SND.on)return t;SND.need([kind+'.'],true);let n=kind+'.'+({'?':'q','!':'x','…':'w'}[end]||'s');if(!SND.count(n))n=kind+'.s';const i=fit(n,T);return i<0?t:say_(n,i,p,v*(end==='!'?1.08:1),t,r*rnd(.985,1.015),far)}
+  /* they stop, but nobody stops in the middle of a sound. later: whoever is in the middle of a sentence may finish it */
+  const hush=(f=.2,later)=>{const t=SND.now();for(const h of words)if(h.end>t&&!(later&&h.t<=t))h.stop(h.t>t?0:f);if(!later)words=[]};
+  /* a whole line, the way it's written. What's short is said in one breath with what comes next */
+  const LITTLE=/^(h+m+|m+h*m+|huh|oh+|o+h|ah+|aw+|ha(h|(,? ha)+))(?![a-z])[,.!?… ]*/i;
+  function speak(kind,text,mood,p,s=46,v=1){hush(.2);if(!HAS.test(kind)||!SND.on)return;SND.need([kind+'.'],true);let t=M.max(.07,hers-now2);const t0=t,r=mood==='happy'?1.02:mood==='scared'?1.03:mood==='sad'?.98:1,l=[],m=LITTLE.exec(text);
+    if(m){const w=m[1].toLowerCase(),ask=/\?/.test(m[0]),n=kind+(/^ha/.test(w)&&SND.count(kind+'.ha')?'.ha':/m|^hu/.test(w)?'.hm':'.oh');if(SND.count(n)){t=say_(n,ask?SND.count(n)-1:0,p,v,t,r)+(/,/.test(m[0])?.02:.16);text=text.slice(m[0].length)}}
+    for(const q of text.match(/[^.!?…]+[.!?…]*/g)||[]){const n=q.trim().length;if(n<2)continue;const e=/\?/.test(q)?'?':/!/.test(q)?'!':/…/.test(q)||mood==='sad'||mood==='scared'?'…':'.',o=l[l.length-1];if(o&&(o.n<13||n<9)&&o.n+n<60){o.n+=n;if(e!=='.')o.e=e}else l.push({n,e})}
+    for(const q of l){if(t-t0>2.7)break;t=gab(kind,lim(.26+.0255*q.n,.4,1.9),q.e,p,v,t,r)+(q.e==='…'?.30:rnd(.13,.22))}}
+  /* and what she answers. Only a few words, and they wait for it */
+  let hers=0;function answer(t){hush(.15);const no=/^(no\b|not|never)/i.test(t),n=/\?/.test(t)?'witch.q':no&&M.random()<.5?'witch.hm':/!/.test(t)?'witch.x':'witch.s',i=fit(n,lim(.24+.02*t.length,.3,.9));if(SND.play(n,{i,v:.95,gap:0}))hers=now2+SND.long(n,i)*.9}
+  /* what the paper says is said aloud. Tapped on to the end: they finish what they're saying, and that's it */
+  let line=null,late=0;
+  function talks(){const q=TALK.saying,says=()=>speak(q.kind,q.text,TALK.s.mood,q.p&&q.p.voice?null:q.p);if(q!==line){line=q;late=0;if(q){/* somebody who has just turned up: their voice takes a moment */if(HAS.test(q.kind)&&!SND.ready(q.kind+'.s',0)){hush(.2);SND.need([q.kind+'.'],true);late=now2+1.2}else says()}else hush(.25)}else if(late&&q){if(SND.ready(q.kind+'.s',0)){late=0;if(!q.done())says()}else if(now2>late)late=0}if(q&&!q.cut&&q.done()){if(q.quick())hush(0,true);q.cut=true}}
   /* ---- small things that nobody has to tell: she picks one out or lets go of it, the bubble pops by itself, a finger draws the circle, a cross on the map ---- */
   let aimed=null,shield=0,cross_=null;
   function watch(){const o=target&&!target.dead&&!target.stun?target:null;if(o!==aimed){if(o)SND.play('lock');else if(aimed&&!aimed.dead&&!aimed.stun&&!trip)SND.play('unlock');aimed=o}

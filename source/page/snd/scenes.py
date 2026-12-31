@@ -23,7 +23,7 @@ r("{if(quietly()){note('knock');","{if(quietly()){note('knock');SND.play('knock'
 # ---- what people remember: another tune, and a page for every picture
 r("function*memory(pics,back){const eve=[EVE.k,EVE.night],hid=[],clear=()=>{dismiss();oldsOff();drop('then');EVE.lights([])};","function*memory(pics,back){EARS.tune='memory';try{yield*memory_(pics,back)}finally{EARS.tune=null}}\n    function*memory_(pics,back){const eve=[EVE.k,EVE.night],hid=[],clear=()=>{dismiss();oldsOff();drop('then');EVE.lights([]);SND.play('page',{r:.8,v:.8,gap:.4})};")
 r("a=elder_(...O,...D_,'happy',{k:.45});then1(()=>S_.shadow(","a=elder_(...O,...D_,'happy',{k:.45});EARS.tune='';then1(()=>S_.shadow(")
-r("EVE.lights([]);EVE.now(1,1);veil.style.opacity='.75';yield .5;veil.style.opacity='1';yield .8}}","EVE.lights([]);EVE.now(1,1);SND.play('gasp',{r:.8});SND.play('old.oh',{at:.10,v:.8});veil.style.opacity='.75';yield .5;SND.play('blunt',{gap:0});SND.play('fall',{at:.34,v:.8,gap:0});veil.style.opacity='1';yield .8}}")
+r("EVE.lights([]);EVE.now(1,1);veil.style.opacity='.75';yield .5;veil.style.opacity='1';yield .8}}","EVE.lights([]);EVE.now(1,1);SND.play('gasp',{r:.8});SND.play('old.oh',{i:0,at:.10,v:.8});veil.style.opacity='.75';yield .5;SND.play('blunt',{gap:0});SND.play('fall',{at:.34,v:.8,gap:0});veil.style.opacity='1';yield .8}}")
 # ---- his books, next to each other
 r("yield .05;two_.classList.add('on');yield .7;","yield .05;two_.classList.add('on');SND.play('book.open');SND.play('page',{at:.35});yield .7;")
 r("two_.classList.add('lit');yield .5;","two_.classList.add('lit');SND.play('gift',{i:2});SND.play('gift',{i:3,at:.12});yield .5;")
@@ -38,7 +38,7 @@ r("function*mobs(){yield*cut(()=>{ready_();","function*mobs(){yield*cut(()=>{EAR
 r("yield*together_(...cast.filter(p=>!mine_(p.kind)).map((p,i)=>(function*(){yield i*.13;","EARS.set({dread:1.2,fire:.5});yield*together_(...cast.filter(p=>!mine_(p.kind)).map((p,i)=>(function*(){yield i*.13;SND.play('gasp',{gap:.12});")
 r("{const g=show_god('angel',...SKY,{k:.05,y:.55});","{SND.need(['fallen.','rise.fallen','hit.fallen','cherub.'],true);EARS.tune='';EARS.set({fire:.4,hall:.8});SND.play('summon',{r:.5});SND.play('fallen.calm',{at:.4,v:1.6,gap:0});SND.play('mercy',{r:.7,at:.5,v:.8});const g=show_god('angel',...SKY,{k:.05,y:.55});")
 r("drop('beam');g.q={wind:1};","drop('beam');SND.play('rise.fallen',{r:.72,v:1.1});EARS.set({dread:1.3,fire:.4});g.q={wind:1};")
-r("kick=1.4;put_('beam2',","kick=1.4;SND.play('hit.fallen',{v:1.1});SND.play('burnup',{at:.1});for(const[k,t]of[['farmer.oh',.25],['girl.oh',.35],['baker.oh',.5]])SND.play(k,{at:t,v:.7,r:1.1});put_('beam2',")
+r("kick=1.4;put_('beam2',","kick=1.4;SND.play('hit.fallen',{v:1.1});SND.play('burnup',{at:.1});for(const[k,t]of[['farmer.oh',.25],['girl.oh',.35],['baker.oh',.5]])SND.play(k,{i:0,at:t,v:.7,r:1.06});put_('beam2',")
 r("dismiss(pr);drop('beam2');","EARS.set({fire:.4});dismiss(pr);drop('beam2');")
 r("const c=show_god('cherub',","EARS.set(null);EARS.tune='';SND.play('dispel');SND.play('cherub.hug',{at:.9,v:1.3,gap:0});const c=show_god('cherub',")
 r("function*fight(){let d=null;if(!cast.length)crowd(true);","function*fight(){EARS.tune=null;EARS.set({fire:.35});let d=null;if(!cast.length)crowd(true);")

@@ -1,0 +1,318 @@
+{
+"farmer.s": [
+"dəhˈɛdʌ.",
+"bədˈʌ hədəbˈʌ.",
+"bˈʌː dˈʌbʌ.",
+"hudˈʌ hədˈʌbʌ.",
+"dˈuhʌ dəbəhˈʌdʌ.",
+"hˈʌː bədˈʌ hədəbˈʌ.",
+"hˈɛː dˈuhʌ dəbədˈʌ.",
+"dˈʌː bˈʌdʌ hudəbˈʌ.",
+"dˈʌbʌ hədəhˈʌ, dəhədəbˈʌhʌ.",
+"dəhˈɛ hədˈʌbʌ, dəhədəbˈʌhʌ."
+],
+"farmer.q": [
+"bəhˈʌ?",
+"hˈɛdʌ hədəbˈʌ?",
+"dˈɛː bədˈʌhʌ?",
+"hˈɛː dˈʌbʌ hədəbˈi?"
+],
+"farmer.x": [
+"dˈʌhʌ!",
+"dˈʌbʌ hədˈʌbʌ!",
+"hˈʌː dəbəhˈʌdʌ!",
+"dˈɛː, bədəbəhˈɛ!"
+],
+"farmer.w": [
+"hˈɛː, dˈɛhʌ bədəhˈɛ…",
+"bˈʌː, dˈɛː hudˈʌ…"
+],
+"hunter.s": [
+"hədəbˈʌ.",
+"bədˈʌhi.",
+"hˈʌdu hədəbˈʌ.",
+"dˈʌbʌ dəhəbˈʌ.",
+"bədˈʌ hudəbˈʌ.",
+"hˈɛː dəhˈɛ bəhədˈɛhʌ.",
+"bədˈɛ hˈʌː hudəbˈʌ.",
+"dˈʌː bˈɛhʌ dəhˈɛdʌ.",
+"dˈʌbʌ dəhəbˈʌ, dəbəhədəbˈʌ.",
+"dəhˈɛ dəbˈɛhʌ, bədəhədˈʌbi."
+],
+"hunter.q": [
+"bədˈʌ?",
+"hˈʌdi dəhˈʌdu?",
+"dˈɛː hədəhˈʌ?",
+"hˈʌː dəbəhˈʌdʌ?"
+],
+"hunter.x": [
+"bˈɛhʌ!",
+"hˈʌdu bədˈʌhʌ!",
+"hˈɛː dəhədˈʌbʌ!",
+"hˈʌː bədəhudˈʌbʌ!"
+],
+"hunter.w": [
+"bˈʌː, hˈʌdi hudəbˈʌ…",
+"hˈʌː, hˈɛː bˈɛhʌ…"
+],
+"priest.s": [
+"dəhəbˈʌ.",
+"dˈʌhʌ bədˈʌhi.",
+"dˈʌː hˈʌdu.",
+"hˈʌdu hədəhˈʌ.",
+"dəhˈɛ dəbədˈʌhi.",
+"dˈɛː hədəbˈʌhu.",
+"bˈʌː hˈɛdʌ hədəbˈʌhu.",
+"dˈʌː bˈɛhʌ bədˈʌhi.",
+"hˈɛː hədˈʌbʌ, hədəbˈɛdʌ.",
+"hˈʌː dˈuhʌ dəhədˈʌbʌ, dəbˈɛhʌ."
+],
+"priest.q": [
+"hˈɛː hˈʌdu?",
+"dˈʌhʌ bədˈʌhʌ?",
+"dˈɛː hədəbˈʌ?",
+"hˈʌdu bədəbəhˈɛ?"
+],
+"priest.x": [
+"dˈʌː!",
+"hˈɛː bədˈʌhʌ!",
+"hˈʌː bədəhˈɛ!",
+"dˈʌː, hədəbˈʌhu!"
+],
+"priest.w": [
+"hˈɛː, dˈʌː bədˈʌ…",
+"bˈʌː dˈɛhʌ, dˈɛː hˈʌdu…"
+],
+"baker.s": [
+"bəhədˈɛ.",
+"hˈɛː hˈʌdʌ.",
+"dˈʌhʌ dəhəbˈʌ.",
+"dˈʌː hədəbˈʌ.",
+"bədˈʌ hədəbədˈʌ.",
+"hˈʌː dəhəbˈʌ, dəhədˈʌbʌ.",
+"hˈɛː dˈʌbʌ hədəbˈɛdʌ.",
+"dˈuhʌ dˈɛː bəhˈʌdʌ.",
+"hˈʌː dˈʌbʌ hədəhˈʌ.",
+"hˈʌdʌ hədəbˈʌ, dəhədəbˈʌhʌ."
+],
+"baker.q": [
+"bədˈʌ?",
+"hˈɛː bəhədˈɛ?",
+"dˈɛː bədəhˈɛ?",
+"dˈʌː hədəbədˈʌ?"
+],
+"baker.x": [
+"dˈʌbʌ!",
+"hˈɛː hədəbˈi!",
+"dˈɛː hədəbˈʌhu!",
+"bˈʌː hədəbədəhˈʌ!"
+],
+"baker.w": [
+"hˈʌː, dˈʌː hˈʌdu…",
+"bˈʌː dˈɛhʌ, dˈʌː bˈɛhʌ…"
+],
+"shepherd.s": [
+"dˈuhʌ.",
+"dəhˈi.",
+"hˈɛː dəhˈʌdu.",
+"dˈʌhʌ dəhˈʌdu.",
+"dəhˈi hədəbədˈʌ.",
+"bˈʌː hədəbədˈʌ.",
+"hˈʌː hˈɛdʌ hədəbˈi.",
+"hˈɛː bˈɛhʌ dəhˈʌdu.",
+"bˈʌː dəbˈɛhʌ, dəbədˈuhʌ.",
+"dˈʌː bˈɛhʌ dəbədəhˈɛdʌ."
+],
+"shepherd.q": [
+"bˈʌː hudəbˈʌ?",
+"hˈɛː hudˈʌ?",
+"dˈʌhʌ bədəhˈɛ?",
+"dˈʌː bədəbəhˈɛ?"
+],
+"shepherd.x": [
+"hˈʌː!",
+"hˈʌdʌ bədˈʌhi!",
+"dəhˈi dəhˈɛdʌ!",
+"hˈɛː bədəhudˈʌbʌ!"
+],
+"shepherd.w": [
+"bˈʌː hˈʌdʌ, hudəbˈʌ…",
+"dˈʌː hˈʌdu, dˈʌbʌ…"
+],
+"woodcutter.s": [
+"dˈʌbʌ.",
+"bədəhˈɛ.",
+"hˈɛː dəbədˈʌ.",
+"bəhˈʌ bədəbəhˈɛ.",
+"dˈʌː bədˈʌhʌ.",
+"dˈɛː bədəhˈʌdʌ.",
+"bˈʌː hudˈʌ bəhədˈɛ.",
+"dˈɛː hˈʌdu bədˈʌhʌ.",
+"hˈʌdu dəhəbˈʌ, dəbədəhˈɛdʌ.",
+"hˈʌː dˈuhʌ bədəhˈʌdʌ, hədˈʌbʌ."
+],
+"woodcutter.q": [
+"bədˈɛ?",
+"dˈʌbʌ hədəhˈʌ?",
+"dˈɛː hudəbˈʌ?",
+"dəhˈi dəbəhˈʌdʌ?"
+],
+"woodcutter.x": [
+"bədˈɛ!",
+"bˈʌdʌ hədəhˈʌ!",
+"hˈʌdu dəhəbˈʌ!",
+"dˈɛː bədəhudˈʌbʌ!"
+],
+"woodcutter.w": [
+"hˈʌː hudˈʌ, bəhˈʌ…",
+"bˈʌː hˈʌdi, hˈɛː bəhˈʌ…"
+],
+"digger.s": [
+"bəhˈʌdʌ.",
+"bəhˈʌ.",
+"hˈʌdi dəbˈɛhʌ.",
+"hˈɛː dəbˈɛhʌ.",
+"bˈɛhʌ dəbəhˈʌdʌ.",
+"bˈʌː dəhədˈʌbʌ.",
+"dˈʌː dˈuhʌ dəhəbˈʌ.",
+"hˈʌː hˈɛdʌ hədˈʌbʌ.",
+"hˈɛː hədəbˈʌhu, bədˈʌhʌ.",
+"dˈʌː hˈɛdʌ bəhədˈɛhʌ, bədəhˈɛ."
+],
+"digger.q": [
+"bˈɛhʌ?",
+"hˈʌdu dəbˈɛhʌ?",
+"dˈɛː bəhˈʌdʌ?",
+"bˈʌː hˈʌdu bədˈʌhi?"
+],
+"digger.x": [
+"dˈʌː!",
+"hˈʌdu bəhədˈɛ!",
+"bˈʌː, hədəbˈɛdʌ!",
+"dəhˈɛ dəhˈɛdʌ!"
+],
+"digger.w": [
+"dˈʌː, dˈɛː hˈʌdu…",
+"bˈʌː dəhˈɛ, dəhˈɛdʌ…"
+],
+"seamstress.s": [
+"hədəhˈʌ.",
+"hˈɛː bˈʌdʌ.",
+"hˈʌdi dəbədˈʌ.",
+"dˈʌbʌ hədəbˈɛdʌ.",
+"bˈʌː dəhˈɛdʌ.",
+"dˈɛː hədəbˈɛdʌ.",
+"bəhˈʌ dˈʌː hudəbˈʌ.",
+"dˈʌː hˈʌdu dəhədəbˈʌ.",
+"hˈɛː dəhˈɛ hədəbˈɛdʌ, bədˈʌhʌ.",
+"hˈʌdʌ bədəhˈɛ, bədəhədˈʌbi."
+],
+"seamstress.q": [
+"hˈʌdu?",
+"dəhˈɛ dəhəbˈʌ?",
+"dˈʌː hədˈʌbʌ?",
+"hˈʌː bədəhˈʌdʌ?"
+],
+"seamstress.x": [
+"dəhˈɛ!",
+"bədˈɛ bədˈʌhʌ!",
+"dˈɛhʌ bədəhˈɛ!",
+"bˈʌː bˈɛhʌ bədəhˈʌdʌ!"
+],
+"seamstress.w": [
+"bˈʌː hˈʌdʌ, dˈɛhʌ…",
+"dˈɛː hˈɛdʌ, bədˈʌhi…"
+],
+"innkeeper.s": [
+"bəhˈʌdʌ.",
+"dəbədˈʌ.",
+"dəhˈi dəhˈʌdu.",
+"bəhˈʌ dəbˈɛhʌ.",
+"bˈʌː dəbədˈʌ.",
+"dˈʌː hədəbˈɛdʌ.",
+"hˈɛː hudˈʌ hədˈʌbʌ.",
+"bˈʌdʌ dˈɛː hədˈʌbʌ.",
+"dˈɛː hˈʌdi bədəhudˈʌbʌ.",
+"hˈɛː bˈʌdʌ hədəbədəhˈʌ."
+],
+"innkeeper.q": [
+"hˈʌdu?",
+"hˈʌː hudəbˈʌ?",
+"dˈɛː bəhədˈɛ?",
+"bəhˈʌ dəhədˈʌbʌ?"
+],
+"innkeeper.x": [
+"bˈɛhʌ!",
+"hˈɛː dəbˈɛhʌ!",
+"bˈʌː dəhəbˈʌ!",
+"dˈɛː bəhˈʌ dəhədəbˈʌ!"
+],
+"innkeeper.w": [
+"dˈɛː hˈɛdʌ, hudˈʌ…",
+"dˈʌː bˈɛhʌ, dəhˈʌdu…"
+],
+"girl.s": [
+"hədəbˈʌ.",
+"bədˈʌhʌ.",
+"bˈʌdʌ hudəbˈʌ.",
+"hˈʌː dəhədəbˈʌ.",
+"hˈɛː dəbədˈʌ.",
+"dəhˈi hədəbˈɛdʌ.",
+"hˈʌː dˈuhʌ dəhədəbˈʌ.",
+"dˈʌː bˈɛhʌ bədəhˈʌdʌ.",
+"dˈʌbʌ hədˈʌbʌ, hədəbəhˈɛdʌ.",
+"hˈʌdi hədˈʌbʌ, dəbədəhˈɛdʌ."
+],
+"girl.q": [
+"bədˈɛ?",
+"hˈʌdi bəhˈʌdʌ?",
+"dˈɛː bəhˈʌdʌ?",
+"dˈɛː hˈʌdi dəhəbˈʌ?"
+],
+"girl.x": [
+"dˈuhʌ!",
+"hˈʌdu hədəhˈʌ!",
+"hˈʌː bədəbəhˈɛ!",
+"bˈʌː dəbəhədəbˈʌ!"
+],
+"girl.w": [
+"hˈʌː dˈɛhʌ, hudəbˈʌ…",
+"dˈʌː dˈɛhʌ, dəhˈɛ…"
+],
+"witch.s": [
+"bədˈʌ.",
+"dəhˈɛ.",
+"dəbˈɛhʌ.",
+"bədˈʌ bədəhˈɛ.",
+"dˈʌhʌ dəbədˈʌ.",
+"dˈɛhʌ dəhˈʌdu.",
+"hˈɛː bədˈɛ."
+],
+"witch.q": [
+"hˈʌdu?",
+"dəhˈɛ?",
+"dˈʌbʌ dəhˈʌdu?"
+],
+"witch.x": [
+"bəhˈʌ!",
+"hˈɛː!",
+"bˈʌː hədəbˈʌ!"
+],
+"old.s": [
+"dˈʌhʌ bədˈʌhi.",
+"hˈʌː dəhˈʌdu.",
+"dəhˈɛ dəbˈɛhʌ.",
+"hˈɛː dəbədˈuhʌ.",
+"hˈɛː bəhˈʌ dəbədˈʌ."
+],
+"old.q": [
+"hˈɛː bədəhˈɛ?"
+],
+"old.x": [
+"dˈɛː bədəhˈɛ!"
+],
+"old.w": [
+"dˈʌː dˈɛhʌ, dəhˈɛ…",
+"hˈʌː dˈɛhʌ, bˈʌdʌ…"
+]
+}
