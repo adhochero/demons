@@ -1,6 +1,6 @@
     /* ================= Part 1, scene 1: the road =================
        The boat, the farmer, and the first of them. See play: after a reload it starts at the beginning of the part you were in */
-    const GREET=()=>[['You must be the new apothecary!','happy'],['I said I’d walk you up. It’s not far. Well. It’s a bit far.','happy']];
+    const GREET=()=>[['You must be the new apothecary!','happy'],['I said I’d walk you up. It’s not far. Well. It’s a bit far.','happy'],['Follow me.','happy']];
     /* she only gets to the end of the sentence when it's too late */
     const ONWAY=()=>{const devils=['Are there many devils here?',()=>[['More every year, dear. But not on the road!'],cuts(['Never on the …'],.25)]];
       return[['You’ll like it here. Good soup, good people.','happy'],['And the priest looks after us.','happy',[['What happened to the last apothecary?',()=>[['A devil got him, poor man. In the woods, at night.','scared'],['The priest says that he strayed.',null,[devils]]]],devils]]]};
@@ -29,12 +29,10 @@
           if(q<4.8&&!near&&(q<2.4||reach_(E))){near=true;hint('Tap her to talk',SHOW.tap(()=>({x:E.x,y:E.o.g.position.y,z:E.z,h:E.o.tall}),()=>[[E.o,()=>TALK.ask(E)]]))}
           if(!near&&!sh&&(t+=D)>7){t=0;E.wave=1.5;shout(E,'Over here!',2)}/* she can start, too */if(near&&(t+=D)>12&&q<3.2&&!TALK.on()){t=0;TALK.ask(E)}yield 0}
         done();E.idle=null;if(!on||gone_)return;yield .15},
-      /* 2: she walks you up, and you find out how to run. Then she stops and talks, and the bushes start to shake */
-      function*(){const E=fresh?stand(5,9):lead('farmer');give('stick');DOES.carries(true);sock_(E,false);E.fear=0;E.idle=()=>[['It’s not far. Well. It’s a bit far.','happy']];let st=0,t0=0,ran=0,quick=false,roam=0;
-        yield*follow(E,STOP+1,[],()=>{if(!st&&me_.s>10&&!tip_&&!sh){st=1;t0=rt;give('stam','run');hint('Pull it well past the edge to run',SHOW.run)}
-          if(running)ran+=D;if(st===1&&(ran>.35||rt-t0>15)){st=2;done()}if(!quick&&ran>1&&!sh&&gap(you,E)<9){quick=true;shout(E,'You’re a quick one! My knees used to do that.',3.2)}
-          roam=me_.d>6||gap(you,E)>12?roam+D:Math.max(0,roam-D*.5);return me_.s>STOP-3.6&&me_.d<4&&gap(you,E)<5.6||roam>18},3);
-        done();hush_();give('stam','run');E.road=null;E.waits=false;E.to=null;yield*chat(E,ONWAY());if(!on)return;
+      /* 2: she walks you up and talks on the way. It's only walking here, running comes when there's something to run from. Then she stops, and the bushes start to shake */
+      function*(){const E=fresh?stand(5,9):lead('farmer');give('stick');DOES.carries(true);sock_(E,false);E.fear=0;E.idle=()=>[['It’s not far. Well. It’s a bit far.','happy']];let roam=0;
+        yield*follow(E,STOP+1,[[8,'You’ve got big shoes to fill.',STOP-10],[18,'We all loved the last one.',STOP-5]],()=>{roam=me_.d>6||gap(you,E)>12?roam+D:Math.max(0,roam-D*.5);return me_.s>STOP-3.6&&me_.d<4&&gap(you,E)<5.6||roam>18},1.5);
+        done();hush_();E.road=null;E.waits=false;E.to=null;yield*chat(E,ONWAY());if(!on)return;
         /* in the right place the bushes shake. Wherever else you've dragged her it just comes running */
         const here=gap(you,COMES)<11&&me_.d<5,B=here?BUSH:from(you,8,14,.6),O=here?COMES:(()=>{const a=way(you,B),q={x:you.x+S(a)*4.6,z:you.z+C(a)*4.6};solid(q,.5);return q})();
         DOES.set({});hold=true;target=null;E.eye=B;look={o:{x:(B.x+O.x)/2,z:(B.z+O.z)/2},k:.55,max:5};close=.18;SND.play('rustle',{x:B.x,z:B.z,v:1.2,far:30,gap:0});
@@ -49,11 +47,14 @@
         look.k=.20;look.free=true;close=.34;{const F_=crew.farmer;for(let t=0;t<1.35;t+=D){if(t<.8)turnsTo(F_||on_(20),7);else yaw=turn(yaw,YAW+.25,1-Math.exp(-7*D));yield 0}}DOES.set({turn:-1});yield .75;DOES.set({turn:1});yield .85;DOES.set({turn:0});yield .25;
         /* her bag down, and her sleeves up */
         DOES.set({bow:1});yield .42;{const a=YAW-.95,q={x:you.x+S(a)*.62,z:you.z+C(a)*.62};DOES.carries(false);const m=prop('bag',q.x,q.z,YAW-.5,ground(q.x,q.z)+.345);m.scale.setScalar(.86);SND.play('cloth');puff(q.x,q.z,.3,.3)}
-        DOES.set({bow:0,sigh:1});yield .55;DOES.set({sigh:0,sleeves:1});SND.play('cloth',{at:.25,r:1.1});yield*thinks('All right. Nobody’s watching.',2.5);DOES.set({sleeves:0});look.k=.42;look.free=false;close=.22;say('You poor thing. Who scared you like that?',2.9);for(let t=0;t<2.7;t+=D){turnsTo(p,5);yield 0}hold=false;look=null;close=0},
-      /* 3: it goes for you. Roll, lock on, the Ward, the cold, attack, and the big one last. Each at the right moment */
-      function*(){let h=mine[0];if(fresh)arena();give('stick','stam','run');if(!h){h=fangs();yield .4}
-        const d=h.d,p=d.g.position,q={go:true,t:1.25};let ready=false;h.wakes=()=>ready?30:0;d.home.x=p.x;d.home.z=p.z;
-        WILD.start(d,hunt(d,q),4);while(q.ph!=='leaps')yield 0;give('roll');/* the first one goes all the way */st.v=Math.max(st.v,60);{const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint('Flick to roll!',SHOW.flick);while(rolls===r0)yield 0}done();fast();while(q.ph!=='dizzy')yield 0;
+        DOES.set({bow:0,sigh:1});yield .55;DOES.set({sigh:0,sleeves:1});SND.play('cloth',{at:.25,r:1.1});yield*thinks('All right. Nobody’s watching.',2.5);DOES.set({sleeves:0});look.k=.42;look.free=false;close=.22;for(const[l,s]of[['You’re not mean. You’re in pain.',2.6],['Let’s get that off you.',2]]){say(l,s+.1);for(let t=0;t<s;t+=D){turnsTo(p,5);yield 0}}hold=false;look=null;close=0},
+      /* 3: it goes for you. Roll out of the first one and run out of the second one. Then lock on, the Ward, the cold, attack, and the big one last. Each at the right moment */
+      function*(){let h=mine[0];if(fresh)arena();give('stick');if(!h){h=fangs();yield .4}
+        const d=h.d,p=d.g.position,q={go:true,t:1.25,wide:3};let ready=false;h.wakes=()=>ready?30:0;d.home.x=p.x;d.home.z=p.z;
+        WILD.start(d,hunt(d,q),4);while(q.ph!=='leaps')yield 0;give('roll');/* the first one goes all the way */st.v=Math.max(st.v,60);{const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint('Flick to roll!',SHOW.flick);while(rolls===r0)yield 0}done();fast();
+        /* and right away it tries again. This time it's a big one: out of there, as fast as she can */
+        while(q.ph!=='dizzy'){if(q.ph!=='wide'||q.told){yield 0;continue}q.told=true;give('stam','run');st.v=Math.max(st.v,80);/* first the red has to be seen. Who runs right away has understood */for(let t=0;t<.5&&!running;t+=D)yield 0;if(running)continue;const r0=rolls;goal=flees(you,p,6,1);slow(()=>.045,you);hint('Run out of the way! Pull it well past the edge.',SHOW.run);
+          while(!running&&!(rolls!==r0&&gap(you,q)>q.R))yield 0;done();fast()}give('stam','run');
         /* well in the picture, or nobody knows what to tap on */for(let t=0,w=0;!(inView(d)&&gap(p,you)>1.5||t>5&&sees(d))||gap(p,you)>5.4||dg;t+=D){/* it has lost her, or can't get to her from there */if(gap(p,you)<5.4){w=0;/* right there, but at the edge of the picture */if(t>2.5)look={o:d,k:.5}}else{look=null;if((w+=D)>5||gap(p,you)>13){w=0;again_(d)}}yield 0}
         look={o:d,k:.5};yield .15;give('heart');slow(()=>.05,p);aims=true;const aim=()=>hint('Tap it to lock on',SHOW.tap(()=>({x:p.x,y:0,z:p.z,h:d.k.h}),()=>d.stun?[]:[[d,()=>{target=d}]]));target=null;aim();while(target!==d)yield 0;done();fast();look=null;ready=true;wake(d);
         /* n: which one comes next, w: how long since the last one. It doesn't go down before you've had all of them */

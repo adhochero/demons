@@ -12,12 +12,13 @@ const coven=(()=>{
     /* the fire is one piece here, but its flames stand apart, so each corner gets its rhythm from where it is */
     for(let i=a*3;i<(a+n)*3;i++){const v=I[i],x=P[v*3],y=P[v*3+1],z=P[v*3+2];flame.p.push(x,y,z);flame.c.push(C[v*4]/255,C[v*4+1]/255,C[v*4+2]/255);flame.k.push((y-lo)/(hi-lo),much>.02?Math.round(x*5)*1.7+Math.round(z*5)*2.9:x*7.1+z*3.3,much)}}
   for(const l of Object.values(MOVE))for(const[a,n]of l)I.fill(0,a*3,(a+n)*3);
-  const at=new THREE.BufferAttribute(P,3),V={uMoon:{value:0},tNoise:U.tNoise,uRes:EDGE.uRes,uGone:{value:new THREE.Vector2(0,0)}};
-  const VS=`attribute vec4 tint;varying vec4 c;varying vec3 p;uniform vec2 uRes;uniform float uMoon;
-/* at night it's the moon that comes in through the big window, and the candles have to do the rest */
-vec3 moonlit(vec3 k,vec3 q){vec3 W=vec3(3.4,7.4,-5.2),B=vec3(-.334,-.558,.760);float t=max(0.,dot(q-W,B)),o=length(q-W-B*t),l=length(q-W),s=max(exp(-o*o/4.5)*smoothstep(13.,3.,t),exp(-l*l/12.)),g=step(q.z,-5.04)*step(6.0,q.y)*step(2.1,q.x)*step(q.x,4.75);
-  return mix(k*mix(vec3(.90,.86,.97),vec3(.30,.38,.74),s),vec3(.085,.105,.27)+k*.10,g);}
-void main(){c=tint;p=position;if(uMoon>0.)c.rgb=mix(c.rgb,moonlit(c.rgb,p),uMoon);vec4 v=viewMatrix*vec4(position,1.);
+  const at=new THREE.BufferAttribute(P,3),V={uMoon:{value:0},uDusk:{value:0},tNoise:U.tNoise,uRes:EDGE.uRes,uGone:{value:new THREE.Vector2(0,0)}};
+  const VS=`attribute vec4 tint;varying vec4 c;varying vec3 p;uniform vec2 uRes;uniform float uMoon,uDusk;
+/* in the evening the sun is low and red behind the big window. At night it's the moon that comes in there, and the candles have to do the rest */
+vec3 lit(vec3 k,vec3 q){vec3 W=vec3(3.4,7.4,-5.2),B=vec3(-.334,-.558,.760);float t=max(0.,dot(q-W,B)),o=length(q-W-B*t),l=length(q-W),s=max(exp(-o*o/4.5)*smoothstep(13.,3.,t),exp(-l*l/12.)),g=step(q.z,-5.04)*step(5.0,q.y)*step(2.1,q.x)*step(q.x,4.75);
+  vec3 e=mix(k*mix(vec3(.93,.83,.84),vec3(1.06,.68,.44),s),vec3(.96,.55,.30)*(.55+.45*k.r),g);
+  return mix(mix(k,e,uDusk),mix(k*mix(vec3(.90,.86,.97),vec3(.30,.38,.74),s),vec3(.085,.105,.27)+k*.10,g),uMoon);}
+void main(){c=tint;p=position;if(uMoon+uDusk>0.)c.rgb=lit(c.rgb,p);vec4 v=viewMatrix*vec4(position,1.);
 #ifdef EDGE
   v.z-=.03;gl_Position=projectionMatrix*v;gl_Position.xy+=vec2(-.75,.62)*3.2/uRes*gl_Position.w;
 #else
@@ -44,7 +45,7 @@ void main(){
     put(g,new THREE.ShaderMaterial({uniforms:{tLeaf:U.tLeaf,uTime:U.uTime},side:THREE.DoubleSide,alphaToCoverage:true,extensions:{derivatives:true},vertexShader:'uniform float uTime;attribute vec2 off;attribute vec4 hi;attribute vec3 lo;varying vec2 q;varying vec4 h;varying vec3 l;void main(){q=uv;h=hi;l=lo;vec4 v=viewMatrix*vec4(position,1.);v.xy+=off+vec2(sin(uTime*.9+position.x*2.+position.y),0.)*.012;gl_Position=projectionMatrix*v;}',
       fragmentShader:'varying vec2 q;varying vec4 h;varying vec3 l;uniform sampler2D tLeaf;void main(){vec4 t=texture2D(tLeaf,q);float c=clamp((t.a-.5)/max(fwidth(t.a),.001)+.5,0.,1.);if(c<.05)discard;gl_FragColor=vec4(mix(l,h.rgb,clamp(h.a+(t.r-.86)*2.2,0.,1.)),c);}'}),0)}
   /* soft lights that hang in the air. live: how much one flickers or drifts about */
-  const sunny=[];const lights=(list,order)=>{const p=[],o=[],k=[],w=[],ix=[];list.forEach(([x,y,z,s,r,g,b,fl=0,dr=0],i)=>{const h=(x*7.3+z*3.1+y)%1;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x,y,z);o.push(a*s,c*s);k.push(r,g,b);w.push(fl,dr,h)}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});const g=new THREE.BufferGeometry(),A=(a,c)=>new THREE.BufferAttribute(new Float32Array(a),c);g.setAttribute('position',A(p,3));g.setAttribute('off',A(o,2));g.setAttribute('k',A(k,3));g.setAttribute('live',A(w,3));g.setIndex(ix);
+  const sunny=[],SUN={value:new THREE.Vector3(.060,.042,.022)};const lights=(list,order)=>{const p=[],o=[],k=[],w=[],ix=[];list.forEach(([x,y,z,s,r,g,b,fl=0,dr=0],i)=>{const h=(x*7.3+z*3.1+y)%1;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x,y,z);o.push(a*s,c*s);k.push(r,g,b);w.push(fl,dr,h)}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});const g=new THREE.BufferGeometry(),A=(a,c)=>new THREE.BufferAttribute(new Float32Array(a),c);g.setAttribute('position',A(p,3));g.setAttribute('off',A(o,2));g.setAttribute('k',A(k,3));g.setAttribute('live',A(w,3));g.setIndex(ix);
     return put(g,new THREE.ShaderMaterial({uniforms:{uTime:U.uTime},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:`uniform float uTime;attribute vec2 off;attribute vec3 k,live;varying vec3 c;varying vec2 q;void main(){float t=uTime+live.z*40.;c=k*(1.+live.x*(sin(t*7.)*.6+sin(t*13.3)*.4));vec3 p=position+live.y*vec3(sin(t*.31),sin(t*.23+2.)*1.3,cos(t*.27));c*=1.-step(.001,live.y)*.55*(.5+.5*sin(t*1.1));
 q=off/max(length(off),.0001)*1.41421;vec4 v=viewMatrix*vec4(p,1.);v.xy+=off;v.z+=length(off)*.62;gl_Position=projectionMatrix*v;}`,fragmentShader:'varying vec3 c;varying vec2 q;void main(){float d=length(q),a=pow(max(0.,1.-d),2.2);gl_FragColor=vec4(c*a,1.);}'}),order)};
   const GC={w:[1.,.60,.24,.34,.05],s:[1.,.70,.38,.31,0],v:[.56,.18,.86,.30,.07],p:[.95,.55,1.,.22,.07],f:[1.,.42,.12,.42,.13],b:[.32,.46,1.,.26,.03]};
@@ -76,7 +77,7 @@ void main(){vec3 p=position,o=AT;float id=b.y+b.x*(b.x-1.)*20.,T=b.x>1.5?mix(2.2
   /* dust in the sunbeam, sparks over the brew */
   {let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,l=[],[bx,by,bz]=Q.brew;for(let i=0;i<46;i++){const t=r()*7,x=3.05-.44*t+(r()-.5)*1.2,y=7-.735*t+(r()-.5)*1.4,z=-5+t,q=.035+r()*.035,m=[0,0,0].map(()=>.35+r()*.45);l.push([x,Math.max(1.8,y),z,q,m[0],.74*m[1],.40*m[2],0,.28])}for(let i=0;i<20;i++){const t=r(),q=.03+r()*.035,m=[0,0,0].map(()=>(.4+r()*.5)*(1-t*.6));l.push([bx+(r()-.5)*1.7+t*.9,by+t*3.2,bz+(r()-.5)*1.4-t*.4,q,.8*m[0],.46*m[1],m[2],0,.35])}sunny.push(lights(l.splice(0,46),8));lights(l,8)}
   {const p=[],k=[],ix=[];Q.beam.forEach((q,i)=>{for(const[v,a]of q){p.push(...v);k.push(a)}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setAttribute('a',new THREE.BufferAttribute(new Float32Array(k),1));g.setIndex(ix);
-    sunny.push(put(g,new THREE.ShaderMaterial({uniforms:{uTime:U.uTime},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:'attribute float a;varying float k;void main(){k=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uTime;varying float k;void main(){gl_FragColor=vec4(vec3(.060,.042,.022)*k*(.92+.08*sin(uTime*.7)),1.);}'}),7))}
+    sunny.push(put(g,new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uSun:SUN},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:'attribute float a;varying float k;void main(){k=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uTime;uniform vec3 uSun;varying float k;void main(){gl_FragColor=vec4(uSun*k*(.92+.08*sin(uTime*.7)),1.);}'}),7))}
   /* steam: soft puffs, torn by noise, that lean to one side as they rise */
   for(const[[bx,by,bz],w,h,sd]of[[Q.brew,1,1,7],[Q.top,1.05,.62,23]]){const p=[],o=[],k=[],ix=[],N=15;let s=sd;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<N;i++){const t=i/(N-1),z=(.34+t*.62)*w*(sd>9?.72:1),x=bx+.05+t*t*1.15+(r()-.5)*.34,y=by-.05+t*3.1*h,q=bz-t*t*.55+(r()-.5)*.34;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x,y,q);o.push(a*z,c*z);k.push(i*.37,(1-t)*(1-t)*.9+.10*(1-t),t)}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)}
     const g=new THREE.BufferGeometry(),A=(a,c)=>new THREE.BufferAttribute(new Float32Array(a),c);g.setAttribute('position',A(p,3));g.setAttribute('off',A(o,2));g.setAttribute('k',A(k,3));g.setIndex(ix);
@@ -97,11 +98,16 @@ void main(){vec3 p=position,o=AT;float id=b.y+b.x*(b.x-1.)*20.,T=b.x>1.5?mix(2.2
     for(let c=0;c<3;c++)for(let q=0;q<6;q++)for(let s=0;s<2;s++)for(let h=0;h<2;h++)for(let j=0;j<24;j++)for(let i=0;i<26;i++)d[(((s*2+h)*24+j)*W+q*26+i)*4+c]=a[(c*6+q)*M+((s*2+h)*24+j)*26+i];
     for(let s=0;s<2;s++)for(let h=0;h<2;h++)for(let q=0;q<6;q++)for(let j=0;j<24;j++)for(let i=0;i<26;i++)d[(((s*2+h)*24+j)*W+q*26+i)*4+3]=(floor(-4.2+i*.48,-4.2+j*.48,s===1)+2.2)/7*255;
     const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;U.tAir.value=t;airs.push(t);
-    /* and the same by night, see moonlit above */const e=d.slice(),W0=[3.4,7.4,-5.2],B0=[-.334,-.558,.760];for(let s=0;s<2;s++)for(let h=0;h<2;h++)for(let j=0;j<24;j++)for(let i=0;i<26;i++){const q=[-4.2+i*.48-W0[0],floor(-4.2+i*.48,-4.2+j*.48,s===1)+.2+h*.9-W0[1],-4.2+j*.48-W0[2]],u=Math.max(0,q[0]*B0[0]+q[1]*B0[1]+q[2]*B0[2]),o=Math.hypot(q[0]-B0[0]*u,q[1]-B0[1]*u,q[2]-B0[2]*u),l=Math.hypot(...q),k=Math.max(Math.exp(-o*o/4.5)*clamp((13-u)/10),Math.exp(-l*l/12));for(let c=0;c<3;c++){const m=Math.sqrt([.92,.88,.98][c]*(1-k)+[.34,.42,.80][c]*k);for(let b=0;b<6;b++){const n=(((s*2+h)*24+j)*W+b*26+i)*4+c;e[n]=d[n]*m}}}
-    const t2=new THREE.DataTexture(e,W,H,THREE.RGBAFormat);t2.magFilter=t2.minFilter=THREE.LinearFilter;t2.needsUpdate=true;airs.push(t2)}
-  /* k: 0 day, 1 night. The air is the same for everybody in there, so it's one or the other */
-  const night=k=>{if(V.uMoon.value===k)return;V.uMoon.value=k;for(const m of sunny)m.visible=k<.5;if(airs.includes(U.tAir.value))U.tAir.value=airs[k>.5?1:0]};
-  return{night,get moon(){return V.uMoon.value},air:()=>airs[V.uMoon.value>.5?1:0],home,floor,bump,room,LOW,CEL,MID,BAL,TOP,gone:V.uGone.value,tris:I.length/3}})();
+    /* and the same by night, see lit above */const e=d.slice(),W0=[3.4,7.4,-5.2],B0=[-.334,-.558,.760];for(let s=0;s<2;s++)for(let h=0;h<2;h++)for(let j=0;j<24;j++)for(let i=0;i<26;i++){const q=[-4.2+i*.48-W0[0],floor(-4.2+i*.48,-4.2+j*.48,s===1)+.2+h*.9-W0[1],-4.2+j*.48-W0[2]],u=Math.max(0,q[0]*B0[0]+q[1]*B0[1]+q[2]*B0[2]),o=Math.hypot(q[0]-B0[0]*u,q[1]-B0[1]*u,q[2]-B0[2]*u),l=Math.hypot(...q),k=Math.max(Math.exp(-o*o/4.5)*clamp((13-u)/10),Math.exp(-l*l/12));for(let c=0;c<3;c++){const m=Math.sqrt([.92,.88,.98][c]*(1-k)+[.34,.42,.80][c]*k);for(let b=0;b<6;b++){const n=(((s*2+h)*24+j)*W+b*26+i)*4+c;e[n]=d[n]*m}}}
+    const t2=new THREE.DataTexture(e,W,H,THREE.RGBAFormat);t2.magFilter=t2.minFilter=THREE.LinearFilter;t2.needsUpdate=true;airs.push(t2);
+    /* and everything in between, mixed when it's needed */const f=new Uint8Array(d.length),t3=new THREE.DataTexture(f,W,H,THREE.RGBAFormat);t3.magFilter=t3.minFilter=THREE.LinearFilter;airs.push(t3);airs.day=d;airs.night=e}
+  /* t: 0 day, 1 evening, 2 night, and everything in between. The light in the air is mixed anew only when it has changed enough for anybody to see */
+  let now_=0,mixed=-9,air_=airs[0];const s_=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+  function light(t){if(t===now_)return;now_=t;const e=s_(0,1,t),n=s_(1.15,2,t),sun=1-s_(1.05,1.55,t);V.uDusk.value=e;V.uMoon.value=n;SUN.value.set(.060,.042,.022).lerp(TMP_.set(.092,.040,.012),e).multiplyScalar(sun);for(const m of sunny)m.visible=sun>.02;if(sunny[0])sunny[0].visible=sun>.5;
+    let a=t<=0?airs[0]:t>=2?airs[1]:airs[2];if(a===airs[2]&&Math.abs(t-mixed)>.045){mixed=t;const{day:d,night:q}=airs,f=a.image.data,c=[1,lerp_(1,.86,e),lerp_(1,.76,e)];for(let i=0;i<f.length;i+=4){for(let b=0;b<3;b++)f[i+b]=d[i+b]*c[b]*(1-n)+q[i+b]*n;f[i+3]=d[i+3]}a.needsUpdate=true}
+    if(airs.includes(U.tAir.value))U.tAir.value=a;air_=a}
+  const TMP_=new THREE.Vector3(),lerp_=(a,b,k)=>a+(b-a)*k;
+  return{light,get hour(){return now_},air:()=>air_,home,floor,bump,room,LOW,CEL,MID,BAL,TOP,gone:V.uGone.value,tris:I.length/3}})();
 /* outside or inside: only one of the two is there */
 const HAZY=scene.background,NIGHT=new THREE.Color(0x1d1838);
 function goIn(v){country.visible=!v;coven.home.visible=v;U.uIn.value=v?1:0;scene.background=v?NIGHT:HAZY}

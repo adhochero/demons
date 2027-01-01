@@ -131,9 +131,9 @@ const berserk={},SEEN=new Set(sv.seen);let fearT=0;
 const SICK=[[.55,.9],[.20,.55],[.60,.95],[.80,1],[1,1]],AGAIN=[.35,.15,.55,.8,1],NIGHTLY=69,nightly=g=>!g.pal&&g.i>=NIGHTLY&&g.i<NIGHTLY+9,
   lot=g=>{const n=Math.sin(g.i*12.9898+(sv.day||0)*78.233+7.1)*43758.5453;return n-Math.floor(n)},
   sick=g=>sv.ch<99&&!TUTOR.tale.over&&(!met(g.kinds[0])||lot(g)<(SICK[TUTOR.tale.vil]||SICK[0])[DAY.night?1:0]),
-  over=g=>!sick(g);
+  over=g=>!sick(g),/* somebody has met this one, see WORRY */due=g=>{const q=WORRY.now();return!!q&&q.i===g.i&&q.st<2};
 /* how many of those in there still have too much of it. Whoever keeps out of the story's way isn't there at all, but nobody disappears before her eyes */
-const restless=g=>!TUTOR.on&&!!DENS[g.i]&&(!nightly(g)||DAY.night)&&(g.on?!!g.fear||sick(g):!g.later&&!TUTOR.tale.quiet(g)&&sick(g))&&g.kinds[0]!=='boss',ragers=g=>restless(g)?g.who.filter(h=>!h.free&&!with_(h)):[];
+const restless=g=>!TUTOR.on&&!!DENS[g.i]&&(!nightly(g)||DAY.night)&&(g.on?!!g.fear||sick(g):!g.later&&!TUTOR.tale.quiet(g)&&(sick(g)||due(g)))&&g.kinds[0]!=='boss',ragers=g=>restless(g)?g.who.filter(h=>!h.free&&!with_(h)):[];
 /* it's a new day, or it got dark */
 const WILD_={turn(){for(const h of haunts)if(h.free&&!with_(h)&&!h.g.pal&&dice()<(AGAIN[TUTOR.tale.vil]||0))h.free=h.friend=false;sv.free=[];for(const g of packs)for(const h of g.who)if(h.free){marks(h);break}
   for(const g of packs){if(g.pal)continue;/* whoever she can't see right now is different the next time she comes by */if(g.on&&!g.who.some(h=>h.d&&(h.d.mad||h.d.g.visible&&dist2(h.d.g.position,P.position)<26)))WILD.away(g,g.who);if(!g.on){if(g.fear&&!g.fear.guest){g.fear=null;delete berserk[g.i]}moodOf(g)}}chartFear()}};

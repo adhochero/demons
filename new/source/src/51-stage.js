@@ -23,8 +23,8 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
    if(!p.to&&p.face!==undefined&&p.face!==null)p.yaw=turn(p.yaw,p.face,1-Math.exp(-5*dt));TOWN.pose(p,dt)}};
  /* ---------- plants ---------- */
  const N=(s=7)=>()=>(s=s*16807%2147483647)/2147483647;
- /* one long leaf that bends over. a: which way, l: how long, w: how wide, up: how steep it starts */
- const leaf=(o,x,y,z,a,l,w,up,c0,c1,rib,g=0)=>{const S_=Math.sin(a),C_=Math.cos(a),n=4,P=[];let px=0,py=y,t=up;for(let i=0;i<=n;i++){const u=i/n,k=w*Math.sin(Math.PI*Math.min(1,u*.86+.13))*(i===n?0:1);P.push([px,py,k]);px+=Math.cos(t)*l/n;py+=Math.sin(t)*l/n;t-=.52}
+ /* one long leaf that bends over. a: which way, l: how long, w: how wide, up: how steep it starts, n: in how many steps it bends */
+ const leaf=(o,x,y,z,a,l,w,up,c0,c1,rib,g=0,n=4)=>{const S_=Math.sin(a),C_=Math.cos(a),P=[];let px=0,py=y,t=up;for(let i=0;i<=n;i++){const u=i/n,k=w*Math.sin(Math.PI*Math.min(1,u*.86+.13))*(i===n?0:1);P.push([px,py,k]);px+=Math.cos(t)*l/n;py+=Math.sin(t)*l/n;t-=2.08/n}
   const v=(i,s)=>{const[d,h,k]=P[i];return[x+S_*d+C_*k*s,h+(s?.028*(k/w):0),z+C_*d-S_*k*s]};
   for(let i=0;i<n;i++)for(const s of[-1,1]){const u=i/n,m=mix(c0,c1,u),e=mix(c0,c1,(i+1)/n),q=[v(i,0),v(i+1,0),v(i+1,s),v(i,s)],c=[H(rib),H(rib),H(e),H(m)];o.face(s>0?q:q.slice().reverse(),s>0?c:c.slice().reverse(),{g});o.face(s>0?q.slice().reverse():q,s>0?c.slice().reverse():c,{g})}};
  const bell=(o,x,y,z,k,c)=>o.loft(5,[{y:y,r:0,x,z,c:c[0]},{y:y-.018*k,r:.020*k,x,z,c:c[0]},{y:y-.055*k,r:.027*k,x,z,c:c[1]},{y:y-.075*k,r:.040*k,x,z,c:c[2],g:.25},{y:y-.070*k,r:0,x,z,c:0x4a2a72}].reverse());
@@ -72,6 +72,15 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
  S.chamomile=(r,f,k=1,s=5)=>{const o=A.clay(),n=N(s*59+13);for(let i=0;i<5;i++){const a=i/5*TAU+n();for(let j=-1;j<2;j++)blade(o,[0,.01,0],a+j*.34,.22+n()*.05,.012,1.0,0x4f8a44,0xaad468)}
   for(let i=0;i<6;i++){const e=stalk(o,i/6*TAU+n()*.7,.06+n()*.07,.24+n()*.20,.009),b=n()*TAU;rosette(o,...e,8,.078,.021,-.12,0xe8e2d0,0xffffff,b,.10);knob(o,e[0],e[1]-.004,e[2],.028,.030,0xe09a1c,0xffd862)}
   return S.add(o,r,f,n()*6,0,k)};
+ /* evening primrose. By day it's only buds, standing straight up. Once it's dark they open, wide and pale, look at you, and shine a little */
+ S.primrose=(r,f,k=1,s=5,open=1)=>{const o=A.clay(),n=N(s*103+17);for(let i=0;i<7;i++)leaf(o,0,.01,0,i/7*TAU+n()*.4,.25+n()*.06,.036,.95,0x3f7a48,0x86bc58,0xc4e08c,.05,2);
+  for(let i=0;i<3;i++){const e=stalk(o,i/3*TAU+n()*.6,.08+n()*.05,.40+n()*.20,.013,[0x4f8248,0x86b456,0xb2d070]),b=n()*TAU;for(let j=0;j<4;j++){const t=.28+j*.15;petal(o,e[0]*t,e[1]*t,e[2]*t,b+j*2.1,.12-.012*j,.022,.25,0x468046,0xa0cc68,.05)}
+   const bud=(x,y,z,q)=>o.loft(4,[{y,r:.012*q,x,z,c:0x6f9a4a},{y:y+.050*q,r:.027*q,x,z,c:0xa8c060},{y:y+.135*q,r:0,x,z,c:0xfff0a0,g:.1}]);
+   if(open){/* four petals, each like a heart */const T_=.62+n()*.25,a0=YAW+(n()-.5)*.9,m=[Math.sin(a0)*Math.sin(T_),Math.cos(T_),Math.cos(a0)*Math.sin(T_)],u=[Math.cos(a0),0,-Math.sin(a0)],v=[m[1]*u[2]-m[2]*u[1],m[2]*u[0]-m[0]*u[2],m[0]*u[1]-m[1]*u[0]],L=.112+n()*.014,at=(a,d,w,h)=>[0,1,2].map(q=>e[q]+(u[q]*Math.cos(a)+v[q]*Math.sin(a))*d+(v[q]*Math.cos(a)-u[q]*Math.sin(a))*w+m[q]*h);
+     for(let j=0;j<4;j++){const a=j*1.571+.35+i*.3,P=[[0,0,0],[.38,.34,.030],[.82,.66,.034],[1.02,.34,.022],[.88,0,.030],[1.02,-.34,.022],[.82,-.66,.034],[.38,-.34,.030]].map(([d,w,h])=>at(a,d*L,w*L,h)),C=[0xd6dc62,0xfff3a0,0xfffad0,0xfffce4,0xfff8c4,0xfffce4,0xfffad0,0xfff3a0].map(H);o.face(P,C,{g:.9})}
+     const c=at(0,0,0,.010);o.loft(4,[{y:c[1]-.010,r:.016,x:c[0],z:c[2],c:0xa8c048},{y:c[1]+.014,r:0,x:c[0],z:c[2],c:0xeaf09a,g:.1}])}else bud(...e,1);
+   for(let j=0;j<2;j++){const t=.90-j*.11,a=b+1+j*2.6;bud(e[0]*t+Math.sin(a)*.030,e[1]*t,e[2]*t+Math.cos(a)*.030,.72)}}
+  return S.add(o,r,f,0,0,k)};
  S.nettle=(r,f,k=1,s=5)=>{const o=A.clay(),n=N(s*67+1);for(let i=0;i<4;i++){const a=i/4*TAU+n(),h=.46+n()*.20,e=stalk(o,a,.06+n()*.05,h,.014,[0x3f6a38,0x6a9448,0x9cc060]);
    for(let j=0;j<4;j++){const t=.26+j*.22,y=h*t,l=.175-.028*j,b=a+j*1.571;for(const q of[0,Math.PI])for(const[u,w]of[[0,.046],[.5,.034]])petal(o,e[0]*t+Math.sin(b+q)*l*u,y+.012*u,e[2]*t+Math.cos(b+q)*l*u,b+q,l*(1-u*.25),w*(1-.12*j),.22-.5*u,0x3a7038,0x8cc054,.03)}
    petal(o,...e,a,.08,.022,.9,0x6a9c48,0xb4dc78,.04);petal(o,...e,a+2.1,.08,.022,.9,0x6a9c48,0xb4dc78,.04)}
@@ -365,6 +374,7 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
  /* ================= her room: the seamstress =================
     Far too many candles, in the middle of the day. The curtains are drawn, and the bed hasn't been slept in for a while */
  const Z=S.SEW={y:1.5,cx:.15,wz:-2.55,wx:-2.75,ex:2.85,ez:2.75};
+ const DOOR_X=-2.02;
  S.sewing=()=>{const{y,cx,wz:WZ,wx:WX,ex:EX,ez:EZ}=Z,o=A.clay(),n=rnd(41),tone=(c,k)=>mix(c,n()<.5?0x2a1420:0xffffff,n()*k),F=(p,c,x)=>o.face(p.map(q=>[q[0],q[1]+y,q[2]]),c,x),
    bx=(x0,x1,y0,y1,z0,z1,c,t)=>{const v=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]];for(const[q,k]of[[[0,1,2,3],1],[[1,5,6,2],.82],[[5,4,7,6],.7],[[4,0,3,7],.86],[[3,2,6,7],0]])F(q.map(i=>v[i]),k?mix(0x2a1420,c,k):t||mix(c,0xffffff,.14))},
    TU=(k,p,c,x)=>o.tube(k,p.map(q=>[q[0],q[1]+y,q[2],q[3]]),c,x),LO=(k,p,x)=>o.loft(k,p.map(q=>({...q,y:q.y+y})),x),TI=0x8a5740,TIl=0xb97f58,TId=0x5c382d,PL=0xf0dcc4,GO=0xe0a23c,cn=[];
@@ -378,6 +388,12 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   /* ---- the window, with the curtains drawn. A bit of daylight gets through in the middle ---- */
   {const x=-.35,z=WZ,w=.74,h0=1.02,h1=2.36;bx(x-w-.07,x+w+.07,h0-.09,h1+.09,z,z+.06,TI,TIl);F([[x-w,h0,z+.065],[x+w,h0,z+.065],[x+w,h1,z+.065],[x-w,h1,z+.065]],0xffe6ae,{g:.8});TU(5,[[x-w-.22,h1+.16,z+.15,.026],[x+w+.22,h1+.16,z+.15,.026]],GO);
    for(const s of SD){const m=6;for(let i=0;i<m;i++){const a=x+s*(.035+(w+.06)*i/m),b=x+s*(.035+(w+.06)*(i+1)/m),d=i%2?.155:.105,e=i%2?.105:.155,p=[[a,h0-.34,z+d],[b,h0-.34,z+e],[b,h1+.14,z+e],[a,h1+.14,z+d]];F(s>0?p:p.reverse(),i%2?0xa8485c:0x8a354e)}}bx(x-w-.15,x+w+.15,h0-.12,h0-.06,z,z+.17,TI,TIl)}
+  /* ---- the door, with a mat in front of it. That's the way out. Daylight comes through the small window in it ---- */
+  {const x=DOOR_X,z=WZ,w=.43,h=2.02,T0=0x3f766e,T1=0x5a9a8e,T2=0x7cb8a8;bx(x-w-.11,x+w+.11,0,h+.11,z,z+.075,TId,TI);for(const s of SD)bx(x+s*(w+.055)-.055,x+s*(w+.055)+.055,0,h+.10,z+.06,z+.13,TI,TIl);bx(x-w-.14,x+w+.14,h,h+.12,z+.06,z+.15,TI,TIl);
+   for(let i=0;i<5;i++){const a=x-w+i*w*.4,b=a+w*.4;F([[a+.008,.03,z+.082],[b-.008,.03,z+.082],[b-.008,h-.01,z+.082],[a+.008,h-.01,z+.082]],i%2?T1:mix(T1,T2,.35))}F([[x-w,.02,z+.078],[x+w,.02,z+.078],[x+w,h,z+.078],[x-w,h,z+.078]],T0);for(const y of[.34,1.02])bx(x-w+.02,x+w-.02,y,y+.10,z+.08,z+.11,T0,T1);
+   F([...Array(10)].map((_,i)=>{const t=i/10*TAU;return[x+Math.sin(t)*.17,1.56+Math.cos(t)*-.17,z+.092]}),TI);F([...Array(10)].map((_,i)=>{const t=i/10*TAU;return[x+Math.sin(t)*.125,1.56+Math.cos(t)*-.125,z+.097]}),0xffeec0,{g:.9});bx(x-.012,x+.012,1.44,1.68,z+.098,z+.108,TI);bx(x-.12,x+.12,1.55,1.57,z+.098,z+.108,TI);
+   LO(6,[{y:.92,r:0,x:x+w-.11,z:z+.15,c:GO},{y:.945,r:.036,x:x+w-.11,z:z+.15,c:GO},{y:.985,r:.030,x:x+w-.11,z:z+.15,c:0xffd878},{y:1.0,r:0,x:x+w-.11,z:z+.15,c:0xffe8a0}]);
+   F([[x-.46,.012,z+.80],[x+.46,.012,z+.80],[x+.46,.012,z+.20],[x-.46,.012,z+.20]],0x6e5a38);F([[x-.40,.018,z+.75],[x+.40,.018,z+.75],[x+.40,.018,z+.25],[x-.40,.018,z+.25]],0xc2a566);for(let i=0;i<3;i++)F([[x-.40,.022,z+.37+i*.14],[x+.40,.022,z+.37+i*.14],[x+.40,.022,z+.31+i*.14],[x-.40,.022,z+.31+i*.14]],0x9a7a42)}
   /* ---- her table: cloth, scissors, thread ---- */
   {const x0=.95,x1=2.62,z0=WZ+.16,z1=WZ+1.06,h=.80;bx(x0,x1,h-.07,h,z0,z1,TI,TIl);for(const x of[x0+.10,x1-.10])for(const z of[z0+.10,z1-.10])TU(4,[[x,0,z,.045],[x,h-.06,z,.052]],[TId,TI]);
    F([[x0+.12,h+.012,z1-.08],[x0+.92,h+.012,z1-.04],[x0+.98,h+.012,z0+.22],[x0+.10,h+.012,z0+.18]],0x7f9fd0);F([[x0+.16,h+.012,z1+.012],[x0+.92,h+.012,z1+.012],[x0+.84,h-.30,z1+.014],[x0+.24,h-.24,z1+.014]].reverse(),0x6a8abc);F([[x0+.30,h+.020,z1-.20],[x0+.62,h+.020,z1-.24],[x0+.58,h+.020,z0+.40],[x0+.34,h+.020,z0+.42]],0xf0cf8a);
@@ -397,7 +413,7 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   /* ---- a round rug ---- */
   {const c=[0x8a354e,0xe0b070,0x5f7fae,0xf0dcc0,0xb0607a];for(let j=0;j<5;j++){const r=1.02-j*.20;F([...Array(18)].map((_,i)=>{const a=i/18*TAU;return[.72+Math.sin(a)*r,.008+j*.004,.95+Math.cos(a)*r*.92]}),c[j])}}
   /* ---- and the candles on the floor: wherever there's room ---- */
-  for(const[x,z]of[[WX+.24,-1.85],[-1.35,WZ+.30],[2.58,-.95],[2.55,1.35],[2.35,2.45],[-1.25,2.50],[-1.42,.10]])for(let i=0;i<3;i++){const a=i*2.3+x*3,d=i?.13:0;cn.push([x+Math.sin(a)*d,0,z+Math.cos(a)*d,[.30,.19,.12][i]])}
+  for(const[x,z]of[[WX+.24,-1.50],[-1.10,WZ+.34],[2.58,-.95],[2.55,1.35],[2.35,2.45],[-1.25,2.50],[-1.42,.10]])for(let i=0;i<3;i++){const a=i*2.3+x*3,d=i?.13:0;cn.push([x+Math.sin(a)*d,0,z+Math.cos(a)*d,[.30,.19,.12][i]])}
   for(const[x,h,z,l]of cn){LO(6,[{y:h,r:.058,x,z,c:0xb8863c},{y:h+.014,r:.060,x,z,c:0xe0b45c},{y:h+.014,r:.034,x,z,cut:1,c:0xf0dcb4},{y:h+.014+l,r:.030,x,z,c:0xfff8e8},{y:h+.014+l,r:0,x,z,c:0xffe9b0}]).loft(4,[{y:y+h+l+.022,r:0,x,z,c:0xff9a34,g:1},{y:y+h+l+.050,r:.020,x,z,c:0xffc04a,g:1},{y:y+h+l+.112,r:0,x,z,c:0xfff3c0,g:1}])}
   const m=S.X.mesh(o,S.X.mat());G.scene.add(m);S.mine.push(m);Z.cn=cn;
   for(const[x,h,z,s]of[[2.44,1.06,WZ+.28,.95],[1.20,1.04,WZ+.28,.7],[WX+.25,1.80,-.55,1.25],[WX+.24,.34,-1.85,.8],[-1.35,.34,WZ+.32,.8],[2.58,.34,-.95,.8],[2.55,.34,1.35,.8],[2.35,.34,2.45,.8],[-1.25,.34,2.50,.8],[-1.42,.34,.10,.8]])S.halo(G.scene,x,y+h,z+.02,s,.50);
@@ -420,17 +436,33 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
    bx(-.24,.24,0,.25,-.09,.10,L);bx(-.255,.255,.10,.285,-.085,.125,H,mix(H,0xffffff,.16));bx(-.03,.03,.06,.16,.10,.145,G,0xffdf92);o.tube(4,[[...p(-.24,.20,0),.022],[...p(-.36,.30,-.16),.022],[...p(-.10,.52,-.30),.022],[...p(.20,.50,-.30),.022],[...p(.30,.24,-.10),.022],[...p(.24,.19,0),.022]],DK,{up:[0,1,0]})}
   const m=S.X.mesh(o,S.X.mat());G_.add(m);S.mine.push(m);return m};
  const G_={add:m=>G.scene.add(m)};
- /* ---- what you see from the window seat at night: the moon, the woods, and the village with its lights. lit: the two houses that go to sleep ---- */
- S.nightView=()=>{const c=document.createElement('canvas'),W=192,H=232;c.width=W;c.height=H;const x=c.getContext('2d'),r=rnd(77);x.beginPath();x.moveTo(0,H);x.lineTo(0,96);x.bezierCurveTo(0,30,44,2,96,2);x.bezierCurveTo(148,2,W,30,W,96);x.lineTo(W,H);x.closePath();x.clip();
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a44');g.addColorStop(.55,'#2b3a7c');g.addColorStop(1,'#4a5b9c');x.fillStyle=g;x.fillRect(0,0,W,H);
-  for(let i=0;i<46;i++){x.globalAlpha=.35+r()*.65;x.fillStyle='#fff6dc';const q=r()<.15?2:1;x.fillRect(r()*W|0,r()*130|0,q,q)}x.globalAlpha=1;
-  const m=x.createRadialGradient(136,54,4,136,54,46);m.addColorStop(0,'rgba(255,244,205,.9)');m.addColorStop(.35,'rgba(255,236,190,.35)');m.addColorStop(1,'rgba(255,236,190,0)');x.fillStyle=m;x.fillRect(80,0,112,112);x.fillStyle='#fff3cf';x.beginPath();x.arc(136,54,15,0,6.3);x.fill();x.fillStyle='#f0deb0';for(const[a,b,q]of[[131,50,3],[141,58,4],[138,47,2]]){x.beginPath();x.arc(a,b,q,0,6.3);x.fill()}
-  const hill=(y,a,k,f,c_)=>{x.fillStyle=c_;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=4)x.lineTo(i,y+Math.sin(i*k+f)*a+Math.sin(i*k*2.7+f*2)*a*.35);x.lineTo(W,H);x.fill()};hill(150,9,.030,1,'#27356e');
-  /* fir trees along the ridge */x.fillStyle='#1e2a5c';for(let i=0;i<17;i++){const a=i*12+r()*6,b=150+Math.sin(a*.030+1)*9,h=12+r()*12;x.beginPath();x.moveTo(a-5,b+4);x.lineTo(a,b-h);x.lineTo(a+5,b+4);x.fill()}hill(176,6,.024,2.4,'#1b2450');
-  /* roofs, and a church apart from them */const roof=(a,b,w,h,t)=>{x.fillStyle='#141a3c';x.fillRect(a-w/2,b-h*.45,w,h*.6+14);x.beginPath();x.moveTo(a-w*.64,b-h*.42);x.lineTo(a,b-h*(t||1.15));x.lineTo(a+w*.64,b-h*.42);x.fill()};for(const[a,b,w,h]of[[64,184,20,17],[86,180,17,16],[108,187,22,18],[132,182,18,17],[154,189,20,17],[46,192,18,15],[92,200,24,18],[124,202,22,18]])roof(a,b,w,h);roof(20,186,12,22);roof(20,170,9,18,1.9);
-  const lamp=(a,b)=>{x.fillStyle='rgba(255,196,96,.30)';x.beginPath();x.arc(a,b,7,0,6.3);x.fill();x.fillStyle='#ffd98a';x.fillRect(a-2,b-2.5,4,5)};for(const[a,b]of[[86,183],[132,185],[92,203],[154,192],[20,178]])lamp(a,b);hill(222,4,.05,.4,'#121735');
-  const M=(w,h,t,X,Y,o)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));q.position.set(X,Y,-5.150+o);q.userData.own=true;G.scene.add(q);S.mine.push(q);return q},w=2.30,h=2.78,X=3.42,Y=7.55,v=M(w,h,new T.CanvasTexture(c),X,Y,0);v.renderOrder=1;
-  const d=document.createElement('canvas');d.width=d.height=32;{const y=d.getContext('2d'),q=y.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'rgba(255,214,130,1)');q.addColorStop(.3,'rgba(255,196,96,.55)');q.addColorStop(1,'rgba(255,190,90,0)');y.fillStyle=q;y.fillRect(0,0,32,32);y.fillStyle='#ffe6a4';y.fillRect(13,12,6,8)}const t=new T.CanvasTexture(d),lit=[[64,187],[108,190]].map(([a,b])=>{const q=M(.20,.20,t,X+(a/W-.5)*w,Y-(b/H-.5)*h,.004);q.renderOrder=2;return q});
-  return{v,lit}};
+ /* ---- what you see from the big window: the village, the woods, and the sky over it. By day the sun is right in it and it's far too bright to see anything.
+    t: 0 day, 1 evening, the sun is low over the hills, 2 night, with the moon and the lights down there. What's drawn: red how far away something is, from the sky to the meadow right below, green the lights, blue the stars. The colors come with the time of day.
+    lit: the two houses that go to sleep ---- */
+ S.nightView=()=>{const c=document.createElement('canvas'),W=192,H=328,D=46;c.width=W;c.height=H;const x=c.getContext('2d'),r=rnd(77);x.beginPath();x.moveTo(0,H);x.lineTo(0,96);x.bezierCurveTo(0,30,44,2,96,2);x.bezierCurveTo(148,2,W,30,W,96);x.lineTo(W,H);x.closePath();x.clip();
+  x.fillStyle='#000';x.fillRect(0,0,W,H);for(let i=0;i<64;i++){const b=.35+r()*.65,q=r()<.15?2:1;x.fillStyle=`rgb(0,0,${b*255|0})`;x.fillRect(r()*W|0,r()*190|0,q,q)}
+  const hill=(y,a,k,f,c_)=>{x.fillStyle=c_;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=4)x.lineTo(i,y+Math.sin(i*k+f)*a+Math.sin(i*k*2.7+f*2)*a*.35);x.lineTo(W,H);x.fill()};hill(150+D,9,.030,1,'#400000');
+  /* fir trees along the ridge */x.fillStyle='#600000';for(let i=0;i<17;i++){const a=i*12+r()*6,b=150+D+Math.sin(a*.030+1)*9,h=12+r()*12;x.beginPath();x.moveTo(a-5,b+4);x.lineTo(a,b-h);x.lineTo(a+5,b+4);x.fill()}hill(176+D,6,.024,2.4,'#800000');
+  /* roofs, and a church apart from them */const roof=(a,b,w,h,t)=>{b+=D;x.fillStyle='#c00000';x.fillRect(a-w/2,b-h*.45,w,h*.6+14);x.beginPath();x.moveTo(a-w*.64,b-h*.42);x.lineTo(a,b-h*(t||1.15));x.lineTo(a+w*.64,b-h*.42);x.fill()};for(const[a,b,w,h]of[[64,184,20,17],[86,180,17,16],[108,187,22,18],[132,182,18,17],[154,189,20,17],[46,192,18,15],[92,200,24,18],[124,202,22,18]])roof(a,b,w,h);roof(20,186,12,22);roof(20,170,9,18,1.9);
+  x.globalCompositeOperation='lighter';const lamp=(a,b)=>{b+=D;x.fillStyle='rgb(0,77,0)';x.beginPath();x.arc(a,b,7,0,6.3);x.fill();x.fillStyle='rgb(0,178,0)';x.fillRect(a-2,b-2.5,4,5)};for(const[a,b]of[[86,183],[132,185],[92,203],[154,192],[20,178]])lamp(a,b);x.globalCompositeOperation='source-over';hill(222+D,4,.05,.4,'#ff0000');
+  const w=2.30,h=3.93,X=3.42,Y=6.975,put=(q,X,Y,o,n)=>{q.position.set(X,Y,-5.150+o);q.userData.own=true;q.renderOrder=n;G.scene.add(q);S.mine.push(q);return q},T_=new T.CanvasTexture(c);T_.generateMipmaps=false;T_.minFilter=T.LinearFilter;
+  const v=put(new T.Mesh(new T.PlaneGeometry(w,h),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:T_},t:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 q;uniform sampler2D m;uniform float t;
+float sm(float a,float b,float v){v=clamp((v-a)/(b-a),0.,1.);return v*v*(3.-2.*v);}
+void main(){vec4 c=texture2D(m,q);float e=clamp(t-1.,0.,1.),n=sm(.18,1.,e),y=.353+(q.y-.402)*1.082,o=sm(.02,.70,e);vec2 p=q*vec2(192.,328.);
+  /* the sky: gold and red, then a moment of purple, then blue */
+  vec3 a=mix(mix(vec3(.97,.60,.28),vec3(.90,.43,.34),sm(.36,.62,y)),vec3(.50,.33,.60),sm(.55,1.,y)),b=mix(mix(vec3(.290,.357,.612),vec3(.169,.227,.486),sm(.0,.45,y)),vec3(.078,.102,.267),sm(.45,1.,y)),k=mix(a,b,n);
+  k+=vec3(.22,.02,.16)*sm(.10,.42,e)*(1.-sm(.45,.95,e))*(1.-abs(y-.52)*1.6);
+  /* the sun goes down behind the hills, and the moon comes out */
+  vec2 s=vec2(91.,mix(167.,92.,o));float d=length(p-s);k+=vec3(1.,.52,.18)*exp(-d*d/900.)*(1.-n)*.40;k=mix(k,mix(vec3(1.,.97,.80),vec3(1.,.66,.36),o),(1.-sm(14.,15.5,d))*(1.-n));
+  float l=length(p-vec2(35.,186.)),h=length(p-vec2(30.,190.)),g=length(p-vec2(40.,182.));k+=vec3(1.,.93,.75)*(exp(-l*l/420.)*.50+exp(-l*l/90.)*.18)*n*n;k=mix(k,mix(vec3(1.,.953,.812),vec3(.941,.871,.690),max(1.-sm(2.5,3.8,h),1.-sm(3.4,4.8,g))),(1.-sm(14.2,15.8,l))*sm(.45,.9,e));
+  k=mix(k,vec3(1.,.965,.863),c.b*sm(.55,1.,e));
+  /* what's in front of it, one behind the other */
+  vec3 f1=mix(vec3(.66,.38,.44),vec3(.153,.208,.431),n),f2=mix(vec3(.45,.26,.38),vec3(.106,.141,.314),n),f3=mix(vec3(.30,.19,.33),vec3(.078,.102,.235),n),f4=mix(vec3(.21,.14,.27),vec3(.071,.090,.208),n);float u=c.r*4.;
+  k=mix(k,f1,clamp(u,0.,1.));k=mix(k,f2,clamp(u-1.,0.,1.));k=mix(k,f3,clamp(u-2.,0.,1.));k=mix(k,f4,clamp(u-3.,0.,1.));
+  /* one window after the other */
+  float z=sm(0.,.18,e-.22-.45*fract(floor(p.x/24.)*.37));k=mix(k,vec3(1.,.80,.46),min(1.,c.g*1.05)*z);
+  gl_FragColor=vec4(k,c.a*sm(0.,.45,t));}`})),X,Y,0,1);
+  const d=document.createElement('canvas');d.width=d.height=32;{const y=d.getContext('2d'),q=y.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'rgba(255,214,130,1)');q.addColorStop(.3,'rgba(255,196,96,.55)');q.addColorStop(1,'rgba(255,190,90,0)');y.fillStyle=q;y.fillRect(0,0,32,32);y.fillStyle='#ffe6a4';y.fillRect(13,12,6,8)}const t=new T.CanvasTexture(d),lit=[[64,187],[108,190]].map(([a,b])=>put(new T.Mesh(new T.PlaneGeometry(.20,.20),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0})),X+(a/W-.5)*w,Y-((b+D)/H-.5)*h,.004,2));
+  return{v,lit,/* out: those two are asleep already */at(k,out){v.visible=k>.02;v.material.uniforms.t.value=k;for(const q of lit){if(!out)q.material.opacity=Math.max(0,Math.min(1,(k-1.45)/.2));q.visible=v.visible&&q.material.opacity>.02}}}};
  return S}})();
 

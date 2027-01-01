@@ -1,6 +1,7 @@
 /* ================= rooms: the church, and where people live =================
    Each of them is a room of its own, in the place where the room in her house is: only one of them is there at a time. Whoever is in there is put there by the story.
    ROOMS: how to make it, how it's lit, the door from outside (right, up, which way she pushes to get in, where she stands after), what's in the way, and where she comes in.
+   out: where the door is from inside, and whether she walks down to it (1) or up to it (-1). a: which way she looks when she comes in
    NAVE is whichever one she's in, or for the story the church */
 const NAVE=(()=>{
   const xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],R=.24;
@@ -12,19 +13,19 @@ const NAVE=(()=>{
       door:(()=>{const at=(u,v)=>{const[x,z]=art.fromChurch(u,v);return[x*RT.x+z*RT.z,x*F.x+z*F.z]},[r,f]=at(1.2,5.2),[or,of]=at(1.2,5.75);return{r,f,ur:.707,uf:.707,or,of,a:0}})(),
       floor:(x,z,c)=>c.y+(z<-.96?.34:z<-.60?.17:0),start:c=>[c.cx,5.95],out:c=>[c.cx,5.9],
       bump(p,r,c){const l=[[c.cx-1.04,c.cx+1.04,c.az-.42,c.az+.42],[-3.6,-2.66,-2.45,.42],[2.75,3.95,-2.55,-1.95]];for(let i=0;i<4;i++)for(const s of[-1,1]){const a=c.cx+s*.86,e=c.cx+s*3.55,z=1.55+i*1.22;l.push([Math.min(a,e)-.05,Math.max(a,e)+.05,z-.28,z+.30])}for(let k=0;k<2;k++){rects(p,r,l);rings(p,r,[[c.px,c.pz,.72],[3.45,.35,.44]]);p.x=Math.max(c.wx+.12+r,Math.min(c.ex-.05-r,p.x));p.z=Math.max(c.wz+.14+r,Math.min(c.ez-.10-r,p.z))}}},
-    sew:{name:'The seamstress',C:()=>STAGE().SEW,make:S=>S.sewing(),light:S=>S.sewLight(),door:door_(-16.55,18.1,.707,.707,.75),floor:(x,z,c)=>c.y,start:c=>[c.cx+.35,2.15],out:c=>[c.cx+.35,2.15],
-      bump(p,r,c){for(let k=0;k<2;k++){rects(p,r,[[.95,2.62,c.wz,c.wz+1.06],[c.wx,c.wx+.50,-1.4,.3],[c.wx,c.wx+1.06,.50,2.6]]);rings(p,r,[[.36,c.wz+.46,.24],[1.62,c.wz+1.50,.20],[-1.35,c.wz+.30,.18],[2.58,-.95,.16],[2.55,1.35,.16],[2.35,2.45,.16],[-1.25,2.50,.16],[-1.42,.10,.16],[c.wx+.24,-1.85,.16]]);p.x=Math.max(c.wx+.10+r,Math.min(c.ex-.05-r,p.x));p.z=Math.max(c.wz+.14+r,Math.min(c.ez-.08-r,p.z))}}}};
+    sew:{name:'The seamstress',C:()=>STAGE().SEW,make:S=>S.sewing(),light:S=>S.sewLight(),door:door_(-16.55,18.1,.707,.707,.75),floor:(x,z,c)=>c.y,a:.5,start:c=>[-2.02,c.wz+.62],out:c=>[-2.02,c.wz+.44,-1],
+      bump(p,r,c){for(let k=0;k<2;k++){rects(p,r,[[.95,2.62,c.wz,c.wz+1.06],[c.wx,c.wx+.50,-1.4,.3],[c.wx,c.wx+1.06,.50,2.6]]);rings(p,r,[[.36,c.wz+.46,.24],[1.62,c.wz+1.50,.20],[-1.10,c.wz+.34,.18],[2.58,-.95,.16],[2.55,1.35,.16],[2.35,2.45,.16],[-1.25,2.50,.16],[-1.42,.10,.16],[c.wx+.24,-1.50,.16]]);p.x=Math.max(c.wx+.10+r,Math.min(c.ex-.05-r,p.x));p.z=Math.max(c.wz+.14+r,Math.min(c.ez-.08-r,p.z))}}}};
   const made={};let on=null,was=null,lit=null;
   const room_=k=>{const q=ROOMS[k];if(!made[k]){const S=STAGE();made[k]={b:S.batch(()=>q.make(S)),air:q.light(S)};made[k].b.show(false)}return made[k]};
   function make(k='church'){room_(k)}
   /* only what you see */
   function show(v,k=on||'church'){if(v)make(k);for(const n in made)made[n].b.show(v&&n===k);const u=art.U.tAir;if(v){if(!lit)was=u.value;lit=k;u.value=made[k].air;coven.home.visible=false}else if(lit){u.value=coven.air();lit=null}}
   const now_=()=>ROOMS[on||'church'],C=()=>now_().C(),floor=(x,z)=>now_().floor(x,z,C()),bump=(p,r=R)=>now_().bump(p,r,C());
-  function enter(k='church',x,z,a=Math.PI){calm();empty();fearT=0;fearStep(0);if(pet&&sv.ch<12)SHADE.hide(true);for(const p of TOWN.folk)if(p.o)p.o.g.visible=false;on=k;room=true;up=0;const c=C(),q=now_().start(c);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(true);show(true);arrive(x===undefined?q[0]:x,z===undefined?q[1]:z,a)}
+  function enter(k='church',x,z,a=ROOMS[k].a===undefined?Math.PI:ROOMS[k].a){calm();empty();fearT=0;fearStep(0);if(pet&&sv.ch<12)SHADE.hide(true);for(const p of TOWN.folk)if(p.o)p.o.g.visible=false;on=k;room=true;up=0;const c=C(),q=now_().start(c);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(true);show(true);arrive(x===undefined?q[0]:x,z===undefined?q[1]:z,a)}
   function off(){if(!on)return;on=null;show(false)}
   function leave(){const d=now_().door;const[x,z]=xz(d.or,d.of);goOut(x,z,d.a)}
   /* up to the door and pushing on */
-  function door(wx,wz){const p=P.position;if(on){const q=now_(),[x,z]=q.out(C());if(p.z>z-.05&&Math.abs(p.x-x)<1&&wz>.5){SND.play('door',{r:.8});travel(leave)}return true}
+  function door(wx,wz){const p=P.position;if(on){const q=now_(),[x,z,d=1]=q.out(C());if((p.z-z)*d>-.05&&Math.abs(p.x-x)<(d>0?1:.62)&&wz*d>.5){SND.play('door',{r:.8});travel(leave)}return true}
     for(const k in ROOMS){const d=ROOMS[k].door;if(!d)continue;const[x,z]=xz(d.r,d.f),[ux,uz]=xz(d.ur,d.uf);if(Math.hypot(p.x-x,p.z-z)<.85&&wx*ux+wz*uz>.5){if(k==='church'?TUTOR.church():TUTOR.tale.opens(k)){SND.play('door',{r:.8});travel(()=>{enter(k);TUTOR.inside(k)})}return true}}return false}
   return{ROOMS,door_,DOOR:ROOMS.church.door,get outside(){const d=now_().door,[x,z]=xz(d.or,d.of);return{x,z}},make,show,floor,bump,enter,off,leave,door,get C(){return C()},get in(){return!!on},get kind(){return on},get name(){return on?now_().name:''}}})();
 

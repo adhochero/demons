@@ -94,6 +94,13 @@
         const t=out_t>40&&RETURNS[k]?RETURNS[k]:d>13&&v>2&&go>.55&&GOES_[k]&&!heard_.has('g'+k)?(heard_.add('g'+k),GOES_[k]):vil()===2&&!heard_.has(k)&&HEARD[k]?(heard_.add(k),HEARD[k]):null;if(!t)continue;
         out_t=0;mut=60+dice()*30;if(heard_.size>9)heard_.clear();shout(p,t,2+t.length*.045);p.hi=Math.max(p.hi,12);return}}
 
+    /* ---- it's getting dark, and everybody goes home. Whoever is close to her says good night, each of them once ---- */
+    const BYES_={farmer:'Good night, dear! Straight home, you hear me?',seamstress:'It’s getting dark, dear. Off you go.',shepherd:'Is it dark already? I’m going in. Good night!',baker:'Good night! I have to be up at four.',woodcutter:'… Good night.',innkeeper:'Home with you, love! It’s getting dark.',girl:'Mama says I have to go in. Good night!',digger:'Good night. Sleep well. Not too well.',hunter:'Get home. I mean it.'},byes_=new Set();let bye_=1;
+    function goodnight(dt){if(!DAY.dusk){byes_.clear();bye_=1;return}if(room||vil()>2||(bye_-=dt)>0||sh||acts||!free_())return;bye_=.25;let b=null,bd=9;for(const p of TOWN.folk){const l=gap(p,you);if(l<bd&&BYES_[p.kind]&&!p.inside&&!byes_.has(p.kind)&&p.o&&p.o.g.visible&&!p.talk&&!p.hid&&!p.run&&!unseen(p)&&!(signs[p.kind]||talks[p.kind])){bd=l;b=p}}
+      if(!b)return;const t=BYES_[b.kind];byes_.add(b.kind);b.wave=1.6;b.hi=Math.max(b.hi||0,20);shout(b,t,1.8+t.length*.045);bye_=2.4+t.length*.045}
+    /* ---- something on today's list is done. It stays there with a check mark until the next morning. k: its picture, t, s: what it says, n: it belonged to the night ---- */
+    const tick=(k,t,s,n=0)=>{if(sv.today.some(q=>q.t===t&&q.s===s))return;sv.today.push({k,t,s,n:n?1:0});keep();SLIP.done(k,t,s,n)};
+
     /* ================= how things stand =================
        vil: how the village is doing. 0 at first, 1 better days, 2 after the sermon, 3 nobody talks to her, 4 the last night */
     const vil=()=>sv.ch<4?0:sv.ch<6?1:sv.ch<10?2:sv.ch<11?(did('turned')?3:2):4;

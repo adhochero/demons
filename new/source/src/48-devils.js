@@ -4,6 +4,8 @@ const WILD=(()=>{
 
   /* ---- what stands around ---- */
   const T={x:0,z:0},free=(x,z,r)=>{T.x=x;T.z=z;solid(T,r);return Math.hypot(T.x-x,T.z-z)<.03};
+  /* by day they stay off the roads and away from the paved streets: nobody rests there, walks along them or comes across, not even out of curiosity. At night they do as they like. Not the ones that live with people, and not those that are there for the story */
+  const road_=(g,x,z)=>DAY.day&&!g.pal&&g.i>=0&&(art.pathAt(x,z)<.28||art.cobbleAt(x,z)<.28);
   const open_=(p,x,z,r)=>{const l=Math.hypot(x-p.x,z-p.z),n=Math.ceil(l/.7);for(let i=1;i<=n;i++)if(!free(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n,r))return false;return true};
   const SORT=[['tree',/^(trunk|pine|bare)/],['grave',/^grave/],['rock',/^(rock|menhir)/],['low',/^(stump|log)/],['shroom',/^shroom/],['pump',/^(pumpkin|jack)/],['bush',/^bush/],['light',/^(lantern|lamp|candle)/]];
   function lookAround(g){const s=g.spots={tree:[],rock:[],grave:[],low:[],shroom:[],pump:[],bush:[],light:[],water:[]};g.cover=[];
@@ -18,9 +20,9 @@ const WILD=(()=>{
   const oneOf=(d,l)=>{const v=watched(d)?l.filter(s=>shown(s.x,s.z)):[];return any(v.length?v:l)};
   /* right beside something, on one side of it. Out in the open that is the side the camera sees */
   function beside(d,s,a){if(s.soft){const k=s.soft+d.r*.75;return{x:s.x+SN(a)*k,z:s.z+CS(a)*k,s,a}}let k=3.3;for(;k>.3;k-=.12)if(!free(s.x+SN(a)*k,s.z+CS(a)*k,d.r))break;k+=.14;return{x:s.x+SN(a)*k,z:s.z+CS(a)*k,s,a}}
-  function by(d,...kinds){const l=kinds.flatMap(k=>d.mind.g.spots[k]),p=at(d);if(!l.length)return null;for(let i=0;i<9;i++){const s=oneOf(d,l),q=beside(d,s,.785+rnd(-1.25,1.25));if(gapTo(q,s)<3&&gapTo(q,d.mind.g)<d.mind.g.R+1.5&&!hidden(d.mind.g,q.x,q.z)&&free(q.x,q.z,d.r)&&open_(p,q.x,q.z,d.r*.8)&&!others(d).some(o=>gapTo(at(o),q)<o.r+d.r))return q}return null}
+  function by(d,...kinds){const l=kinds.flatMap(k=>d.mind.g.spots[k]),p=at(d);if(!l.length)return null;for(let i=0;i<9;i++){const s=oneOf(d,l),q=beside(d,s,.785+rnd(-1.25,1.25));if(gapTo(q,s)<3&&gapTo(q,d.mind.g)<d.mind.g.R+1.5&&!hidden(d.mind.g,q.x,q.z)&&free(q.x,q.z,d.r)&&!road_(d.mind.g,q.x,q.z)&&open_(p,q.x,q.z,d.r*.8)&&!others(d).some(o=>gapTo(at(o),q)<o.r+d.r))return q}return null}
   /* somewhere free in its own country, in a straight line from here */
-  function place(d,min=2,max=7){const g=d.mind.g,p=at(d),look=watched(d);let other=null;for(let i=0;i<(look?28:16);i++){const a=dice()*6.283,q=rnd(min,max),x=p.x+SN(a)*q,z=p.z+CS(a)*q,h=Math.hypot(x-g.x,z-g.z),s=!look||shown(x,z);if(!s&&other)continue;if(h>g.R&&h>gapTo(p,g)-1||hidden(g,x,z)||!free(x,z,d.r+.15)||!open_(p,x,z,d.r))continue;if(others(d).some(o=>gapTo(at(o),{x,z})<o.r+d.r+.3))continue;if(s)return{x,z};other={x,z}}return other||{x:g.x+rnd(-1,1),z:g.z+rnd(-1,1)}}
+  function place(d,min=2,max=7){const g=d.mind.g,p=at(d),look=watched(d);let other=null;for(let i=0;i<(look?28:16);i++){const a=dice()*6.283,q=rnd(min,max),x=p.x+SN(a)*q,z=p.z+CS(a)*q,h=Math.hypot(x-g.x,z-g.z),s=!look||shown(x,z);if(!s&&other)continue;if(h>g.R&&h>gapTo(p,g)-1||hidden(g,x,z)||!free(x,z,d.r+.15)||road_(g,x,z)||!open_(p,x,z,d.r))continue;if(others(d).some(o=>gapTo(at(o),{x,z})<o.r+d.r+.3))continue;if(s)return{x,z};other={x,z}}return other||{x:g.x+rnd(-1,1),z:g.z+rnd(-1,1)}}
   /* a way out: as far as it can get from there without running into anything */
   function exit_(d,from,want){const p=at(d),a=way(from,p);let best=null,bl=0;for(const o of[0,.35,-.35,.75,-.75,1.2,-1.2,1.7,-1.7]){let l=0;while(l<want&&free(p.x+SN(a+o)*(l+.7),p.z+CS(a+o)*(l+.7),d.r))l+=.7;const v=l*(1-AB(o)*.16);if(v>bl){bl=v;best={x:p.x+SN(a+o)*l,z:p.z+CS(a+o)*l}}}return best||{x:p.x+SN(a),z:p.z+CS(a)}}
   const mates=g=>haunts.filter(h=>h.g===g&&h.on&&h.d&&!h.d.dead&&!h.d.stun).map(h=>h.d),others=d=>mates(d.mind.g).filter(o=>o!==d);
@@ -68,6 +70,7 @@ const WILD=(()=>{
   /* ---- moving: it turns as it goes, slows down for corners and bends around things in its way ---- */
   const T2={x:0,z:0};
   function move(d,dt){const m=d.mind,p=at(d),N=m.N;let want=0,a=null;
+    const was_=road_(m.g,p.x,p.z);if(m.leap&&!m.leap.t&&!was_&&road_(m.g,p.x+m.leap.vx*m.leap.T,p.z+m.leap.vz*m.leap.T))m.leap.vx=m.leap.vz=0;
     if(m.leap){const l=m.leap,h=Math.min(dt,l.T-l.t);p.x+=l.vx*h;p.z+=l.vz*h;l.t+=dt;const u=Math.min(1,l.t/l.T);m.air=l.h*4*u*(1-u);if(u>=1){m.leap=null;m.air=0;if(l.dust)for(let i=0;i<3;i++)puff(p.x,p.z,rnd(-1,1),rnd(-1,1))}if(l.face!==undefined)d.yaw+=wrap(l.face-d.yaw)*(1-Math.exp(-12*dt));return}
     if(m.go){const g=m.go,dx=g.x-p.x,dz=g.z-p.z,q=Math.hypot(dx,dz);if(q<g.near)m.go=null;
       else{let ux=dx/q,uz=dz/q;const l=Math.min(q,.75+m.v*.3);T2.x=p.x+SN(d.yaw)*l;T2.z=p.z+CS(d.yaw)*l;const x0=T2.x,z0=T2.z;solid(T2,d.r+.06);const ox=T2.x-x0,oz=T2.z-z0;
@@ -76,7 +79,7 @@ const WILD=(()=>{
     else if(m.aim!==null)a=m.aim;
     if(m.spin)d.yaw+=m.spin*dt;else if(a!==null){const off=wrap(a-d.yaw);d.yaw+=lim(off*(1-Math.exp(-8*dt)),-N.turn*dt,N.turn*dt)}
     m.v+=(want-m.v)*(1-Math.exp(-(want>m.v?5:9)*dt));if(m.v<.01&&!want)m.v=0;
-    p.x+=SN(d.yaw)*m.v*dt;p.z+=CS(d.yaw)*m.v*dt;if(m.slip){p.x+=m.slip[0]*dt;p.z+=m.slip[1]*dt}
+    const x0_=p.x,z0_=p.z;p.x+=SN(d.yaw)*m.v*dt;p.z+=CS(d.yaw)*m.v*dt;if(m.slip){p.x+=m.slip[0]*dt;p.z+=m.slip[1]*dt}if(!was_&&road_(m.g,p.x,p.z)){p.x=x0_;p.z=z0_;m.v=0;m.go=m.slip=null}
     /* running kicks up a little dust */
     if(m.v>2.4&&(m.feet-=dt)<0){m.feet=Math.max(0,m.feet+.166);puff(p.x-SN(d.yaw)*.25,p.z-CS(d.yaw)*.25,-SN(d.yaw)*.4,-CS(d.yaw)*.4)}}
 
@@ -455,7 +458,7 @@ const WILD=(()=>{
   const there=(...who)=>()=>who.every(d=>!d.mind.go&&!d.mind.leap),turnTo=(d,e)=>{d.mind.aim=way(at(d),e)};
   const jump=(d,x,z,h=.3,T=.32,o={})=>{const m=d.mind,p=at(d);m.go=null;m.v=0;m.leap={vx:(x-p.x)/T,vz:(z-p.z)/T,t:0,T,h,dust:1,...o}};
   /* somewhere the whole group fits */
-  function room_(g,who,R=1.2){const look=watched(who[0]);let other=null;for(let i=0;i<(look?30:20);i++){const a=dice()*6.283,q=dice()*g.R*.75,x=g.x+SN(a)*q,z=g.z+CS(a)*q,s=!look||shown(x,z);if(!s&&other)continue;if(hidden(g,x,z)||!free(x,z,R)||who.some(d=>!open_(at(d),x,z,d.r*.7)))continue;if(s)return{x,z};other={x,z}}return other}
+  function room_(g,who,R=1.2){const look=watched(who[0]);let other=null;for(let i=0;i<(look?30:20);i++){const a=dice()*6.283,q=dice()*g.R*.75,x=g.x+SN(a)*q,z=g.z+CS(a)*q,s=!look||shown(x,z);if(!s&&other)continue;if(hidden(g,x,z)||!free(x,z,R)||road_(g,x,z)||who.some(d=>!open_(at(d),x,z,d.r*.7)))continue;if(s)return{x,z};other={x,z}}return other}
   /* how each of them tells another one off, and how that one takes it */
   const SNAP={imp:'snap',brute:'swat',hexer:'bonk',fire:'puff',snake:'snap',spider:'threat',knife:'cut',storm:'butt',dark:'boo',boss:'tilt'},SULK={imp:'shake',brute:'huff',hexer:'off',fire:'sad',snake:'low',spider:'preen',knife:'dust',storm:'shake',dark:'lump',boss:'sad',cherub:'peek'};
   const own=(d,k)=>POSE[d.kind][k];
@@ -588,7 +591,7 @@ const WILD=(()=>{
   const dry=(p,x,z)=>{const l=Math.hypot(x-p.x,z-p.z);for(let k=1;k<l;k++){const u=p.x+(x-p.x)*k/l,v=p.z+(z-p.z)*k/l;if(art.waterAt(u,v)<.5&&art.lift(u,v)<=.01)return false}return true};
   /* it heads her off: a spot a few steps beside the way she's going, that it can reach before she gets there */
   function ahead_(d,late=0){const m=d.mind,H=her(),p=at(d),v=TROT[d.kind],still=Math.hypot(vel.x,vel.z)<.5;for(const T of still?[0,0,0]:[1.5,2.5,3.5,5,6.5])for(let i=0;i<7;i++){const X=H.x+vel.x*T,Z=H.z+vel.z*T,a=dice()*6.283,l=rnd(3.4,8),x=X+SN(a)*l,z=Z+CS(a)*l,q=Math.hypot(x-p.x,z-p.z);
-      if((!still&&q>v*(T+.8-late))||q>17||Math.hypot(x-m.g.x,z-m.g.z)>m.g.R+8||!shown(x,z,T)||hidden(m.g,x,z)||!free(x,z,d.r+.1)||!dry(p,x,z))continue;return{x,z}}return null}
+      if((!still&&q>v*(T+.8-late))||q>17||Math.hypot(x-m.g.x,z-m.g.z)>m.g.R+8||!shown(x,z,T)||hidden(m.g,x,z)||!free(x,z,d.r+.1)||road_(m.g,x,z)||!dry(p,x,z))continue;return{x,z}}return null}
   function*comeLook(d,q){const m=d.mind,H=her(),p=at(d);peek(d,H,5);m.aim=way(p,H);yield rnd(.15,.5);const c=COMES[d.kind];pose(d,c&&!(d.kind==='imp'&&gapTo(p,q)>4)?own(d,c):null);yield*go(d,q.x,q.z,TROT[d.kind],.6,8);
     for(let i=0;i<2;i++){m.aim=way(p,H);peek(d,H,3);yield*hold(d,own(d,any(STAYS[d.kind])),rnd(1.2,2.4))}}
   /* the others don't come to her. They just happen to wander across, on business of their own, and don't look twice */
@@ -651,14 +654,14 @@ const WILD=(()=>{
   const takeBody=h=>{const l=spare[h.kind]||(spare[h.kind]=[]);if(!l.length)newBody(h);return l.pop()};
   function place_(h,x,z,yaw_){const d=takeBody(h);h.d=d;h.on=true;d.pack=h.pack;d.home={x,z};d.easy=false;reset(d);d.yaw=yaw_;d.g.rotation.y=yaw_;d.burn=0;if(d.w)d.w.rage=0;at(d).y=ground(x,z);think(d,h);demons.push(d);if(h.g.fear&&!h.free){/* the worst of them is as tough as they come. The others are half as tough, and never go wild */d.fear=d.dark.value=1;d.easy=h.g.fear.h!==h;d.hp=d.max=tough(d);if(!h.g.fear.guest)d.mind.den=denOf(h)}return d}
   /* she comes into the neighborhood: they are already there, in the middle of something */
-  function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;const e=g.fear&&!h.free?g.fear.guest?g.fear:denOf(h):null;if(e){x=e.x;z=e.z}else if(g.pal&&!g.pal.own);else for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,g.pal?g.pal.yaw:dice()*6.283)}if(g.pal)TOWNED.call(g);
+  function settle(g,who){g.on=true;g.t=rnd(1.5,8);g.meet=0;g.play=null;if(!g.spots)lookAround(g);const taken=[];for(const h of who){let x=g.x,z=g.z;const e=g.fear&&!h.free?g.fear.guest?g.fear:denOf(h):null;if(e){x=e.x;z=e.z}else if(g.pal&&!g.pal.own);else for(let i=0;i<30;i++){const a=dice()*6.283,q=Math.sqrt(dice())*g.R*.8;x=g.x+SN(a)*q;z=g.z+CS(a)*q;if(!hidden(g,x,z)&&free(x,z,.7)&&!road_(g,x,z)&&!taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.4))break}taken.push([x,z]);place_(h,x,z,g.pal?g.pal.yaw:dice()*6.283)}if(g.pal)TOWNED.call(g);
     /* sometimes she finds them fast asleep in a heap */
     if(who.length>2&&!g.fear&&dice()<.2){const l=PLAY[g.kinds[0]],f=l&&l.find(q=>q[2]===heap);if(f)begin(g,heap,mates(g))}}
   function away(g,who){stop(g);g.on=false;for(const h of who)if(h.on)hush(h)}
   /* she took one, so it's missing out there. In town another one comes along a while later */
   function gone_(d){const h=d.mind.h;eased(h);const o=h.g.i<0?h.as:h.g.pal?null:h;if(o)sv.from[d.kind]=num(o);else delete sv.from[d.kind];if(o!==h)h.friend=false;d.dead=1e9;h.back=now2+rnd(45,85);stop(h.g)}
   const unseen=(x,z)=>{const[a,b]=onScreen(x,.8,z);return a<-50||b<-60||a>cw+50||b>ch+90};
-  function moveIn(h){const g=h.g;for(let i=0;i<14;i++){const a=dice()*6.283,q=(g.pal?13:g.R)*rnd(.7,1.7),x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(!free(x,z,.7)||!unseen(x,z)||g.pal&&!TRAIL.way(x,z,g.x*RT.x+g.z*RT.z,g.x*F.x+g.z*F.z)||gapTo({x,z},her())<9)continue;const d=place_(h,x,z,way({x,z},g));start(d,(function*(){if(g.pal&&!g.pal.own){yield*thereBy(d,g);return}yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),d.mind.N.walk*1.2,1,26);const o=others(d);if(o.length){peek(d,at(o[0]),2);yield .8;mark(d,'heart')}})(),1);return}h.back=now2+4}
+  function moveIn(h){const g=h.g;for(let i=0;i<14;i++){const a=dice()*6.283,q=(g.pal?13:g.R)*rnd(.7,1.7),x=g.x+SN(a)*q,z=g.z+CS(a)*q;if(!free(x,z,.7)||road_(g,x,z)||!unseen(x,z)||g.pal&&!TRAIL.way(x,z,g.x*RT.x+g.z*RT.z,g.x*F.x+g.z*F.z)||gapTo({x,z},her())<9)continue;const d=place_(h,x,z,way({x,z},g));start(d,(function*(){if(g.pal&&!g.pal.own){yield*thereBy(d,g);return}yield*go(d,g.x+rnd(-2,2),g.z+rnd(-2,2),d.mind.N.walk*1.2,1,26);const o=others(d);if(o.length){peek(d,at(o[0]),2);yield .8;mark(d,'heart')}})(),1);return}h.back=now2+4}
 
   /* ================= in town =================
      After the end they hang out with people (TOWNIES). Each has its spot, and most of the time the two of them are up to something. As soon as the other one leaves it goes on by itself.

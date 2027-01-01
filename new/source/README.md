@@ -18,14 +18,14 @@ Her home is called The apothecary in the game. In the code it's the coven. The o
 | Sounds, and the player for the recorded ones | `10-sound.js`, `20-page.js` |
 | What is saved, all the sliders | `30-pack.js` |
 | Light, colors, models, people, devils, effects | `31` to `39` |
-| Places, doors, the stick | `40-game.js`. Evening, night and the camera in scenes: `41-evening.js`. Rooms you can walk into: `42-church.js` |
+| Places, doors, the stick | `40-game.js`. Evening, night, the sunset in the house and the camera in scenes: `41-evening.js`. Rooms you can walk into: `42-church.js` |
 | Moving, rolling, hugging | `43-moves.js` |
 | Fights, every devil's attacks, the spells | `44-fight.js`, the second half of `48-devils.js` |
 | Devils in the wild: where they live, who is sick and when | `45-wild.js`, `48-devils.js` |
 | The mill, animals, the village and its people | `46`, `47`, `49` |
 | Everything people say that isn't the story, and who can see her cast (`SEES`) | `50-talk.js` |
 | Props, rooms and pictures for the story | `51-stage.js` |
-| People who need something | `52-jobs.js`, `54e-jobs.js` |
+| People who need something, and the list for each day (`plan_`) | `52-jobs.js`, `54e-jobs.js` |
 | Gathering, brewing, his recipe book, her bag | `53-bag.js` |
 | **The story** | `54a-tutor.js` (how the beginning is taught), `54b-tale.js` (helpers for scenes), `54c-road.js` (scene 1), `54d-part1.js` (scenes 2 to 5), `54f-run.js` (notes, the hunter's fire, the list for jumping to a part) |
 | Gestures, the bar over a devil, the signs for the spells | `54g-hands.js` |
@@ -33,4 +33,8 @@ Her home is called The apothecary in the game. In the code it's the coven. The o
 
 `world/` is how the new part of the map is drawn: `core.js` and `fill.js` place everything, `story_models.js` has the new church, the graveyard wall, the gravedigger's hut and the last lantern. It builds on the recorded world of the old version (`../../source/world`).
 
-`tests/` has the players that go through the story by themselves: `play.py` (fast), `real.py` (with real touches), `again.py` (closes the page in the middle and opens it again), `pics.py` (pictures of single moments).
+`tests/` has the players that go through the story by themselves: `play.py` (fast), `real.py` (with real touches), `again.py` (closes the page in the middle and opens it again), `old.py` (goes on with saves from the version before), `pics.py` and `shots.py` (pictures of single moments), `newlook.py` (the random look of a new game), `roads.py` (how often devils stand on a road), `cost.py` (what it costs to draw).
+
+## A day
+
+A day has a list. It's made in the morning and nothing new comes onto it once it's full. When all of it is done the evening comes, people say good night, and it stays evening until she's home. Inside, the sun goes down in the windows, and then it's night. What belongs to the night is on the list all day, but it can't be done before. The next day comes when she has slept. Nothing of this runs on a clock, see `DAY` in `41-evening.js`.

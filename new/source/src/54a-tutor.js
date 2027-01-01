@@ -164,6 +164,16 @@ const TUTOR=(()=>{
   const K=()=>WILD.POSE.imp,DO=()=>WILD.do;
   /* dark wisps come in from all around, and close in on it */
   function gather(d){const p=d.g.position;fogOff(d);d.fear=1;d.fog=[];d.fogT=0;for(let i=0;i<5;i++){const a=i*1.257+dice()*.6,l=2.4+dice()*1.3,o=art.wisp();o.position.set(p.x+S(a)*l,p.y+.7+dice()*1.4,p.z+C(a)*l);d.fog.push({o,a:i/5*6.283,h:i*2.1+dice(),x:p.x+S(a)*l,z:p.z+C(a)*l,y:p.y+.5+dice()*1.2,k:-.25*dice()})}}
+  /* a big one: red all around her, and it takes its time. That's enough to run out of it. q.x, q.z, q.R: where the red is and how wide. q.ran: she got out of it on her feet */
+  function*wide_(d,q){const m=d.mind,p=d.g.position;q.told=false;q.ph='gets up';WILD.pose(d,null,.1);
+    /* not from too far away, and not from right on top of her */
+    for(let t=0;t<2.4;t+=m.dt){const l=gap(p,you);if(l<5&&l>2.2&&inView(d,170))break;const a=way(you,p);DO().send(d,you.x+S(a)*3.6,you.z+C(a)*3.6,l>7?10:5,.3);yield 0}m.go=null;m.aim=way(p,you);
+    WILD.pose(d,K().shake,.1);SND.play('imp.mad',{x:p.x,z:p.z,v:.8,r:.82,far:30,gap:0});yield .3;WILD.pose(d,null,.1);
+    const R=2.6,W=2.1,x=you.x,z=you.z,r0=rolls;tele(d,'c',x,z,0,R,0,W,.14);q.x=x;q.z=z;q.R=R;q.ph='wide';let run_=0;const on_=()=>{if(running&&rolls===r0)run_+=m.dt};
+    for(let t=0;t<W-.56;t+=m.dt){on_();m.aim=way(p,you);yield 0}DO().jump(d,x,z,2.1,.56,{face:way(p,{x,z})});while(m.leap){on_();yield 0}
+    kick=1;SND.play('bump',{r:.7});strike(d.kind,'c',x,z,0,R,R,.1,9);for(let i=0;i<14;i++){const a=i*.449;puff(p.x+S(a)*.9,p.z+C(a)*.9,S(a)*3.4,C(a)*3.4)}
+    /* if she rolled out of it she still doesn't know that she can run, so there's another one */
+    if(gap(you,{x,z})>R-.1){float(p.x,p.z,1.4,'Missed!','#fff1d9');if(run_>.08)q.ran=true}q.ph='missed';m.aim=null;yield*DO().hold(d,K().shake,.5,.08)}
   /* and now it's after you. q.ph: what it's doing right now, q.go: you're running, q.u: how far into its leap it is */
   function*hunt(d,q){const m=d.mind,p=d.g.position;WILD.peek(d,you,1e9);q.ph='runs';WILD.pose(d,null,.1);
     /* first it stays a few steps behind you, then it's faster than you */
@@ -171,7 +181,7 @@ const TUTOR=(()=>{
     /* red under you. It follows you for a moment, then it jumps */
     q.ph='aims';const W=1,e=tele(d,'c',you.x,you.z,0,1.10,0,W,.14);for(let t=0;t<W-.48;t+=m.dt){const k=1-Math.exp(-18*m.dt),o=e.o.position;o.x+=(you.x+vel.x*.22-o.x)*k;o.z+=(you.z+vel.z*.22-o.z)*k;const l=gap(p,you);if(l>2.5)DO().send(d,you.x,you.z,9,2.3);else m.go=null;m.aim=way(p,you);yield 0}
     m.go=null;const x=e.o.position.x,z=e.o.position.z;q.ph='leaps';q.x=x;q.z=z;DO().jump(d,x,z,.85,.50,{face:way(p,{x,z})});while(m.leap){q.u=m.leap.t/m.leap.T;yield 0}
-    q.ph='missed';float(p.x,p.z,1.4,'Missed!','#fff1d9');for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);m.aim=null;yield*DO().hold(d,K().shake,.45,.08);WILD.mark(d,'star');m.aim=way(p,you);WILD.pose(d,K().dizzy,.12);yield .35;q.ph='dizzy';/* it stays close, however far she has rolled, and never right below her or behind her: that's where the thumbs are, and nobody would see it */for(;;){const l=gap(p,you);if(l>4.6||l<1.7||!inView(d)){const x=p.x-you.x,z=p.z-you.z,r=(x*RT.x+z*RT.z)/(l||1),f=Math.max(.15,(x*F.x+z*F.z)/(l||1)),b=Math.sqrt(1-f*f)*(r<0?-2.8:2.8);/* she may still be running */DO().send(d,you.x+RT.x*b+F.x*f*2.8,you.z+RT.z*b+F.z*f*2.8,l>7?11:Math.max(5,Math.hypot(vel.x,vel.z)*1.55),.3)}else m.go=null;m.aim=way(p,you);yield 0}}
+    q.ph='missed';float(p.x,p.z,1.4,'Missed!','#fff1d9');for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);m.aim=null;yield*DO().hold(d,K().shake,.45,.08);for(let n=0;n<(q.wide||0)&&!q.ran;n++)yield*wide_(d,q);WILD.mark(d,'star');m.aim=way(p,you);WILD.pose(d,K().dizzy,.12);yield .35;q.ph='dizzy';/* it stays close, however far she has rolled, and never right below her or behind her: that's where the thumbs are, and nobody would see it */for(;;){const l=gap(p,you);if(l>4.6||l<1.7||!inView(d)){const x=p.x-you.x,z=p.z-you.z,r=(x*RT.x+z*RT.z)/(l||1),f=Math.max(.15,(x*F.x+z*F.z)/(l||1)),b=Math.sqrt(1-f*f)*(r<0?-2.8:2.8);/* she may still be running */DO().send(d,you.x+RT.x*b+F.x*f*2.8,you.z+RT.z*b+F.z*f*2.8,l>7?11:Math.max(5,Math.hypot(vel.x,vel.z)*1.55),.3)}else m.go=null;m.aim=way(p,you);yield 0}}
 
   /* ================= the spear =================
      In the hunter's hand it goes along with his arm. For the kill it has a will of its own, and his hands and his body go along with it. All of it is seen from him: left, up, ahead.
@@ -298,7 +308,7 @@ const TUTOR=(()=>{
   let gone_=false;
   /* kept: goes on where she was when the page was closed */
   function begin(k,kept){quit_();if(!kept){sv.ch=0;sv.did=[];sv.bag={};sv.brew=null;sv.lost=[];sv.left=null;sv.camp=sv.fire=0;sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=0;sv.seen=[];sv.met=[];SEEN.clear();sv.own=[];sv.fresh=[];sv.pages=[];sv.news=[];wear({hat:'witch',coat:'witch',neck:'scarf',hatC:'',coatC:'',neckC:''});sv.free=[];sv.hour=sv.day=0;MILL.again();for(const h of haunts){h.free=h.friend=false;h.back=0}for(const i in berserk)berserk[i].seen=false;DAY.back()}TALE.halt();if(!kept)sv.road=0;for(const q in crew)release(q);for(const h of[...mine])away(h);for(const q in props)drop_(q);on=true;gone_=false;told=15;tipHide=1;calls=0;/* it's quiet out there for now */fearT=0;fearStep(0);fresh=k>0;
-    has.clear();if(k>0)has.add('stick');if(k>2)for(const q of['run','stam'])has.add(q);if(k>3)for(const q of['roll','heart','s0','s1','s2','s3'])has.add(q);sv.know=[...has];pace=1;dusk.hidden=true;dress();$('tip').classList.add('gone');sayT=0;TRAIL.clear();run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
+    has.clear();if(k>0)has.add('stick');if(k>3)for(const q of['run','stam','roll','heart','s0','s1','s2','s3'])has.add(q);sv.know=[...has];pace=1;dusk.hidden=true;dress();$('tip').classList.add('gone');sayT=0;TRAIL.clear();run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
 
   /* ================= what you hear about the first time it comes up ================= */
   let calm_=0,war=0,hint1=0;

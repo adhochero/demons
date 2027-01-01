@@ -23,21 +23,21 @@ const SCENE=(()=>{
 
 
 /* ================= day and night =================
-   There is no clock, and nobody can switch it, not even she can. Once what a day is about is done it slowly gets dark (fall): people walk home, one after the other, and the last ones are inside before it's night.
-   And it stays night until what the night is about is done and she goes to bed (rise).
-   sv.hour: 0 day, 1 it's getting dark, 2 night. sv.day: which day it is. done: may she go to bed */
+   There is no clock, and nobody can switch it, not even she can. Every day has its list. Once all of that is done it slowly gets dark (fall): people say good night and walk home. And then it stays evening until she's home as well.
+   Only once she's in her house the sun goes down behind the big window (sets), and the night begins. It stays night until what the night is about is done and she goes to bed (rise).
+   sv.hour: 0 day, 1 evening, 2 night. sv.day: which day it is. g: the same for the light in her house, with everything in between, and where it's going */
 const DAY=(()=>{
-  const LONG=38;let t=0,then=null,stay=null;
-  const look=(k,n,v)=>EVE.to(k,n,v);
-  /* it gets dark. s: how long that takes. f: what happens once it is. wait: as long as that's true the sun is still just going down */
-  function fall(s=LONG,f=null,wait=null){then=f||then;stay=wait||stay;if(sv.hour)return;sv.hour=1;keep();t=s;look(1,0,1/(Math.min(s,LONG)*.55));TOWN.home()}
-  function night_(){sv.hour=2;keep();look(1,.86,.05);turn_();const f=then;then=null;if(f)f()}
-  /* a new day. The screen is dark when this happens */
-  function rise(){stay=null;sv.hour=0;sv.day=(sv.day||0)+1;keep();t=0;then=null;EVE.now(0);turn_();TOWN.morning()}
-  /* the way it is right now: after a reload, or when a scene has changed the light */
-  function back(){if(sv.hour===2)EVE.now(1,.86);else if(sv.hour===1){EVE.now(1,.1);t=Math.max(t,6)}else EVE.now(0)}
-  function soft(){if(sv.hour===2)look(1,.86,.12);else if(sv.hour===1)look(1,Math.max(0,.86*(1-t/12)),.12);else look(0,0,.06)}
-  function step(dt){if(sv.hour!==1||trip)return;if(stay){if(stay()){if(t>LONG*.5)t-=dt;return}stay=null}t-=dt;if(t<LONG*.45&&t+dt>=LONG*.45)look(1,.86,1/Math.max(4,LONG*.45));if(t<=0)night_()}
-  return{fall,rise,back,soft,step,/* somebody is where it only goes on at night, or at dusk */hurry(s=4){if(sv.hour===1)t=Math.min(t,s)},waits(f){stay=f},/* the sun is low already */glow(){if(sv.hour===1)look(1,0,.14)},get night(){return sv.hour===2},get dusk(){return sv.hour===1},get day(){return!sv.hour},/* for tests */to(n){if(n===2){sv.hour=1;t=0;night_();EVE.now(1,.86);TOWN.home(true)}else if(!n)rise();else fall()}}})();
+  const DUSK=20;let g=0,to_=0,v=1;
+  const look=(k,n,v)=>EVE.to(k,n,v),glass=(t,s)=>{to_=t;if(s)v=Math.abs(t-g)/s;else coven.light(g=t)};
+  function fall(){if(sv.hour)return;sv.hour=1;keep();look(1,0,1/DUSK);TOWN.home();/* she's home already */if(room)glass(1,7)}
+  /* s: how long the sun takes. It counts as night from here on, even if the page is closed in the middle of it */
+  function sets(s){if(sv.hour!==1)return;sv.hour=2;keep();glass(2,s);EVE.now(1,.86);turn_();TOWN.home(true)}
+  /* a new day. She's in bed when this happens */
+  function rise(s){sv.hour=0;sv.day=(sv.day||0)+1;sv.today=[];keep();glass(0,s);EVE.now(0);turn_();TOWN.morning()}
+  /* the way it is right now: after a reload, when a scene has changed the light, or when she comes home */
+  function back(){glass(sv.hour);if(sv.hour)EVE.now(1,sv.hour>1?.86:0);else EVE.now(0)}
+  function soft(){if(sv.hour)look(1,sv.hour>1?.86:0,.12);else look(0,0,.06)}
+  function step(dt){if(g===to_)return;g=g<to_?Math.min(to_,g+v*dt):Math.max(to_,g-v*dt);coven.light(g)}
+  return{fall,sets,rise,back,soft,step,inside(){glass(sv.hour)},get glass(){return g},get night(){return sv.hour===2},get dusk(){return sv.hour===1},get day(){return!sv.hour},/* for tests */to(n){if(n===2){sv.hour=1;sets();EVE.now(1,.86)}else if(!n)rise();else fall()}}})();
 /* some get sick again, others are well for a while. See SICK */
 function turn_(){if(typeof haunts==='undefined')return;WILD_.turn()}

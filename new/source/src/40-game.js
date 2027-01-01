@@ -136,7 +136,7 @@ function tripStep(dt){trip.t+=dt;if(trip.f&&trip.t>.26){const f=trip.f;trip.f=nu
 /* everything that belongs to a fight stops */
 function calm(){HUG.stop();MILL.finish();TALK.stop();for(const d of demons)if(d.vow)taken(d,true);target=null;me.cast=me.web=0;for(const d of demons)reset(d);for(const l of[teles,hits]){for(const q of l)art.give(q.o);l.length=0}for(const s of shots)art.give(s.o);shots.length=0;for(const w of wisps)art.wispIn(w.o);wisps.length=0}
 function arrive(x,z,a){stag.clear();P.position.set(x,ground(x,z),z);vel.set(0,0,0);dg=climb=null;yaw=a;rig.rotation.set(0,a,0);roll.rotation.set(0,0,0);camT.copy(P.position);latch=[x,z];if(pet){pet.mode='follow';pet.yaw=a;BESIDE.put(pet)}}
-function goHome(x=.95,z=1.75,u=0,a=.75){NAVE.off();if(trip){STAGE();TRAIL.early()}calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);coven.night(DAY.day?0:1);settle();arrive(x,z,a)}
+function goHome(x=.95,z=1.75,u=0,a=.75){NAVE.off();if(trip){STAGE();TRAIL.early()}calm();empty();fearT=0;fearStep(0);room=true;up=u;art.goIn(true);DAY.inside();settle();arrive(x,z,a)}
 function goOut(x=PORCH.x+1.35,z=PORCH.z,a=Math.PI/2){NAVE.off();calm();empty();room=false;up=0;fearT=0;fearStep(0);for(const o of guests)o.g.visible=false;guests.length=0;art.goIn(false);art.near(x,z,1e9);arrive(x,z,a);stir(0,true);TOWN.arrive();MILL.build();
   if(!(told&1)&&!TUTOR.no('why')&&!TUTOR.tale.acts){told|=1;say('The calm devils like a hug. Just tap one.',5)}}
 /* a hint the first time only. 1: outside, 2: near a berserk one, 4: next to one at home, 8: near somebody with a bubble */

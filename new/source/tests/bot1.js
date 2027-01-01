@@ -6,18 +6,20 @@
   note(t,every){if(t&&(every||!B.said.has(t))){B.said.add(t);B.log.push([+B.t.toFixed(1),t])}},
   /* round whatever is in between */
   walk(p,near=1.2,run=true){if(gap(p,P)<near){B.rest();return true}if((B.pq=(B.pq||0)-1/60)<=0||!B.way_||B.way_.to!==p){B.pq=2;const w=G.TRAIL.way(P.x,P.z,...RF(p))||[{x:p.x,z:p.z}];B.way_=w;w.to=p}while(B.way_.length>1&&gap(B.way_[0],P)<1)B.way_.shift();const q=B.way_.length>1?B.way_[0]:p;B.push(q.x-P.x,q.z-P.z,run);
-    if(!B.last||gap(B.last,P)>.6){B.last={x:P.x,z:P.z};B.stuck=0}else if((B.stuck+=1/60)>3){B.stuck=0;B.log.push([+B.t.toFixed(1),'STUCK at '+RF(P).map(v=>v.toFixed(1))+' on the way to '+RF(p).map(v=>v.toFixed(1))]);P.x+=(q.x-P.x)*.6;P.z+=(q.z-P.z)*.6}return false},
+    if(!B.last||gap(B.last,P)>.6){B.last={x:P.x,z:P.z};B.stuck=0}else if((B.stuck+=1/60)>3){B.stuck=0;B.log.push([+B.t.toFixed(1),'STUCK at '+RF(P).map(v=>v.toFixed(1))+' on the way to '+RF(p).map(v=>v.toFixed(1))]);{const e=B.way_[Math.min(3,B.way_.length-1)]||q;P.x+=(e.x-P.x)*.6;P.z+=(e.z-P.z)*.6}}return false},
   step(){const dt=1/60;B.t+=dt;const T=G.TALK,U=G.TUTOR,tip=$('tip'),sh=$('shout'),tt=tip.classList.contains('gone')?'':tip.textContent;
    B.note(tt&&'~ '+tt);if(!sh.hidden&&!sh.classList.contains('off'))B.note('« '+sh.textContent+' »');if(B.god)G.me.hp=Math.max(G.me.hp,60);
    if(T.talks()){B.rest();const say=$('tsay').textContent,who=$('twho').textContent;B.note(who+': '+say+($('tgift').hidden?'':' [picture]'));if((B.talk-=dt)<=0){if(!say)B.log.push([+B.t.toFixed(1),'EMPTY line, '+who]);const o=[...document.querySelectorAll('#tpick button.in')];if(o.length){const i=B.answers?B.answers(o.map(q=>q.textContent)):0;B.note('   > '+o[i||0].textContent+'   ('+o.length+')',1);o[i||0].click()}else T.next();B.talk=.3}return}
    if(T.on()){B.rest();return}
-   if($('fin')){$('fin').onclick&&$('fin').onclick();if(B.fast!==false&&(B.fin=(B.fin||0)+dt)>2)$('fin').remove();B.rest();return}
+   {const e=$('slip');if(e&&e.classList.contains('on')){const t=e.innerText.replace(/\s*\n\s*/g,' | ');if(t!==B.slip_){B.slip_=t;B.log.push([+B.t.toFixed(1),'[slip] '+t])}}else B.slip_=null}
    if(!$('chart').hidden||!$('book').hidden){if((B.wait-=dt)<=0){$('dim').click();B.wait=.6}return}
    if(G.BAG.open){if((B.wait-=dt)<=0){const g=G.BAG.open==='brews'?document.querySelector('#pack .ln'):document.querySelector('#pack .go:not([disabled])')||document.querySelector('#pack .x');g.click();B.wait=.6}return}
    const q=G.BAG.cooking;if(q){if(q.ph==='toss'){if((B.wait-=dt)<=0){const e=document.querySelector('#cook .tray button:not(.gone)');if(e)e.click();B.wait=.4}}else if(q.ph==='stir'&&q.c){B.a=(B.a||0)+.35;const e=$('cook'),x=q.c[0]+Math.cos(B.a)*q.R,y=q.c[1]+Math.sin(B.a)*q.R;e.dispatchEvent(new PointerEvent(B.dn?'pointermove':'pointerdown',{clientX:x,clientY:y,pointerId:5,bubbles:true}));B.dn=1}else B.dn=0;return}
    const g=U.tip&&U.tip.g;
    if(G.trip||U.holds||G.me.down||U.tale.path){B.rest();return}
    if(g&&g.who){if((B.wait-=dt)<=0){const l=g.who();if(l.length)l[0][1]();B.wait=.5}B.rest();return}
+   /* the big red one: away from it, on foot */
+   if(/^Run out of the way/.test(tt)){const c=G.teles.filter(t=>t.kind==='c').map(t=>t.o.position)[0];let x=c?P.x-c.x:1,z=c?P.z-c.z:0;if(Math.hypot(x,z)<.3){x=.7;z=-.7}B.push(x,z);return}
    if(/Swipe right/.test(tt))G.cast(1);else if(/Swipe down/.test(tt))G.cast(2);else if(/Swipe left/.test(tt))G.cast(3);else if(/Swipe up/.test(tt))G.cast(0);else if(/^Flick/.test(tt)){if((B.wait-=dt)<=0){G.startDodge(1,-.3);B.wait=.5}return}
    const foes=G.demons.filter(d=>d.mad&&!d.dead&&!d.stun),down=G.demons.filter(d=>d.stun&&!d.odd&&!d.bye&&gap(d.g.position,P)<12);
    if(foes.length){const d=foes.sort((a,b)=>gap(a.g.position,P)-gap(b.g.position,P))[0],p=d.g.position,l=gap(p,P);if(!U.on||!U.no('s2'))G.target=d;const hot=G.teles.find(t=>{const c=t.o.position,x=P.x-c.x,z=P.z-c.z,a=t.o.rotation.y;if(t.kind==='c')return Math.hypot(x,z)<t.w+.4;if(t.kind==='o')return Math.hypot(x,z)<t.w+.3&&Math.hypot(x,z)>t.l-.3;const u=x*Math.sin(a)+z*Math.cos(a),v=x*Math.cos(a)-z*Math.sin(a);return u>-.3&&u<t.l+.3&&Math.abs(v)<t.w/2+.4});
@@ -28,22 +30,23 @@
    if(G.demons.some(d=>d.vow||d.chore&&gap(d.g.position,P)<16)){B.rest();return}
    if(G.emb||G.BAG.going){B.rest();return}
    /* something he left, to look at */
-   if(G.room&&!G.NAVE.in&&G.sv.ch===2&&!did('kneeAsk')&&U.tale.LEFT){if(U.crew.farmer&&!U.crew.farmer.off){return B.door()}if((B.wait-=dt)<=0){B.wait=1;const L=U.tale.LEFT,k=['coat','glasses','cat','book'].find(k=>!did('l:'+k));if(k){const a=G.onScreen(...L[k].at);if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0));B.tries=(B.tries||0)+1;if(B.tries>6){B.tries=0;G.sv.did.push('l:'+k)}}}B.rest();return}
+   if(G.room&&!G.NAVE.in&&G.sv.ch===2&&!did('kneeAsk')&&U.tale.LEFT&&!U.wants()){if(U.crew.farmer&&!U.crew.farmer.off){return B.door()}if((B.wait-=dt)<=0){B.wait=1;const L=U.tale.LEFT,k=['coat','glasses','cat','book'].find(k=>!did('l:'+k));if(k){const a=G.onScreen(...L[k].at);if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0));B.tries=(B.tries||0)+1;if(B.tries>6){B.tries=0;G.sv.did.push('l:'+k)}}}B.rest();return}
    /* picking */
    if(!G.room){const n=(G.BAG.round||[]).filter(n=>n.b!==null&&!n.gone&&G.BAG.wants(n.k)&&(Math.hypot(n.x-P.x,n.z-P.z)<3.4||Math.hypot(n.x-P.x,n.z-P.z)<9&&G.TRAIL.around(P.x,P.z,n.x,n.z))).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(n&&(B.pick-=dt)<=0){B.pick=.6;const[x,y]=G.onScreen(n.x,n.y+n.top*.6,n.z);/* where a finger can get at it */if(x<12||y<92||x>innerWidth-12||y>innerHeight-20||Math.hypot(x-G.cx,y-G.cy)<G.T.R*1.2){B.pick=0;if(!B.g3||B.g3.n!==n)B.g3={x:n.x,z:n.z,n};B.walk(B.g3,1.5,false);return}B.rest();G.BAG.tap(x,y);return}if(n){B.rest();return}}
    /* at home: over to whatever she wants */
    if(G.room&&!G.NAVE.in){const w=U.wants();if(w){const s=G.BAG.SPOTS[w];if(s.up){if(!G.up){G.up=1;P.set(s.x,4.7,s.z)}}else{if(G.up)G.up=0;if(Math.hypot(P.x-s.x,P.z-s.z)>.5||Math.abs(P.y-1.5)>.4)P.set(s.x,1.5,s.z)}B.rest();if((B.wait-=dt)<=0){B.wait=.8;if(!G.BAG.use.hidden)G.BAG.use.click()}return}
-     const a=U.tale.aim;if(!a&&!G.TRAIL.mark||a&&/pot|place|home/.test(a[2])){B.rest();return}return B.door()}
-   if(G.NAVE.in){if((B.inT=(B.inT||0)+dt)<2.5||U.tale.acts){B.rest();return}const[x,z]=G.NAVE.ROOMS[G.NAVE.kind].out(G.NAVE.C);if(Math.hypot(P.x-x,P.z-z)>.5)B.push(x-P.x,z-P.z,false);else B.push(0,1,false);return}B.inT=0;
+     const a=U.tale.aim;if(!a&&!G.TRAIL.mark||a&&/your pot|place|home/.test(a[2])){B.rest();return}return B.door()}
+   if(G.NAVE.in){if((B.inT=(B.inT||0)+dt)<2.5||U.tale.acts){B.rest();return}const[x,z,d=1]=G.NAVE.ROOMS[G.NAVE.kind].out(G.NAVE.C);if(Math.hypot(P.x-x,P.z-z)>.3)B.push(x-P.x,z-P.z,false);else B.push(0,d,false);return}B.inT=0;
    /* people who have something to say */
-   for(const p of G.TOWN.folk){if((U.tale.sign(p)||G.JOBS.sign(p)==='cure')&&p.o&&p.o.g.visible&&gap(p,P)<7){if(gap(p,P)>2.2){B.walk(p,2.1,false);return}B.rest();if((B.wait-=dt)<=0){B.wait=.8;T.ask(p)}return}}
+   for(const p of G.TOWN.folk){if((U.tale.sign(p)||G.JOBS.sign(p)||G.WORRY.mine(p)&&G.WORRY.now().st!==1&&G.DAY.day)&&p.o&&p.o.g.visible&&gap(p,P)<9){if(gap(p,P)>2.2){B.walk(p,2.1,false);return}B.rest();if((B.wait-=dt)<=0){B.wait=.8;T.ask(p)}return}}
    /* the farmer, or whoever the hint is about */
    const F_=U.crew.farmer;if(F_&&!F_.off&&F_.road!==null&&F_.road!==undefined&&gap(F_,P)>1.2){const s=U.on_(U.me.s+1.8),far=U.me.d>2.5?U.on_(U.me.s):s;B.push(far.x-P.x,far.z-P.z,gap(F_,P)>5||/Pull/.test(tt)||U.part===2&&U.on);return}
    if((/^Drag to walk|^Back to the farmer/.test(tt)||U.on&&U.part===1&&gap(F_,P)>2.2)&&F_){B.push(F_.x-P.x,F_.z-P.z,false);return}if(/^Go to the priest/.test(tt)&&U.crew.priest){B.walk(U.crew.priest,1.5,false);return}
    if(/^Go in and/.test(tt)){B.indoor();return}
-   const w=U.tale.aim,m=G.TRAIL.mark,goal=m||w&&{r:w[0],f:w[1],n:w[2]};if(goal){if(/pot|place|home/.test(goal.n)){B.indoor();return}const[x,z]=G.at(goal.r,goal.f);
+   const w=U.tale.aim,m=G.TRAIL.mark,goal=m||w&&{r:w[0],f:w[1],n:w[2]};if(goal){if(/your pot|place|home/.test(goal.n)){B.indoor();return}const[x,z]=G.at(goal.r,goal.f);
      const D=G.NAVE.ROOMS.sew.door;if(/seamstress/.test(goal.n)&&Math.hypot(goal.r-D.r,goal.f-D.f)<.3){const[dx,dz]=G.at(D.r,D.f),[ux,uz]=G.at(D.ur,D.uf);if(Math.hypot(dx-P.x,dz-P.z)>.8)B.walk(B.g1&&B.g1.x===dx?B.g1:B.g1={x:dx,z:dz},.7);else B.push(ux,uz,false);return}
      if(!B.g1||Math.abs(B.g1.x-x)>.1||Math.abs(B.g1.z-z)>.1)B.g1={x,z};B.walk(B.g1,1.2);return}
+   if(!G.room&&U.wants()){B.indoor();return}
    if(B.idle)B.idle();else B.rest()},
   /* up to her front door, and in */
   indoor(){const d=B.g2||(B.g2={x:-1.45,z:125.52});if(Math.abs(P.z-125.52)<.35&&P.x<-.9&&P.x>-3.4)B.push(-1,0,false);else B.walk(d,.3,gap(d,P)>4)},
