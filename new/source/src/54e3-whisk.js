@@ -1,0 +1,26 @@
+    /* ================= home, on the wind =================
+       From the map she can go home from wherever she is. The wind goes around her, closer and closer, with stars in it, and she's gone. In front of her own door it sets her down again.
+       Not in a fight, not in the middle of a scene, not while somebody walks with her, and not on the first day: then the way home is part of the story. If somebody's close enough to see it there are leaves in it instead of stars. Just a gust of wind */
+    const AIR_=(()=>{const N=30,q=new THREE.Object3D(),c=new THREE.Color(),make=(l,cs)=>{const g=new THREE.BufferGeometry(),p=[0,0,0],ix=[];for(const[x,y]of l)p.push(x,y,0);for(let i=0;i<l.length;i++)ix.push(0,1+i,1+(i+1)%l.length);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);
+        const o=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false}),N);for(let i=0;i<N;i++)o.setColorAt(i,c.set(cs[i%cs.length]));o.frustumCulled=false;o.visible=false;o.renderOrder=6;scene.add(o);return o};
+      const star=make([0,1,2,3,4,5,6,7].map(i=>{const r=i%2?.30:1,a=i*Math.PI/4;return[S(a)*r,C(a)*r]}),[0xfff6d8,0xffdf8e,0xd9c6ff,0xfff6d8,0xffc9a3]),leaf=make([[0,1],[.46,.1],[0,-1],[-.46,.1]],[0xe07b2f,0xf2ae43,0xc8452f,0xe9c650,0xd9622b]),
+        fr=v=>v-Math.floor(v),put=(o,i,x,y,z,s,a)=>{q.position.set(x,y,z);if(o===star){q.quaternion.copy(cam.quaternion);q.rotateZ(a)}else q.rotation.set(a*1.3+i,a+i*2,a*.7);q.scale.setScalar(Math.max(.0001,s));q.updateMatrix();o.setMatrixAt(i,q.matrix)};
+      let o=star,x=0,y=0,z=0;const done=()=>{o.instanceMatrix.needsUpdate=true};
+      return{at(p,leaves){star.visible=leaf.visible=false;o=leaves?leaf:star;x=p.x;y=p.y;z=p.z;o.visible=true},off(){star.visible=leaf.visible=false},
+        /* around her. k: how far along it is, t: for how long it has been going */round(k,t){for(let i=0;i<N;i++){const u=fr(i/N+t*.62),a=i*2.4+t*(4.2+6.5*k)+u*2.6,r=lerp(1.6,.52,k)*(1-.32*u);put(o,i,x+S(a)*r,y+.08+u*2.25,z+C(a)*r,(.055+.016*(i*7%5))*Math.sqrt(S(u*Math.PI))*lim(t*3.5,0,1)*(1+.5*k),t*3+i)}done()},
+        /* and away in all directions. The first one is a big one, right where she was */burst(u){const f=1-(1-u)**3;for(let i=0;i<N;i++){if(!i&&o===star){put(o,0,x,y+.95,z,1.55*S(Math.min(1,u*2.1)*Math.PI),.4+u*.9);continue}const a=i*2.4,w=.35+.65*fr(i*.618),r=.3+2.5*f*w;put(o,i,x+S(a)*r,y+.9+(fr(i*.37)-.35)*1.9*f-.7*u*u,z+C(a)*r,(.085+.02*(i*7%5))*(1-u)*lim(u*8,0,1),u*4+i)}done()}}})();
+    const DOORSTEP={x:PORCH.x+1.5,z:PORCH.z},away_=()=>gap(you,PORCH);let wsk=null,ww_=0;
+    const canFly=()=>!wsk&&!thx&&!room&&!on&&!acts&&!along_&&!camp_&&!trip&&!me.down&&!unrest()&&!vowing()&&!climb&&!dg&&!SCENE.busy&&!company_&&sv.ch>1&&!(sv.ch===11&&did('last'))&&!(sv.ch>11&&!did('open22'))&&away_()>14;
+    /* leaves for the people, stars for everybody else */
+    const watched_=()=>[...TOWN.folk,...cast].some(p=>p.o&&p.o.g.visible&&!p.inside&&p.x<9e3&&gap(p,you)<16);
+    function*whisks(){yield*staged(function*(){const leaves=watched_(),gusts=(k,n)=>{for(let i=0;i<n;i++){const a=dice()*6.283,r=lerp(1.25,.6,k)+dice()*.25;art.gust(you.x+S(a)*r,you.y+.15+dice()*1.9,you.z+C(a)*r,C(a),-S(a),1.15)}};
+        SND.play('whisk');AIR_.at(you,leaves);if(leaves)for(let i=0;i<3;i++)SND.play('rustle',{at:.1+i*.3,v:.5,gap:0});try{const T=1.15;let g=0;for(let t=0;t<T;t+=D){const k=ease(t/T);AIR_.round(k,t);yaw+=D*(1.5+15*k*k);if((g-=D)<=0){g=.05;gusts(k,1)}yield 0}
+          AIR_.at(you,leaves);if(leaves)puff(you.x,you.z,.4,.2);let u=0;for(;u<.17;u+=D){const k=u/.17;AIR_.burst(u*1.1);rig.scale.set(1-.9*k,1+.35*k-1.2*k*k,1-.9*k);yaw+=D*18;yield 0}rig.scale.setScalar(.001);
+          const more=(function*(){for(;u<.8;u+=D){AIR_.burst(Math.min(1,u*1.25));yield 0}AIR_.off()})();for(let t=0;t<.16;t+=D){more.next();yield 0}
+          while(trip)yield 0;let there=false;travel(()=>{goOut(DOORSTEP.x,DOORSTEP.z,Math.PI/2);rig.scale.setScalar(.001);AIR_.off();there=true});while(!there){more.next();yield 0}yield .22;
+          SND.play('whisk.in');const l2=watched_();AIR_.at(you,l2);for(let t=0;t<.42;t+=D){AIR_.round(1-t/.42*.25,1+t*1.6);yaw-=D*12*(1-t/.42);if((g-=D)<=0){g=.045;gusts(.8,1)}yield 0}
+          AIR_.at(you,l2);let y1=yaw;for(let t=0;t<.85;t+=D){AIR_.burst(Math.min(1,t/.85));const k=lim(t/.30,0,1),b=1+2.2*(k-1)**3+1.2*(k-1)**2;rig.scale.set(b,b*(1+.16*S(k*Math.PI)),b);y1=turn(y1,YAW+.35,1-Math.exp(-9*D));yaw=y1;if(t>.5)break;yield 0}
+          rig.scale.setScalar(1);/* the last of the stars, while she can already walk on */let t2=.5;const f=()=>{if(!AIR_.live)return;t2+=D;AIR_.burst(Math.min(1,t2/.85));if(t2<.85)later_.push(f);else{AIR_.off();AIR_.live=false}};AIR_.live=true;later_.push(f)}
+        finally{rig.scale.setScalar(1);if(!AIR_.live)AIR_.off()}})}
+    function whiskStep(dt){if(!wsk)return;ww_-=dt;for(let i=0;i<4&&wsk&&ww_<=0;i++){const g=wsk,r=g.next();if(wsk!==g)break;if(r.done){wsk=null;break}if(!r.value){ww_=0;break}ww_+=r.value}}
+    const whiskHalt=()=>{const g=wsk;wsk=null;if(g)try{g.return()}catch(e){}rig.scale.setScalar(1);AIR_.off();AIR_.live=false},flyHome_=()=>{if(!canFly())return false;if(!has.has('fly')){has.add('fly');sv.know=[...has];keep()}ww_=0;wsk=whisks();return true};

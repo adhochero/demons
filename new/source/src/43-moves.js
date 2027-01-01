@@ -96,7 +96,7 @@ const HUG=(()=>{
     if(e.ph==='near'){if(!o.hop)hold();return}
     const w=e.w;s.bend=w.bend;s.arm=w.arm;s.wrap=w.wrap;
     swing(e,o,p,q,Math.atan2(x,z),l+(edge(o,w)-l)*(1-Math.exp(-9*dt)),dt);
-    MORE[o.kind](o,e.t,b);if(o.kind==='fire'&&b<.6&&e.t>=.6)singe(o);
+    MORE[o.kind](o,e.t,b);
     if(e.t>w.T){if(e.who==='wild'){emb=null;o.mind.mood=null;o.mind.side=0}else stop()}}
   /* the side of her where you can see them both, seen from her: the nearer one first */
   const aside=(k,b)=>Math.atan2(k*RT.x+F.x*b,k*RT.z+F.z*b),clear=(x,z,r)=>{const t={x,y:P.position.y,z};block(t,r);return Math.hypot(t.x-x,t.z-z)<.02};
@@ -184,9 +184,6 @@ const SWEAT={t:0,n:0,s:1,l:[],
   draw(){if(!SWEAT.l.length)return;ctx.save();ctx.lineJoin='round';for(const q of SWEAT.l){const[x,y]=onScreen(q.x,q.y,q.z),[a,b]=onScreen(q.x+q.vx*.06,q.y+q.vy*.06,q.z+q.vz*.06),[,y1]=onScreen(q.x,q.y+1,q.z),m=Math.abs(y1-y)/62*q.r*Math.min(1,q.t*14)*Math.min(1,(.62-q.t)*7);if(m<=.05)continue;
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(b-y,a-x)+Math.PI/2);ctx.scale(m,m);ctx.beginPath();ctx.moveTo(0,8.2);ctx.quadraticCurveTo(3.9,2.2,3.7,-.7);ctx.arc(0,-.7,3.7,0,Math.PI,true);ctx.quadraticCurveTo(-3.9,2.2,0,8.2);ctx.closePath();ctx.lineWidth=2.6;ctx.strokeStyle='#2c4a78';ctx.stroke();ctx.fillStyle='#aee3ff';ctx.fill();ctx.beginPath();ctx.ellipse(-1.2,-1.6,.95,1.5,.5,0,6.3);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}ctx.restore()}};
 
-/* Fire is glad to be hugged. It's also on fire */
-function singe(o){SND.play('crack',{v:.9});SND.play('witch.oh',{i:0,v:.6,at:.1});const p=P.position,q=o.g.position,x=(p.x+q.x)/2,z=(p.z+q.z)/2,n=Math.min(4,me.hp-5);if(n>0){me.hp-=n;float(p.x,p.z,2.0,'-'+Math.round(n),'#ff9d5c')}me.hit=Math.max(me.hit,.8);
-  for(let i=0;i<9;i++)art.spark(x+(Math.random()-.5)*.5,p.y+.7+Math.random()*.9,z+(Math.random()-.5)*.5,[0xff7a2a,0xffb347,0xffe08a][i%3],1,2.1,.075)}
 /* legs, arms, coat and hat. Only what is above her hips bobs, so her feet stay on the ground */
 const AIM=new THREE.Vector3(),AIMQ=new THREE.Quaternion(),DOWN_=new THREE.Vector3(0,-1,0);let reached=false;
 function pose(dt,v,lf,ls){
@@ -270,7 +267,7 @@ function update(dt,whole=dt){
   zoom+=((inF||fcam.o?1:0)-zoom)*(1-Math.exp(-(inF||fcam.o?3:1.5)*dt));
   {const q=target||fcam.o,to=q?q.g.position:P.position,gx=(to.x-P.position.x)*.35*zoom,gz=(to.z-P.position.z)*.35*zoom,e=1-Math.exp(-(target?60:fcam.o?14:1.7)*dt);if(trip){fcam.x=fcam.z=0}else{fcam.x+=(gx-fcam.x)*e;fcam.z+=(gz-fcam.z)*e}}
   const tx2=fcam.x,tz2=fcam.z;
-  const tk=TALK.s.k,tm=tk*(TALK.on()?1:0),FAR=DIST*(1+.14*zoom)*(1-TUTOR.aside.near*tk)*(1+.24*MILL.s.k)*(1-TUTOR.near);
+  const tk=TALK.s.k,tm=tk*(TALK.on()?1:0),FAR=DIST*(1+.14*zoom)*(1-TUTOR.aside.near*tk)*(1+.24*MILL.s.k)*(1-TUTOR.near)*(1+(cw<ch?.34:.24)*TUTOR.tale.far);
   camT.lerp(new THREE.Vector3(lerp(P.position.x+vel.x*.22+tx2+MILL.s.x+TUTOR.s.x,TALK.s.x-F.x*.95,tm),P.position.y,lerp(P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt/Math.max(.2,TUTOR.pace)));
   const[at_,far_]=SCENE.look(dt/Math.max(.2,TUTOR.pace),camT,FAR);cam.position.copy(at_).addScaledVector(camDir,far_);cam.lookAt(at_.x,at_.y+.6,at_.z);VIEW.step(dt);VIEW.apply();
   if(whole===null)return;
@@ -290,6 +287,16 @@ const teles=[],hits=[],shots=[],floats=[],demons=[];
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function float(x,z,y,txt,c){floats.push({x,y:y+ground(x,z),z,txt,c,t:0})}
 let sayT=0;function say(t,s=2.2){tipEl.textContent=t;tipEl.classList.remove('gone');sayT=s}
+/* ================= what she says, and what she only thinks =================
+   Over her own head, like everybody else. A thought is a small cloud with two bubbles under it. The words at the bottom of the screen are only for tips: they tell the player something, not her.
+   think, speak: the words, and for how many seconds */
+const MIND=(()=>{const el=document.createElement('p'),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),tx=document.createElement('span');el.id='mind';el.hidden=true;svg.setAttribute('aria-hidden','true');el.append(svg,tx);document.body.append(el);let t=0,w=0,h=0,cloud=false;
+  /* small arcs all the way around, and two little ones on the way down to her head */
+  const rim=(w,h)=>{const n=Math.max(4,Math.round(w/25)),m=Math.max(2,Math.round(h/23)),a=w/n,b=h/m,A_=a*.56,B_=b*.58;let d='M0 0';for(let i=0;i<n;i++)d+=`a${A_} ${A_} 0 0 1 ${a} 0`;for(let i=0;i<m;i++)d+=`a${B_} ${B_} 0 0 1 0 ${b}`;for(let i=0;i<n;i++)d+=`a${A_} ${A_} 0 0 1 ${-a} 0`;for(let i=0;i<m;i++)d+=`a${B_} ${B_} 0 0 1 0 ${-b}`;return d+'Z'};
+  function put(s,T,c){cloud=c;tx.textContent=s;el.className=c?'think':'say';el.hidden=false;w=el.offsetWidth;h=el.offsetHeight;if(c){const o='fill="#fbf4ff" stroke="#251b38" stroke-width="2.6" stroke-linejoin="round"',x=9,y=9;svg.setAttribute('viewBox',`0 0 ${w} ${h+26}`);svg.style.width=w+'px';svg.style.height=h+26+'px';svg.innerHTML=`<path d="${rim(w-2*x,h-2*y)}" transform="translate(${x} ${y})" ${o}/><g class="dots"><circle cx="0" cy="${h+6}" r="5.600" ${o}/><circle cx="4" cy="${h+18}" r="3.300" ${o}/></g>`}t=T||1.6+s.length*.05;place()}
+  function place(){const[X,Y]=onScreen(P.position.x,P.position.y+1.92,P.position.z),e=w/2+6,x=Math.min(innerWidth-e,Math.max(e,X)),low=cloud?25:12,top=Math.max(document.body.classList.contains('scene')?14:78,QUEST.under(x-w/2,x+w/2)),y=Math.min(Math.max(innerHeight-230,h+130),Math.max(h+low+top,Y));el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h-low).toFixed(1)}px)`;const at=Math.min(w-20,Math.max(20,X-x+w/2));if(cloud){const g=svg.lastChild;if(g)g.setAttribute('transform',`translate(${at.toFixed(1)} 0)`)}else el.style.setProperty('--at',(at/w*100).toFixed(1)+'%')}
+  const off=()=>{t=0;if(!el.hidden)el.hidden=true};
+  return{think(s,T){put(s,T,true)},speak(s,T){put(s,T,false);EARS.shout({kind:'witch',x:P.position.x,z:P.position.z},s,t)},off,get on(){return t>0},get text(){return t>0?tx.textContent:''},step(dt){if(t<=0)return;t-=dt;if(t<=0||trip&&t<9e8||TALK.talks()){off();return}place()}}})();
 
 /* telegraphs: the shape shows at once, the bright fill reaches the edge when the hit lands */
 function tele(d,kind,x,z,a,w,l,dur,hold){const o=art.warn(kind,w,l);o.position.set(x,.035,z);o.rotation.y=a;const t={d,kind,o,w,l,t:0,dur,hold};teles.push(t);if(d&&dur>.2)SND.play('rise.'+d.kind,{x,z,far:26,v:.9,off:Math.max(0,1.3-dur),at:Math.max(0,dur-1.3),gap:.3});return t}

@@ -325,7 +325,8 @@ ACT.angel=ACT.fallen=(w,q)=>{mood(w,q);const{t,dt,wind,dash,hit,stun,seed,e}=q,a
   w.veil.forEach((g,i)=>{const s=i?1:-1;g.rotation.y=s*(2.55*o+.03*Math.sin(a*1.3+i));g.rotation.z=s*.10*o});
   w.big.forEach((g,i)=>{const s=i?1:-1,b=Math.sin(t*(1.4+2.2*o));g.rotation.z=s*(lerp(-.36,.34,o)+b*.05);g.rotation.y=-s*(lerp(-.30,.10,o)+b*.06)});
   w.turn+=dt*(.22+1.5*o);w.wheel[0].rotation.set(-.10,0,w.turn);w.wheel[1].rotation.set(-1.571+.06*Math.sin(a*.7),.06*Math.sin(a*.5),-w.turn*1.2,'YXZ');w.wheel[1].position.y=.10-Math.sin(a)*.05;
-  w.hand.forEach((g,i)=>{const s=i?1:-1;g.position.set(s*lerp(.115,1.95,o),lerp(1.10,1.62,o)+Math.sin(a*1.4+i*.6*o)*.05,lerp(1.08,1.05,o));g.rotation.set(lerp(-.22,-.20,o),lerp(-s*1.30,-s*.25,o),lerp(s*.10,-s*.34,o),'YXZ')});w.halo.scale.setScalar(1+.03*Math.sin(t*3)*o)};}
+  w.hand.forEach((g,i)=>{const s=i?1:-1;g.position.set(s*lerp(.115,1.95,o),lerp(1.10,1.62,o)+Math.sin(a*1.4+i*.6*o)*.05,lerp(1.08,1.05,o));g.rotation.set(lerp(-.22,-.20,o),lerp(-s*1.30,-s*.25,o),lerp(s*.10,-s*.34,o),'YXZ')});w.halo.scale.setScalar(1+.03*Math.sin(t*3)*o);
+  /* its wings come down on the ground */if(w.beat>.002){const b=w.beat;w.big.forEach((g,i)=>{const s=i?1:-1;g.rotation.z+=s*(1.25*b-.42);g.rotation.x=-.35*b});w.up.position.y-=.20*(1-b);w.hand.forEach((g,i)=>{g.position.y+=.5*b-.3})}else w.big.forEach(g=>{g.rotation.x=0})};}
 
 DEMON.storm=(M,S)=>{const T=0xc3c9ee,C=0x959ed4,D=0x5f68ad,DD=0x434b8f,N=0x272d62,NL=0x434c94,ND=0x1a1e48,Y=0xffd138,YL=0xfff2a8,YD=0xe58d1c,INK=0x11122c;
   const HR=[{y:0,r:.120,rz:.115,z:.115},{y:.055,r:.235,rz:.210,z:.090},{y:.155,r:.300,rz:.250,z:.055},{y:.265,r:.300,rz:.250,z:.025},{y:.365,r:.230,rz:.205,z:0}];

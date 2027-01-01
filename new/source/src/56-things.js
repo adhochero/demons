@@ -71,8 +71,7 @@ const GIFTS=(()=>{
     asks:()=>null,
     /* where it is now, once they've finished talking */step(){if(note&&!TALK.on()&&sayT<=0&&!SCENE.busy&&!busy()){say(note,4);note=null}}}})();
 /* ================= her notes =================
-   Next to the map: what she wants to do today, and what has to wait until it's dark. When the light changes the list changes with it. Only what she has been told herself. What's done gets a check mark and stays until the next morning.
-   A tap on one, and the lights lead to where it goes on: where the things for it grow, to the pot, or to whoever is waiting for it */
+   What she wants to do today, and what has to wait until it's dark. Only what she has been told herself. go: where it goes on, that's where the things for it grow, the pot, or whoever is waiting for it. QUEST shows it */
 const NOTES=(()=>{
   const E_='#251b38',O_=`stroke="${E_}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,p=(d,f)=>`<path d="${d}" fill="${f}" ${O_}/>`,l=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const PIC={
@@ -105,46 +104,15 @@ const NOTES=(()=>{
     return{k,t:name,done:made,s:made?(small||'It’s ready.'):'For '+for_+'. '+(!known?'It’s in your recipe book.':left.length?cap(left.map(i=>BAG.THINGS[i][0].toLowerCase()+' '+BAG.count(i)+'/'+BAG.BOOK[k].need.find(q=>q[0]===i)[1]).join(', ')):'You have everything.'),
       go(){if(made)return to&&to();if(!left.length)return home();const b=left.map(i=>[i,BAG.best(i,1)[0]]).filter(q=>q[1]).sort((a,c)=>a[1].s-c[1].s)[0];return b&&[b[1].r,b[1].f,'the '+BAG.THINGS[b[0]][0].toLowerCase()]}}}
   /* what the story is about right now. There's always something, and it always comes first. What it says is in the tale, see NOTE_ there */
-  function main(take){return(TUTOR.tale.notes||[]).map(o=>{const time={night:!!o.night,late:!!o.late};const q=o.brew?order(o.brew,'',take(o.brew),null,o.s):{k:o.k,done:o.done,go:()=>{const g=typeof o.go==='function'?o.go():o.go;return g==='home'?home():g==='church'?church():typeof g==='string'?folk(g):g||null}};if(o.brew){const g=q.go;q.go=()=>{const m=take.had(o.brew);return m?typeof o.go==='string'?folk(o.go):o.go:g()};q.s=o.s+' '+q.s.replace(/^For \. /,'')}else q.s=o.s;return{...q,...time,t:o.t,r:o.r,main:true}})}
+  function main(take){return(TUTOR.tale.notes||[]).map(o=>{const time={night:!!o.night,late:!!o.late};const q=o.brew?order(o.brew,'',take(o.brew),null,o.s):{k:o.k,done:o.done,go:()=>{const g=typeof o.go==='function'?o.go():o.go;return g==='home'?home():g==='church'?church():typeof g==='string'?folk(g):g||null}};if(o.brew){const g=q.go;q.go=()=>{const m=take.had(o.brew);if(!m)return g();const t=typeof o.go==='function'?o.go():o.go;return t==='home'?home():t==='church'?church():typeof t==='string'?folk(t):t||null};q.s=o.s+' '+q.s.replace(/^For \. /,'')}else q.s=o.s;return{...q,...time,t:o.t,r:o.r,main:!o.low&&!o.side,low:o.low}})}
   function all(){if(TUTOR.on)return[];const left={...sv.bag},take=k=>left[k]>0&&!!left[k]--;take.had=k=>BAG.has(k);const L=main(take);
     /* and what people are waiting for. Two of them can need the same thing */
     for(const j of JOBS.open()){const q=JOBS.job(j),o=order(q.k,the(q.w),left[q.k]>0&&!!left[q.k]--,()=>folk(q.w),'It’s ready. For '+the(q.w)+'.');o.r=JOBS.pays(j);L.push(o)}
     if(sv.lost.length)L.push({k:'lost',t:'What you dropped',s:'It’s still lying where you fell.',go:()=>[...RF(sv.lost[sv.lost.length-1]),BAG.LOST]});
     return L}
-  const el=document.createElement('section');el.id='notes';el.hidden=true;el.setAttribute('aria-label','Your notes');document.body.append(el);let L=[];
-  const wide=()=>innerWidth>innerHeight&&innerHeight<600,TICK='<path d="M5 12.500l5 5L19.500 7" fill="none" stroke="#3f9a55" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>';
-  /* by day what can wait until tonight is further down, and at night it's what can wait until tomorrow. wait: it can't be done right now, and why */
-  function parts(){const l=all(),n=DAY.night,done=(sv.today||[]).map(q=>({...q,tick:true})),now_=l.filter(o=>n?o.night:!o.night),later=l.filter(o=>n?o.late||!o.night:o.night);
-    return[{t:n?'Tonight':'Today',k:n?'moon_':'sun',items:[...now_,...done.filter(o=>!!o.n===n)]},{t:n?'Tomorrow':'Tonight',k:n?'sun':'moon_',wait:n?'':'Not before dark. ',items:later}].filter(q=>q.items.length)}
-  const row=(o,i,w)=>{if(o.tick)return`<div class="did">${svg(o.k)}<span>${o.t}<small>${o.s}</small></span><svg class="ck" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Done">${TICK}</svg></div>`;const m=TRAIL.mark,g=w===undefined?o.go():null,n=[m&&g&&m.n===g[2]?'now':'',o.main?'main':'',g?'':'still'].filter(Boolean).join(' '),tx=`${svg(o.k)}<span>${o.t}${o.s?`<small>${w||''}${o.s}</small>`:''}${o.r?`<small class="get">You get: ${GIFTS.pic(o.r)}${o.r==='neck:silk'?'New scarf':GIFTS.name(o.r)}</small>`:''}</span>${o.done?`<svg class="ck" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Done">${TICK}</svg>`:''}`;
-    return w===undefined?`<button data-i="${i}"${n?` class="${n}"`:''}>${tx}</button>`:`<div class="wait">${tx}</div>`};
-  function paint(){L=[];el.innerHTML=`<h3>Your notes</h3><div>${parts().map((q,j)=>`<p class="t${q.k==='moon_'?' n':''}">${svg(q.k).replace(/34/g,'19')}${q.t}</p>`+q.items.map(o=>{if(!o.tick&&!j)L.push(o);return row(o,L.length-1,j?q.wait:undefined)}).join('')).join('')}</div>`}
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=L[+b.dataset.i].go();if(!g)return;const m=TRAIL.mark;if(m&&m.n===g[2])TRAIL.clear();else TRAIL.set(...g);paint()});
-  return{pic:svg,all,parts,
-    /* the map opens or closes. It moves up a little, so there is room for them under it. On its side a phone has room next to it */
-    show(v){const q=v?parts():[],n=q.reduce((a,o)=>a+o.items.length,0);el.hidden=!n;let low=0;if(n){paint();const w=wide();el.style.maxHeight=w?'':Math.round(Math.min(innerHeight*.38,36+n*66+q.length*26))+'px';low=w?0:el.offsetHeight+2}const d=$('desk').style;d.setProperty('--low',low+'px');d.setProperty('--side',n&&wide()?'62px':'0px')},
-    /* she has picked another place on the map */
-    mark(){if(!el.hidden)paint()}}})();
-/* ================= what's new on her list =================
-   A small sheet of paper comes in from the side for a moment: in the morning with everything for that day, when something is done or somebody has asked her for something, when it gets dark, and when the night begins. It isn't a window and it never stays. A tap on it opens the map, and her notes with it */
-const SLIP=(()=>{
-  const el=document.createElement('button');el.id='slip';el.hidden=true;document.body.append(el);let on=false,t=0,look=.6,hour=null,was=new Set(),held=0;const ticks=[];
-  const key=(q,o)=>q.k+'|'+o.t+'|'+o.k+(o.done?'|ready':''),ready=()=>!TUTOR.on&&sv.tut>=99&&!TUTOR.no('map')&&(sv.ch>2||sv.did.includes('kneeAsk')),
-    quiet=()=>!trip&&!me.down&&!TALK.on()&&!SCENE.busy&&!busy()&&!TUTOR.holds&&!TUTOR.tale.acts&&!BAG.open&&!BAG.cooking&&!CAST_()&&!HOME.on&&!WARD.on;
-  const CAST_=()=>demons.some(d=>d.mad&&!d.dead&&!d.stun&&dist2(d.g.position,P.position)<18);
-  const line=(k,t,s,c='')=>`<span class="l ${c}">${NOTES.pic(k).replace(/34/g,'25')}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${c==='ok'?'<svg class="ck" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7" fill="none" stroke="#3f9a55" stroke-width="4.400" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>`;
-  function put(title,k,rows){el.innerHTML=`<span class="h${k==='moon_'?' n':''}">${NOTES.pic(k).replace(/34/g,'20')}${title}</span>`+rows.join('');el.hidden=false;void el.offsetWidth;el.classList.add('on');on=true;t=3+rows.length*1.15;SND.play('page',{v:.45})}
-  const off=()=>{if(!on)return;on=false;el.classList.remove('on');setTimeout(()=>{if(!on)el.hidden=true},320)};
-  function step(dt){if(on){t-=dt;if(t<=0||!quiet())off();return}if((look-=dt)>0)return;look=.35;if(!ready()){hour=null;was.clear();ticks.length=0;return}if(!quiet())return;
-    const q=NOTES.parts(),h=sv.hour+':'+(sv.day||0),now_=new Set(),fresh=[];for(const p of q)for(const o of p.items){if(o.tick)continue;const k=key(p,o);now_.add(k);if(!was.has(k))fresh.push([p,o])}
-    /* another part of the day: all of it. Otherwise only what's new, and what has just been done */
-    const all=hour!==h,p=q[0];/* that was the last one, so it's about to get dark. It says so then */if(!all&&ticks.length&&p&&p.items.every(o=>o.tick)&&(held+=.35)<4.5)return;held=0;const done=ticks.splice(0);hour=h;was=now_;if(!all&&!fresh.length&&!done.length)return;
-    if(all){const open=p?p.items.filter(o=>!o.tick):[];if(open.length)put(DAY.dusk?'Evening':p.t,DAY.dusk?'moon_':p.k,[...(DAY.day?[]:done.slice(-2).map(d=>line(d[0],d[1],d[2],'ok'))),...open.slice(0,4).map(o=>line(o.k,o.t,(DAY.dusk&&o.k==='home'?'That’s everything for today. ':'')+o.s))]);return}
-    const s=p||{t:DAY.night?'Tonight':'Today',k:DAY.night?'moon_':'sun',items:[]},left=s.items.filter(o=>!o.tick);
-    if(done.length){const n=fresh.filter(([a])=>a===p).map(a=>a[1]);put(s.t,s.k,[...done.slice(-2).map(d=>line(d[0],d[1],d[2],'ok')),...(n.length?n:left).slice(0,2).map(o=>line(o.k,o.t,o.s))]);return}
-    const a=fresh[0][0];put(a.t,a.k,fresh.filter(f=>f[0]===a).slice(0,3).map(([,o])=>line(o.k,o.t,(a===p?'':a.wait||'')+o.s)))}
-  el.addEventListener('click',()=>{off();if(chart.hidden&&quiet())$('mapb').click()});
-  return{step,done(k,t,s){ticks.push([k,t,s])},off,/* as if nothing had been on it yet */again(){hour=null;was.clear();ticks.length=0;off()},get on(){return on}}})();
+  /* by day what can wait until tonight comes later, and at night it's what can wait until tomorrow */
+  const lists=()=>{const l=all(),n=DAY.night,later=l.filter(o=>n?o.late||!o.night:o.night);if(!n)later.wait=DAY.dusk?'As soon as it’s dark. ':'Not before dark. ';return{now:l.filter(o=>n?o.night:!o.night),later}};
+  return{pic:svg,all,lists}})();
 const OUTFIT_=art.looks;
 /* ================= the camera comes down to her =================
    In the wardrobe, on the home screen, and while somebody makes a new character. It looks at her from close by and from almost as low as she is, so you see her and not her hat.

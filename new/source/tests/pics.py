@@ -9,7 +9,7 @@ async def fn(pg):
     if js:await ev("()=>{"+js+"}")
     await ev("frm=>{if(frm==='new'||/^r/.test(frm)){G.sv.bound=[];G.summon(null);G.TUTOR.begin(frm==='new'?0:+frm.slice(1))}else G.TUTOR.tale.jump(+frm)}",frm)
     for t,d in want:
-        ok=await ev("""([t,d])=>{const $=i=>document.getElementById(i),on=()=>{const a=$('tip'),b=$('shout'),c=$('talk');return!t||(!a.classList.contains('gone')&&a.textContent.includes(t))||(!b.hidden&&!b.classList.contains('off')&&b.textContent.includes(t))||(!c.hidden&&G.TALK.talks()&&$('tsay').textContent.includes(t))};
+        ok=await ev("""([t,d])=>{const $=i=>document.getElementById(i),on=()=>{const a=$('tip'),b=$('shout'),c=$('talk');return!t||!!(G.MIND&&G.MIND.text.includes(t))||(!a.classList.contains('gone')&&a.textContent.includes(t))||(!b.hidden&&!b.classList.contains('off')&&b.textContent.includes(t))||(!c.hidden&&G.TALK.talks()&&$('tsay').textContent.includes(t))};
           let n=G.bot.run(t?400:0.02,on);const was=G.bot.talk;for(let i=0;i<Math.abs(d)*60;i++){/* less than 0: nobody plays */if(d<0){G.bot.rest()}else if(!t||!G.TALK.talks())G.bot.step();G.run(1)}G.draw();return[n,on(),G.bot.log.splice(0).map(q=>q[1]).slice(-2)]}""",[t,float(d)])
         await pg.wait_for_timeout(450);ims.append(Image.open(io.BytesIO(await pg.screenshot(type='png'))).convert('RGB'));print(t[:40],ok[0],ok[1],await ev("G.TUTOR.oops.splice(0)"))
 asyncio.run(shots2.session(page,fn,w=W,h=H,dpr=1,init="localStorage.clear()"))

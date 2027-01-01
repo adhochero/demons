@@ -8,6 +8,7 @@ async def fn(pg):
     if js:await ev("()=>{"+js+"}")
     await ev("frm=>{if(frm==='new'){G.travel(()=>{});G.sv.bound=[];G.summon(null);G.TUTOR.begin(0)}else if(/^r/.test(frm)){G.sv.bound=[];G.summon(null);G.TUTOR.begin(+frm.slice(1))}else G.TUTOR.tale.jump(+frm)}",frm);last=None;t=0
     while t<secs:
+        if __import__('os').environ.get('DBG') and 139<t<171:print(await ev("(()=>{const U=G.TUTOR,F=U.crew.farmer,P=G.P.position,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);return JSON.stringify({s:U.me.s,d:U.me.d,road:F&&F.road,off:F&&F.off,gap:F&&D(F,P),P:[P.x,P.z],s8:G.bot.s8,pad:[G.pad.id,G.pad.x,G.pad.y],trip:!!G.trip,down:G.me.down,path:U.tale.path,tipg:!!(U.tip&&U.tip.g),foes:G.demons.filter(d=>d.mad).length,want:U.wants(),run:G.st.v,to:F&&F.to,crew:Object.values(U.crew).map(p=>[p.kind,D(p,P).toFixed(1),U.tale.sign(p)])})})()"))
         r=await ev("to=>{const n=G.bot.run(10,()=>!G.TUTOR.on&&to&&(G.sv.did.includes(to)||to==='ch'+G.sv.ch));return[n,G.bot.log.splice(0),G.TUTOR.oops.splice(0),G.sv.ch,G.sv.did.join(' '),G.DAY.night?'night':G.DAY.dusk?'dusk':'day',G.TUTOR.on?G.TUTOR.part:null,(G.WILD.oops||[]).splice(0)]}",to)
         for x,l in r[1]:print('%6.1f  %s'%(x,l),flush=True)
         for o in r[2]+r[7]:print('OOPS',o[:900],flush=True)

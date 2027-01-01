@@ -5,7 +5,7 @@ import nl,shots2
 from playwright.async_api import async_playwright
 a=sys.argv[1:]+['']*4;page=a[0];W,H=(int(v) for v in a[1].split('x'));SEC=float(a[2]);frm=a[3];to=a[4];again=float(a[5] or 1e9);DPR=.34
 BOT=open('/home/claude/work/new/t/bot1.js').read()
-for x,y,n in(("else T.next();","else B.X.next();",1),("o[i||0].click()","B.X.click(o[i||0])",1),("$('dim').click()","B.X.click($('dim'))",1),("g.click();B.wait=.6}return}\n   const q=G.BAG.cooking","B.X.click(g);B.wait=.6}return}\n   const q=G.BAG.cooking",1),("if(e)e.click();B.wait=.4","if(e)B.X.click(e);B.wait=.4",1),("if(l.length)l[0][1]();","if(l.length)B.X.who(l[0][0]);",1),("G.BAG.tap(x,y);return","B.X.tap(x,y);return",1),("if(!G.BAG.use.hidden)G.BAG.use.click()","if(!G.BAG.use.hidden)B.X.click(G.BAG.use)",1),("T.ask(p)}return}}","B.X.who(p.o)}return}}",1),("if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0))","B.X.tap(a[0],a[1])",1)):
+for x,y,n in(("else T.next();","else B.X.next();",1),("o[i||0].click()","B.X.click(o[i||0])",1),("$('dim').click()","B.X.click($('dim'))",1),("g.click();B.wait=.6}return}\n   const q=G.BAG.cooking","B.X.click(g);B.wait=.6}return}\n   const q=G.BAG.cooking",1),("if(e)e.click();B.wait=.4","if(e)B.X.click(e);B.wait=.4",1),("if(l.length)l[0][1]();","if(l.length)B.X.who(l[0][0]);",1),("G.BAG.tap(x,y);return","B.X.tap(x,y);return",1),("if(!G.BAG.use.hidden)G.BAG.use.click()","if(!G.BAG.use.hidden)B.X.click(G.BAG.use)",1),("T.ask(p)}return}}","B.X.who(p.o)}return}}",2),("if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0))","B.X.tap(a[0],a[1])",1)):
     assert BOT.count(x)==n,(BOT.count(x),x);BOT=BOT.replace(x,y)
 i=BOT.index("B.a=(B.a||0)+.35;");j=BOT.index("else B.dn=0;return}",i);BOT=BOT[:i]+"B.X.stir(q.c[0],q.c[1],q.R)}"+BOT[j:]
 BOT=BOT.replace("G.cast(","B.X.cast(").replace("G.startDodge(","B.X.dodge(").replace("G.choose(","B.X.choose(").replace("G.target=d;const hot","B.X.lock(d);const hot").replace("for(let i=0;i<sec*60;i++){B.step();G.run(1)","for(let i=0;i<sec*60;i++){B.step()")
@@ -90,7 +90,7 @@ async def main():
                     if globals().get('fl',0)<2:globals()['fl']=globals().get('fl',0)+1;say('flick',c_,await ev("()=>[G.dg,G.pad.id,G.TUTOR.slow,G.pad.f|0,...EV.slice(-7)]"))
                 elif k=='slash':
                     x,y,R=q[1:];R=max(R*1.5,62);globals()['sl']=globals().get('sl',0)+1
-                    if globals()['sl']<3:await pg.screenshot(path='/tmp/slash.png');say('slash at',q,await ev("([x,y])=>(e=>e.outerHTML.slice(0,200))(document.elementFromPoint(x,y))",[x-R,y+R*.7]))
+                    if globals()['sl']<3:await pg.screenshot(path='/tmp/slash.png');say('slash at',q,await ev("([x,y])=>(e=>e?.outerHTML.slice(0,200))(document.elementFromPoint(x,y))",[x-R,y+R*.7]))
                     await path([(x+(i/4-1)*R,y-(i/4-1)*R*.7) for i in range(9)],.14)
                     if globals()['sl']<4:say('  got',await ev("()=>[EV.slice(-3),G.TUTOR.mute,G.unrest(),!!G.target,G.demons.map(d=>[d.kind,d.stun,d.offer,d.bye,d.odd,d.cry,d.vow,d.mad])]"))
                 elif k=='circle':

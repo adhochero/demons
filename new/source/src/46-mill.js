@@ -48,7 +48,7 @@ const MILL=(()=>{
   /* for testing: all over again */
   function again(){finish();WORRY.stop();note=0;left=seen=false;look=null;sv.mill=0;const h=home.who[0];h.free=h.friend=false;h.back=0;sv.free=sv.free.filter(n=>n>>5!==home.i);if(home.fear){delete berserk[home.i];home.fear=null}keep()}
   /* it's busy with its webs, so you get to see them before it sees you */
-  const wakes=d=>onRoad()?PASSES:GOES;
+  const wakes=d=>{const n=DAY.night,h=d.kind==='storm';return onRoad()?n||h?5.5:PASSES:(h?11.5:GOES)*(n?1.3:1)};
   /* does the thumb end the look at the mill. One that was already down doesn't */
   const enough=v=>{if(!(v>0)){look.hold=false;return false}return!look.hold};
   return{s,state,set,den,home,YARD,wakes,enough,skip(){look=null},get looks(){return!!look},build,step,mine,calmed,reel,sews,finish,LAIR,again,hub,CORNER,start(){size=.5;ball.scale.setScalar(.05)},show(v){watch=v},stop(d){if(d===who){who=null;d.chore=0;if(state()===2)finish()}sew=null;size=watch=0},busy:()=>!!pull||hops.length>0,get flying(){return!!fly},get wheel(){return M&&M.wheel},/* how fast it goes round */get spin(){return v}}})();

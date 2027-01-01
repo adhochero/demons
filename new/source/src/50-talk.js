@@ -45,9 +45,9 @@ const WORRY=(()=>{
   /* she says yes */
   function yes(){const q=now();put({...q,st:1});if(NOT[q.what])show();else chartFear()}
   /* the way there, and from now on its smoke is on the map */
-  function show(){const q=now(),b=berserk[q.i];if(b)b.told=true;chartFear();/* by day there's nothing to see there */if(NOT[q.what]||DAY.night)TRAIL.set(...NOT[q.what]&&NOT[q.what].s||[q.r,q.f],b?'the dark spot':'')}
+  function show(){const q=now(),b=berserk[q.i];if(b)b.told=true;chartFear();if(NOT[q.what]||DAY.night)QUEST.to('Something '+at())}
   /* that's that, whatever it was. The one who had the fright will want to hear about it */
-  function solved(){const q=now(),m=TRAIL.mark;if(m&&Math.hypot(m.r-q.r,m.f-q.f)<8)TRAIL.clear();put({...q,st:2});note=NOT[q.what]?3.2:0;const p=someone();if(p)call(p)}
+  function solved(){const q=now();put({...q,st:2});note=NOT[q.what]?3.2:0;const p=someone();if(p)call(p)}
   function calmed(i){const q=now();if(!q||q.i!==i||q.st>1)return;if(q.st===1)solved();else/* it was gone before anybody asked her */put(null)}
   function done(){put(null);note=0}
 
@@ -65,11 +65,11 @@ const WORRY=(()=>{
     if(q.st===0&&q.door&&!p.far&&(room||far(...xz(...STEPS[0]))>40))call(p);
     const b=berserk[q.i];if(q.st===1&&b&&!b.told){b.told=true;chartFear()}
     if(q.st===1&&NOT[q.what]&&!room&&!trip&&!unrest()){const o=NOT[q.what];let[x,z]=xz(q.r,q.f);if(q.what==='goose')for(const g of HERD.near)if(g.k==='goose'&&Math.hypot(g.x-xz(q.r,q.f)[0],g.z-xz(q.r,q.f)[1])<12&&far(g.x,g.z)<far(x,z)){x=g.x;z=g.z}
-      if(far(x,z)>o.q)stare=0;else if(sees(x,o.y,z)&&(!o.under||F.x*(x-P.position.x)+F.z*(z-P.position.z)>o.under)||Math.hypot(vel.x,vel.z)<1&&(stare+=dt)>1.8){stare=0;say(o.found,3);solved()}}
-    if(note>0&&q.st>1&&!room&&!trip&&!me.down&&!unrest()&&!emb&&(note-=dt)<=0){note=0;const s=spot(p);say(TALK.NAME[p.kind]+' will want to hear about this.',4.2);TRAIL.set(RT.x*s.x+RT.z*s.z,F.x*s.x+F.z*s.z,TALK.NAME[p.kind].replace('The ','the '))}}
+      if(far(x,z)>o.q)stare=0;else if(sees(x,o.y,z)&&(!o.under||F.x*(x-P.position.x)+F.z*(z-P.position.z)>o.under)||Math.hypot(vel.x,vel.z)<1&&(stare+=dt)>1.8){stare=0;MIND.think(o.found,3);solved()}}
+    if(note>0&&q.st>1&&!room&&!trip&&!me.down&&!unrest()&&!emb&&(note-=dt)<=0){note=0;MIND.think(TALK.NAME[p.kind]+' will want to hear about this.',3.6)}}
   /* for testing: the next one right away */
   function again(){stop();begin(room)}
-  function stop(){for(const p of TOWN.folk)if(p.far&&!p.led)TOWN.back(p);put(null);TRAIL.clear();note=stare=0}
+  function stop(){for(const p of TOWN.folk)if(p.far&&!p.led)TOWN.back(p);put(null);QUEST.kick();note=stare=0}
   return{NOT,begin,/* something she can have a look at by day, or something that only comes out at night */get byDay(){const q=now();return!!q&&!!NOT[q.what]},step,yes,show,done,calmed,known,where,near,again,stop,now,mine:p=>{const q=now();return!!q&&q.who===p.kind},at:()=>{const q=now();return NOT[q.what]?NOT[q.what].at:where(q.r,q.f)},
     load:o=>o&&typeof o==='object'&&sv.ch>3&&TOWN.folk.some(p=>p.kind===o.who&&!/priest|hunter/.test(p.kind))&&(NOT[o.what]||KINDS[o.what]&&berserk_(o.i))&&[0,1,2].includes(o.st)&&isFinite(o.r)&&isFinite(o.f)&&Number.isInteger(o.i)?{who:o.who,what:o.what,i:o.i,r:+o.r,f:+o.f,door:!!o.door,st:o.st}:null}})();
 sv.worry=WORRY.load(sv.worry);

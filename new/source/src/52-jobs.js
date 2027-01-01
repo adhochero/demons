@@ -5,30 +5,32 @@
    sv.jobs: i: which one of these, st: 0 they'd like to ask, 1 she said yes, door: they come to her place, n: where in the village they wait. sv.plan: the day this was settled for. sv.cures: how many she has helped so far. sv.heard: which ones she had already.
    sv.read: the pages of the recipe book she has seen. The first time she has to look up what helps, after that she knows
    j.g: what they'll give her for it, see GIFTS. They say so before she says yes
-   w: who, k: what helps, ask: what happened, q: what they'd like to have, thx: what they say when it works */
+   w: who, k: what helps, ask: what happened, want: and what they'd like her to do about it, thx: what they say when it works */
 const JOBS=(()=>{
   const ALL=[
-    {w:'farmer',k:'balm',ask:'!A pumpkin fell on my foot. It wasn’t an accident. It was looking at me.',thx:'+Oh, that’s better! Now I’ll go and have a word with it.'},
-    {w:'farmer',k:'rub',ask:'!My back and I aren’t talking anymore. I say up, and it says no.',thx:'+It says yes! Quick, where are my carrots?'},
-    {w:'girl',k:'balm',ask:'I fell out of a tree. I was being a bird. I was really good at it until the end.',thx:'+I’m going to be a squirrel now. They hold on better.'},
-    {w:'girl',k:'broth',ask:'!I only ate the berries. And the other berries. And the ones the cat didn’t want.',thx:'+Can I have that every day?'},
-    {w:'digger',k:'rub',ask:'Forty years of digging. The others never complain about their backs.',thx:'+I feel like I’m sixty again!'},
-    {w:'digger',k:'cough',ask:'It’s so dusty down there. Don’t worry. I always come back up.',thx:'Not even a wheeze. It’s almost too quiet now.'},
-    {w:'seamstress',k:'plaster',ask:'!I’ve pricked my finger, dear. Eleven times. It’s a very difficult button.',thx:'+I’m going back in. That button won’t win.'},
-    {w:'seamstress',k:'ache',ask:'!All those tiny stitches, dear. I see them when I close my eyes.',thx:'!They’re gone! Oh no. They’re gone. Where did I put that dress?'},
-    {w:'shepherd',k:'sneeze',ask:'!Achoo! It’s the wool. Please don’t tell them. They’d be hurt.',thx:'+I can smell again! … Oh. So that’s what sheep smell like.'},
-    {w:'shepherd',k:'tea',ask:'!I count them to fall asleep. But there’s always one too many, and then I have to start again.',thx:'+Tonight I’ll count something else. Not clouds, though.'},
-    {w:'baker',k:'sneeze',ask:'!Achoo! It’s the flour. And I’m a baker!',thx:'+Not one sneeze! That’ll be good for the bread. You didn’t hear that.'},
-    {w:'baker',k:'ache',ask:'!Somebody’s been hammering since five in the morning. It was me. It was the dough.',thx:'+I’ll be gentle with it tomorrow.'},
-    {w:'woodcutter',k:'plaster',ask:'I was fighting with a tree. The tree won.',thx:'+I’ll go and tell it that it’s a draw.'},
-    {w:'woodcutter',k:'broth',ask:'!I ate something in the woods. It was red, and it had dots. It was pretty!',thx:'+My belly’s fine. Is there any more? It just tastes good.'},
-    {w:'innkeeper',k:'plaster',ask:'Somebody broke a glass, love. It was me. I was showing somebody how not to drop it.',thx:'+Now where was I? Right. How not to drop it.'},
-    {w:'innkeeper',k:'ache',ask:'!They sang until three in the morning, love. I sang until three in the morning.',thx:'+Oh, that’s lovely. I think I’ll sing again tonight.'},
-    {w:'hunter',k:'balm',ask:'It’s nothing. Well. It’s my elbow. And the other elbow. And my knee.',thx:'I would’ve been fine. … Thank you.'},
+    {w:'farmer',k:'balm',ask:'!A pumpkin fell on my foot. It wasn’t an accident. It was looking at me.',want:'Do you have something for the bruise?',thx:'+Oh, that’s better! Now I’ll go and have a word with it.'},
+    {w:'farmer',k:'rub',ask:'!My back and I aren’t talking anymore. I say up, and it says no.',want:'Can you make something for my back?',thx:'+It says yes! Quick, where are my carrots?'},
+    {w:'girl',k:'balm',ask:'I fell out of a tree. I was being a bird. I was really good at it until the end.',want:'Now I’ve got bumps everywhere. Can you make something for them?',thx:'+I’m going to be a squirrel now. They hold on better.'},
+    {w:'girl',k:'broth',ask:'!I only ate the berries. And the other berries. And the ones the cat didn’t want.',want:'Now my belly hurts. Can you make it stop?',thx:'+Can I have that every day?'},
+    {w:'digger',k:'rub',ask:'Forty years of digging. The others never complain about their backs.',want:'Mine does. Would you have something for it?',thx:'+I feel like I’m sixty again!'},
+    {w:'digger',k:'cough',ask:'It’s so dusty down there. Don’t worry. I always come back up.',want:'But I’ve been coughing all week. Can you make something for that?',thx:'Not even a wheeze. It’s almost too quiet now.'},
+    {w:'seamstress',k:'plaster',ask:'!I’ve pricked my finger, dear. Eleven times. It’s a very difficult button.',want:'Do you have a plaster for my finger?',thx:'+I’m going back in. That button won’t win.'},
+    {w:'seamstress',k:'ache',ask:'!All those tiny stitches, dear. I see them when I close my eyes.',want:'And then my head hurts. Can you make something for that?',thx:'!They’re gone! Oh no. They’re gone. Where did I put that dress?'},
+    {w:'shepherd',k:'sneeze',ask:'!Achoo! It’s the wool. Please don’t tell them. They’d be hurt.',want:'Can you make something for my nose? I always lose count when I sneeze.',thx:'+I can smell again! … Oh. So that’s what sheep smell like.'},
+    {w:'shepherd',k:'tea',ask:'!I count them to fall asleep. But there’s always one too many, and then I have to start again.',want:'Could you make me something that helps me sleep?',thx:'+Tonight I’ll count something else. Not clouds, though.'},
+    {w:'baker',k:'sneeze',ask:'!Achoo! It’s the flour. And I’m a baker!',want:'Can you make something for my nose?',thx:'+Not one sneeze! That’ll be good for the bread. You didn’t hear that.'},
+    {w:'baker',k:'ache',ask:'!Somebody’s been hammering since five in the morning. It was me. It was the dough.',want:'And now it’s hammering in my head. Do you have something for that?',thx:'+I’ll be gentle with it tomorrow.'},
+    {w:'woodcutter',k:'plaster',ask:'I was fighting with a tree. The tree won.',want:'Do you have a plaster for my arm?',thx:'+I’ll go and tell it that it’s a draw.'},
+    {w:'woodcutter',k:'broth',ask:'!I ate something in the woods. It was red, and it had dots. It was pretty!',want:'Now my belly hurts. Can you make something for that?',thx:'+My belly’s fine. Is there any more? It just tastes good.'},
+    {w:'innkeeper',k:'plaster',ask:'Somebody broke a glass, love. It was me. I was showing somebody how not to drop it.',want:'And now my finger’s cut. Do you have a plaster?',thx:'+Now where was I? Right. How not to drop it.'},
+    {w:'innkeeper',k:'ache',ask:'!They sang until three in the morning, love. I sang until three in the morning.',want:'And now my head hurts. Can you make something for that?',thx:'+Oh, that’s lovely. I think I’ll sing again tonight.'},
+    {w:'hunter',k:'balm',ask:'It’s nothing. Well. It’s my elbow. And the other elbow. And my knee.',want:'If you had something for bruises, I wouldn’t say no.',thx:'I would’ve been fine. … Thank you.'},
     /* must: this one isn't up to chance. The story asks for it, and she can't say no. yes: what she can answer, and what he says to that */
     {w:'hunter',k:'pepper',must:1,g:'r:wind',ask:'That powder of yours. I’d like a big bag.',yes:[['It doesn’t always work','It worked on that road.'],['Only use it if you have to','I only ever do.']]}];
   /* how far it is to what goes in. The first ones aren't far, and later on it takes her everywhere */
   const FAR={tea:0,rub:0,plaster:1,sneeze:1,balm:1,cough:1,ache:2,broth:2};
+  /* what she answers, so it's clear what she's going to make */
+  const MAKE={balm:'a bruise balm',rub:'a back rub',plaster:'a honey plaster',sneeze:'sneeze drops',cough:'a cough syrup',ache:'headache drops',broth:'a belly broth',tea:'a sleep tea'};
   const OK={farmer:'+You’re a treasure, dear.',seamstress:'+You’re an angel, dear.',shepherd:'+You’re the best! Don’t tell the sheep.',baker:'+You’re a lifesaver!',woodcutter:'… Thank you.',innkeeper:'+You’re the best, love. Be back before dark!',girl:'+Yay!',digger:'Take your time. I do.',hunter:'If you insist.'},
     BACK={girl:'+Is it done? Is it done?',digger:'It’s me. I’m calling, not knocking.',hunter:'I was in the area.'},say_=t=>LINES.bubble(t);
   const l=()=>sv.jobs,job=j=>ALL[j.i],names=k=>TALK.NAME[k].replace('The ','the ');
@@ -45,7 +47,7 @@ const JOBS=(()=>{
   function says(p){const j=of(p);if(!j)return null;const q=job(j),ready=BAG.has(q.k);
     if(j.st){if(!ready)return[say_(OK[p.kind])];return[[...say_(BACK[p.kind]||'Is it ready?').concat(null).slice(0,2),[['Here you are',()=>done(j,p)]]]]}
     /* what's wrong, and what she gets for it, all at once. Then she can say yes or no */
-    pays(j);const[t,m]=say_(q.ask);if(q.must)return[[t,m||null,q.yes.map(([a,b])=>[a,()=>{j.st=1;BAG.teach(q.k);keep();return[say_(b)]}]),GIFTS.tag(j.g)]];return[[t,m||null,[ready?['Here, I’ve got some with me',()=>done(j,p)]:['I’ll make you something',()=>{j.st=1;keep();return[say_(OK[p.kind])]}],['Not right now',()=>{drop(j);return[['Another time, then.']]}]],GIFTS.tag(j.g)]]}
+    pays(j);const[t,m]=say_(q.ask);if(q.must)return[[t,m||null,q.yes.map(([a,b])=>[a,()=>{j.st=1;BAG.teach(q.k);keep();return[say_(b)]}]),GIFTS.tag(j.g)]];return[...(q.want?[[t,m||null]]:[]),[q.want||t,q.want?(m==='scared'?m:null):m||null,[ready?['Here, I’ve got some with me',()=>done(j,p)]:[MAKE[q.k]?'I’ll make you '+MAKE[q.k]:'I’ll make you something',()=>{j.st=1;keep();return[say_(OK[p.kind])]}],['Not right now',()=>{drop(j);return[['Another time, then.']]}]],GIFTS.tag(j.g)]]}
   /* what somebody will give her. It stays the same from the moment they ask, unless she has got one of those in the meantime */
   const pays=j=>{if(job(j).must&&GIFTS.still(job(j).w,job(j).g))j.g=job(j).g;if(!j.g||!GIFTS.still(job(j).w,j.g))j.g=GIFTS.next(job(j).w);return j.g};
   const sign=p=>{const j=of(p);return!j?null:!j.st?'talk':BAG.has(job(j).k)?'cure':null},BOOK_=k=>BAG.BOOK[k].n+'.';

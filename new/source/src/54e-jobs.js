@@ -1,8 +1,8 @@
     /* ================= her job: what happens around it =================
        jobs_: whether anybody comes at all right now. Only by day, not while the story needs everybody, and not before she knows what she's doing */
-    let company_=false,jr=null,jw=0,cool_=0,led_=null;
+    let company_=false,jr=null,jw=0;
     const jobs_=()=>!on&&!acts&&sv.tut>=99&&(sv.ch>=12||DAY.day&&sv.ch>2&&sv.ch<11&&vil()<3);
-    const may=k=>{const p=folk_(k);return!!p&&!crew[k]&&!gone.has(k)&&!p.inside&&!TOWN.absent(p)&&!talks[k]&&!called(k)&&!WORRY.mine(p)&&!TALK.with(p)&&(sv.ch>3||/farmer|girl|digger/.test(k))&&(vil()<2||!/baker|woodcutter|innkeeper/.test(k)||did({baker:'burn',woodcutter:'wood',innkeeper:'syrup'}[k]))};
+    const may=k=>{const p=folk_(k);return!!p&&!crew[k]&&!gone.has(k)&&!p.inside&&!TOWN.absent(p)&&!talks[k]&&!called(k)&&!WORRY.mine(p)&&!TALK.with(p)&&(sv.ch>3||/farmer|girl|digger/.test(k))&&(vil()<2||vil()>4||!/baker|woodcutter|innkeeper/.test(k)||did({baker:'burn',woodcutter:'wood',innkeeper:'syrup'}[k]))};
 
     /* ---- what the day is about ----
        Settled once, in the morning: whoever still wants to hear about last night, somebody who has had a fright, and the rest are people who need something. all: how many that are, three unless somebody has changed it for testing. Once every one of them is taken care of it gets dark, and until then nobody new comes.
@@ -38,7 +38,7 @@
     const PUDDLE=['Did that puddle just blink?','Your roof is leaking. … It isn’t raining.','You’ve got a puddle over there. It’s got ears.'],/* and after the end, when they've seen all of them */HELLO=['Bye! Bye, all of you!','One of them waved at me!','They’re very polite, aren’t they?'];let puddle__=0,came_=null;
     /* j: what they need. Without it somebody has had a fright, see WORRY */
     function*knocks(c){const j=c.j,q0=WORRY.now(),J=j?JOBS.job(j):{w:q0.who},hall={x:HALL.x,z:HALL.z,o:{tall:1.7,g:{position:new THREE.Vector3(HALL.x,lower(),HALL.z),visible:true}}},open_=()=>j?!j.st:WORRY.now()===q0;
-      say(j&&j.st?'Somebody’s at the door again.':'Somebody’s at the door!',2.6);shout(hall,j?'Knock, knock!':'Knock knock knock knock!',1.7);yield .45;hideAll();yield 1.7;if(!room){/* they're still outside, and she's out there now, too */hush_();return}
+      MIND.think(j&&j.st?'Somebody’s at the door again.':'Somebody’s at the door!',2.6);shout(hall,j?'Knock, knock!':'Knock knock knock knock!',1.7);yield .45;hideAll();yield 1.7;if(!room){/* they're still outside, and she's out there now, too */hush_();return}
       /* not right on top of her */for(let t=0;t<5&&room&&Math.hypot(you.x-HALL.x,you.z-HALL.z)<1.5&&A(you.y-lower())<.9;t+=D)yield 0;if(!room)return;c.st='in';c.knocked=true;
       const p=STAGE().inn(J.w,HALL.x,HALL.z,Math.PI,j?'calm':'scared',lower());JOBS.s.guest=p;p.still=false;p.act='look';p.o.g.scale.setScalar(.01);for(let t=0;t<.22;t+=D){p.o.g.scale.setScalar(Math.min(1,.2+t*4));yield 0}p.o.g.scale.setScalar(1);
       yield*walkIn(p,up?.6:you.x,up?1.6:you.z,j?2.3:3,1.75);p.face=null;p.wave=1.5;TALK.forget(p);
@@ -50,13 +50,22 @@
       if(room)for(let t=0;t<.2;t+=D){p.o.g.scale.setScalar(Math.max(.01,1-t*5));yield 0}outs_(p);/* back down the road, or they wait out there until she comes out */if(ok||j){c.asked=ok||!j.st;turnBack(c)}else{there_(c);c.t=c.pat*.4}yield .5;comeOut();yield .9;
       if(j&&j.st&&sv.jobs.includes(j))look_up()}
 
-    /* ---- in the village: somebody comes running after her ---- */
-    function*stops(j){const J=JOBS.job(j),p=lead(J.w);let said=false,ok=false;p.idle=()=>JOBS.says(p)||[['Thank you!','happy']];/* not now, there's something with teeth */const scare_=()=>unrest()||demons.some(d=>d.mad&&!d.dead&&!d.stun&&gap(d.g.position,p)<9.5);try{
-      /* straight to her. Somebody who gets stuck on the fountain or a stall walks around it */let due=0,sx=0,sz=0,st=0;for(let t=0;t<15&&!room&&!scare_()&&!trip;t+=D){const q=gap(p,you);if(q>32)break;if(!said&&q<12&&!unseen(p)){said=true;p.wave=1.5;shout(p,HEY[J.w]||'Apothecary! Do you have a minute?',2.1)}if(q<2.3)break;const l=q||1,v=q>7?3.9:2.8;if((st+=D)>.7){const m=Math.hypot(p.x-sx,p.z-sz);sx=p.x;sz=p.z;st=0;if(m<.7&&q>3){const w=TRAIL.around(p.x,p.z,you.x,you.z)||[];if(w.length){p.then=w.map(([x,z])=>({x,z,v}));p.to=p.then.shift();due=2.2}}}
+    /* ---- in the village: somebody comes running after her ----
+       They walk over to her and start to talk, as soon as she has a moment. True once she has heard them out. Not while there's something with teeth, and not if she runs off or goes inside */
+    const scared__=p=>unrest()||demons.some(d=>d.mad&&!d.dead&&!d.stun&&gap(d.g.position,p)<9.5);
+    function*comesTo_(p,hey,far=32){let said=false,ok=false,due=0,sx=0,sz=0,st=0;const no_=()=>room||scared__(p)||trip||acts||crew[p.kind]!==p;
+      /* straight to her. Somebody who gets stuck on the fountain or a stall walks around it */for(let t=0;t<15&&!no_();t+=D){const q=gap(p,you);if(q>far)break;if(!said&&q<12&&!unseen(p)){said=true;p.wave=1.5;shout(p,hey,2.1)}if(q<2.3)break;const l=q||1,v=q>7?3.9:2.8;if((st+=D)>.7){const m=Math.hypot(p.x-sx,p.z-sz);sx=p.x;sz=p.z;st=0;if(m<.7&&q>3){const w=TRAIL.around(p.x,p.z,you.x,you.z)||[];if(w.length){p.then=w.map(([x,z])=>({x,z,v}));p.to=p.then.shift();due=2.2}}}
         if((due-=D)<=0||!p.to){p.then=null;p.to={x:you.x+(p.x-you.x)/l*1.8,z:you.z+(p.z-you.z)/l*1.8,v}}yield 0}
-      p.to=p.then=null;TALK.forget(p);
-      if(gap(p,you)<5&&!room&&!scare_())for(let t=0,n=0;t<16&&!ok&&!room&&!scare_()&&gap(p,you)<9;t+=D){p.face=way(p,you);if(!TALK.on()&&free_()&&Math.hypot(vel.x,vel.z)<3.6&&gap(p,you)<3.6&&(n-=D)<=0){n=5;TALK.ask(p)}if(TALK.with(p)){while(TALK.on())yield 0;if(TALK.heard(p))ok=true;else TALK.forget(p)}yield 0}
-      p.face=null;p.idle=null;if(crew[J.w]===p){/* over to where they'll wait, or simply off */if(room||JOBS.stop(p)>=0||scare_())release(J.w);else leaves(p,[from(p,6,26)],1.9)}
+      if(crew[p.kind]!==p)return false;p.to=p.then=null;TALK.forget(p);
+      if(gap(p,you)<5&&!no_())for(let t=0,n=0;t<16&&!ok&&!no_()&&gap(p,you)<9;t+=D){p.face=way(p,you);if(!TALK.on()&&free_()&&Math.hypot(vel.x,vel.z)<3.6&&gap(p,you)<3.6&&(n-=D)<=0){n=5;TALK.ask(p)}if(TALK.with(p)){while(TALK.on())yield 0;if(TALK.heard(p))ok=true;else TALK.forget(p)}yield 0}
+      p.face=null;return ok}
+    /* the same for somebody in the story: as soon as she's in the village they come out of nowhere in particular, and they try again until she has listened. from: where they are if she can't see it, l: what they say. Gives them back, they're still standing in front of her */
+    let asks__=false;
+    function*comesUp_(kind,l,hey,from_){for(;;){yield .2;if(room||!near(0,0,38)||!free_()||SCENE.busy||asks__||!DAY.day||jr)continue;asks__=true;let p=null;try{p=lead(kind);p.idle=null;
+          if(from_&&(p.x>9e3||gap(p,you)>20)){/* out of sight, but close enough */const q=at(...from_);if(gap(q,you)>7&&(unseen(q)||gap(q,you)>15))put(p,q.x,q.z,way(q,you));else{yield .5;continue}}
+          p.tell=l;if(yield*comesTo_(p,hey,44)){p.tell=null;return p}p.tell=null;if(crew[kind]===p){shout(p,'Later, then.',1.6);p.off={stay:true}}}finally{asks__=false;if(p)p.tell=null}yield 6}}
+    function*stops(j){const J=JOBS.job(j),p=lead(J.w);p.idle=()=>JOBS.says(p)||[['Thank you!','happy']];try{yield*comesTo_(p,HEY[J.w]||'Apothecary! Do you have a minute?');
+      p.idle=null;if(crew[J.w]===p){/* over to where they'll wait, or simply off */if(room||JOBS.stop(p)>=0||scared__(p))release(J.w);else leaves(p,[from(p,6,26)],1.9)}
       if(j.st&&sv.jobs.includes(j)){yield .6;look_up()}}finally{p.idle=null}}
     /* the first time she has to look up what helps */
     const look_up=()=>{if(!JOBS.unread().length)return;nudge('bagb');if(!has.has('cure')){give('cure');say('What helps, and what goes in, is in the recipe book. It’s in your bag.',4.6)}};
@@ -64,7 +73,7 @@
 
     /* ================= on the way to her =================
        Whoever needs something and can get away from their work comes to her place. On foot: out of the village, down the road, along the shore and up to her door, and later the same way back. If she isn't there they wait for a while.
-       Wherever she runs into them they stop and ask right there. The baker, the seamstress and the innkeeper can't leave, so they wait until she comes to the village. The priest would never come.
+       Wherever she runs into them they stop and ask right there. The baker, the seamstress and the innkeeper can't leave the village, so they wait until she's there. The priest would never come.
        As long as she can't see somebody, all that happens is that they get further along their way.
        w: who, j: what they need, or null if something has scared them (see WORRY), way: where they walk, s: how many metres of it they've done, asked: whether she has heard them out
        st: comes, waits (at her door), in (in her house, see knocks), talks (somewhere outside), goes (back home) */
@@ -137,22 +146,14 @@
       {const c=athome()?COMING.find(c=>c.st==='waits'&&!c.knocked&&(c.j?!c.j.st||BAG.has(JOBS.job(c.j).k):WORRY.now()&&WORRY.now().who===c.w&&WORRY.now().st===0)):room?null:COMING.find(c=>c.p&&c.st!=='in'&&c.cool<=0&&wants_(c)&&(!c.j||!c.j.st||BAG.has(JOBS.job(c.j).k))&&gap(c.p,you)<(c.st==='waits'?10.5:8.5)&&!unseen(c.p)&&free_());
         if(c){jr=athome()?knocks(c):meets(c);jrc=c;jw=0;return}}
       if(athome()){/* she goes out and comes back: they knock again */}else for(const c of COMING)c.knocked=false;
-      if((s.rest-=dt)<=0){s.rest=1.5;if(active_().length){lead_(dt);return}const go=(j,g)=>{jr=g;jw=0},J=j=>JOBS.job(j),
+      if((s.rest-=dt)<=0){s.rest=1.5;if(active_().length)return;const go=(j,g)=>{jr=g;jw=0},J=j=>JOBS.job(j),
         /* somebody wants to come by. If she has left already they wait for her in the village */a=sv.jobs.find(j=>j.door&&!j.st&&!j.out&&may(J(j).w)),
         /* and whoever came to her door comes back for it, as long as she's still at home */b=athome()&&JOBS.open().find(j=>j.door&&may(J(j).w)&&(BAG.has(J(j).k)||BAG.ready(J(j).k))),
-        /* in the village they come over to her, each of them once */c=!room&&near(0,0,34)&&sv.jobs.find(j=>{const p=folk_(J(j).w),q=gap(p,you);return!j.st&&!j.door&&!j.ran&&!TIED.test(p.kind)&&may(p.kind)&&!p.run&&q<20&&q>4});
+        /* in the village they come over to her, each of them once */c=!room&&near(0,0,34)&&sv.jobs.find(j=>{const p=folk_(J(j).w),q=gap(p,you);return!j.st&&!j.door&&(j.ran||0)<3&&p.kind!=='priest'&&may(p.kind)&&!p.run&&!asks__&&q<24&&q>3});
         if(a){if(!athome())JOBS.spot(a);else if(!comes__(J(a).w,a))JOBS.spot(a)}
         else if(b)comes__(J(b).w,b);
-        else if(c){c.ran=true;go(c,stops(c))}}
-      lead_(dt)}
+        else if(c){c.ran=(c.ran||0)+1;go(c,stops(c))}}}
     const comeOut2=()=>{if(DEN.some(d=>!d.up))comeOut()};
-    /* the lights help, unless the story or she herself wants to go somewhere: to what's missing, home to the pot, or to whoever is waiting for it */
-    const set=(r,f,n,k)=>{led_={r,f,n,k};TRAIL.set(r,f,n)};
-    function lead_(dt){if(aim||atMill()||NAVE.in||(cool_-=dt)>0||room&&(want||jobWant()||!DAY.day&&sv.ch<12))return;const m=TRAIL.mark,away_=(p,q)=>p.x<9e3&&(room||gap(p,you)>q);if(led_){if(m&&m.n===led_.n){/* somebody who has walked on */if(led_.k){const p=folk_(led_.k);if(away_(p,12)&&Math.hypot(...RF(p).map((v,i)=>v-[led_.r,led_.f][i]))>6)set(...RF(p),led_.n,led_.k)}return}/* she took it off the map herself */if(!m&&!near(led_.r,led_.f,7)){led_=null;cool_=75;return}led_=null;cool_=1.6;return}if(m){cool_=2;return}cool_=1;
-      /* people first, whoever is closest: the ones who still want to ask her for something, and the ones whose things are ready. Then she can get everything that's missing in one go */
-      const q0=WORRY.now(),ps=[...JOBS.ready().map(j=>JOBS.job(j).w),...sv.jobs.filter(j=>!j.st&&!j.door).map(j=>JOBS.job(j).w),...(q0&&(q0.st===2||q0.st===0&&!q0.door)?[q0.who]:[])].map(k=>folk_(k)).filter(p=>p&&away_(p,6.5)).sort((a,b)=>gap(a,you)-gap(b,you));if(ps.length){const p=ps[0];return set(...RF(p),TALK.NAME[p.kind].replace('The ','the '),p.kind)}
-      const l=JOBS.recipes();if(!l.length)return;
-      const q=BAG.missing(l),b=Object.keys(q).map(k=>[k,BAG.best(k,1)[0]]).filter(v=>v[1]).sort((x,y)=>x[1].s-y[1].s)[0];/* never home to the pot while there's still something to pick */if(!b){if(!room&&l.some(k=>BAG.ready(k))&&!near(...RF(PORCH),6))set(...RF(PORCH),'your pot');return}if(!near(b[1].r,b[1].f,8)||!TRAIL.around(you.x,you.z,at(b[1].r,b[1].f).x,at(b[1].r,b[1].f).z))set(b[1].r,b[1].f,'the '+BAG.THINGS[b[0]][0].toLowerCase())}
     /* where she should go at home: to the pot, as soon as there's something she can make */
     const jobWant=()=>(jobs_()||BAG.chosen)&&sv.ch>2&&!JOBS.s.guest&&BAG.next()?'pot':null;
-    const jobHalt=()=>{const g=jr;jr=jrc=null;jw=0;if(g)try{g.return()}catch(e){}for(const c of COMING){if(c.j)c.j.out=false;if(c.p)Object.assign(c.p,{idle:null,hid:false})}COMING.length=0;led_=null;if(JOBS.s.guest)outs_(JOBS.s.guest);JOBS.s.rest=3;wipeDen()};
+    const jobHalt=()=>{const g=jr;jr=jrc=null;jw=0;if(g)try{g.return()}catch(e){}for(const c of COMING){if(c.j)c.j.out=false;if(c.p)Object.assign(c.p,{idle:null,hid:false})}COMING.length=0;if(JOBS.s.guest)outs_(JOBS.s.guest);JOBS.s.rest=3;wipeDen()};

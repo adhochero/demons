@@ -25,7 +25,7 @@ const TUTOR=(()=>{
   /* f: how fast it goes meanwhile, 0 to 1. o: what stays bright */
   function slow(f,o){slowly=f;const[x,y]=onScreen(o.x,.8,o.z);dusk.style.setProperty('--x',lim(x,40,cw-40).toFixed(0)+'px');dusk.style.setProperty('--y',lim(y,90,ch-150).toFixed(0)+'px');/* what's holding on to the screen from before lets go */sh&&(sh.T=Math.min(sh.T,sh.t+.5))}
   const fast=()=>{slowly=null;aims=false};
-  function clock(dt){rt+=dt;if(slowly&&(trip||me.down))slowly=null;const a=slowly?lim(slowly(),0,1):1;if(a<pace)pace+=(a-pace)*(1-Math.exp(-13*dt));else pace=Math.min(a,pace+dt*(.26+2.2*pace));if(a===1&&pace>.995)pace=1;
+  function clock(dt){rt+=dt;COMPASS.step(dt);if(slowly&&(trip||me.down))slowly=null;const a=slowly?lim(slowly(),0,1):1;if(a<pace)pace+=(a-pace)*(1-Math.exp(-13*dt));else pace=Math.min(a,pace+dt*(.26+2.2*pace));if(a===1&&pace>.995)pace=1;
     const v=ease((1-pace)/.93);if(v>0!==!dusk.hidden)dusk.hidden=!(v>0);if(v>0)dusk.style.opacity=v.toFixed(3);return dt*pace}
 
   /* ================= people who take part =================
@@ -96,7 +96,7 @@ const TUTOR=(()=>{
   /* ================= what to do next ================= */
   /* a few words, and a hand that shows how. Both are gone as soon as you've done it */
   let tip_=null;
-  const hint=(text,g=null)=>{tip_={text,g,t:0,rest:slowly?.12:.5,el:null};tipEl.classList.toggle('high',g===SHOW.run);tipEl.classList.toggle('now',!!slowly);say(text,1e9)},done=()=>{if(!tip_)return;tip_=null;if(sayT>1e6)sayT=.01;tipEl.classList.remove('high','now')};
+  const hint=(text,g=null)=>{tip_={text,g,t:0,rest:slowly?.12:.5,el:null};tipEl.classList.toggle('high',g===SHOW.run);tipEl.classList.toggle('now',!!slowly);say(text,1e9)},done=()=>{if(!tip_)return;tip_=null;if(sayT>1e6)sayT=.01;tipEl.classList.remove('high','now');COMPASS.show(-1)};
   const HAND=new Path2D('M19 31V8.5a5 5 0 0 1 10 0V24c.6-2 2-3.200 4.300-3.200 3 0 4.200 2.300 4.200 2.300s1.700-1.500 4.100-1.200c3 .4 3.600 3.500 3.600 3.500V38.500c0 9.500-6.200 15.500-15 15.500-8.200 0-11.700-3.700-14.700-8.800L8.900 36.400c-2-3.500 2.400-7.200 5.500-4.500z'),FOLD=new Path2D('M29 24v7M37.500 23.500V31');
   function hand(x,y,al,down){ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);const k=down?1:1.10;if(down){ctx.beginPath();ctx.arc(0,0,15,0,6.3);ctx.strokeStyle='#ffd98a';ctx.lineWidth=3.500;ctx.stroke()}else ctx.translate(5,8);ctx.scale(k,k);ctx.translate(-24,-6);ctx.lineJoin=ctx.lineCap='round';ctx.fillStyle='#fff4d8';ctx.fill(HAND);ctx.strokeStyle=INK;ctx.lineWidth=3.200;ctx.stroke(HAND);ctx.lineWidth=2.400;ctx.stroke(FOLD);ctx.restore()}
   /* where the finger has been */
@@ -115,7 +115,7 @@ const TUTOR=(()=>{
       ctx.restore();stroke(t,[cx,cy],[cx+x*(R0+8),cy+y*(R0+8)],.35,1.15,2.3,.45)},
     /* quick, and off. Sideways, out of the way of whatever is coming */
     flick(t){let x=1,y=-.42;const o=foe();if(o){const q=toward(o);x=-q[1];y=q[0];if(x<0){x=-x;y=-y}}const u=t%1.5,k=u<.4?0:lim((u-.4)/.13,0,1),r=T.R*1.25*k+(u>.53?Math.min(26,(u-.53)*150):0),al=ease(u/.16)*(1-ease((u-.60)/.25));trace([[cx+x*Math.max(0,r-70),cy+y*Math.max(0,r-70)],[cx+x*r,cy+y*r]],al);hand(cx+x*r,cy+y*r,al,u>.2&&u<.56)},
-    swipe:[0,1,2,3].map(i=>t=>{const[x,y]=[[0,-1],[1,0],[0,1],[-1,0]][i],[a,b]=wh;stroke(t,[a-x*30,b-y*30],[a+x*36,b+y*36],.35,.62,1.7)}),
+    swipe:[0,1,2,3].map(i=>t=>{const[x,y]=[[0,-1],[1,0],[0,1],[-1,0]][i],[a,b]=wh,z=COMPASS.z;/* on its way to the middle there's nothing to show yet */if(COMPASS.on&&COMPASS.k<1)return;stroke(t,[a-x*30*z,b-y*30*z],[a+x*40*z,b+y*40*z],.35,COMPASS.on?.80:.62,COMPASS.on?1.9:1.7)}),
     /* on something out there */
     tap(f,who){const g=t=>{const p=f();if(!p)return;const[x,y]=onScreen(p.x,(p.y||0)+(p.h||1)*.55,p.z),u=t%1.35,down=u>.38&&u<.62;if(x<20||x>cw-20||y<60||y>ch-60)return;if(u>.38){const k=(u-.38)/.5;if(k<1){ctx.save();ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x,y,12+k*24,0,6.3);ctx.lineWidth=7;ctx.strokeStyle=INK;ctx.stroke();ctx.lineWidth=3.500;ctx.strokeStyle='#ffd98a';ctx.stroke();ctx.restore()}}hand(x,y,1,down)};g.who=who;return g},
     /* straight through it */
@@ -131,7 +131,7 @@ const TUTOR=(()=>{
       if(g.el)el=g.el();
       else if(!win){/* it steps aside while your finger is down */const busy_=stick?pad.id!==null&&g!==SHOW.flick:g===SHOW.run?false:gest.size>0;tip_.rest=busy_?slowly?.35:.9:Math.max(0,tip_.rest-dt);if(tip_.rest<=0){tip_.t+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);g(tip_.t);ctx.globalAlpha=1}else tip_.t=0}}
     showPoke(!!el);if(el)poke.style.transform=`translate(${(el[0]-24).toFixed(1)}px,${(el[1]-6).toFixed(1)}px)`;
-    if(sh){const p=sh.p,[X,Y]=onScreen(p.x,p.o.g.position.y+p.o.tall+.42,p.z),w=sh.w/2+9,x=lim(X,w,cw-w),y=lim(Y,Math.max(sh.h+(has.has('map')?100:20),under_(dt)+sh.h+12),Math.max(ch-250,sh.h+130));box.style.transform=`translate(${(x-sh.w/2).toFixed(1)}px,${(y-sh.h-12).toFixed(1)}px)`;box.style.setProperty('--at',lim(50+(X-x)/sh.w*100,12,88).toFixed(1)+'%');box.classList.toggle('far',A(X-x)>sh.w*.5||A(Y-y)>26)}}
+    if(sh){const p=sh.p,[X,Y]=onScreen(p.x,p.o.g.position.y+p.o.tall+.42,p.z),w=sh.w/2+9,x=lim(X,w,cw-w),y=lim(Y,Math.max(sh.h+(has.has('map')?100:20),under_(dt)+sh.h+12,QUEST.under(x-w,x+w)+sh.h+12),Math.max(ch-250,sh.h+130));box.style.transform=`translate(${(x-sh.w/2).toFixed(1)}px,${(y-sh.h-12).toFixed(1)}px)`;box.style.setProperty('--at',lim(50+(X-x)/sh.w*100,12,88).toFixed(1)+'%');box.classList.toggle('far',A(X-x)>sh.w*.5||A(Y-y)>26)}}
 
   /* ================= the camera ================= */
   /* s: how far it has moved over. o: what it leans towards, k: how much */
@@ -179,10 +179,17 @@ const TUTOR=(()=>{
   function*hunt(d,q){const m=d.mind,p=d.g.position;WILD.peek(d,you,1e9);q.ph='runs';WILD.pose(d,null,.1);
     /* first it stays a few steps behind you, then it's faster than you */
     for(let t=0;;t+=m.dt){const l=gap(p,you);if(q.go)q.t=(q.t||0)+m.dt;DO().send(d,you.x,you.z,!q.go?3.6:q.t<1.7?lim(5.6+(l-4.4)*1.3,3.5,7.6):10,.4);if(q.go&&(q.t>1.7&&l<4.6||q.t>7))break;yield 0}
-    /* red under you. It follows you for a moment, then it jumps */
-    q.ph='aims';const W=1,e=tele(d,'c',you.x,you.z,0,1.10,0,W,.14);for(let t=0;t<W-.48;t+=m.dt){const k=1-Math.exp(-18*m.dt),o=e.o.position;o.x+=(you.x+vel.x*.22-o.x)*k;o.z+=(you.z+vel.z*.22-o.z)*k;const l=gap(p,you);if(l>2.5)DO().send(d,you.x,you.z,9,2.3);else m.go=null;m.aim=way(p,you);yield 0}
+    for(let n=0;n<=(q.again||0);n++){if(n)yield*backs_(d,1.7);yield*pounce_(d,q,n)}
+    for(let n=0;n<4&&(n<(q.wide||0)||q.wide&&!q.ran);n++){yield*breath_(d,n?1.5:1.8);yield*wide_(d,q)}
+    WILD.mark(d,'star');m.aim=way(p,you);WILD.pose(d,K().dizzy,.12);yield .9;q.ph='dizzy';/* it stays close, however far she has rolled, and never right below her or behind her: that's where the thumbs are, and nobody would see it */for(;;){const l=gap(p,you);if(l>4.6||l<1.7||!inView(d)){const x=p.x-you.x,z=p.z-you.z,r=(x*RT.x+z*RT.z)/(l||1),f=Math.max(.15,(x*F.x+z*F.z)/(l||1)),b=Math.sqrt(1-f*f)*(r<0?-2.8:2.8);/* she may still be running */DO().send(d,you.x+RT.x*b+F.x*f*2.8,you.z+RT.z*b+F.z*f*2.8,l>7?11:Math.max(5,Math.hypot(vel.x,vel.z)*1.55),.3)}else m.go=null;m.aim=way(p,you);yield 0}}
+  /* it has to shake that off first. T: how long */
+  function*breath_(d,T){const m=d.mind,p=d.g.position;m.go=null;WILD.mark(d,'star');WILD.pose(d,K().dizzy,.15);yield T*.64;m.aim=way(p,you);WILD.pose(d,K().shake,.1);SND.play('imp.mad',{x:p.x,z:p.z,v:.5,r:.9,far:30,gap:0});yield T*.36;WILD.pose(d,null,.1)}
+  /* the same, and then it gets into the right distance: not too far away, and not right on top of her */
+  function*backs_(d,T){const m=d.mind,p=d.g.position;yield*breath_(d,T);for(let t=0;t<2.4;t+=m.dt){const l=gap(p,you);if(l<5.2&&l>2.6&&inView(d,170))break;const a=way(you,p);DO().send(d,you.x+S(a)*3.9,you.z+C(a)*3.9,l>7?10:5,.3);yield 0}m.go=null;m.aim=way(p,you)}
+  /* red under you. It follows you for a moment, then it jumps. n: the how manieth time */
+  function*pounce_(d,q,n){const m=d.mind,p=d.g.position;q.n=n;q.u=0;q.ph='aims';const W=1,e=tele(d,'c',you.x,you.z,0,1.10,0,W,.14);for(let t=0;t<W-.48;t+=m.dt){const k=1-Math.exp(-18*m.dt),o=e.o.position;o.x+=(you.x+vel.x*.22-o.x)*k;o.z+=(you.z+vel.z*.22-o.z)*k;const l=gap(p,you);if(l>2.5)DO().send(d,you.x,you.z,9,2.3);else m.go=null;m.aim=way(p,you);yield 0}
     m.go=null;const x=e.o.position.x,z=e.o.position.z;q.ph='leaps';q.x=x;q.z=z;DO().jump(d,x,z,.85,.50,{face:way(p,{x,z})});while(m.leap){q.u=m.leap.t/m.leap.T;yield 0}
-    q.ph='missed';float(p.x,p.z,1.4,'Missed!','#fff1d9');for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);m.aim=null;yield*DO().hold(d,K().shake,.45,.08);for(let n=0;n<(q.wide||0)&&!q.ran;n++)yield*wide_(d,q);WILD.mark(d,'star');m.aim=way(p,you);WILD.pose(d,K().dizzy,.12);yield .35;q.ph='dizzy';/* it stays close, however far she has rolled, and never right below her or behind her: that's where the thumbs are, and nobody would see it */for(;;){const l=gap(p,you);if(l>4.6||l<1.7||!inView(d)){const x=p.x-you.x,z=p.z-you.z,r=(x*RT.x+z*RT.z)/(l||1),f=Math.max(.15,(x*F.x+z*F.z)/(l||1)),b=Math.sqrt(1-f*f)*(r<0?-2.8:2.8);/* she may still be running */DO().send(d,you.x+RT.x*b+F.x*f*2.8,you.z+RT.z*b+F.z*f*2.8,l>7?11:Math.max(5,Math.hypot(vel.x,vel.z)*1.55),.3)}else m.go=null;m.aim=way(p,you);yield 0}}
+    q.ph='missed';float(p.x,p.z,1.4,'Missed!','#fff1d9');for(let i=0;i<5;i++)puff(p.x,p.z,S(i*1.26)*1.8,C(i*1.26)*1.8);m.aim=null;yield*DO().hold(d,K().shake,.45,.08)}
 
   /* ================= the spear =================
      In the hunter's hand it goes along with his arm. For the kill it has a will of its own, and his hands and his body go along with it. All of it is seen from him: left, up, ahead.
@@ -260,7 +267,7 @@ const TUTOR=(()=>{
       const q=gap(you,E),w=q>4.4&&(me_.d>4.2||E.s-me_.s>9.5)||q>12,v=Math.hypot(vel.x,vel.z);E.waits=w||lost;quiet-=D;
       if(w||lost){out+=D;if(quiet<=0&&!sh){shout(E,CALLS[calls++%CALLS.length],2.2);quiet=4.6;if(out>5&&!tip_)hint('Back to the farmer',SHOW.drag)}
         /* she doesn't just stand there. She comes and gets you, and then she goes back to the road */
-        if(out>1.8&&q>2.8){got=true;const a=way(you,E);E.to={x:you.x+S(a)*1.5,z:you.z+C(a)*1.5,v:lim(2+q*.9,2.8,7.8)};if(q>22&&unseen(E)){const u=from(you,8,17);put(E,u.x,u.z,way(u,you))}}
+        if(out>1.8&&q>2.8){got=true;const a=way(you,E);E.to={x:you.x+S(a)*1.5,z:you.z+C(a)*1.5,v:lim(2+q*.9,2.8,7.8)};if(q>22&&unseen(E)){const u=from(you,8,17);put(E,u.x,u.z,way(u,you));/* put() takes her off the road */E.road=to}}
         lost=me_.d>3&&q>4||q>7;if(!lost){done();out=0;quiet=1;E.to=null;if(got){got=false;gets++;
           /* you really want to go this way. All right, from here on it's a different road */const n=other&&gets>1&&me_.d>7&&other();if(n){l=n.tells;to=n.to;E.road=to;E.to=null;gets=0;quiet=4}}}}
       else{out=0;if(v<.3&&!TALK.on()){if((idle+=D)>7&&!sh){idle=-5;shout(E,'Are you coming?')}}else idle=0}yield 0}done();E.waits=false;if(got)E.to=null}
@@ -288,9 +295,9 @@ const TUTOR=(()=>{
   const under=t=>{if(!t.d.mad||t.kind==='o')return false;const c=t.o.position,x=you.x-c.x,z=you.z-c.z,a=t.o.rotation.y;if(t.kind==='c')return Math.hypot(x,z)<t.w+.25;const u=x*S(a)+z*C(a),v=x*C(a)-z*S(a);return u>-.3&&u<t.l+.3&&A(v)<t.w/2+.35};
   let since=0;
   /* i: which spell, t: what the hint says */
-  function*spell(d,i,t){give('s'+i);const r0=rt;target=d;slow(()=>rt-r0>15?1:.05,d.g.position);aims=true;hint(t,SHOW.swipe[i]);const sent=()=>i===1?me.cast>0||me.cd[1]>0:me.cd[i]>0;while(!sent()&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1}
+  function*spell(d,i,t){give('s'+i);const r0=rt;target=d;slow(()=>rt-r0>15?1:.05,d.g.position);aims=true;COMPASS.show(i);hint(t,SHOW.swipe[i]);const sent=()=>i===1?me.cast>0||me.cd[1]>0:me.cd[i]>0;while(!sent()&&d.mad&&!me.down){if(target!==d)target=d;yield 0}done();fast();since=0;yield 1}
   const L={blast:d=>spell(d,1,'Swipe right for a Blast. It hits hard!'),frost:d=>spell(d,3,'Swipe left for Frost. The cold slows it down!'),bolt:d=>spell(d,0,'Swipe up to attack!'),
-    *ward(t){give('s2');me.cd[2]=0;const r0=rt,left=()=>t.dur-t.t;slow(()=>rt-r0>15?1:lim((left()-.12)*.35,0,.05),you);hint('Swipe down for a Ward. It blocks the next hit!',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down)yield 0;done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
+    *ward(t){give('s2');me.cd[2]=0;const r0=rt,left=()=>t.dur-t.t;slow(()=>rt-r0>15?1:lim((left()-.12)*.35,0,.05),you);COMPASS.show(2);hint('Can’t get out of the way? Swipe down for a Ward. It blocks the next hit.',SHOW.swipe[2]);const r=rolls;while(!(me.ward>0)&&rolls===r&&t.d.mad&&!me.down)yield 0;done();fast();if(!(me.ward>0))lose('s2');since=0;yield 1},
     /* the slash: it has to be right in front of her. first: the hand shows how */
     *slash(d,t='Slash to dispel it!'){let p=d.g.position;look={o:d,k:.35};still=false;goal=p;let near=null;while(!me.down){/* there's another one lying there, and she went to that one */const o=lies();if(o&&o!==d&&gap(o.g.position,you)<gap(p,you)-.8){d=o;p=d.g.position;goal=p;look={o:d,k:.35};near=null}
         if(!d.stun||d.bye||gap(p,you)>16)break;/* somebody else goes for her: that first */if(unrest()){if(near!==null){near=null;look=null;done()}yield 0;continue}if(near===null)look={o:d,k:.35};/* close enough: the camera moves over, so a slash doesn't start on the thumbstick */look.k=gap(p,you)<6?flat()?.95:.58:.35;const n=gap(p,you)<(near?5.5:4)&&inView(d,170);if(n!==near){near=n;if(n)hint(t,SHOW.slash(()=>d.stun?d:null));else hint('Go closer to it',SHOW.drag)}yield 0}done();look=null}};
@@ -301,7 +308,7 @@ const TUTOR=(()=>{
   function quit_(){TALE.halt();run=null;hold=false;look=null;close=0;aside=TIGHT;rides=null;lines=talker=null;slowly=null;still=deep=false;tail_=[];done();hush_();showPoke(false)}
   /* the road is over */
   const BASE=['stick','run','roll','stam','heart','s0','s1','s2','s3','odd','smoke','circle','book'];
-  function finish(){if(!on)return;on=gone_=false;run=leaving=null;hold=false;rides=null;look=null;close=0;lines=talker=null;slowly=null;tip_=null;tail_=[];if(sayT>1e6)sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high','now');hush_();showPoke(false);
+  function finish(){if(!on)return;on=gone_=false;run=leaving=null;hold=false;rides=null;look=null;close=0;lines=talker=null;slowly=null;tip_=null;COMPASS.show(-1);tail_=[];if(sayT>1e6)sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high','now');hush_();showPoke(false);
     for(const k of BASE)has.add(k);sv.tut=99;if(!(sv.ch>0))sv.ch=1;sv.know=[...has];keep();dress();for(const h of[...mine])away(h);/* whoever is still here goes home */for(const k in crew)if(!crew[k].off)release(k);told|=1;fearT=0}
   /* where the story goes on. After a reload, or when she went down, nobody should have to look for it */
   function next(){if(on||TRAIL.mark)return;TALE.goes_()}
@@ -319,8 +326,9 @@ const TUTOR=(()=>{
     if(w){/* the first fight on her own */const d=target;if(d&&d.fear&&!d.stun&&d.hp<d.max*.45&&sayT<=0)tell1('bar','The bar is its fear. When it’s empty, stop.',3.6);return}
     if(room){if(!NAVE.in&&sv.fresh.length&&calm_>3&&!TALE.want&&sayT<=0)tell1('cloth','You can change at your wardrobe, upstairs.');return}
     const d=lies();if(d){if(no('crawl')&&gap(d.g.position,you)<7)tell1('crawl','Slash to dispel it, or the fear crawls back on.',3.6);return}
-    const o=stays();if(o){if(no('ring')&&gap(o.g.position,you)<7)tell1('ring','Draw a circle around it to keep it.',3.6);return}
+    const o=stays();if(o){if(no('ring')&&gap(o.g.position,you)<7)tell1('ring',demons.filter(d=>d.offer&&!d.vow).length>1?'Draw a circle around the one you want to take along.':'Draw a circle around it to keep it.',3.6);return}
     if(sayT>0)return;
-    if(DAY.night&&calm_>3)if(tell1('night','There are more of them at night.'))return;
+    /* it's a long way, and she's on her way home */if(no('fly')&&calm_>3&&TALE.canFly&&gap(PORCH,you)>55){const g=QUEST.goal;if(g&&Math.hypot(g[0]-PORCH.x,g[1]-PORCH.z)<9&&tell1('fly','You can travel home from your map.'))return}
+    if(DAY.night&&sv.ch>2&&sv.ch!==11&&calm_>3)if(tell1('night','There are more devils out at night.'))return;
     if(me.hp<50&&calm_>.8&&BAG.FOOD&&Object.keys(sv.bag).some(k=>BAG.FOOD[k]))if(tell1('eat','Eat something when you’re hurt. It’s in your bag.'))return;
     if(calm_>2.5&&no('hug')){const q=demons.find(d=>d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow&&!d.offer&&!d.chore&&!(d.mind&&d.mind.h.keeps_)&&d.g.visible&&gap(d.g.position,you)<5&&inView(d,170));if(q)tell1('hug','Tap it for a hug.',3.4)}}

@@ -216,3 +216,5 @@ function detour(d,p,q){const h=P.position,o=d.past||(d.past={t:.4,x:p.x,z:p.z,at
   if(o.way)return toMe(d)+1.25*o.side;
   return null}
 function reset(d){d.past=null;d.fast=0;d.hp=d.max=tough(d);d.whole=d.many=0;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+/* for the story, where some of these names mean something else */
+const FIGHT={follow,drop,rain,tele,strike,hurt,haste};

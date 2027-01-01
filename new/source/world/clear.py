@@ -109,6 +109,64 @@ G={k:grid(k) for k in XZ}
 thing('lantern',93,-109,92.6,-111.2,light=.6)
 thing('basket',-114.4,-6.2,-115.4,-4.3)
 thing('cart',151.2,-24.4,149.6,-22.2)
+# ---- the pen on the far farm, next to the path up to the meadow: that's where the nine sheep go. Its gate looks at the path. The game knows the place as PEN_, see the tale
+PEN=(172.8,3.4,4.4,3.6);a,b,X,Y=PEN;P=lambda u,v:(a+(u+v)*K,b+(v-u)*K)
+fence(P(X,-Y),P(X,Y));fence(P(X,Y),P(-X,Y));fence(P(-X,Y),P(-X,-Y));fence(P(-X,-Y),P(-1.45,-Y));fence(P(1.45,-Y),P(X,-Y))
+thing('pine',175.1,-1.5,179.2,-3.6,tree=.9)
+for q in(-1.45,1.45):r,f=P(q,-Y);put('post',r,f,rnd.random()*6.283,(1.25,1.22,1.25),.5)
+def solid(r,f,R):x,z=xz(r,f);M['cols'].append([x,z,R]);M['big'].append([x,z,R,''])
+for u,v,y,s_ in((3.3,2.7,.5,1.0),(2.5,3.0,2.0,.85)):r,f=P(u,v);put('hay',r,f,y,(s_,s_,s_),1.1);solid(r,f,.62*s_)
+r,f=P(-3.5,2.7);put('tub',r,f,.4,(1.15,.85,1.15),.9);solid(r,f,.5)
+for u,v in((1.9,2.2),(3.0,1.7),(1.5,2.9),(-.6,-.8)):r,f=P(u,v);put('straw',r,f,rnd.random()*6.283,(.9,.9,.9),.2)
+# ---- the lamps: along the roads and the streets and right next to them, and not in bunches. Nobody needs one in the middle of a field
+LAMPS=[q for q in M['inst'] if q[0]=='lantern'];fix=[rf(q[1],q[3]) for q in M['inst'] if q[0]=='lamppost'];WET=la[...,0]
+def wet(r,f):x,z=xz(r,f);return WET[int((z-oz+SPAN/2)*s),int((x-ox+SPAN/2)*s)]
+solids={}
+for x,z,R in M['cols']:r,f=rf(x,z);solids.setdefault((int(r//3),int(f//3)),[]).append((r,f,R))
+def blocked(r,f,m=.55):
+    return any(math.hypot(r-c,f-d)<R+m for i in(-1,0,1) for j in(-1,0,1) for c,d,R in solids.get((int(r//3)+i,int(f//3)+j),()))
+def fit(r,f):return .30<D(r,f)<1.15 and wet(r,f)<100 and not blocked(r,f)
+town=lambda r,f:math.hypot(r-4,f+2)<47
+small_=('heath','high','marsh','pass','loopA','deep','ring')
+# every place where one could stand: on both sides of every road, every half metre
+C=[]
+def along(w,q,far,tr=lambda a,b:(a,b)):
+    l=[];spline(q,.5,lambda r,f,s_:l.append(tr(r,f)))
+    for (a,b),(c,d) in zip(l,l[2:]):
+        L=math.hypot(c-a,d-b) or 1;nr,nf=-(d-b)/L,(c-a)/L
+        for g in(1,-1):
+            for o in(.75,.95,.55):
+                r,f=a+nr*g*(w+o),b+nf*g*(w+o)
+                if fit(r,f):C.append((r,f,far,1 if nf*g>0 else 0,a));break
+for n,(w,*q) in M['roads'].items():along(w,q,25 if n in small_ else 16.5)
+for w,*q in LANES:along(w,q,11.5,lambda x,z:rf(x,z))
+C=[c if not town(c[0],c[1]) else(c[0],c[1],11.5,c[3],c[4]) for c in C]
+kept=list(fix);spare=[];least=lambda r,f:8.6 if town(r,f) else 11.5
+for q in sorted(LAMPS,key=lambda q:abs(D(*rf(q[1],q[3]))-.6)):
+    r,f=rf(q[1],q[3]);d=D(r,f);home=math.hypot(r+84.4,f+89.2)<1
+    if(home or .12<d<1.3) and all(math.hypot(r-a,f-b)>least(r,f) for a,b in kept):kept.append((r,f))
+    else:spare.append(q)
+n0=len(spare);moved=0
+while spare:
+    # the darkest stretch of road first. On the upper side, if there's room, or it stands in front of whoever walks there
+    w=max(C,key=lambda c:min(min(math.hypot(c[0]-a,c[1]-b) for a,b in kept)/c[2],1.6)+.12*c[3])
+    if min(math.hypot(w[0]-a,w[1]-b) for a,b in kept)<w[2]*.98:break
+    q=spare.pop();r,f=rf(q[1],q[3]);r1,f1=w[0],w[1];arm=near('glows',r,f,.6)+near('lampg',r,f,.6);k=('glows','lampg');thing('lantern',r,f,r1,f1,light=.5)
+    # its arm reaches over the road
+    side=1 if w[4]>r1 else -1
+    for kk in k:
+        a_,b_=XZ[kk]
+        for g in M[kk]:
+            u,v=rf(g[a_],g[b_])
+            if math.hypot(u-r1,v-f1)<.6 and abs(v-f1)<.1:
+                if(u-r1)*side<0:x,z=xz(2*r1-u,v);g[a_],g[b_]=x,z;q[4]=(q[4]+math.pi)%(2*math.pi) if kk=='lampg' else q[4]
+    kept.append((r1,f1));moved+=1
+for q in spare:
+    r,f=rf(q[1],q[3]);M['inst'].remove(q)
+    for k,t in(('glows',.6),('lampg',.6)):gone(k,r,f,t,lambda g:True)
+    for k in('ao','cols','small','big'):gone(k,r,f,.02,lambda g:True)
+print('lamps',len(LAMPS),'in the wrong place',n0,'moved',moved,'gone',len(spare))
+G={k:grid(k) for k in XZ}
 # ---- and the small things that had ended up on a path: pumpkins with faces, mushrooms, tufts of grass
 YARD=[(r,f,R) for r,f,R in M['yards']]+[(-90,-90,7)];free=lambda r,f:any(math.hypot(r-a,f-b)<R+.5 for a,b,R in YARD);SM={'jack':.34,'pumpkin':.3,'pumpkinB':.3,'pumpkinC':.3,'shroom':.2,'shroomB':.15,'shroomR':.15,'straw':.25,'stump':.35};c=0
 for q in list(M['inst']):

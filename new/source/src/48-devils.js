@@ -278,6 +278,7 @@ const WILD=(()=>{
     /* both wings, all the way round her */
     hug(s,t,m){const k=ease((t-.8)/.5);s('up',.10*k,0,SN(t*1.4)*.03);s('head',.14*k,.4*k*m.side,.14*k*m.side);s('wl',0,-.75*k);s('wr',0,.75*k);return 1}};
 /* ---- THE ANGEL, now that nobody is afraid any more: small, and curious about everything it has only ever seen from above ---- */
+  LIMBS.fallen=w=>({up:w.up,head:w.head});POSE.fallen={stand(){},thanks(){},panic(){}};
   LIMBS.cherub=w=>({up:w.up,head:w.head,vl:w.veil[0],vr:w.veil[1],bl:w.back[0],br:w.back[1],ll:w.legs[0],lr:w.legs[1]});
   POSE.cherub={
     /* down on the ground, legs out in front */
@@ -442,6 +443,7 @@ const WILD=(()=>{
       [1.2,function*(d,m){pose(d,POSE.boss.hum,.6);yield*keep_(rnd(4,7),1.5,()=>mark(d,'note'))}],
       [1,function*(d,m){yield*hold(d,POSE.boss.tilt,rnd(2.5,4.5),.5)}]]};
   /* THE ANGEL. For so long it only ever saw everything from far up */
+  HABIT.fallen=[[1,function*(){yield 1}]];
   HABIT.cherub=[
     /* so that's what a mushroom looks like */
     [3,function*(d,m){const q=by(d,'shroom','pump','bush','low','rock');if(q){yield*go(d,q.x,q.z,1.0);yield*face_(d,way(q,q.s));peek(d,{x:q.s.x,z:q.s.z,tip:.2},4)}else yield*stroll(d,.9,1,2.6);yield*hold(d,POSE.cherub.look,rnd(1.9,3.6));if(dice()<.5){mark(d,'heart');yield*hold(d,POSE.cherub.cheer,1.1)}}],
@@ -643,7 +645,9 @@ const WILD=(()=>{
   /* ================= every step ================= */
   function glance(d){const m=d.mind,r=dice(),l=others(d);m.eyeT=rnd(.9,3.2);m.eye=r<.34?null:r<.6&&l.length?at(any(l)):r<.74&&gapTo(at(d),her())<11?her():fly(d,rnd(-1.1,1.1),5)}
   function live(d,dt){const m=d.mind;m.dt=dt;if(m.was){m.was=false;start(d,comeDown(d),1)}
-    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!lull()&&!me.down&&!trip&&!room&&gapTo(at(d),her())<(TUTOR.wakes(d)<0?MILL.wakes(d):TUTOR.wakes(d))-(d.easy?1:0)&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}}
+    if(d.fear){m.rest=(m.rest||0)-dt;m.eye=null;if(m.rest<=0&&!lull()&&!me.down&&!trip&&!room&&gapTo(at(d),her())<(TUTOR.wakes(d)<0?MILL.wakes(d):TUTOR.wakes(d))-(d.easy?1:0)&&!demons.some(o=>o.mad&&!o.dead&&!o.stun)){wake(d);return}
+      /* one of its herd is at her already: then it comes, too. Three at a time are enough. By day only Lightning sticks together like that */
+      if(m.rest<=0&&!me.down&&!trip&&!room&&(d.kind==='storm'||DAY.night)&&m.g&&m.g.i>=0){const l=demons.filter(o=>o.mad&&!o.dead&&!o.stun);if(l.length&&l.length<3&&l.some(o=>o.mind&&o.mind.g===m.g&&gapTo(at(o),at(d))<15)&&gapTo(at(d),her())<19){m.rest=.6+dice()*1.2;if(m.calls){m.calls=0;wake(d);return}m.calls=1;mark(d,'!')}}}
     m.meet-=dt;m.cur-=dt;if((m.eyeT-=dt)<0&&!d.fear)glance(d);if(target===d&&!m.busy&&m.deaf<1){m.eye=her();m.eyeT=.5}
     if(!d.fear)react(d);
     if(!m.play){m.wait-=dt;if(!m.run&&d.fear){m.run=fury(d,m,m.g);m.wait=0}else if(!m.run&&m.g.fear&&dice()<.45&&others(d).some(o=>o.fear)){pose(d,null);m.go=m.aim=null;m.busy=0;m.wait=0;m.run=worry(d,m,m.g)}
@@ -783,7 +787,7 @@ const WILD=(()=>{
     pose(d,POSE[d.kind].thanks,.3);d.bye=.8;yield 9}
   /* from here on it's hers, even if the page is closed in the middle of the hug: then it waits at the coven */
   function vow_(d){d.offer=0;d.vow=1;sv.vow=d.kind;keep();d.mind.was=false;start(d,vow(d),4)}
-  function freed_(d){const h=d.mind.h;if(!sv.met.includes(d.kind)){sv.met.push(d.kind);keep();fearT=0;newPage(d)}h.friend=true;eased(h,1);d.mind.was=false;start(d,thanks(d),3)}
+  function freed_(d){const h=d.mind.h;if(!sv.met.includes(d.kind)){sv.met.push(d.kind);keep();fearT=0;newPage(d)}h.friend=true;TUTOR.tale.helped(d);eased(h,1);d.mind.was=false;start(d,thanks(d),3)}
   /* it doesn't forget who helped it */
   function*greet(d){const m=d.mind,H=her();peek(d,H,9);m.aim=way(at(d),H);mark(d,'heart');pose(d,d.kind==='imp'?POSE.imp.wag:null);yield .4;pose(d,null);for(let t=0;t<5;t+=m.dt){const q=gapTo(at(d),H);if(q<1.6||gapTo(at(d),m.g)>m.g.R+8)break;send(d,H.x,H.z,q>3.5?m.N.run*.8:m.N.walk*1.6,1.35);yield 0}m.go=null;m.aim=way(at(d),H);yield*hold(d,POSE[d.kind].thanks,1.9)}
   /* she wants to hug it: it comes to her. The shy ones need a moment */
@@ -807,8 +811,8 @@ function giveBack(d,m=T.back){if(m>0)for(let i=0;i<7;i++)gifts.push({x:d.g.posit
 function giftStep(dt){for(let i=gifts.length;i--;){const g=gifts[i],h=P.position;g.t+=dt/.5;if(g.t<0)continue;const u=Math.min(1,g.t),k=u*u*(3-2*u),w=Math.sin(u*Math.PI)*.75;
   if(dice()<dt*48)art.spark(g.x+(h.x-g.x)*k+Math.sin(g.a)*w,g.y+(h.y+1.05-g.y)*k+w*.8,g.z+(h.z-g.z)*k+Math.cos(g.a)*w,i%2?0x9fb2ff:0xd8ddff,1,.4,.095);
   if(u>=1){gifts.splice(i,1);SND.play('gift',{v:.7,gap:.05});if(!me.down)for(let k=0;k<4;k++)me.cd[k]=Math.max(0,me.cd[k]-g.n);art.spark(h.x,h.y+1.05,h.z,0xc3ceff,2,1.5,.06)}}}
-function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;d.hp-=n;d.flash=.12;SND.play(d.kind+'.hurt',{x:d.g.position.x,z:d.g.position.z,far:26,v:n>20?.9:.55,gap:.5,at:.03});/* what comes off it is fear, so the number has that color */float(d.g.position.x,d.g.position.z,d.k.h+.35,'-'+Math.round(n),FEAR.num);{/* next to the bar, where it covers neither that nor the name. The next one right after it goes a little lower */const f=floats[floats.length-1];d.nth=now2-(d.hitT||0)<.3?(d.nth||0)+1:0;d.hitT=now2;f.ox=(d.kind==='boss'?40:28)+19+d.nth*7;f.oy=d.nth*15;f.vx=14}if(d.fear)knock(d,n);wake(d);
-  if(d.hp<=0)stun(d);else if(d.fear&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage&&/* only the last one goes wild */!demons.some(o=>o!==d&&o.mad&&!o.dead&&!o.stun))enrage(d)}
+function harm(d,n){if(d.dead||d.stun)return;const v=d.venom>0;if(v)n*=1.3;if(d.god&&d.god.take){n*=d.god.take();if(n<.5)return}d.hp-=n;d.flash=.12;SND.play(d.kind+'.hurt',{x:d.g.position.x,z:d.g.position.z,far:26,v:n>20?.9:.55,gap:.5,at:.03});/* what comes off it is fear, so the number has that color */float(d.g.position.x,d.g.position.z,d.k.h+.35,'-'+Math.max(1,Math.round(n)),d.god?'#ffd873':FEAR.num);{/* next to the bar, where it covers neither that nor the name. The next one right after it goes a little lower */const f=floats[floats.length-1];d.nth=now2-(d.hitT||0)<.3?(d.nth||0)+1:0;d.hitT=now2;f.ox=(d.kind==='boss'?40:28)+19+d.nth*7;f.oy=d.nth*15;f.vx=14}if(d.fear&&!d.god)knock(d,n);wake(d);
+  if(d.god){if(d.hp<=0){d.hp=0;if(d.god.out)d.god.out()}}else if(d.hp<=0)stun(d);else if(d.fear&&!d.rage&&!d.easy&&d.hp<=d.max*T.rage&&/* only the last one goes wild */!demons.some(o=>o!==d&&o.mad&&!o.dead&&!o.stun))enrage(d)}
 function nearest(r,any){let b=null,bd=r;for(const d of demons){if(d.dead||d.stun||!d.mad&&!(any&&d.fear))continue;const q=dist2(d.g.position,P.position);if(q<bd){bd=q;b=d}}return b}
 const HARD=1.5,LAST=32;
 function wound(n){const a=Math.min(n,Math.max(0,me.hp-LAST));me.hp-=a+(n-a)/T.last}
@@ -882,7 +886,7 @@ const charge=art.orb(0xff7a1c,.5);charge.position.set(0,1.02,.62);charge.visible
 function turn(a,b,k){let f=b-a;f=Math.atan2(Math.sin(f),Math.cos(f));return a+f*k}
 
 function combat(dt){
-  if(sayT>0){sayT-=dt;if(sayT<=0)tipEl.classList.add('gone')}
+  if(sayT>0){sayT-=dt;if(sayT<=0)tipEl.classList.add('gone')}MIND.step(dt);
   for(let i=0;i<4;i++){me.cd[i]=Math.max(0,me.cd[i]-dt*(SIPS.on('quick')?2:1));me.bad[i]=Math.max(0,me.bad[i]-dt)}
   if(me.soon){const[i,t]=me.soon;if(now2-t>.6||me.down)me.soon=null;else if(me.cd[i]<=0){me.soon=null;cast(i)}}
   me.inv=Math.max(0,me.inv-dt);me.ward=Math.max(0,me.ward-dt);if(me.web<=0)me.web=0;me.face=Math.max(0,me.face-dt);me.hit=Math.max(0,me.hit-dt*2.5);
@@ -967,7 +971,9 @@ function combat(dt){
    In a fight only strokes that start by the devil count, so spells still work */
 const trails=[],cuts=[];
 function span(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[c-a,d-b,(a+c)/2,(b+d)/2]}
-function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));const R=Math.hypot(ex-gx,ey-gy);return{x,y,gx,gy,R,B:Math.max(26,R*d.r/(d.r+.75)*1.25)}}
+function riteSpot(d){const p=d.g.position,[x,y]=onScreen(p.x,d.k.h*.45,p.z),[gx,gy]=onScreen(p.x,0,p.z),[ex,ey]=onScreen(p.x+RT.x*(d.r+.75),0,p.z+RT.z*(d.r+.75));const R=Math.hypot(ex-gx,ey-gy);const top=onScreen(p.x,d.k.h*.85,p.z);return{x,y,gx,gy,tx:top[0],ty:top[1],R,B:Math.max(26,R*d.r/(d.r+.75)*1.25)}}
+/* how close a stroke comes to it, from its feet to the top of its head */
+function misses(p,q){let m=1e9;for(let j=0;j<=4;j++){const X=q.gx+(q.tx-q.gx)*j/4,Y=q.gy+(q.ty-q.gy)*j/4;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],u=c-a,v=d-b,l=u*u+v*v||1,t=Math.max(0,Math.min(1,((X-a)*u+(Y-b)*v)/l)),e=Math.hypot(a+u*t-X,b+v*t-Y);if(e<m)m=e}}return m}
 function riteAt(x,y){const d=stunned(),war=unrest();if(!d||war&&!d.stun)return null;if(!target&&!war)return d;
   const q=riteSpot(d);return Math.hypot(x-q.x,y-q.y)<q.R+46?d:null}
 /* the slash has to cut through the devil (a near miss is fine); the circle has to be one loop around it (rough or overlapping ends are fine) */
@@ -977,9 +983,8 @@ function readRite(p,d){
   let len=0,turn=0,back=0,wind=0;const ang=(x,y,X,Y)=>Math.atan2(y-Y,x-X),rad=[],W=Math.max(w,1)/2,H=Math.max(h,1)/2,wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
   for(let i=0;i<p.length;i++){const[x,y]=p[i];rad.push(Math.hypot((x-mx)/W,(y-my)/H));if(!i)continue;const[u,v]=p[i-1];
     len+=Math.hypot(x-u,y-v);const t=wrap(ang((x-mx)/W,(y-my)/H,0,0)-ang((u-mx)/W,(v-my)/H,0,0));turn+=t;back+=Math.abs(t);wind+=wrap(ang(x,y,q.x,q.y)-ang(u,v,q.x,q.y))}
-  /* slash: straight, passes through the body, and comes out the other side */
-  if(chord>=Math.max(52,q.R*.95)&&chord/len>.9){const ux=cx/chord,uy=cy/chord,px=q.x-a[0],py=q.y-a[1],along=px*ux+py*uy,off=Math.abs(px*uy-py*ux);
-    return off<=q.B*1.45&&along>5&&along<chord-5?'slash':null}
+  /* slash: more or less straight, and across any part of it. It doesn't have to come out the other side, and nobody has to hit the middle */
+  if(chord>=Math.max(40,q.R*.7)&&chord/len>.8)return misses(p,q)<=q.B*1.15?'slash':null;
   /* circle: around the devil once, turning the same way, roughly round, ends near each other or overlapping */
   const mean=rad.reduce((m,v)=>m+v,0)/rad.length,dev=Math.sqrt(rad.reduce((m,v)=>m+(v-mean)**2,0)/rad.length)/mean,T1=Math.abs(turn);
   if(p.length>8&&T1>5.1&&T1<9&&back/T1<1.2&&Math.abs(wind)>4.8&&dev<.22&&(T1>6.28||chord<(w+h)*.33)&&Math.min(w,h)>q.R*.8&&Math.max(w,h)/Math.min(w,h)<2.4&&Math.max(w,h)<q.R*5)return'circle';
@@ -991,7 +996,9 @@ function readShape(p,d){
     for(let j=1;j<=4;j++){const t=j/4,q=v=>b[v]+.5*t*(c[v]-a[v]+t*(2*a[v]-5*b[v]+4*c[v]-e[v]+t*(3*b[v]-a[v]-3*c[v]+e[v])));o.push([q(0),q(1)])}}
   return readRite(o,d)==='circle'?'circle':null}
 function finishRite(g){
-  const d=g.rite,k=readShape(g.pts,d);let ok=false;
+  let d=g.rite,k=readShape(g.pts,d),ok=false;
+  /* there's another one lying there, and it went right across that one */if(k!=='slash')for(const o of demons)if(o!==d&&o.stun&&!o.bye&&!o.odd&&dist2(o.g.position,P.position)<12&&readRite(g.pts,o)==='slash'){d=o;k='slash';break}
+  /* several of them have come to her: the one the circle goes around */if(k!=='slash'){let b=null,bd=1e9,x=0,y=0;for(const p of g.pts){x+=p[0]/g.pts.length;y+=p[1]/g.pts.length}for(const o of demons)if(o.offer&&!o.vow&&!o.bye&&dist2(o.g.position,P.position)<14&&readRite(g.pts,o)==='circle'){const q=riteSpot(o),l=Math.hypot(q.x-x,q.y-y);if(l<bd){bd=l;b=o}}if(b){d=b;k='circle'}}
   if(SEES.who){trails.push({pts:g.pts,k:'no',t:0});SEES.no(-1);return}
   /* not a slash but one of her spells, from where the signs for them are: it lands on a devil that has had enough */
   if(d.stun&&!k&&!TUTOR.on&&!unrest()&&inWheel(g.x,g.y)&&now2-d.sunk>.9){const a=g.pts[0],b=g.pts[g.pts.length-1],x=b[0]-a[0],y=b[1]-a[1];if(Math.hypot(x,y)>=T.swipe){const i=Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0);if(i!==2){shoot(['bolt','blast','','frost'][i],d);shots[shots.length-1].again=1;return}}}
@@ -1009,7 +1016,7 @@ function riteHud(dt){
     ctx.save();
     if(cut&&!drawing){const L=q.R*1.1,a=-.7;ctx.fillStyle='#5a2f3f';blade(q.x,q.y,a,L*1.05,15,.38);ctx.fillStyle='#ff9d2e';blade(q.x,q.y,a,L,10,.95);ctx.fillStyle='#fff3d6';blade(q.x,q.y,a,L*.86,4.5,1);
       if(u<1){const k=(u*2-1)*L;blade(q.x+Math.cos(a)*k,q.y+Math.sin(a)*k,a,20,13,Math.sin(u*Math.PI))}}
-    if(!cut){ctx.beginPath();ctx.ellipse(q.gx,q.gy,q.R,q.R*.6,0,0,6.284);ctx.setLineDash([3,10]);ctx.lineDashOffset=-now2*22;ctx.lineCap='round';for(const[w,c]of[[8.5,INK],[4.5,'#d2bcff']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}ctx.setLineDash([])}
+    if(!cut){ctx.setLineDash([3,10]);ctx.lineDashOffset=-now2*22;ctx.lineCap='round';for(const o of demons){if(o!==d&&!(o.offer&&!o.vow&&!o.dead))continue;const s=o===d?q:riteSpot(o);ctx.beginPath();ctx.ellipse(s.gx,s.gy,s.R,s.R*.6,0,0,6.284);for(const[w,c]of[[8.5,INK],[4.5,'#d2bcff']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}}ctx.setLineDash([])}
     const y=onScreen(d.g.position.x,d.k.h,d.g.position.z)[1]-30,line=(t,c,yy)=>words(t,q.gx,yy,'600 15px Fredoka,sans-serif',c);
     if(TUTOR.tells);else if(cut)line('Slash to dispel it','#ffd391',y);else line('Circle to keep it','#d8c6ff',y);
     ctx.restore()}

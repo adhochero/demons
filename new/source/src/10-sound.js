@@ -232,6 +232,9 @@ S('circle.no',2,-28,()=>{const x=tone(.5,t=>mix(270,110,smooth(t/.35)),t=>ad(t,.
 /* it's hers, and she is its */
 S('bind',1,-16.5,()=>{const x=buf(4.6);add(x,rush(.62,180,1500,.8,.85),0,1.3);add(x,whoomp(44,.22,1),.58);add(x,glow(4,[-19,-7,0,3,8],.15,.10,1.2,1900),.58);add(x,glow(3.6,[12,15,20],.05,.5,1.0,2600),.7);[12,15,19,24].forEach((n,i)=>add(x,glass(nt(n),.06,.5),.95+i*.17));return lp(soft(x,1.15),3600)});
 /* one comes when she calls it, and one goes home */
+/* the wind takes her home: soft air, closer and closer, and a few small bells in it. And where it sets her down */
+S('whisk',2,-29,()=>{const x=buf(1.9),n=pink(1.7);sv(n,'bp',t=>240+760*pow(min(1,t/1.2),1.5),.75);amp(n,t=>.9*pow(min(1,t/1.15),1.4)*(t<1.2?1:max(0,1-(t-1.2)/.42)));add(x,n,0,1);[0,4,7,11,14].forEach((s,i)=>add(x,ring(.55,[[660*2**(s/12),.5,.17],[1320*2**(s/12),.10,.08]],.004),.30+i*.17,.07+.022*i));return lp(x,3200,.7)});
+S('whisk.in',2,-29,()=>{const x=buf(1.5),n=pink(1.1);sv(n,'bp',t=>820-560*min(1,t/.8),.75);amp(n,t=>.8*min(1,t/.06)*pow(max(0,1-t/1.0),1.5));add(x,n,0,1);[14,11,7,0].forEach((s,i)=>add(x,ring(.6,[[660*2**(s/12),.5,.20],[1320*2**(s/12),.09,.09]],.004),.28+i*.09,.11));return lp(x,3200,.7)});
 S('summon',3,-19.5,i=>{const x=buf(2.6),c=[[-12,-5,3],[-7,0,5],[-9,-2,7]][i],n=noise(.5);add(x,rush(.46,240,1700,.9,.9),0,1.3);add(x,whoomp(58,.10,1),.44);sv(n,'lp',u=>mix(1800,300,smooth(u/.25)),.7);amp(n,u=>ad(u,.005,.08));add(x,n,.44,.9);add(x,glow(2.1,c,.11,.08,.5,1600),.42);return lp(soft(x,1.1),3200)});
 S('dismiss',3,-24,i=>{const x=buf(1.5),n=[-5,-7,-2][i];add(x,rush(.42,1300,240,.9,.2),.04,1.2);add(x,glow(1.3,[n,n+7],.12,.06,.26,1400));return lp(x,2800)});
 /* a new page: the picture draws itself */

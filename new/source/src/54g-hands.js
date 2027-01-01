@@ -2,15 +2,24 @@
 const V=new THREE.Vector3();
 function onScreen(x,y,z){V.set(x,y,z).project(cam);return[(V.x+1)/2*cw,(1-V.y)/2*ch]}
 const wheel=()=>{const s=getComputedStyle($('safe'));return[cw-(parseFloat(s.paddingRight)||0)-84,ch-(parseFloat(s.paddingBottom)||0)-92]};
-let wh=[0,0];const placeWheel=()=>{wh=wheel()};placeWheel();addEventListener('resize',placeWheel);
-const inWheel=(x,y)=>Math.hypot(x-wh[0],y-wh[1])<74;
+let wh=[0,0];
+/* While a spell is new, the compass comes to the middle of the screen: bigger, and with only that arrow lit. As soon as she has cast it, it goes back down. i: which arrow, k: how far it has come */
+const COMPASS={home:[0,0],k:0,i:-1,on:false,z:1,
+  put(){const e=this.k*this.k*(3-2*this.k),[a,b]=this.home,low=cw>ch&&ch<600;let x=cw*.5,y=low?ch-86:Math.min(ch-172,Math.max(ch*.5+112,ch*.655)),z=low?.14:.42;/* on a small screen the thumbstick is in the way: next to it, then */if(!low&&y+91>cy-T.R-6&&x-91<cx+T.R+10){z=.2;y=ch*.72;x=Math.min(cw-82,cx+T.R+87)}this.z=1+z*e;wh=[a+(x-a)*e,b+(y-b)*e];if(this.on&&!low)tipEl.style.setProperty('--y',(y+110).toFixed(0)+'px')},
+  show(i){this.on=i>=0;if(this.on)this.i=i;tipEl.classList.toggle('under',this.on);$('pad').classList.toggle('up',this.on);this.put()},
+  step(dt){const to=this.on?1:0;if(this.k===to)return;this.k=to?Math.min(1,this.k+dt/.42):Math.max(0,this.k-dt/.5);this.put()}};
+const placeWheel=()=>{COMPASS.home=wheel();COMPASS.put()};placeWheel();addEventListener('resize',placeWheel);
+const inWheel=(x,y)=>Math.hypot(x-wh[0],y-wh[1])<74*COMPASS.z;
 const gest=new Map();
 gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||e.pointerId===pad.id)return;const g={x:e.clientX,y:e.clientY,t:when(e),rite:riteAt(e.clientX,e.clientY)};if(g.rite)g.pts=[[g.x,g.y]];gest.set(e.pointerId,g);try{gEl.setPointerCapture(e.pointerId)}catch(q){}e.preventDefault()});
 gEl.addEventListener('pointermove',e=>{const g=gest.get(e.pointerId);if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   /* everywhere the finger has been, also between two pictures, if the phone tells */
   if(g.rite){const L=e.getCoalescedEvents?e.getCoalescedEvents():[],n=L.length-1,all=n>0&&Math.hypot(L[n].clientX-e.clientX,L[n].clientY-e.clientY)<1?L:[e];for(const q of all){const l=g.pts[g.pts.length-1];if(Math.hypot(q.clientX-l[0],q.clientY-l[1])>=3)g.pts.push([q.clientX,q.clientY])}return}
-  g.now=[dx,dy];if(Math.hypot(dx,dy)>=T.swipe){g.done=1;cast(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}});
-gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.rite&&Math.hypot(e.clientX-g.pts[g.pts.length-1][0],e.clientY-g.pts[g.pts.length-1][1])>=3)g.pts.push([e.clientX,e.clientY]);
+  g.now=[dx,dy];if(g.may){const l=g.pts[g.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>=3)g.pts.push([e.clientX,e.clientY]);/* it has stopped halfway, so it was a spell after all */if(when(e)-g.t0>260&&!crosses(g)){const i=g.may.i;g.may=null;g.done=1;cast(i)}return}
+  if(Math.hypot(dx,dy)>=T.swipe){const i=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0),d=cutsAt_(g.x,g.y,dx,dy);/* one of them lies there and can't get up, and the finger is on its way to it: that's a slash, wherever it started */if(d){g.may={d,i};g.t0=when(e);g.pts=[[g.x,g.y],[e.clientX,e.clientY]];return}g.done=1;cast(i)}});
+/* is there one lying where this stroke is going. Not more than a hand's width away */
+const cutsAt_=(x,y,dx,dy)=>{if(TUTOR.mute)return null;const l=Math.hypot(dx,dy)||1;let b=null,bd=230;for(const d of demons){if(!d.stun||d.bye||d.odd||dist2(d.g.position,P.position)>12)continue;const q=riteSpot(d),u=((q.x-x)*dx+(q.y-y)*dy)/l,v=Math.abs((q.x-x)*dy-(q.y-y)*dx)/l;if(u>-q.R*.4&&u<bd&&v<q.B*1.1){bd=u;b=d}}return b},crosses=g=>misses(g.pts,riteSpot(g.may.d))<=riteSpot(g.may.d).B*1.15;
+gEl.addEventListener('pointerup',e=>{const g=gest.get(e.pointerId);gest.delete(e.pointerId);if(g&&g.may){const{d,i}=g.may;if(d.stun&&!d.bye&&crosses(g)){g.rite=d;finishRite(g)}else cast(i);return}if(g&&g.rite&&Math.hypot(e.clientX-g.pts[g.pts.length-1][0],e.clientY-g.pts[g.pts.length-1][1])>=3)g.pts.push([e.clientX,e.clientY]);
   if(g&&g.rite&&g.pts.length>1&&Math.hypot(...span(g.pts))>=24){finishRite(g);return}
   if(!g||g.done||when(e)-g.t>450||DUEL.k>.3&&inWheel(g.x,g.y))return;
   tapAt(e.clientX,e.clientY)});
@@ -45,19 +54,19 @@ function fearBar(x,y,w,k,d,on){const L=x-w/2,E=L+w*k,c=d.rage?FEAR.hot:FEAR.fill
   line(7.2,c,L,E);ctx.globalAlpha=.9;line(1.7,rim,L,Math.max(L,E-1),y-2);ctx.globalAlpha=1;ctx.lineCap='butt'}
 function twinkle(x,y,s,c){ctx.beginPath();for(let k=0;k<8;k++){const a=k/8*6.283,r=k%2?s*.42:s;ctx.lineTo(x+Math.sin(a)*r,y-Math.cos(a)*r)}ctx.closePath();ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=INK;ctx.stroke();ctx.fillStyle=c;ctx.fill()}
 function drawCombat(dt){
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.setTransform(dpr,0,0,dpr,0,0);/* the thumbstick steps back while the compass is in the middle */if(COMPASS.k>0){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=.8*COMPASS.k;ctx.beginPath();ctx.arc(cx,cy,T.R*2.5,0,6.3);ctx.fill();ctx.restore()}ctx.textAlign='center';ctx.textBaseline='middle';
   if(me.hit>0){const g=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.65);g.addColorStop(0,'rgba(255,40,80,0)');g.addColorStop(1,`rgba(255,40,80,${me.hit*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch)}
-  for(const d of demons){if(d.dead||d.stun&&!(d.cry>0)||(!d.mad&&!d.stun&&d!==target))continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h+.35,p.z),w=d.kind==='boss'?80:56;
+  for(const d of demons){if(d.god||d.dead||d.stun&&!(d.cry>0)||(!d.mad&&!d.stun&&d!==target))continue;const p=d.g.position,[x,y]=onScreen(p.x,d.k.h+.35,p.z),w=d.kind==='boss'?80:56;
     fearBar(x,y,w,Math.max(0,d.hp/d.max),d,d===target);if(!d.rage&&!d.stun&&d.fear&&!d.easy&&T.rage>0){ctx.fillStyle='#c9aeff';ctx.fillRect(x-w/2+w*T.rage-.8,y-3.2,1.6,6.4)}if(d===target)words(d.k.n,x,y-24,'700 19px '+TITLE,'#fff1d9')}
   SEES.draw();
   for(let i=floats.length;i--;){const f=floats[i];f.t+=dt;if(f.t>.9){floats.splice(i,1);continue}const[x,y]=onScreen(f.x,f.y,f.z);ctx.globalAlpha=Math.min(1,(1-f.t/.9)*1.6);words(f.txt,x+(f.ox||0)+f.t*(f.vx||0),y+(f.oy||0)-f.t*34,'600 18px Fredoka,sans-serif',f.c)}
   ctx.globalAlpha=1;WILD.draw(dt);TALK.draw(dt);SWEAT.draw();
-  const[wx,wy]=wh,K=DUEL.show(dt);if(K>0){
+  const[wx,wy]=wh,K=DUEL.show(dt),away=COMPASS.k;if(K>0){
   /* swipe compass: a guide, not buttons. Arrows fill outward as a spell comes back; the one you swipe lights up */
-  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.translate(0,TUTOR.sunk);{const z=.86+.14*(1-(1-K)**3);ctx.translate(wx,wy);ctx.scale(z,z);ctx.translate(-wx,-wy)}ctx.globalAlpha=K;if(!TUTOR.no('s0')){ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}
+  const glow=ctx.createRadialGradient(wx,wy,0,wx,wy,86);glow.addColorStop(0,'rgba(44,28,66,.78)');glow.addColorStop(.6,'rgba(44,28,66,.5)');glow.addColorStop(1,'rgba(44,28,66,0)');ctx.translate(0,TUTOR.sunk*(1-away));{const z=(.86+.14*(1-(1-K)**3))*COMPASS.z;ctx.translate(wx,wy);ctx.scale(z,z);ctx.translate(-wx,-wy)}ctx.globalAlpha=K;if(!TUTOR.no('s0')||away>0){if(TUTOR.no('s0'))ctx.globalAlpha=K*away;ctx.fillStyle=glow;ctx.fillRect(wx-86,wy-86,172,172)}
   let aim=-1;for(const g of gest.values())if(!g.rite&&!g.done&&g.now){const[dx,dy]=g.now;if(Math.hypot(dx,dy)>7)aim=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
-  const shut=!!SEES.who;
-  for(let i=0;i<4;i++){if(TUTOR.no('s'+i))continue;const cd=me.cd[i],ok=cd<=0,full=1-Math.min(1,cd/T['k'+i]);
+  const shut=!!SEES.who,K_=K;
+  for(let i=0;i<4;i++){if(TUTOR.no('s'+i))continue;const K=K_*(i===COMPASS.i?1:1-.72*away),cd=me.cd[i],ok=cd<=0,full=1-Math.min(1,cd/T['k'+i]);
     if(cd>pop.cd[i]+.05)pop.t[i]=1;pop.cd[i]=cd;pop.t[i]=Math.max(0,pop.t[i]-dt*3.5);
     const p=pop.t[i],out=p*12+(aim===i?5:0),r0=11+out,r1=36+out,c=me.bad[i]>0?'#ff5a78':shut?'#a79bb8':SP[i].c;
     ctx.save();ctx.translate(wx,wy);ctx.rotate(i*Math.PI/2);

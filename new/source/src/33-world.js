@@ -11,7 +11,9 @@ const homesOn=new Map();LIST.raised.forEach(q=>{const t=patchOf(q[1],q[3]);homes
 const oneOff=new Map();{const t=col('cu.t'),b=col('cu.b'),v=col('cu.v'),n=col('cu.i');let a=0,c=0;for(let i=0;i<t.length;i++){const q=[b[i],a,v[i],c,n[i]];oneOff.has(t[i])?oneOff.get(t[i]).push(q):oneOff.set(t[i],[q]);a+=v[i];c+=n[i]}}
 const CU_=Object.fromEntries(['x','y','z','nx','ny','nz','cr','cg','cb','g','s','ix'].map(k=>[k,col('cu.'+k)]));
 /* a building is modelled once and then copied */
-const stand=i=>{const[n,s]=LIST.builds[i];let B=STAND[n];if(!B){const k=seed;seed=s;B=STAND[n]=BUILD[n]();if(WIND[n])WIND[n](B);skinned(B);seed=k;for(const o of[B.o,B.skin]){tight(o);for(const q of['p','n','t','g','u','s','ix'])o[q].length=0}}return B};
+/* one of them can look different later on: what it's built as instead */
+const INSTEAD={};
+const stand=i=>{const[n0,s]=LIST.builds[i],n=INSTEAD[n0]||n0;let B=STAND[n];if(!B){const k=seed;seed=s;B=STAND[n]=BUILD[n]();if(WIND[n])WIND[n](B);skinned(B);seed=k;for(const o of[B.o,B.skin]){tight(o);for(const q of['p','n','t','g','u','s','ix'])o[q].length=0}}return B};
 /* ---------- what the wind and the water move ---------- */
 /* s says how far a corner goes, in metres. Below 0 it isn't the wind: a flame if it glows, otherwise foam, and -.25 is water that runs (see PACK in the paint) */
 const moves=(o,f)=>{for(let i=0;i<o.s.length;i++){const c=o.t[i*3]*255+.5<<16|o.t[i*3+1]*255+.5<<8|o.t[i*3+2]*255+.5,w=f(o.p[i*3],o.p[i*3+1],o.p[i*3+2],c,o.g[i],i);if(w!==undefined)o.s[i]=w}return o};
@@ -76,6 +78,8 @@ function near(x,z,ms){const r=RT.x*x+RT.z*z,f=F.x*x+F.z*z,wide=cam.aspect<1?20:3
   if(key!==around){around=key;todo=[];for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(!patches.has(j*TW+i))todo.push(j*TW+i);const far=t=>Math.hypot(R0+(t%TW+.5)*TS-r,F0+(Math.floor(t/TW)+.5)*TS-f);todo.sort((a,b)=>far(b)-far(a));
     for(const[t,p]of patches){const i=t%TW,j=Math.floor(t/TW);if(i<i0-1||i>i1+1||j<j0-1||j>j1+1){for(const o of p.out){country.remove(o.m);if(o.h)country.remove(o.h);o.m.geometry.dispose()}patches.delete(t)}}}
   const t0=performance.now();while(todo.length){const t=todo.pop();patches.set(t,lay(t));if(performance.now()-t0>ms)break}}
+/* from now on it's built like that. Only the patch it stands on is made anew, if it's there right now */
+function rebuild(name,as){if((INSTEAD[name]||name)===as)return;INSTEAD[name]=as;const i=LIST.builds.findIndex(b=>b[0]===name),q=LIST.raised.find(q=>q[0]===i),t=patchOf(q[1],q[3]),p=patches.get(t);if(!p)return;for(const o of p.out){country.remove(o.m);if(o.h)country.remove(o.h);o.m.geometry.dispose()}patches.delete(t);patches.set(t,lay(t))}
 /* what the camera sees, and whose shadow falls into it */
 let low=null;
 function cull(){const e=cam.position,tb=Math.tan(cam.fov*Math.PI/360)*1.03,ta=tb*cam.aspect*1.02,A=e.x*RT.x+e.z*RT.z,B=e.x*CU.x+e.y*CU.y+e.z*CU.z,C=e.x*CD.x+e.y*CD.y+e.z*CD.z,hit=q=>{const d=C-q[4];return q[1]>A-d*ta&&q[0]<A+d*ta&&q[3]>B-d*tb-.5&&q[2]<B+d*tb+.5};let wet=false;
@@ -94,7 +98,9 @@ const spanAt=(x,z,out=.6)=>{for(const s of SPANS){const a=(x-s.x)*s.ux+(z-s.z)*s
 /* how high the ground is */
 /* the church, and the steps in front of it: x to the right along its front, z out of its door, the way the model has it */
 const CHURCH_=(([,x,,z,a,s])=>({x,z,c:Math.cos(a),n:Math.sin(a),s}))(LIST.raised.find(q=>LIST.builds[q[0]][0]==='church')),atChurch=(x,z)=>{const q=CHURCH_,a=x-q.x,b=z-q.z;return[(a*q.c-b*q.n)/q.s,(a*q.n+b*q.c)/q.s]},fromChurch=(u,v)=>{const q=CHURCH_;return[q.x+(u*q.c+v*q.n)*q.s,q.z+(-u*q.n+v*q.c)*q.s]};
-const stairs=(x,z)=>{const a=x-CHURCH_.x,b=z-CHURCH_.z;if(a*a+b*b>170)return 0;const[u,v]=atChurch(x,z);for(const[w,z0,z1,h]of STEPS_)if(v>=z0-.1&&v<z1&&Math.abs(u-1.2)<w)return h*CHURCH_.s;return 0};
+/* once its front is gone you can walk in: the floor in there, and the two steps up to the altar */
+const openChurch=()=>INSTEAD.church==='churchB',inNave=(u,v)=>v<4.9&&v>-6.4&&u>-1.9&&u<4.3;
+const stairs=(x,z)=>{const a=x-CHURCH_.x,b=z-CHURCH_.z;if(a*a+b*b>170)return 0;const[u,v]=atChurch(x,z);if(inNave(u,v)&&openChurch())return(PORCH_+.02+(v<.60?.34:v<.95?.17:0))*CHURCH_.s;for(const[w,z0,z1,h]of STEPS_)if(v>=z0-.1&&v<z1&&Math.abs(u-1.2)<w)return h*CHURCH_.s;return 0};
 const lift=(x,z)=>{const q=spanAt(x,z,0);return q?q[0].h(q[1]):stairs(x,z)};
 /* how thick the leaves lie there: 0 none, 1 a whole carpet. And where water comes down a cliff */
 const strewn=(x,z)=>{const i=Math.floor((RT.x*x+RT.z*z-R0)/TS),j=Math.floor((F.x*x+F.z*z-F0)/TS);if(i<0||j<0||i>=TW||j>=TH)return 0;let n=0;const t=j*TW+i;for(let k=fall.at[t];k<fall.at[t+1];k++){const a=fall.x[k]-x,b=fall.z[k]-z,d=fall.d[k];if(a*a+b*b<d*d)n+=fall.c[k]/(d*d)}return Math.min(1,n/STREWN)},STREWN=9;
@@ -107,8 +113,14 @@ function survey(r0,f0,nr,nf){const g=new Uint8Array(nr*nf);for(let j=0,c=0;j<nf;
   /* bridges last: they go over the water */
   for(const s of SPANS){const r=RT.x*s.x+RT.z*s.z-r0,f=F.x*s.x+F.z*s.z-f0,m=s.L+2;for(let j=Math.floor(f-m);j<f+m;j++)for(let i=Math.floor(r-m);i<r+m;i++){const[x,z]=W(r0+i+.5,f0+j+.5),a=(x-s.x)*s.ux+(z-s.z)*s.uz,b=-(x-s.x)*s.uz+(z-s.z)*s.ux;if(Math.abs(a)<(s.L>5.65?s.L-.4:s.L+.6)&&Math.abs(b)<Math.max(.75,s.w-.3))g[j*nr+i]=2}}
   return g}
+/* in there: through the gap where the front was, between the benches, and up to the altar. false: not in there */
+function nave(p,r){const a=p.x-CHURCH_.x,b=p.z-CHURCH_.z;if(a*a+b*b>170)return false;let[u,v]=atChurch(p.x,p.z);const q=r/CHURCH_.s;if(v>=5.3||v<-6||u<-.85||u>3.4)return false;v=Math.max(v,.36+q);
+  const w=v<1.72-q?[-1.3+q,3.7-q]:v<4.1+q?[.34+q,2.06-q]:[-.85+q,3.38-q];if(u<w[0]||u>w[1]){const d=u<w[0]?w[0]-u:w[1]-u,e=v>3?4.1+q-v:v<2.4?1.72-q-v-.001:9;if(v<4.1+q&&v>=1.72-q&&Math.abs(e)<Math.abs(d))v+=e;else u+=d}
+  [p.x,p.z]=fromChurch(u,v);return true}
+/* what the story has put somewhere for good: x, z, how far around it nobody can walk */
+const EXTRA=[];
 /* nobody walks through things, into the water or off the edge of the world. r: how wide the walker is */
-function bump(p,r,swims){const a=RT.x*p.x+RT.z*p.z-R0,b=F.x*p.x+F.z*p.z-F0,m=3+r,i0=Math.max(0,Math.floor((a-m)/TS)),i1=Math.min(TW-1,Math.floor((a+m)/TS)),j0=Math.max(0,Math.floor((b-m)/TS)),j1=Math.min(TH-1,Math.floor((b+m)/TS));
+function bump(p,r,swims){if(openChurch()&&nave(p,r))return;for(const[x,z,k]of EXTRA){const dx=p.x-x,dz=p.z-z;if(Math.abs(dx)<3&&Math.abs(dz)<3){const d=Math.hypot(dx,dz),q=k+r;if(d<q&&d>1e-4){p.x=x+dx/d*q;p.z=z+dz/d*q}}}const a=RT.x*p.x+RT.z*p.z-R0,b=F.x*p.x+F.z*p.z-F0,m=3+r,i0=Math.max(0,Math.floor((a-m)/TS)),i1=Math.min(TW-1,Math.floor((a+m)/TS)),j0=Math.max(0,Math.floor((b-m)/TS)),j1=Math.min(TH-1,Math.floor((b+m)/TS));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=j*TW+i;for(let k=bumps.at[t];k<bumps.at[t+1];k++){const dx=p.x-bumps.x[k],dz=p.z-bumps.z[k],d=Math.hypot(dx,dz),q=bumps.q[k]+r;if(d<q&&d>1e-4){p.x=bumps.x[k]+dx/d*q;p.z=bumps.z[k]+dz/d*q}}}
   const H=CAMP.sites[CAMP.at];if(H&&Math.abs(p.x-H[0][0])<9&&Math.abs(p.z-H[0][1])<9)for(const[x,z,k]of H){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),q=k+r;if(d<q&&d>1e-4){p.x=x+dx/d*q;p.z=z+dz/d*q}}
   const push=(at,want)=>{const d=at(p.x,p.z);if(d>=want)return;const e=.7,gx=at(p.x+e,p.z)-at(p.x-e,p.z),gz=at(p.x,p.z+e)-at(p.x,p.z-e),g=Math.hypot(gx,gz);if(g>1e-3){const k=Math.min(want-d,1.5);p.x+=gx/g*k;p.z+=gz/g*k}};

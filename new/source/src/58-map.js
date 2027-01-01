@@ -241,7 +241,7 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
     B1.needsUpdate=B2.needsUpdate=true}
   const smooth3=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
   function arrived(){const p=P.position;for(let i=0;i<14;i++){const a=i/14*6.283,v=.8+Math.random()*.9;light({out:1,x:goal[0],y:ground(...goal)+.3+Math.random()*.5,z:goal[1],vx:Math.cos(a)*v,vz:Math.sin(a)*v,T:.9+Math.random()*.5,w:a,s:.07+Math.random()*.09,hue:i%3?0:1,star:i%3===0?1:0})}
-    say(mark.n===BAG.LOST?'There it is.':mark.n?'You’ve reached '+mark.n+'.':'You’re there.');clear()}
+    if(QUEST.own)say(mark.n===BAG.LOST?'There it is.':mark.n?'You’ve reached '+mark.n+'.':'You’re there.');clear()}
   function clear(){mark=goal=steps=counting=null;sv.mark=null;keep();cross()}
   return{step,clear,inside,indoor,closest,around,/* done before the first picture, so nothing stutters when she needs it for the first time */ready:plan,get mark(){return mark},get goal(){return goal},
     /* r right, f up from the village square. It lands on the closest place you can walk to */
@@ -255,7 +255,7 @@ for(let i=0;i<n;i++){const big=i%8===0;light({way,wait:i*.07+Math.random()*.12,T
     dbg:()=>({leads,ways_,land,steps,NR,NF,R1,F1,lights,pieces,cellOf,spot,FAR})}})();
 /* one window at a time. The scene goes dim behind it, and a tap out there puts it away */
 const lazy=matchMedia('(prefers-reduced-motion:reduce)'),deskSize=()=>{const r=$('desk').getBoundingClientRect();return[r.width,r.height]};
-function openWin(w){if(w===book&&book.hidden)SND.play('book.open');else if(w===chart&&chart.hidden)SND.play('map.open');else if(!w){if(!book.hidden)SND.play('book.close');if(!chart.hidden)SND.play('map.close')}for(const[q,b]of[[book,'bookb'],[chart,'mapb']]){q.hidden=q!==w;$(b).setAttribute('aria-expanded',q===w)}$('dim').classList.toggle('on',!!w);if(w!==chart)NOTES.show(false);if(w){showPanel(false);w===book?openBook():openMap()}}
+function openWin(w){if(w===book&&book.hidden)SND.play('book.open');else if(w===chart&&chart.hidden)SND.play('map.open');else if(!w){if(!book.hidden)SND.play('book.close');if(!chart.hidden)SND.play('map.close')}for(const[q,b]of[[book,'bookb'],[chart,'mapb']]){q.hidden=q!==w;$(b).setAttribute('aria-expanded',q===w)}$('dim').classList.toggle('on',!!w);if(w!==chart)$('fly').hidden=true;if(w){showPanel(false);w===book?openBook():openMap()}}
 for(const[q,b]of[[book,'bookb'],[chart,'mapb']])$(b).addEventListener('click',()=>openWin(q.hidden?q:null));
 $('dim').addEventListener('click',()=>openWin(null));for(const b of document.querySelectorAll('.seal'))b.addEventListener('click',()=>openWin(null));
 addEventListener('keydown',e=>{if(e.code==='Escape')openWin(null)});
@@ -266,8 +266,9 @@ const nudge=i=>{const e=$(i);if(lazy.matches)return;if(e.hop)e.hop.cancel();e.ho
 
 /* the picture on a devil's page is the devil itself. It holds still for a moment in good light and gets a contour in ink */
 const PICS={},PIC=[300,340];
-function picture(k){
-  if(PICS[k])return PICS[k];
+/* bare: only the devil itself, without the circle and the strokes around it */
+function picture(k,bare){
+  if(PICS[k]&&!bare)return PICS[k];
   const n=640,o=art.demon(k),u=art.U,e=art.EDGE.uRes.value,was=[u.uIn.value,u.tGlow.value,u.uGloom.value.w,u.uFar.value,scene.background,renderer.getClearAlpha(),e.x,e.y],bg=renderer.getClearColor(new THREE.Color()).clone(),off=[],none=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);none.needsUpdate=true;
   o.g.children[1].visible=false;o.g.position.set(900,0,900);o.g.rotation.y=.52;scene.add(o.g);for(let i=0;i<50;i++)art.act(o,1/60,2+i/60,{calm:true});
   for(const q of scene.children)if(q!==o.g&&!q.isLight&&q.visible){q.visible=false;off.push(q)}
@@ -284,12 +285,13 @@ function picture(k){
   const[W,H]=PIC,s=Math.min(W*.90/(x1-x0),H*.84/(y1-y0)),w2=(x1-x0)*s,h2=(y1-y0)*s,X=(W-w2)/2,Y=H*.90-h2,pic=document.createElement('canvas'),g=pic.getContext('2d');pic.width=W*2;pic.height=H*2;g.scale(2,2);
   const put=(c,dx=0,dy=0)=>g.drawImage(c,x0,y0,x1-x0+1,y1-y0+1,X+dx,Y+dy,w2,h2);
   /* a wash of its color, a circle in ink, and a few strokes of shade under it */
+  if(!bare){
   const f=g.createRadialGradient(W/2,H*.47,20,W/2,H*.47,W*.52);f.addColorStop(0,`rgba(${mean.map(v=>v/m|0)},.34)`);f.addColorStop(.72,`rgba(${mean.map(v=>v/m|0)},.20)`);f.addColorStop(1,`rgba(${mean.map(v=>v/m|0)},0)`);g.fillStyle=f;g.fillRect(0,0,W,H);
   g.strokeStyle='#6b4a5c';g.lineCap='round';g.globalAlpha=.75;for(const[r,l]of[[W*.455,2],[W*.425,1.1]]){g.lineWidth=l;g.beginPath();g.arc(W/2,H*.47,r,0,6.2832);g.stroke()}
   g.fillStyle='#6b4a5c';for(let i=0;i<8;i++){const a=i*.7854+.3927,r=W*.455,cx=W/2+Math.cos(a)*r,cy=H*.47+Math.sin(a)*r,R=i%2?6:9;g.beginPath();for(let v=0;v<8;v++){const b=a+v*.7854,l=v%2?R*.36:R;g.lineTo(cx+Math.cos(b)*l,cy+Math.sin(b)*l)}g.closePath();g.fill()}
-  g.globalAlpha=.7;g.lineWidth=2;for(let i=0;i<9;i++){const v=i/8*2-1,l=w2*.46*Math.sqrt(1-v*v*.86);g.beginPath();g.moveTo(W/2-l*(.86+.14*Math.sin(i*7)),H*.905+v*8);g.lineTo(W/2+l*(.9+.1*Math.cos(i*5)),H*.900+v*8);g.stroke()}g.globalAlpha=1;
+  g.globalAlpha=.7;g.lineWidth=2;for(let i=0;i<9;i++){const v=i/8*2-1,l=w2*.46*Math.sqrt(1-v*v*.86);g.beginPath();g.moveTo(W/2-l*(.86+.14*Math.sin(i*7)),H*.905+v*8);g.lineTo(W/2+l*(.9+.1*Math.cos(i*5)),H*.900+v*8);g.stroke()}g.globalAlpha=1;}
   const ink=document.createElement('canvas');ink.width=ink.height=n;const y=ink.getContext('2d');y.drawImage(raw,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#251b38';y.fillRect(0,0,n,n);
-  for(let i=0;i<16;i++)put(ink,Math.cos(i*.3927)*2.6,Math.sin(i*.3927)*2.6);put(raw);return PICS[k]=pic}
+  for(let i=0;i<16;i++)put(ink,Math.cos(i*.3927)*2.6,Math.sin(i*.3927)*2.6);put(raw);if(!bare)PICS[k]=pic;return pic}
 
 /* all the pages there are so far: the first one, it has been in there all along, then the ones that are with her, then the others she has met */
 const PAGES=()=>['@',...sv.bound,...sv.met.filter(k=>!sv.bound.includes(k)&&PERK[k]&&PERK[k].n&&k!=='cherub')];
@@ -299,7 +301,7 @@ function newPage(d){if(TUTOR.no('book')||!PERK[d.kind]||!PERK[d.kind].n)return;c
 /* the grimoire: on the left the devil, on the right what it does. Each one you have bound gets a page and a tab */
 let leaf=null,turning=null,fresh=null;const[pageL,pageR]=document.querySelectorAll('#spread>.page'),leafEl=$('leaf');
 function pagesOf(k){if(!k||k==='@'){const p=P.position,o=demons.filter(d=>d.mind&&d.mind.h.friend&&!d.fear&&d.g.visible).sort((a,b)=>dist2(a.g.position,p)-dist2(b.g.position,p))[0];return[`<div class="how"><canvas class="pic" data-k="${o&&dist2(o.g.position,p)<12?o.kind:'imp'}" width="${PIC[0]*2}" height="${PIC[1]*2}"></canvas><svg viewBox="0 0 150 170" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="#6a3557" stroke-width="3" stroke-dasharray="7.500 7" d="M66 26C30 30 3 62 5 100c3 36 35 59 72 58 38-1 67-29 68-65 1-36-22-62-54-67"/><path stroke="#6a3557" stroke-width="3" d="M101 16.500 89 26l10 11"/></svg></div>`,'<p class="tale hers own_">They aren’t evil. They’re ill. Take the fear off, stop, and let them breathe. If it wants to stay, draw a circle.</p>']}
-  const on=sv.active===k,p=PERK[k],want=!on&&TUTOR.tale.swaps,only=!sv.bound.includes(k);return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale hers">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p>${p.more&&Object.keys(berserk).length?`<p>${p.more}</p>`:''}${want?`<p class="one">Summon it, and ${sv.active?KINDS[sv.active].n+' goes home':'it comes along'}.</p>`:''}${only?'<p class="one">It isn’t yours yet. Draw a circle around a calm one, and it comes along.</p>':''}<button class="call${want?' want':''}"${only?' hidden':''} data-k="${on?'':k}">${on?'Send away':'Summon'}${want?`<svg class="hand" viewBox="0 0 54 56" aria-hidden="true">${$('poke').innerHTML}</svg>`:''}</button>`]}
+  const on=sv.active===k,p=PERK[k],want=!on&&TUTOR.tale.swaps,only=!sv.bound.includes(k);return[`<canvas class="pic" width="${PIC[0]*2}" height="${PIC[1]*2}" role="img" aria-label="${KINDS[k].n}"></canvas><p class="tale hers">${p.l}</p>`,`<h2>${KINDS[k].n}</h2><p><b>${p.n}</b>${p.d}.</p>${p.more&&Object.keys(berserk).length?`<p>${p.more}</p>`:''}${want?`<p class="one">Summon it, and ${sv.active?KINDS[sv.active].n+' goes home':'it comes along'}.</p>`:''}${only?'<p class="one">It isn’t yours yet. Help more of them, and one day it may come to you by itself.</p>':''}<button class="call${want?' want':''}"${only?' hidden':''} data-k="${on?'':k}">${on?'Send away':'Summon'}${want?`<svg class="hand" viewBox="0 0 54 56" aria-hidden="true">${$('poke').innerHTML}</svg>`:''}</button>`]}
 const lay=(el,html,k)=>{el.innerHTML=html;const c=el.querySelector('canvas');if(c)c.getContext('2d').drawImage(picture(k&&k!=='@'?k:c.dataset.k),0,0)};
 function paintBook(){
   {/* it keeps its place under the bars while it's in her shadow, just darker */const k=pet?pet.kind:SHADE.who,e=$('pet');e.hidden=!k;e.classList.toggle('hid',!pet&&!!k);if(k&&$('petf').dataset.k!==k){$('petf').dataset.k=k;$('petf').innerHTML=badge(k);e.setAttribute('aria-label',KINDS[k].n)}}
@@ -326,18 +328,22 @@ $('freeall').addEventListener('click',()=>{sv.bound=[];summon(null);openBook(tru
 /* the map: she unrolls it, and her hat stands where she is */
 let inked=0;
 /* it is drawn once for the size of the screen. On a phone held sideways it is wider than high, and slides up and down between its ends */
-function inkMap(){const[w,h]=deskSize(),A=CHART.H/CHART.W;let W=Math.min(w-22,(h-34)/A,760);const roll=W<300;if(roll)W=Math.min(w-22,470);W=Math.round(W);const k=W/CHART.W*Math.min(devicePixelRatio||1,3);if(Math.abs(inked-k)>.02){CHART.draw($('ink'),k);inked=k}return[W,Math.round(Math.min(W*A,h-34)),Math.round(W*A),roll]}
-function openMap(again){NOTES.show(true);const[W,H,L,roll]=inkMap();$('sheet').style.width=W+'px';$('sheet').style.height=H+'px';$('land').style.height=L+'px';mapStep();chartFear();if(!again||roll)$('sheet').scrollTop=parseFloat($('hat').style.top)/100*L-H/2;
+/* room for the button below the map */const FLY=$('fly'),flat_=()=>innerWidth>innerHeight&&innerHeight<600;
+function inkMap(){let[w,h]=deskSize();const A=CHART.H/CHART.W,low=!FLY.hidden&&!flat_()?58:0;h-=low;chart.style.marginBottom=low?low+'px':'';let W=Math.min(w-22,(h-34)/A,760);const roll=W<300;if(roll)W=Math.min(w-22,470);W=Math.round(W);const k=W/CHART.W*Math.min(devicePixelRatio||1,3);if(Math.abs(inked-k)>.02){CHART.draw($('ink'),k);inked=k}return[W,Math.round(Math.min(W*A,h-34)),Math.round(W*A),roll]}
+/* home on the wind: not in a fight, not in the middle of something, and not from her own doorstep */
+function flyStep(){const on=!chart.hidden&&TUTOR.tale.canFly;if(FLY.hidden===!on)return on;FLY.hidden=!on;return on}
+FLY.addEventListener('click',()=>{if(FLY.hidden)return;openWin(null);TUTOR.tale.flyHome()});
+function openMap(again){flyStep();const[W,H,L,roll]=inkMap();$('sheet').style.width=W+'px';$('sheet').style.height=H+'px';/* right below it, where it will be once it's unrolled */if(!FLY.hidden&&!flat_()){const r=$('desk').getBoundingClientRect(),h=H+35;FLY.style.top=Math.min(innerHeight-54,r.top+(r.height-58-h)/2+h+12).toFixed(0)+'px'}$('land').style.height=L+'px';mapStep();chartFear();if(!again||roll)$('sheet').scrollTop=parseFloat($('hat').style.top)/100*L-H/2;
   if(!again&&!lazy.matches)$('sheet').animate([{height:'26px'},{height:H+'px'}],{duration:360,easing:'cubic-bezier(.22,.85,.3,1)'})}
 /* inside the coven the hat hangs over the house */
-function mapStep(){if(chart.hidden)return;const p=room&&NAVE.in?NAVE.outside:P.position,r=room&&!NAVE.in?-91:RT.x*p.x+RT.z*p.z,f=room&&!NAVE.in?-88:F.x*p.x+F.z*p.z,s=$('hat').style;s.left=CHART.X(r)/CHART.W*100+'%';s.top=(CHART.Y(f)-(room&&!NAVE.in?25:0))/CHART.H*100+'%'}
+function mapStep(){if(chart.hidden){if(!FLY.hidden)FLY.hidden=true;return}flyStep();const p=room&&NAVE.in?NAVE.outside:P.position,r=room&&!NAVE.in?-91:RT.x*p.x+RT.z*p.z,f=room&&!NAVE.in?-88:F.x*p.x+F.z*p.z,s=$('hat').style;s.left=CHART.X(r)/CHART.W*100+'%';s.top=(CHART.Y(f)-(room&&!NAVE.in?25:0))/CHART.H*100+'%'}
 const campAt=()=>[CHART.X(TUTOR.tale.FIRE[0]),CHART.Y(TUTOR.tale.FIRE[1])],campMark=()=>{if(!sv.camp)return'';const[x,y]=campAt();return`<svg class="camp" viewBox="0 0 44 34" style="left:${(x/CHART.W*100).toFixed(2)}%;top:${(y/CHART.H*100).toFixed(2)}%"><path d="M4 29L16 6l11 20" fill="#f3e2b9" stroke="#43283f" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.500 2.500L16 6l3-3.500M16 6l-3 23M4 29h9" fill="none" stroke="#43283f" stroke-width="2.100" stroke-linecap="round"/><path d="M34 12c1 5 6 7 6 12 0 4-3 6-6.500 6S27 28 27 24c0-3 2-4 2.500-7 2 1 2.500 2 3 3.500 1.500-2 2-5 1.500-8.500Z" fill="#d9622b" stroke="#43283f" stroke-width="2.100" stroke-linejoin="round"/><path d="M27 31.500l13 1.500M28 33l11-3" stroke="#43283f" stroke-width="2" stroke-linecap="round"/></svg>`};
 /* dark smoke over the places where one has gone berserk, as far as she knows. It moves aside a little where a name would be under it */
 let darks=[];function chartFear(){const l=darks=[...Object.values(berserk).filter(b=>WORRY.known(b)&&!b.guest),...TUTOR.tale.spots],q=11*CHART.W/($('land').clientWidth||360);l.forEach((b,i)=>{const x=CHART.X(b.r),y=CHART.Y(b.f)-q*.6;b.on=[x,y];for(let n=0;n<240;n++){const r=q*.14*Math.floor((n+15)/16),a=n*.3927,X=x+Math.sin(a)*r,Y=y+Math.cos(a)*r;if(CHART.bare(X,Y,q*.8)&&!l.some((o,j)=>j<i&&Math.hypot(o.on[0]-X,o.on[1]-Y)<q*1.7)){b.on=[X,Y];break}}});
   $('fears').className=l.length>9?'many':'';$('fears').innerHTML=campMark()+l.map(b=>`<svg viewBox="0 0 24 24" style="left:${(b.on[0]/CHART.W*100).toFixed(2)}%;top:${(b.on[1]/CHART.H*100).toFixed(2)}%"><use href="#wisp"/></svg>`).join('')+BAG.pins().map(p=>`<svg class="grows" viewBox="-7 -7 78 78" style="left:${(CHART.X(p.r)/CHART.W*100).toFixed(2)}%;top:${(CHART.Y(p.f)/CHART.H*100).toFixed(2)}%"><circle cx="32" cy="32" r="36" fill="#fff1d9" stroke="#251b38" stroke-width="4"/><g transform="translate(8 8) scale(.75)">${BAG.pic(p.k)}</g></svg>`).join('')}
 /* tap the map to put a cross on it, and tap the cross to take it away. A name takes you to that place, and so does the smoke */
-function cross(){const m=TRAIL.mark,e=$('cross');if(!chart.hidden)NOTES.mark();e.style.display=m?'':'none';$('maphint').textContent=sv.lost.length&&!m?'The bundle is what you dropped. Tap it to go there.':BAG.pins().length&&!m?'The pictures show where things grow. Tap one to go there.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(darks.length?', or one of the dark spots.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
-$('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return TRAIL.clear();for(const f of darks)if(f.on&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return TRAIL.set(f.r,f.f,'the dark spot');for(const p of BAG.pins())if(Math.hypot(x-CHART.X(p.r),y-CHART.Y(p.f))*b.width/CHART.W<20)return TRAIL.set(p.r,p.f,p.n);if(sv.camp){const[a,c]=campAt();if(Math.hypot(x-a,y-c)*b.width/CHART.W<18)return TRAIL.set(TUTOR.tale.FIRE[0],TUTOR.tale.FIRE[1]-1.6,'the hunter’s fire')}const n=CHART.nameAt(x,y);TRAIL.set(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
+function cross(){const m=TRAIL.mark,e=$('cross');e.style.display=m?'':'none';$('maphint').textContent=sv.lost.length&&!m?'The bundle is what you dropped. Tap it to go there.':BAG.pins().length&&!m?'The pictures show where things grow. Tap one to go there.':m?'Follow the lights. Tap the cross to remove it.':'Tap a place to go there'+(darks.length?', or one of the dark spots.':'.');if(!m)return;e.style.left=CHART.X(m.r)/CHART.W*100+'%';e.style.top=CHART.Y(m.f)/CHART.H*100+'%';if(!chart.hidden&&!lazy.matches)for(const[i,q]of[...e.querySelectorAll('.x')].entries())q.animate([{strokeDashoffset:30},{strokeDashoffset:0}],{duration:150,delay:i%2*130,fill:'backwards',easing:'ease-out'})}
+$('land').addEventListener('click',e=>{const b=$('land').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CHART.W,y=(e.clientY-b.top)/b.height*CHART.H,m=TRAIL.mark;if(m&&Math.hypot(x-CHART.X(m.r),y-CHART.Y(m.f))*b.width/CHART.W<24)return QUEST.off();for(const f of darks)if(f.on&&Math.hypot(x-f.on[0],y-f.on[1])*b.width/CHART.W<17)return QUEST.mine(f.r,f.f,'the dark spot');for(const p of BAG.pins())if(Math.hypot(x-CHART.X(p.r),y-CHART.Y(p.f))*b.width/CHART.W<20)return QUEST.mine(p.r,p.f,p.n);if(sv.camp){const[a,c]=campAt();if(Math.hypot(x-a,y-c)*b.width/CHART.W<18)return QUEST.mine(TUTOR.tale.FIRE[0],TUTOR.tale.FIRE[1]-1.6,'the hunter’s fire')}const n=CHART.nameAt(x,y);QUEST.mine(...(n?[n.r,n.f]:CHART.world(x,y)),n&&n.n)});
 /* ================= the way he went =================
    A dotted line draws itself on the map, and the paper comes closer while it does. l: the points of it, {x, z}. It's there until the map is closed.
    says: what she thinks when she sees it. That's written over the lower end of the map */
@@ -390,7 +396,7 @@ function frame(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now(
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   const go=TUTOR.clock(dt);for(let n=stepsIn(dt),i=1;i<=n;i++)update(go/n,i===n?go:null);
   drawPad(dt);drawCombat(dt);EARS.frame(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
-fearT=0;fearStep(0);if(sv.mark)TRAIL.set(...sv.mark);cross();goHome();requestAnimationFrame(frame);
+fearT=0;fearStep(0);if(sv.mine)QUEST.mine(...sv.mine);cross();goHome();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

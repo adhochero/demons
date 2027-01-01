@@ -49,25 +49,25 @@
         look.k=.20;look.free=true;close=.34;{const F_=crew.farmer;for(let t=0;t<1.35;t+=D){if(t<.8)turnsTo(F_||on_(20),7);else yaw=turn(yaw,YAW+.25,1-Math.exp(-7*D));yield 0}}DOES.set({turn:-1});yield .75;DOES.set({turn:1});yield .85;DOES.set({turn:0});yield .25;
         /* her bag down, and her sleeves up */
         DOES.set({bow:1});yield .42;{const a=YAW-.95,q={x:you.x+S(a)*.62,z:you.z+C(a)*.62};DOES.carries(false);const m=prop('bag',q.x,q.z,YAW-.5,ground(q.x,q.z)+.345);m.scale.setScalar(.86);SND.play('cloth');puff(q.x,q.z,.3,.3)}
-        DOES.set({bow:0,sigh:1});yield .55;DOES.set({sigh:0,sleeves:1});SND.play('cloth',{at:.25,r:1.1});yield*thinks('All right. Nobody’s watching.',2.5);DOES.set({sleeves:0});look.k=.42;look.free=false;close=.22;for(const[l,s]of[['You’re not mean. You’re in pain.',2.6],['Let’s get that off you.',2]]){say(l,s+.1);for(let t=0;t<s;t+=D){turnsTo(p,5);yield 0}}hold=false;look=null;close=0},
+        DOES.set({bow:0,sigh:1});yield .55;DOES.set({sigh:0,sleeves:1});SND.play('cloth',{at:.25,r:1.1});yield*thinks('All right. Nobody’s watching.',2.5);DOES.set({sleeves:0});look.k=.42;look.free=false;close=.22;for(const[l,s]of[['You’re not mean. You’re in pain.',2.6],['Let’s get that off you.',2]]){MIND.speak(l,s+.1);for(let t=0;t<s;t+=D){turnsTo(p,5);yield 0}}hold=false;look=null;close=0},
       /* 3: it goes for you. Roll out of the first one and run out of the second one. Then lock on, the Ward, the cold, attack, and the big one last. Each at the right moment */
       function*(){let h=mine[0];if(fresh)arena();give('stick');if(!h){h=fangs();yield .4}
-        const d=h.d,p=d.g.position,q={go:true,t:1.25,wide:3};let ready=false;h.wakes=()=>ready?30:0;d.home.x=p.x;d.home.z=p.z;
-        WILD.start(d,hunt(d,q),4);while(q.ph!=='leaps')yield 0;give('roll');/* the first one goes all the way */st.v=Math.max(st.v,60);{const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint('Flick to roll!',SHOW.flick);while(rolls===r0)yield 0}done();fast();
-        /* and right away it tries again. This time it's a big one: out of there, as fast as she can */
-        while(q.ph!=='dizzy'){if(q.ph!=='wide'||q.told){yield 0;continue}q.told=true;give('stam','run');st.v=Math.max(st.v,80);/* first the red has to be seen. Who runs right away has understood */for(let t=0;t<.5&&!running;t+=D)yield 0;if(running)continue;const r0=rolls;goal=flees(you,p,6,1);slow(()=>.045,you);hint('Run out of the way! Pull it well past the edge.',SHOW.run);
+        const d=h.d,p=d.g.position,q={go:true,t:1.25,again:1,wide:2};let ready=false;h.wakes=()=>ready?30:0;d.home.x=p.x;d.home.z=p.z;
+        WILD.start(d,hunt(d,q),4);/* out of the first one, a breath, and out of the second one. Both go all the way */for(let i=0;i<=q.again;i++){while(q.n!==i||q.ph!=='aims'&&q.ph!=='leaps')yield 0;const r1=rolls;while(q.ph==='aims')yield 0;give('roll');st.v=Math.max(st.v,60);if(i&&rolls!==r1)continue;const r0=rolls;slow(()=>lim((.60-(q.u||0))*.35,0,.05),{x:q.x,z:q.z});hint(i?'Flick to roll again!':'Flick to roll!',SHOW.flick);while(rolls===r0)yield 0;done();fast()}
+        /* another breath, and now it's a big one: out of there, as fast as she can. And one more, so she keeps running */let big=0;
+        while(q.ph!=='dizzy'){if(q.ph!=='wide'||q.told){yield 0;continue}q.told=true;give('stam','run');st.v=Math.max(st.v,80);if(big++&&q.ran){goal=flees(you,p,6,1);hint('Keep moving! You’re hard to hit when you run.',SHOW.run);for(let t=0;q.ph==='wide';t+=D){if(running){if(slowly)fast()}else if(t>.7&&!slowly&&gap(you,q)<q.R+.2)slow(()=>.05,you);yield 0}done();fast();continue}/* first the red has to be seen. Who runs right away has understood */for(let t=0;t<.5&&!running;t+=D)yield 0;if(running)continue;const r0=rolls;goal=flees(you,p,6,1);slow(()=>.045,you);hint('Run out of the way! Pull it well past the edge.',SHOW.run);
           while(!running&&!(rolls!==r0&&gap(you,q)>q.R))yield 0;done();fast()}give('stam','run');
         /* well in the picture, or nobody knows what to tap on */for(let t=0,w=0;!(inView(d)&&gap(p,you)>1.5||t>5&&sees(d))||gap(p,you)>5.4||dg;t+=D){/* it has lost her, or can't get to her from there */if(gap(p,you)<5.4){w=0;/* right there, but at the edge of the picture */if(t>2.5)look={o:d,k:.5}}else{look=null;if((w+=D)>5||gap(p,you)>13){w=0;again_(d)}}yield 0}
-        look={o:d,k:.5};yield .15;give('heart');slow(()=>.05,p);aims=true;const aim=()=>hint('Tap it to lock on',SHOW.tap(()=>({x:p.x,y:0,z:p.z,h:d.k.h}),()=>d.stun?[]:[[d,()=>{target=d}]]));target=null;aim();while(target!==d)yield 0;done();fast();look=null;ready=true;wake(d);
+        look={o:d,k:.5};yield .5;give('heart');slow(()=>.05,p);aims=true;const aim=()=>hint('Tap it to lock on',SHOW.tap(()=>({x:p.x,y:0,z:p.z,h:d.k.h}),()=>d.stun?[]:[[d,()=>{target=d}]]));target=null;aim();while(target!==d)yield 0;done();fast();look=null;ready=true;wake(d);
         /* n: which one comes next, w: how long since the last one. It doesn't go down before you've had all of them */
-        const ORD=['s2','s3','s0','s1'];let n=ORD.findIndex(k=>no(k)),w=0,idle=0,help=0,told_=false;if(n<0)n=4;const fits=t=>gap(p,you)<RANGE-1.5&&inView(d)&&!me.down&&!dg&&!(me.cast>0)&&!teles.some(q=>q.dur-q.t<t);
-        while(!d.stun){me.hp=Math.max(me.hp,24);d.home.x=p.x;d.home.z=p.z;w+=D;if(n<4)d.hp=Math.max(d.hp,100);
+        const ORD=['s2','s3','s0','s1'];let moved=false,n=ORD.findIndex(k=>no(k)),w=0,idle=0,help=0,told_=false,/* how long it leaves her alone. After every new spell there's time to look at what it did */rest=1.2,hits=false;if(n<0)n=4;const fits=t=>gap(p,you)<RANGE-1.5&&inView(d)&&!me.down&&!dg&&!(me.cast>0)&&!teles.some(q=>q.dur-q.t<t);
+        while(!d.stun){me.hp=Math.max(me.hp,24);d.home.x=p.x;d.home.z=p.z;w+=D;if(n<4)d.hp=Math.max(d.hp,100);if((rest-=D)>0)d.wait=Math.max(d.wait||0,.35);/* and later it takes a breath after each attack */{const a=teles.some(t=>t.d===d)||!!d.dash||!!d.run||!!d.rush;if(hits&&!a)rest=Math.max(rest,1.3);hits=a}if(n===2&&w>.9&&w<1.2&&!tip_&&!moved){moved=true;say('Keep moving while you cast.',3)}
           if(n<4&&d.mad&&!me.down&&!dg){let l=null;
             if(n===0){const t=w>.9&&teles.find(t=>t.d.mad&&t.kind!=='o'&&t.dur-t.t<.42&&t.dur-t.t>.14&&(under(t)||w>7));if(t)l=L.ward(t)}
-            else if(n===1){if(w>1.5&&me.cd[3]<=0&&fits(.5))l=L.frost(d)}
-            else if(n===2){if(w>1.4&&fits(.45))l=L.bolt(d)}
-            else if(w>2.2&&me.cd[1]<=0&&fits(.6))l=L.blast(d);
-            if(l){done();help=0;idle=0;yield*l;if(!no(ORD[n]))n++;w=0;continue}}
+            else if(n===1){if(w>2.9&&me.cd[3]<=0&&fits(.5))l=L.frost(d)}
+            else if(n===2){if(w>3.9&&fits(.45))l=L.bolt(d)}
+            else if(w>3.2&&me.cd[1]<=0&&fits(.6))l=L.blast(d);
+            if(l){done();help=0;idle=0;yield*l;if(!no(ORD[n]))n++;w=0;rest=Math.max(rest,3.3);continue}}
           if(!told_&&n>2&&d.hp<d.max-12&&w>.5&&!tip_){told_=true;say('The bar is its fear. Every hit knocks some of it off.',4.4)}
           /* nobody gets away from it */
           if(gap(p,you)>14&&!d.run&&!d.dash&&!d.rush&&!d.wind&&!me.down)again_(d);if(!d.mad&&!shots.length&&!me.down)wake(d);

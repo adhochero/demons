@@ -7,17 +7,17 @@
     let run_=null,rest=0,acts=false,aim=null,want=null,tries=0,enters=null,locked=null,revive=null;const talks={},signs={},stay={},gone=new Set(),cast=[],sets=[];
     const RF=p=>[p.x*RT.x+p.z*RT.z,p.x*F.x+p.z*F.z],R_=p=>RF(p)[0],near=(r,f,q)=>!room&&Math.hypot(...RF(you).map((v,i)=>v-[r,f][i]))<q;
     /* nothing going on that somebody would be in the way of */
-    const free_=()=>!trip&&!climb&&!me.down&&!TALK.on()&&!unrest()&&!emb&&!vowing()&&!busy()&&!run&&!dg,quietly=()=>free_()&&!stag.t&&sayT<=0&&!tip_&&!BAG.open;
+    const free_=()=>!trip&&!climb&&!me.down&&!TALK.on()&&!unrest()&&!emb&&!vowing()&&!busy()&&!run&&!dg,quietly=()=>free_()&&!stag.t&&sayT<=0&&!MIND.on&&!tip_&&!BAG.open;
     function*calmly(s=0){let t=0;while(t<=s){t=free_()?t+D:0;if(!s&&free_())return;yield 0}}
-    /* where it goes on. The lights lead there, also after a reload, unless she has put a mark of her own on the map */
-    function goto_(r,f,name){aim=[r,f,name];if(!near(r,f,4))TRAIL.set(r,f,name)}
-    const unaim=()=>{const m=TRAIL.mark;if(aim&&m&&m.n===aim[2])TRAIL.clear();aim=null};
+    /* where it goes on, as far as the story goes. Whether the lights lead there is up to QUEST */
+    function goto_(r,f,name){aim=[r,f,name];QUEST.kick()}
+    const unaim=()=>{aim=null;QUEST.kick()};
     const toFolk=k=>{const p=folk_(k);if(p.x<9e3)goto_(...RF(p),TALK.NAME[k].replace('The ','the '))};
     /* what comes next, in a few words. And again after a while, if she takes her time */
-    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){const q=typeof text==='function'?text():text;if(q)say(q,t);w=q?every:first;if(aim&&!TRAIL.mark&&!room)TRAIL.set(...aim)}yield .2}}
+    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){const q=typeof text==='function'?text():text;if(q)say(q,t);w=q?every:first}yield .2}}
     /* the lights come back if she has lost them, or was there already and went away again */
     const atMill=()=>{const s=MILL.state();return!room&&(s===1||s===2)&&gap(you,MILL.YARD)<24};
-    const keepUp=()=>{if(aim&&!atMill()&&!TRAIL.mark&&!room&&!near(aim[0],aim[1],14)&&free_())TRAIL.set(...aim)};
+    /* that's what QUEST is for now */const keepUp=()=>{};
     /* somebody in the village has something to say. They stay where she finds them, with a small bubble over their head, and it goes on once she has heard them out */
     /* over to where she'll find them. If nobody sees it they're simply there */
     const calls_=(k,at)=>{const p=folk_(k);if(p.led||p.x>9e3||at.includes(p.n)&&!p.path)return;const s=p.day[at[0]];if((room||gap(p,you)>26||unseen(p))&&(room||gap(s,you)>20))Object.assign(p,{n:at[0],x:s.x,z:s.z,yaw:s.at,path:null,run:null,scare:0,act:s.act,t:s.t1,since:0,stuck:0,v:0});else if(!p.path)p.t=0};
@@ -43,7 +43,9 @@
     function*says(l,still_){const f=l[0].by;TALK.tell(f.kind,l,f.o?f:null);yield 0;while(TALK.on()){const w=TALK.partner&&TALK.partner.who;if(w&&!still_)turnsTo(w);yield 0}}
     function*tells(kind,l,who=null){TALK.tell(kind,l,who);yield 0;while(TALK.on())yield 0}
     /* what she thinks. It's up long enough to read it */
-    function*thinks(t,s){say(t,s||1.6+t.length*.05);yield s||1.5+t.length*.05}
+    /* in her head, over her head. speaks__: out loud */
+    function*thinks(t,s){MIND.think(t,s||1.6+t.length*.05);yield s||1.5+t.length*.05}
+    function*tells_(t,s){MIND.speak(t,s||1.6+t.length*.05);yield s||1.5+t.length*.05}
     /* over somebody's head, and then a moment to read it */
     function*speaks(p,t,s,keep_){const T=s||1.5+t.length*.055;shout(p,t,T+.2);if(keep_)sh.keep=true;p.mouth=T;yield T}
     /* somebody says something, and meanwhile he tells his side of it */
@@ -89,19 +91,19 @@
     const HEARD={baker:'Is something burning? … Oh. It’s my bread.',seamstress:'Did you hear that? … It was my scissors.',woodcutter:'Did something growl? … It was my belly.',priest:'Who’s knocking? … Who’s knocking?'},
       GOES_={seamstress:'Be careful out there, dear!',shepherd:'If you see a cloud, run!',farmer:'Stay on the road, dear!',innkeeper:'Come back before it gets dark, love!',digger:'Take care. I’m in no hurry.',girl:'Can I come?'},
       RETURNS={baker:'She’s back! In one piece!',farmer:'There she is! Not a scratch!',woodcutter:'You’re back. That’s good.',girl:'What did you see? What did you see?',hunter:'Still in one piece. Again.'},heard_=new Set();let mut=40,out_t=0;
-    function muttering(dt){if(sv.ch<3||sv.ch>11||vil()>2||room||!TOWN.folk||!DAY.day)return;const d=Math.hypot(you.x,you.z);if(d>46){out_t+=dt;mut-=dt;return}if((mut-=dt)>0||sh||acts||!free_()||me.down)return;mut=.35;
+    function muttering(dt){if(sv.ch<3||shut_()||room||!TOWN.folk||!DAY.day)return;const d=Math.hypot(you.x,you.z);if(d>46){out_t+=dt;mut-=dt;return}if((mut-=dt)>0||sh||acts||!free_()||me.down)return;mut=.35;
       const v=Math.hypot(vel.x,vel.z),go=(vel.x*you.x+vel.z*you.z)/((v||1)*(d||1));for(const p of TOWN.folk){if(p.led||p.inside||!p.o||!p.o.g.visible||p.run||p.talk||p.hid||gap(p,you)>6.2||unseen(p)||signs[p.kind]||talks[p.kind])continue;const k=p.kind;
         const t=out_t>40&&RETURNS[k]?RETURNS[k]:d>13&&v>2&&go>.55&&GOES_[k]&&!heard_.has('g'+k)?(heard_.add('g'+k),GOES_[k]):vil()===2&&!heard_.has(k)&&HEARD[k]?(heard_.add(k),HEARD[k]):null;if(!t)continue;
         out_t=0;mut=60+dice()*30;if(heard_.size>9)heard_.clear();shout(p,t,2+t.length*.045);p.hi=Math.max(p.hi,12);return}}
 
     /* ---- it's getting dark, and everybody goes home. Whoever is close to her says good night, each of them once ---- */
-    const BYES_={farmer:'Good night, dear! Straight home, you hear me?',seamstress:'It’s getting dark, dear. Off you go.',shepherd:'Is it dark already? I’m going in. Good night!',baker:'Good night! I have to be up at four.',woodcutter:'… Good night.',innkeeper:'Home with you, love! It’s getting dark.',girl:'Mama says I have to go in. Good night!',digger:'Good night. Sleep well. Not too well.',hunter:'Get home. I mean it.'},byes_=new Set();let bye_=1;
-    function goodnight(dt){if(!DAY.dusk){byes_.clear();bye_=1;return}if(room||vil()>2||(bye_-=dt)>0||sh||acts||!free_())return;bye_=.25;let b=null,bd=9;for(const p of TOWN.folk){const l=gap(p,you);if(l<bd&&BYES_[p.kind]&&!p.inside&&!byes_.has(p.kind)&&p.o&&p.o.g.visible&&!p.talk&&!p.hid&&!p.run&&!unseen(p)&&!(signs[p.kind]||talks[p.kind])){bd=l;b=p}}
+    const BYES_={farmer:'Good night! Straight home, you hear me?',seamstress:'It’s getting dark. Off you go.',shepherd:'Is it dark already? I’m going in. Good night!',baker:'Good night! I have to be up at four.',woodcutter:'… Good night.',innkeeper:'Home with you, love! It’s getting dark.',girl:'Mama says I have to go in. Good night!',digger:'Good night. Sleep well. Not too well.',hunter:'Get home. I mean it.'},byes_=new Set();let bye_=1;
+    function goodnight(dt){if(!DAY.dusk){byes_.clear();bye_=1;return}if(room||shut_()||(bye_-=dt)>0||sh||acts||!free_())return;bye_=.25;let b=null,bd=9;for(const p of TOWN.folk){const l=gap(p,you);if(l<bd&&BYES_[p.kind]&&!p.inside&&!byes_.has(p.kind)&&p.o&&p.o.g.visible&&!p.talk&&!p.hid&&!p.run&&!unseen(p)&&!(signs[p.kind]||talks[p.kind])){bd=l;b=p}}
       if(!b)return;const t=BYES_[b.kind];byes_.add(b.kind);b.wave=1.6;b.hi=Math.max(b.hi||0,20);shout(b,t,1.8+t.length*.045);bye_=2.4+t.length*.045}
     /* ---- something on today's list is done. It stays there with a check mark until the next morning. k: its picture, t, s: what it says, n: it belonged to the night ---- */
-    const tick=(k,t,s,n=0)=>{if(sv.today.some(q=>q.t===t&&q.s===s))return;sv.today.push({k,t,s,n:n?1:0});keep();SLIP.done(k,t,s,n)};
+    const tick=(k,t,s,n=0)=>{if(sv.today.some(q=>q.t===t&&q.s===s))return;sv.today.push({k,t,s,n:n?1:0});keep();QUEST.done(k,t,s)};
 
     /* ================= how things stand =================
-       vil: how the village is doing. 0 at first, 1 better days, 2 after the sermon, 3 nobody talks to her, 4 the last night */
-    const vil=()=>sv.ch<4?0:sv.ch<5||sv.ch===5&&!did('sermon')?1:sv.ch<10?2:sv.ch<11?(did('turned')?3:2):4;
+       vil: how the village is doing. 0 at first, 1 better days, 2 after the sermon, 3 nobody talks to her, 4 the last night, 5 after that */
+    const vil=()=>sv.ch<4?0:sv.ch<5||sv.ch===5&&!did('sermon')?1:sv.ch<10?2:sv.ch<11?(did('turned')?3:2):sv.ch>11||did('small')?5:4,/* nobody talks to her */shut_=()=>vil()===3||vil()===4;
     const CH={};
