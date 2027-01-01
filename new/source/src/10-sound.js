@@ -301,6 +301,12 @@ function throat(o){const n=ceil(o.T*SR),x=new Float32Array(n),sc=o.sc||1,F=[pole
 /* ---- breath: a sigh and a gasp. Nobody hears them unless it's quiet ---- */
 const puff_=(T,f0,f1,g)=>{const x=noise(T);sv(x,'bp',t=>mix(f0,f1,t/T),1.5);const y=noise(T);bp(y,2100,1.2);add(x,y,0,.28);return amp(x,t=>g*pow(sin(min(1,t/T)*Math.PI),1.3))};
 S('sigh',2,-31,()=>{const x=buf(1.2);add(x,puff_(.42,500,950,.5));add(x,puff_(.72,1000,420,1),.44);return lp(x,2800)});
+/* light rain on ash and leaves: a soft bed, and single drops in it. Nothing in it hisses */
+S('rain',1,-34,()=>{const T=7,x=pink(T),a=drift(T,[1,2,3]);lp(x,1350,.6,true);hp(x,170,.6,true);amp(x,t=>.72+.28*a(t));for(let i=0;i<250;i++){const f=rr(420,1150),g=ring(.05,[[f,.5,.008],[f*1.7,.18,.005]]);wrap(x,g,R()*T,pow(R(),2)*.55)}return lp(x,2100,.6,true)},{loop:1});
+/* somebody behind a door: in, held, and slowly out. Muffled by the wood */
+/* two fists on a heavy door */
+S('pound',4,-18,()=>{const x=buf(.9),k=rr(.94,1.06),n=noise(.09);add(x,thump(60*k,.08,1,1),0,1);add(x,ring(.7,[[76*k,1,.085],[121*k,.7,.06],[190*k,.42,.045],[305*k,.20,.03],[470*k,.09,.02]],1,1,1),0,.9);lp(n,650);amp(n,t=>ad(t,.001,.016));add(x,n,0,.7);/* the hinges give a little */add(x,ring(.25,[[236,.3,.03],[388,.16,.018]],1,1,1),.05,.28);return lp(x,1400)});
+S('breath',1,-33,()=>{const x=buf(2.4),a=pink(.7),b=pink(1.25);sv(a,'bp',t=>260+190*smooth(t/.6),.8);amp(a,t=>smooth(t/.30)*smooth((.68-t)/.16));sv(b,'bp',t=>400-190*smooth(t/1.1),.8);amp(b,t=>smooth(t/.14)*exp(-t/.42)*smooth((1.22-t)/.3));add(x,a,.02,.8);add(x,b,.98,1);return lp(x,900,.6)});
 S('gasp',3,-30,()=>{const k=rr(.94,1.1),x=puff_(.30,700*k,1500*k,1);return lp(x,3400)});
 /* ================= everything that isn't a person =================
    The same throat as in voice.js, with a different head on it. Every devil has a calm voice, one for when it's furious, a short one when it's hurt, and one for when she hugs it */

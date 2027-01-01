@@ -38,7 +38,7 @@ const EARS=(()=>{
       if(n!==board){board=n;if(v>.06){const k=lim(v/.62,.3,1.6);SND.play('wheel.dip',at_({v:rnd(.6,1)*(.55+.45*k),r:rnd(.92,1.07)*(.94+.06*k),gap:.2}));if(n%3===1)SND.play('wheel.tok',at_({v:rnd(.5,.9),r:rnd(.92,1.06),at:.18}));if(n===4||n===10&&M.random()<.4)SND.play('wheel.creak',at_({v:rnd(.6,1),r:rnd(.92,1.05),gap:1.5}))}}
       else if(v<.02&&(strainT-=dt)<=0){strainT=rnd(5,11);if(!fighting())SND.play('wheel.creak',at_({v:.6,r:rnd(.78,.90)}))}}}
     {const c=TUTOR.tale.camp&&TUTOR.tale.camp();if(c){const g=near(c,15);if(g>.01){SND.loop('fire',g,side(c));if((popT-=dt)<=0){popT=rnd(1.6,6);SND.play('crack',{v:g*rnd(.4,.9),pan:side(c),r:rnd(.8,1.25)})}}}}
-    if(e>.35)SND.loop('crickets',lim((e-.35)*1.5,0,1)*(place==='Ember fields'?.2:1),.25,1,1.2);
+    if(e>.35)SND.loop('crickets',lim((e-.35)*1.5,0,1)*(place==='Ember fields'?.2:/* not around the church. Nobody knows why */place==='Church'&&!TUTOR.tale.over?.04:1),.25,1,1.2);
     /* the closest one that has gone wild. Where it is, no bird sings */
     let q=99,b=null;for(const d of demons)if(d.fear>0&&!d.dead&&!d.stun&&d.g.visible){const v=dist2(d.g.position,p);if(v<q){q=v;b=d}}scared+=((q<17?M.pow(1-q/17,.7):0)-scared)*(1-M.exp(-1.5*dt));if(b&&q<17)SND.loop('dread',scared*1.1,side(b.g.position),1,.6);
     if((birdT-=dt)<=0){birdT=rnd(2.4,7.5)*(place==='The marsh'?.6:1);if(!fighting()&&scared<.12&&!quiet){const a=rnd(0,6.283),r=rnd(6,15),n=e>.5?(M.random()<.4?'owl':null):one(SING[place]||ELSE);if(n)SND.play(n,{x:p.x+S(a)*r,z:p.z+C(a)*r,v:rnd(.55,1.1),r:rnd(.94,1.05),far:26})}}

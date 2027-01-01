@@ -203,7 +203,7 @@ const L=[[-.262,1.085,0],[-.430,.860,.02],[-.330,.735,.200],[-.265,.735,.262]],R
       const Z=.345,ln=clay().loft(6,[{y:.085,r:0,z:Z,c:0x3a2f3a},{y:.085,r:.105,z:Z,c:0x3a2f3a},{y:.120,r:.100,z:Z,c:0x5c4a50},{y:.120,r:.082,z:Z,cut:1,c:0xffc65a,g:1},{y:.200,r:.100,z:Z,c:0xfff0b0,g:1},{y:.285,r:.080,z:Z,c:0xffc65a,g:1},{y:.285,r:.112,z:Z,cut:1,c:0x3a2f3a,g:0},{y:.300,r:.112,z:Z,c:0x5c4a50},{y:.355,r:.045,z:Z,c:0x4a3b44},{y:.370,r:0,z:Z}]).tube(4,[[-.050,.345,Z,.011],[-.045,.410,Z,.011],[.045,.410,Z,.011],[.050,.345,Z,.011]],0x5c4a50);
       const sk={skin:C.sk,c:C.c,cl:C.cL,r:.052,cuff:.066,hand:.046,end:C.cD};
       const L=arm([[-.120,.500,0],[-.265,.410,.09],[-.120,.408,.285],[-.045,.412,.350]],sk),R=arm([[.120,.500,0],[.265,.410,.09],[.120,.408,.285],[.045,.412,.350]],sk);
-      return{H,headY:.590,lean:.26,body:join(body,hd,blank(bt),blank(ln)),hat:join(blank(hair),blank(bn)),back:C.hairD,arms:[L,R],still:{l:1,r:1},sh:[.12,.50],legs:feet(.112,.18,C.bo,C.boL,{s:.92})}},
+      return{H,headY:.590,lean:.26,body:join(body,hd,blank(bt),blank(ln)),hat:join(blank(hair),blank(bn)),back:C.hairD,arms:[L,R],still:{l:1,r:1},sh:[.12,.50],sk,legs:feet(.112,.18,C.bo,C.boL,{s:.92})}},
     /* THE GRAVEDIGGER. Has dug every grave in the churchyard, and can't bear to think about his own. He puts a flower on each of them, just in case */
     digger(S){const C={c:0x64806f,cD:0x3f574f,cL:0x7f9a86,sc:0xc46a3e,scD:0x8c4430,tr:0x6b5a58,trD:0x4b3d42,hat:0x7a5a48,hatD:0x523a36,hatL:0x977259,sk:0xecc4a8,hair:0xd8d2cc,hairD:0xa39aa0},H=skull({w:.90,h:1.12,jaw:1.04,cheek:.92,chin:.02});
       S({H,W:.62,face:{...E0,skin:C.sk,dark:0xb5806a,blush:0xd9745e,red:.34,cheek:[15,34,11],shade:[156,116,.62],iris:0xb8c4a0,deep:0x5b6650,eye:{x:36.5,y:75,a:19.5,b:19,lid:{inn:.10,out:.46,arch:.22,wing:.06,line:.13,rx:.58,ry:.84}},brow:{y:7,len:25,w:3.6,tilt:7.5,bow:3.6,c:0xb0a6a6},nose:0,mouth:{y:19,w:8,draw:(p,y,w,ink)=>lineP(p,[[-6,y+3.2],[0,y+1.6],[6,y+3.2]],2.0,ink)},
@@ -226,7 +226,7 @@ const L=[[-.262,1.085,0],[-.430,.860,.02],[-.330,.735,.200],[-.265,.735,.262]],R
       const L=arm([[-.190,1.055,0],[-.330,.790,.02],[-.355,.560,.110],[-.345,.480,.150]],sk),R=join(arm([[.190,1.055,0],[.370,.830,.06],[.440,.965,.235],[.458,1.045,.270]],sk),shaft,bl);
       return{H,headY:1.215,neck:0xc9967c,body:join(body,sc),hat:join(hair,mo,ears(H,C.sk,{y:.21,s:.056}),nose(.300,.190,.050,mixc(C.sk,0xe0806a,.30),0xd88a70,{h:1.35}),hat),back:y=>y>.05?C.hairD:C.sk,arms:[L,R],sh:[.190,1.055],sk,legs:feet(.118,.34,0x4a3a38,0x6d5a50,{s:1.02,leg:1,r:.098,lc:C.trD,lcl:C.tr})}},
     /* THE PRIEST. Everything about him is straight, round and spotless. He hasn't slept in a long time, because he feels watched */
-    priest(S){const C={r:0x343248,rD:0x1f1d30,rL:0x4d4a68,wi:0x8a2f4c,go:0xe9a93c,sk:0xf3d9c4,hair:0x2c2434},H=skull({w:.90,h:1.12,jaw:.90,cheek:.88,top:1.02,chin:.022});
+    priest(S,mob){const C={r:0x343248,rD:0x1f1d30,rL:0x4d4a68,wi:0x8a2f4c,go:0xe9a93c,sk:0xf3d9c4,hair:0x2c2434},H=skull({w:.90,h:1.12,jaw:.90,cheek:.88,top:1.02,chin:.022});
       S({H,W:.60,face:{...E0,skin:C.sk,dark:0xa9806f,blush:0xc9706a,red:0,cheek:[14,30,9],shade:[158,122,.60],iris:0xd6ecf4,deep:0x6d97ad,eye:{x:36.5,y:73,a:21,b:21.5,lid:{inn:.02,out:.22,arch:.13,wing:.08,line:.10,rx:.42,ry:.58,pup:[.40,.42]}},brow:{y:8,len:24,w:2.5,tilt:7.0,bow:3.6,c:0x2c2434},nose:0,mouth:{y:22,w:7,draw:(p,y,w,ink)=>lineP(p,[[-7.5,y+2.2],[-2.5,y+.4],[2.5,y+.4],[7.5,y+2.2]],2.0,0x6d3a44)},
         under:(p)=>{for(const s of SD){/* he hasn't slept */p.fillStyle=css(0x7d5a78,.46);p.beginPath();p.ellipse(s*37,-57,20,11,s*.08,0,TAU);p.fill();soft(p,s*64,-30,20,30,s*.30,0xa07468,.55)}}},
         cloth:p=>{sign(p);/* a wine-red strip down the front, with gold edges */p.fillStyle=css(C.wi);p.fillRect(205,100,22,140);p.fillStyle=css(C.go);p.fillRect(202.6,100,3,140);p.fillRect(226.4,100,3,140);p.fillRect(0,231.5,432,6)}});
@@ -244,7 +244,7 @@ const L=[[-.262,1.085,0],[-.430,.860,.02],[-.330,.735,.200],[-.265,.735,.262]],R
       /* a little grey at the temples */
       for(let i=0;i<hair.g.length;i++){const x=Math.abs(hair.p[i*3]),y=hair.p[i*3+1],k=smooth(.24,.29,x)*smooth(.36,.24,y)*.55,c=hex(0x9a90a0);for(let j=0;j<3;j++)hair.t[i*3+j]=lerp(hair.t[i*3+j],c[j],k)}
       const ns=blank(clay().loft(4,[{y:.118,r:.030,rz:.022,z:.292,c:0xd9a58f},{y:.140,r:.036,rz:.060,z:.305,c:0xeec4ae},{y:.268,r:.016,rz:.018,z:.292,c:C.sk}],{turn:Math.PI/4}));
-      return{H,headY:1.315,body:join(body,col,ch,blank(wr),blank(hn)),hat:join(hair,ears(H,C.sk,{y:.20,s:.052}),ns),back:C.hair,arms:[L,R],still:{l:1,r:1,f:1},sh:[.175,1.15],legs:feet(.110,.18,0x1f1d30,0x343248,{s:.95})}},
+      return{H,headY:1.315,/* mob: his hands aren't folded for once */body:mob?join(body,col,ch):join(body,col,ch,blank(wr),blank(hn)),hat:join(hair,ears(H,C.sk,{y:.20,s:.052}),ns),back:C.hair,arms:mob?[arm([[-.175,1.150,0],[-.255,1.000,.015],[-.258,.860,.060],[-.235,.775,.100]],{...cuff,hand:undefined,r:.060}),R]:[L,R],sk:{...cuff,hand:undefined,r:.060},still:mob?{f:1}:{l:1,r:1,f:1},sh:[.175,1.15],legs:feet(.110,.18,0x1f1d30,0x343248,{s:.95})}},
     /* THE WOODCUTTER. Hasn't been to the berry woods since he saw a bear there. In his fur vest he looks like one himself */
     woodcutter(S,mob){const C={fu:0x9c5f3c,fuD:0x6c3d2c,sh:0x47788c,shD:0x2f5568,ke:0xf6e3c0,keD:0xd2ab84,tr:0x6b6a4a,trD:0x4b4a38,be:0x6a3c2a,beD:0x43291f,beL:0x94583a,sk:0xefb48e},H=skull({w:1.03,h:.99,jaw:1.22,cheek:1.04});
       S({H,W:.70,face:{...E0,skin:C.sk,dark:0xb8704f,blush:0xe2694f,red:.44,cheek:[17,40,12],shade:[134,96,.62],iris:0xc99a5a,deep:0x5a3a20,eye:{x:36.5,y:69,a:18,b:17.5,lid:{inn:.05,out:.34,arch:.18,wing:.06,line:.13,rx:.60,ry:.84}},brow:{y:6,len:27,w:4.6,tilt:6.4,bow:3.2,c:0x5a3526},nose:0,mouth:{y:19,w:8,draw:(p,y,w,ink)=>lineP(p,[[-6,y+2],[-2,y-.4],[2,y+1.4],[6,y-.4]],2.1,ink)}},
@@ -299,10 +299,10 @@ const L=[[-.262,1.085,0],[-.430,.860,.02],[-.330,.735,.200],[-.265,.735,.262]],R
       map=SHEETS[kind]=SHEETS[kind]||sheet((p,l)=>{cells(p,l,o.W,q.TOP,q.LOW,m=>face(p,l,m,o.face));if(o.cloth){p.save();p.beginPath();p.rect(0,103,512,137);p.clip();o.cloth(p,l);p.restore()}});
       /* skin turns gray in a blue shade, so theirs is a little warmer */
       skin=paint({...SOFT,shaded:[.72,.70,.80],velvet:1,fear:1,px:2.2,map,light:0xfff2d8,lining:[0,0,0,0],lift:1.35})};
-    const M=o=>{q.tris+=o.tris;return mesh(o,skin)},b=WHO[kind](S,mob),st=b.still||{},body=b.body;if(mob)b.arms[1]=held(b,mob);
+    const M=o=>{q.tris+=o.tris;return mesh(o,skin)},b=WHO[kind](S,mob),st=b.still||{},body=b.body;/* free: nothing in their hands at all */if(mob)b.arms[1]=mob==='free'?(([x,y],k)=>arm([[x,y,0],[x+.085*k,y-.165*k,.015],[x+.085*k,y-.300*k,.060],[x+.060*k,y-.375*k,.095*k]],b.sk))(b.sh,Math.min(1,b.sh[1]/.84)):held(b,mob);
     if(b.neck)body.add(blank(clay().loft(6,[{y:b.headY-.13,r:.105,rz:.100,c:b.neck},{y:b.headY+.03,r:.100,rz:.098,z:.012,c:b.neck}])),ID);
     if(st.f)for(const f of b.legs)body.add(f.o,mat4(f.x,f.y,0));
-    q.arms=b.arms.map((a,i)=>{if((i?st.r:st.l)&&!(i&&mob)){body.add(a,ID);return null}const[x,y]=b.sh,X=i?x:-x;return group(X,y,0,M(clay().add(a,mat4(-X,-y,0))))});
+    q.arms=b.arms.map((a,i)=>{if((i?st.r:st.l)&&!(i&&mob)&&mob!=='free'){body.add(a,ID);return null}const[x,y]=b.sh,X=i?x:-x;return group(X,y,0,M(clay().add(a,mat4(-X,-y,0))))});
     /* something in their hand that can go its own way. Its tip is at 0, and it points up */
     if(b.gear){const[x,y]=b.sh,[u,v,w]=b.gear.p,G=q.gear=group(u-x,v-y,w,M(b.gear.o));G.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...b.gear.d).normalize());G.userData.p=G.position.clone();G.userData.q=G.quaternion.clone();q.arms[1].add(G)}
     q.legs=st.f?null:b.legs.map(f=>group(f.x,f.y,0,M(f.o)));

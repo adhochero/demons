@@ -4,7 +4,7 @@ Spooky-cute witch and devil game prototype for mobile browsers.
 
 **Play:** https://adhochero.github.io/demons/
 
-**The new story, Part 1:** https://adhochero.github.io/demons/new/
+**The new story, Parts 1 to 3:** https://adhochero.github.io/demons/new/
 
 That's the next version: a new story, a new map, day and night, and a few new rules. It's built part by part and has its own saves. Its source is in [`new/source/`](new/source/). Everything below is about the first version, which stays online as it is until the new one is finished.
 

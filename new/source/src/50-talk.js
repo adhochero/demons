@@ -168,7 +168,7 @@ const TALK=(()=>{
   const left=new Map(),now_=p=>(TUTOR.on?'t'+TUTOR.part:'c'+sv.ch+'.'+sv.did.length)+(WORRY.mine(p)?'w'+WORRY.now().st:'');
   /* who has been heard out. That stays true until somebody forgets about it: a second one can start to talk right away */
   const out_=new Set();
-  const NAME={hunter:'The hunter',baker:'The baker',seamstress:'The seamstress',shepherd:'The shepherd',farmer:'The farmer',girl:'The little girl',digger:'The gravedigger',woodcutter:'The woodcutter',priest:'The priest',innkeeper:'The innkeeper',witch:'You'};
+  const NAME={hunter:'The hunter',baker:'The baker',seamstress:'The seamstress',shepherd:'The shepherd',farmer:'The farmer',girl:'The little girl',digger:'The gravedigger',woodcutter:'The woodcutter',priest:'The priest',innkeeper:'The innkeeper',witch:'You',/* nobody says anything */door:''};
   const free=(x,z,r)=>{const t={x,y:P.position.y,z};block(t,r);return Math.hypot(t.x-x,t.z-z)<.04};
   /* a straight way there */
   const clear=(a,b,r,end=0)=>{const l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l/.25);for(let i=1;i<=n;i++)if(l*(1-i/n)>=end&&!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r))return false;return true};
@@ -232,7 +232,7 @@ const TALK=(()=>{
     ask(c){c.font='700 25px Almendra,serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#5d3a5c';c.fillText('?',0,1.5)},
     web(c){c.lineWidth=1.500;c.strokeStyle='#5d3a5c';for(let i=0;i<4;i++){const a=i*.785+.2;c.beginPath();c.moveTo(Math.cos(a)*10.5,Math.sin(a)*10.5);c.lineTo(-Math.cos(a)*10.5,-Math.sin(a)*10.5);c.stroke()}c.lineWidth=1.4;for(const r of[4.6,8.7]){c.beginPath();for(let i=0;i<=8;i++){const a=i*.785+.2,b=a-.39;if(i)c.quadraticCurveTo(Math.cos(b)*r*.74,Math.sin(b)*r*.74,Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}},
     silk(c){c.translate(-1.5,-.5);c.fillStyle='#cbbaf7';c.strokeStyle='#5d3a5c';c.lineWidth=1.9;c.beginPath();c.moveTo(6,6);c.quadraticCurveTo(10,9.5,13,5.500);c.stroke();c.beginPath();c.arc(0,0,8.6,0,6.3);c.fill();c.save();c.clip();c.lineWidth=1.5;for(const[x,y,r]of[[-9,-7,9],[-9,-7,12.5],[-9,-7,16],[11,-5,8],[11,-5,11.5]]){c.beginPath();c.arc(x,y,r,0,6.3);c.stroke()}c.restore();c.beginPath();c.arc(0,0,8.6,0,6.3);c.stroke()}};
-  function draw(dt){if(s.k>.4)return;for(const p of room?JOBS.s.guest&&!NAVE.in?[JOBS.s.guest]:[]:TOWN.folk){const k=TUTOR.says(p)?null:p.actor?JOBS.sign(p)||LINES.about(p):LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run&&p.run.own||p===SEES.who)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34+(p.actor?p.y:0),p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
+  function draw(dt){if(s.k>.4)return;for(const p of room?NAVE.in?TUTOR.tale.cast.filter(p=>p.tell&&p.kind):JOBS.s.guest?[JOBS.s.guest]:[]:TOWN.folk){const k=TUTOR.says(p)?null:p.nave?TUTOR.tale.sign(p):p.actor?JOBS.sign(p)||LINES.about(p):LINES.about(p);if(!k||!p.o||!p.o.g.visible||p.run&&p.run.own||p===SEES.who)continue;const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q>16)continue;const[x,y0]=onScreen(p.x,p.o.tall+.34+(p.actor||p.nave?p.y:0),p.z),y=y0-12+Math.sin(now2*2.6)*2.2;
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-s.k*2.5;ctx.lineJoin='round';const g=()=>{ctx.beginPath();ctx.ellipse(0,-4,18,15.500,0,0,6.3);ctx.moveTo(6,8.500);ctx.lineTo(-1.500,18);ctx.lineTo(-5,9);ctx.closePath()};g();ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();g();ctx.fillStyle='#fff4d8';ctx.fill();ctx.translate(0,-4);PIC[k](ctx);ctx.restore()}}
   return{s,NAME,ask,tell,stop,leave,last,enough,steer,step,next,draw,on:()=>!!e,talks,/* the line that is being said */get saying(){return e&&e.ph==='talk'&&e.say||null},with:p=>!!e&&e.p===p,/* the last talk with them is over, and she knows everything they had to say */heard:p=>out_.has(p),/* she left in the middle of it */cut:p=>left.has(p),/* something new to tell her, from the start */forget(p){left.delete(p);out_.delete(p)},get partner(){return e&&e.p}}})();
 
@@ -296,14 +296,14 @@ const SHADE=(()=>{
    They can see her if they're on the screen, close enough, and there's nothing in between. It takes a moment until that counts, and a moment until it's over, so nothing flickers.
    who: the one who can see her. free: the two times she does it anyway */
 const SEES=(()=>{const FAR=17,HID=8;let who=null,on=0,off=0,look=0,rest=0,shown=false,pop=0;
-  const sees=p=>{if(!p.o||!p.o.g.visible||p.x>9e3)return false;if(Math.hypot(p.x-P.position.x,p.z-P.position.z)>(p.hides_?HID:FAR))return false;const[x,y]=onScreen(p.x,p.o.g.position.y+(p.o.tall||1.6)*.7,p.z);return x>-4&&y>-8&&x<cw+4&&y<ch+26&&TOWN.tools.sight(P.position.x,P.position.z,p.x,p.z,.05)};
-  const tip=()=>say('Somebody can see you. Get away from them before you cast.',4.2);
+  const sees=p=>{if(!p.o||!p.o.g.visible||p.x>9e3)return false;/* somebody who doesn't take her eyes off her */if(p.all_)return true;if(Math.hypot(p.x-P.position.x,p.z-P.position.z)>(p.far_||(p.hides_?HID:FAR)))return false;/* from a window up there everything in front of that wall */if(p.at_)return(P.position.x-p.x)*p.at_[0]+(P.position.z-p.z)*p.at_[1]>0;const[x,y]=onScreen(p.x,p.o.g.position.y+(p.o.tall||1.6)*.7,p.z);return x>-4&&y>-8&&x<cw+4&&y<ch+26&&TOWN.tools.sight(P.position.x,P.position.z,p.x,p.z,.05)};
+  /* somebody at a window can have words of their own for it */const tip=()=>say(who&&who.tip_||'Somebody can see you. Get away from them before you cast.',4.2);
   /* the sign for it: an open eye */
   function eye(x,y,s,al=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;ctx.lineJoin='round';const lid=()=>{ctx.beginPath();ctx.moveTo(-13,0);ctx.quadraticCurveTo(0,-13.5,13,0);ctx.quadraticCurveTo(0,13.5,-13,0);ctx.closePath()};lid();ctx.lineWidth=6;ctx.strokeStyle=INK;ctx.stroke();lid();ctx.fillStyle='#fff1d9';ctx.fill();ctx.fillStyle='#8a5bd6';ctx.beginPath();ctx.arc(0,0,5.3,0,6.3);ctx.fill();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(0,0,2.5,0,6.3);ctx.fill();ctx.restore()}
   return{FAR,eye,free:false,get who(){return who},
     step(dt){rest-=dt;pop=Math.max(0,pop-dt*3);if((look-=dt)>0)return;look=.12;
-      if(SEES.free||room||trip||TUTOR.on||TUTOR.tale.over){who=null;on=off=0;shown=false;return}
-      const war=DUEL.on||!!stunned();let b=null,d=1e9;if(war||who)for(const p of TOWN.folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<d&&q<FAR&&sees(p)){d=q;b=p}}
+      if(SEES.free||TUTOR.tale.open_||room||trip||TUTOR.on||TUTOR.tale.over){who=null;on=off=0;shown=false;return}
+      const war=DUEL.on||!!stunned();let b=null,d=1e9;if(war||who)for(const p of[...TOWN.folk,...TUTOR.tale.eyes]){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<d&&(q<FAR||p.all_)&&sees(p)){d=q;b=p}}
       if(b){off=0;if((on+=.12)>.3||who)who=b}else{on=0;if(who&&(off+=.12)>.55)who=null}
       if(!war){shown=false;return}
       if(who&&!shown){shown=true;if(rest<=0){rest=14;tip()}}else if(!who&&shown){shown=false;say('Nobody’s looking.',1.8)}},

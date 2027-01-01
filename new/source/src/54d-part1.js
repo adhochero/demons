@@ -127,7 +127,7 @@
     /* she's in there as long as somebody is there to see it */
     const sewStep=()=>{if(tailor&&!(NAVE.in&&NAVE.kind==='sew')){dismiss(tailor);tailor=null}};
     /* may she go in there. It's only open while the seamstress can't sleep */
-    const opens=k=>{if(k==='sew'){if(sv.ch===3&&!did('sewTea')&&DAY.day)return true;if(sayT<=0)say(DAY.day?'Nobody’s home.':'It’s closed.',2.2);SND.play('log',{gap:1.2,r:.85})}return false};
+    const opens=k=>{if(k==='sew'){if(sv.ch===3&&!did('sewTea')&&DAY.day)return true;if(sayT<=0)say(DAY.day?'Nobody’s home.':'It’s closed.',2.2);SND.play('log',{gap:1.2,r:.85})}return k==='inn'&&DAY.day&&(sv.ch===8&&!did('line')||(sv.ch===8||sv.ch===9)&&!did('ribAsk'))};
     /* she walks over to her and they talk */
     function*inHere(l){while(trip)yield 0;const p=tailor;if(!p)return false;p.tell=l;TALK.forget(p);yield .7;for(let w=0;NAVE.in&&tailor===p;){if(TALK.with(p)){while(TALK.on())yield 0;if(TALK.heard(p)){p.tell=null;return true}TALK.forget(p);w=3}else if((w-=D)<0&&free_()&&gap(p,you)<5){w=.5;TALK.ask(p)}yield 0}return false}
     function*seamstress(){if(did('sewThx'))return;if(!did('mill'))gone.add('seamstress');
@@ -249,12 +249,13 @@
        Once the day's list is done it gets dark, and she goes home. Only then the sun goes down behind her big window, and it's night. Once everything that had to be done that night is done as well she goes to bed, sleeps, and it gets light again */
     let sleep_=false;
     /* is there nothing left for tonight */
-    const fright_=()=>{const q=WORRY.now();return!!q&&q.st===1&&!WORRY.byDay?q:null},late_=()=>DAY.night&&(sv.ch<3||sv.ch===3?!(did('sewTea')&&!did('mill'))&&!(second()&&!(herd_()&&hasDrops())):sv.ch>3&&!fright_());
+    /* what else has to be done tonight, in the chapters after this one: true as long as it isn't */const DUE_={};
+    const fright_=()=>{const q=WORRY.now();return!!q&&q.st===1&&!WORRY.byDay?q:null},late_=()=>DAY.night&&(sv.ch<3||sv.ch===3?!(did('sewTea')&&!did('mill'))&&!(second()&&!(herd_()&&hasDrops())):sv.ch>3&&!fright_()&&!(DUE_[sv.ch]&&DUE_[sv.ch]()));
     function*sunset_(){SCENE.shot({x:3.05,y:coven.TOP+1.75,z:-4.75,k:cw<ch?.38:.34,v:2.1});yield 1.5;DAY.sets(4.2);EARS.dusk&&EARS.dusk();yield 4.9;if(sv.ch>2&&!did('dark1')){note('dark1');yield*thinks('They’re all inside. Now nobody will see me.',3.2)}}
     function*toBed(){while(DAY.day)yield .3;
       for(let told_=0;DAY.dusk;){if(want)want=null;
         if(room&&!NAVE.in){unaim();let t=0;while(t<.5&&room){t=free_()?t+D:0;yield 0}if(room&&!NAVE.in&&DAY.dusk)yield*staged(sunset_)}
-        else if(!NAVE.in){if(!aim||aim[2]!=='your place'){unaim();goto_(...RF(PORCH),'your place')}else keepUp();
+        else if(!NAVE.in&&!acts){if(!aim||aim[2]!=='your place'){unaim();goto_(...RF(PORCH),'your place')}else keepUp();
           /* she's there already, but it's too early for that */if((told_-=.1)<0&&quietly()&&[did('sewTea')&&!did('mill')?MILL_:null,second()&&!herd_()?MEADOW:null].some(q=>q&&near(...q,15))){told_=14;say('Not yet. Somebody could still see me.',3.2)}}
         yield .1}
       while(DAY.night&&!late_()){const q=fright_();if(want==='bed')want=null;if(q&&!NAVE.in&&sv.ch>3){if(!aim||aim[2]!=='the dark spot')goto_(q.r,q.f,'the dark spot');else if(!near(q.r,q.f,12))keepUp()}yield .3}if(aim&&aim[2]==='the dark spot')unaim();
@@ -300,8 +301,3 @@
       yield*together_(seamstress(),shepherd(),secondDay(),/* every night ends in her bed */(function*(){while(!(did('mill')&&herd_()&&did('window'))||!DAY.day)yield*toBed()})(),until_(guide(),()=>did('sheep')&&did('sewThx')&&did('window')));gone.clear();enters=null;unaim();yield 1};
     /* g, for as long as that isn't true yet */
     function*until_(g,ok){while(!ok()){const r=g.next();if(r.done)return;yield r.value||0}g.return()}
-
-    /* ================= better days: that's as far as it goes for now =================
-       Every day a few people need something, and once all of them have it it gets dark. At night she can look for devils until she goes to bed. The day on which the shepherd counts his sheep is the first one of these */
-    CH[4]=function*(){want=null;enters=null;note('part1');
-      for(;;){while(DAY.day){yield .5;plan_(did('good1')?T.people:Math.max(1,T.people-1),did('good1'),did('good1'));note('good1');if(!people_()&&free_()&&!SCENE.busy){yield 1.2;if(free_()&&!people_())DAY.fall()}}yield*toBed()}};

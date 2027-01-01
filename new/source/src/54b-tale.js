@@ -1,7 +1,7 @@
 
   /* ================= the story =================
      Every chapter is a script: it says what comes next, waits until it's done, and plays its scenes. After a reload, or if something went wrong, it starts at the beginning of that chapter and leaves out what has already happened.
-     1 the return, 2 the house, 3 the first patients, 4 better days, 5 tea for the priest, 6 the sermon, 7 a bad night, 8 the paint, 9 the gravedigger, 10 from asking the priest to the farmer in the woods, 11 the last night, 12 after the end */
+     1 the return, 2 the house, 3 the first patients, 4 better days and tea for the priest, 5 the sermon, 6 a bad night, 7 the innkeeper's voice, 8 the way home that doesn't fit, and the door, 9 she asks the priest, 10 he turns on her, 11 the last night, 12 after the end */
   const TALE=(()=>{
     const did=k=>sv.did.includes(k),note=(...l)=>{for(const k of l)if(!did(k))sv.did.push(k);keep()},undo=(...l)=>{sv.did=sv.did.filter(k=>!l.includes(k));keep()};
     let run_=null,rest=0,acts=false,aim=null,want=null,tries=0,enters=null,locked=null,revive=null;const talks={},signs={},stay={},gone=new Set(),cast=[],sets=[];
@@ -103,5 +103,5 @@
 
     /* ================= how things stand =================
        vil: how the village is doing. 0 at first, 1 better days, 2 after the sermon, 3 nobody talks to her, 4 the last night */
-    const vil=()=>sv.ch<4?0:sv.ch<6?1:sv.ch<10?2:sv.ch<11?(did('turned')?3:2):4;
+    const vil=()=>sv.ch<4?0:sv.ch<5||sv.ch===5&&!did('sermon')?1:sv.ch<10?2:sv.ch<11?(did('turned')?3:2):4;
     const CH={};

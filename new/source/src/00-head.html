@@ -28,12 +28,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 .plate{background:var(--plate);border:2px solid var(--edge);box-shadow:inset 0 1.5px 0 #ffffff26,0 3px 9px #3a1d3a59}
 /* goes dark for a moment when you walk through a door */
 #veil{position:fixed;inset:0;pointer-events:none;background:#1d1838;opacity:0}
+/* when the lights go out in a room */
+#gloom{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 46% at 50% 44%,#120a22b0 0%,#0d0719e6 70%,#0a0515f2 100%);opacity:0;transition:opacity .7s}
 #pad{position:fixed;inset:0;pointer-events:none}
 #safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 206px);margin:0;width:min(96vw,450px);box-sizing:border-box;text-align:center;padding:12px 34px 13px;border:0;border-radius:0;box-shadow:none;color:#fff6e2;text-shadow:0 1px 2px #1c1130;background:linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 0/100% 1.5px no-repeat,linear-gradient(90deg,#ffd98a00,#ffd98ae0 30%,#ffd98ae0 70%,#ffd98a00) 50% 100%/100% 1.5px no-repeat,linear-gradient(90deg,#24163a00,#24163ad9 15%,#24163ad9 85%,#24163a00);transition:opacity .6s;pointer-events:none;text-wrap:balance}
 /* a little star on the line says it, too: this is only to be read */
 #tip::before,#cook p::before{content:"";position:absolute;left:50%;top:-7.5px;width:16px;height:16px;margin-left:-8px;background:#ffe2a0;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%)}
-#tip.gone{opacity:0}
+/* what somebody saw through his window: its frame is in the way, and everything around it is dark */
+#pane{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(92% 58% at 50% 46%,#0a06142e 12%,#0a0614a0 58%,#0a0614f5 100%);box-shadow:inset 0 0 0 17px #1b1017,inset 0 0 26px 30px #1b1017e6}#pane.on{opacity:1}#pane i{position:absolute;background:#1b1017;filter:blur(1.5px)}#pane i:first-child{left:calc(50% - 7px);top:0;bottom:0;width:14px}#pane i:last-child{top:calc(40% - 7px);left:0;right:0;height:14px}
+#tip.gone{opacity:0}#tip.over{z-index:26;top:auto!important}
 @media(orientation:landscape) and (max-height:600px){#tip{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);width:min(44vw,380px)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;margin:0;font:700 26px var(--title);color:var(--gold);pointer-events:none}
 </style>
@@ -118,7 +122,7 @@ body #desk{bottom:auto;height:calc(100% - env(safe-area-inset-top) - 106px - env
 <canvas id="pad"></canvas>
 <div id="safe"></div>
 <div id="bars"><div role="img" aria-label="Health"><i id="hp"></i><svg viewBox="0 0 24 24"><path fill="#f0697c" d="M12 21C5 16 2.5 12 2.5 8.3A5 5 0 0 1 12 6.2a5 5 0 0 1 9.5 2.1C21.5 12 19 16 12 21Z"/></svg></div><div role="img" aria-label="Stamina"><i id="sp"></i><svg viewBox="0 0 24 24"><path fill="#f8dd92" d="M8 2.5h6.5V12l5.7 2.6c1.3.7 1.8 2 1.3 5.4H6c-.8-2.2.1-3.8.9-5.8C7.8 11.7 8 7.5 8 2.5Z"/></svg></div><div id="pet" role="img" hidden><i id="petb"></i><span id="petf"></span></div></div>
-<p id="tip" class="gone"></p>
+<div id="gloom"></div><div id="pane" aria-hidden="true"><i></i><i></i></div><p id="tip" class="gone"></p>
 <p id="load">Loading…</p>
 
 <style>
@@ -233,7 +237,7 @@ body #desk{bottom:auto;height:calc(100% - env(safe-area-inset-top) - 106px - env
 #talk .seal{right:-8px;top:-21px}#tin{padding:30px 20px 20px}
 /* the tip points at whoever is talking */
 #tpaper::before{content:"";position:absolute;left:var(--at,34%);top:-15px;width:26px;height:16px;margin-left:-13px;background:var(--edge);clip-path:polygon(0 100%,42% 0,100% 100%)}#tpaper::after{content:"";position:absolute;left:var(--at,34%);top:-10.500px;width:21px;height:13px;margin-left:-10.500px;background:#fff3d4;clip-path:polygon(0 100%,42% 0,100% 100%)}
-#twho{position:absolute;left:16px;top:-17px;margin:0;padding:3px 15px 5px;border:2px solid var(--edge);border-radius:12px 15px 11px 14px;background:var(--plate);box-shadow:inset 0 1.5px 0 #ffffff33;color:#ffe2a8;font:700 21px/1.1 var(--title);rotate:-1.6deg;z-index:1}
+#twho:empty{display:none}#twho{position:absolute;left:16px;top:-17px;margin:0;padding:3px 15px 5px;border:2px solid var(--edge);border-radius:12px 15px 11px 14px;background:var(--plate);box-shadow:inset 0 1.5px 0 #ffffff33;color:#ffe2a8;font:700 21px/1.1 var(--title);rotate:-1.6deg;z-index:1}
 #tsay{margin:0;font-size:17.5px;line-height:1.36;text-wrap:pretty}#tsay i{font-style:normal;opacity:0}
 #tmore{position:absolute;right:16px;bottom:11px;width:15px;height:12px;animation:nudge .7s ease-in-out infinite alternate}#tmore[hidden]{display:none}@keyframes nudge{to{translate:0 4px}}
 #tpick{display:grid;gap:8px;margin-top:14px}#tpick:empty{display:none}#tpick .call{margin:0;min-height:46px;padding:8px 14px;font-size:16px}#tpick .call+.call{background:#e4cc97;color:#5a3f4c;border-color:#7a5a55}

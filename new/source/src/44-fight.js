@@ -6,7 +6,8 @@
 const haste=d=>T.tele*(d.rage?.88:1);
 /* how much it can take, with the slider in the Tune panel */
 /* at night people lie awake and are afraid, so there is more of it on them */
-const tough=d=>d.k.hp*T.ehp*(d.easy?.55:1)*(DAY.night&&d.mind?1.2:1);
+/* at night they're tougher, and after every one of the priest's speeches a bit more */
+const tough=d=>d.k.hp*T.ehp*(d.easy?.55:1)*(d.mind?(DAY.night?1.2:1)*(TUTOR.on||TUTOR.tale.over?1:[1,1,1.12,1.22,1.3][TUTOR.tale.vil]||1):1);
 /* how long a mark stays put before the hit. One that lies on her: enough to walk on and be out of it. One ahead of her: enough to see it and stop, so the quick ones never do that */
 const LOCK=(w,far)=>far?Math.min(.6,w*.8):Math.max(.38,Math.min(.5,w*.45)),SLOW=.6;
 /* how she walks, read a little late. Rolls don't count */
@@ -214,4 +215,4 @@ function detour(d,p,q){const h=P.position,o=d.past||(d.past={t:.4,x:p.x,z:p.z,at
   while(o.way&&o.way.length){const[x,z]=o.way[0];if(Math.hypot(x-p.x,z-p.z)>.5)return Math.atan2(x-p.x,z-p.z);o.way.shift();if(!o.way.length)o.way=null}
   if(o.way)return toMe(d)+1.25*o.side;
   return null}
-function reset(d){d.past=null;d.hp=d.max=tough(d);d.whole=d.many=0;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}
+function reset(d){d.past=null;d.fast=0;d.hp=d.max=tough(d);d.whole=d.many=0;d.rage=d.more=d.trick=0;d.aim=null;d.mad=false;d.dead=0;d.run=null;d.wait=0;d.wind=0;d.dash=d.rush=null;unhop(d);d.held=d.venom=d.zap=0;d.b.position.y=0;d.slow=0;d.sx=d.sz=0;d.stun=false;d.bye=0;d.g.scale.setScalar(1);d.b.rotation.z=0;d.flash=0;d.sq=0;d.last=-1;d.later.length=0;d.yaw=.8;d.fear=0;d.vow=d.offer=d.chore=0;d.odd=0;fogOff(d);d.g.visible=true;d.g.position.set(d.home.x,0,d.home.z);clearOf(d)}

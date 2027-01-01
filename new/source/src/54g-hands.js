@@ -18,7 +18,7 @@ function tapAt(X,Y){
   if(TUTOR.slow&&TUTOR.tap(X,Y))return;
   let b=null,bd=1e9;for(const d of demons){if(d.dead||d.stun||!d.fear&&!d.mad)continue;const q=tapOn(d,X,Y);if(q<bd){bd=q;b=d}}
   if(b){if(dist2(b.g.position,P.position)>LEASH)say('Too far away to lock on.');else{HUG.stop();target=b===target?null:b;tipEl.classList.add('gone')}}
-  else if(!TUTOR.tap(X,Y)&&(room?!JOBS.tap(X,Y):!TOWN.tap(X,Y))&&!BAG.tap(X,Y))HUG.tap(X,Y)}
+  else if(!TUTOR.tap(X,Y)&&(room?!JOBS.tap(X,Y)&&!TUTOR.tale.meet(X,Y):!TOWN.tap(X,Y))&&!BAG.tap(X,Y))HUG.tap(X,Y)}
 gEl.addEventListener('pointercancel',e=>gest.delete(e.pointerId));
 addEventListener('keydown',e=>{const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0&&!e.repeat)cast(i)});
 

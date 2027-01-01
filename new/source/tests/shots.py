@@ -5,6 +5,7 @@ os.environ.setdefault('KNOWS_CH',a[6] or '12')
 sys.path.insert(0,'/home/claude/work/new/t')
 import nl,shots2
 from PIL import Image
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={MIST:typeof MIST==='undefined'?null:MIST,CANDLE_:typeof CANDLE==='undefined'?null:CANDLE,EVE_:EVE,",1)
 page,out=a[0],a[1];W,H=(int(v) for v in a[2].split('x'));cols=int(a[5] or 4);ims=[]
 async def fn(pg):
     if a[3]:print(await pg.evaluate("()=>{"+a[3]+"}"))

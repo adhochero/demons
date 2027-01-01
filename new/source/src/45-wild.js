@@ -87,14 +87,14 @@ function marks(h){h.free=h.friend=true;const i=h.g.i,l=sv.free.filter(n=>n>>5!==
 const nearOne=(kind,x,z,free)=>{let b=null,l=1e9;for(const h of haunts){if(h.kind!==kind||h.g.pal||h.free!==free||with_(h))continue;const q=Math.hypot(h.g.x-x,h.g.z-z);if(q<l){l=q;b=h}}return b};
 /* the ones she has helped in the story so far, each at home where it happened. That's for a game from before they had one, and for starting in the middle */
 function kin_(){const d=(...l)=>l.some(k=>sv.did.includes(k)),helps=(kind,n,r,f)=>{const x=RT.x*r+F.x*f,z=RT.z*r+F.z*f,g=packs.filter(g=>!g.pal&&g.kinds.includes(kind)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];let c=0;for(const h of g.who)if(h.kind===kind&&c<n){if(!h.free)marks(h);c++}};
-  if(sv.know.includes('smoke'))helps('imp',1,-57.2,-84.3);if(sv.mill>1)helps('spider',1,-46,81);if(d('cloud','sheep'))helps('storm',2,130.4,48.8);if(d('bear','wood'))helps('brute',1,-118.2,-1.7);if(d('laughed','show'))helps('hexer',1,98,-107);
-  if(d('dark','girl'))helps('dark',1,-185.6,205.6);if(d('shed','marsh'))helps('snake',1,-149.8,-57.2);if(d('calmed'))helps('boss',1,155.5,247.7);
+  if(sv.know.includes('smoke'))helps('imp',1,-57.2,-84.3);if(sv.mill>1)helps('spider',1,-46,81);if(d('cloud','sheep'))helps('storm',2,130.4,48.8);if(d('fire'))helps('fire',1,13.2,230);if(d('bear','tame','wood'))helps('brute',1,-118.2,-1.7);if(d('clown','laughed','show'))helps('hexer',1,98,-107);
+  if(d('dark','girl'))helps('dark',1,-185.6,205.6);if(d('snake','shed','marsh'))helps('snake',1,-149.8,-57.2);if(d('calmed','death'))helps('boss',1,155.5,247.7);
   for(const k of sv.bound)if(sv.from[k]===undefined){const h=nearOne(k,0,0,true);if(h)sv.from[k]=num(h)}sv.kin=1}
 if(!sv.kin)kin_();
 /* has she ever calmed one of these down */
 const met=k=>sv.met.includes(k)||owns(k)||k==='cherub'&&sv.did.includes('small');
 /* a game from before that was written down: what she must have met by now */
-const metBefore=()=>{const l=new Set(sv.bound),d=k=>sv.did.includes(k);for(const n of sv.free){const g=packs[n>>5];if(g)for(const k of g.kinds)l.add(k)}if(sv.know.includes('smoke'))l.add('imp');if(sv.mill>2)l.add('spider');if(d('cloud')||d('sheep'))l.add('storm');if(d('dark')||d('girl'))l.add('dark');if(d('calmed'))l.add('boss');return[...l]};if(!sv.met)sv.met=metBefore();
+const metBefore=()=>{const l=new Set(sv.bound),d=k=>sv.did.includes(k);for(const n of sv.free){const g=packs[n>>5];if(g)for(const k of g.kinds)l.add(k)}if(sv.know.includes('smoke'))l.add('imp');if(sv.mill>2)l.add('spider');if(d('cloud')||d('sheep'))l.add('storm');if(d('fire'))l.add('fire');if(d('tame')||d('bear'))l.add('brute');if(d('clown'))l.add('hexer');if(d('dark')||d('girl'))l.add('dark');if(d('snake'))l.add('snake');if(d('calmed')||d('death'))l.add('boss');return[...l]};if(!sv.met)sv.met=metBefore();
 /* is it out for the moment. Out there they're either berserk, or she has helped them. If one is neither it isn't there, and the one that's with her isn't, either */
 const out=h=>h.back>now2||with_(h)||/* the meadow right behind the churchyard: before the end nobody dares to come that close to the houses by day, not even the calm ones */(h.g.i===17||h.g.i===18)&&!TUTOR.tale.over||h.kind==='boss'&&(sv.bound.includes('boss')||!TUTOR.tale.over||/* after the end it's in the churchyard, with its friend */!h.g.pal)||TUTOR.tale.quiet(h.g)||(h.g.pal?!TOWNED.here(h.g)||!met(h.kind):nightly(h.g)&&!DAY.night||!h.free&&!h.g.fear&&!met(h.kind));
 /* bodies are used again by whoever lives where she is */

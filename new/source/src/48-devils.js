@@ -266,6 +266,8 @@ const WILD=(()=>{
     tilt(s,t){const w=turns(t,3.4,.16);s('up',.06,0,w*.05);s('head',.04,w*.10,w*.36);s('fl',SN(t*6)*.05);s('fr',SN(t*6+2)*.05)},
     bow(s,t){const k=ease(t/.9)*(1-ease((t-2.1)/.9));s('up',.44*k,0,0,-.04*k);s('head',.30*k);s('fl',-.2*k);s('fr',-.2*k);return k>.5?1:0},
     nod(s,t){s('up',.10);s('head',.10+Math.max(0,SN(t*5.2))*.26)},
+    /* over there */
+    point(s,t){const k=ease(t/.7);s('up',.04*k,0,-.06*k);s('head',-.02,0,-.08*k);s('wr',0,-1.15*k,.20*k+.04*SN(t*2)*k);s('wl',0,.18*k)},
     tend(s,t){const k=ease(t/.8);s('up',.38*k,0,SN(t*1.3)*.03,-.04*k);s('head',.24*k,0,SN(t*1.3)*.10)},
     /* wings out in the sun, a little more shut, a little more open */
     warm(s,t){const w=SN(t*1.6)*.28;s('head',-.14,0,SN(t*1.1)*.04);s('wl',0,w);s('wr',0,-w);return 1},
@@ -845,7 +847,8 @@ const DUEL={left:0,k:0,
   get on(){return !!target&&!target.dead&&!target.stun||demons.some(d=>d.mad&&!d.dead&&!d.stun)},
   step(dt){this.left=this.on?.8:Math.max(0,this.left-dt)},
   show(dt){const to=this.left>0||this.on?1:0;this.k=dt>0?Math.max(0,Math.min(1,this.k+(to?dt/.16:-dt/.35))):to;return this.k}};
-function cast(i){
+/* the story waits for a swipe, in any direction: see sweeps there */
+function cast(i){if(TUTOR.tale.sweeps(i))return;
   /* no fight, no magic: no bubble in the middle of the village because a finger slipped */
   if(!DUEL.on)return;
   if(SEES.who){if(!me.down&&!TALK.talks())SEES.no(i);return}
@@ -929,7 +932,7 @@ function combat(dt){
         if(!dg){const k=1-Math.exp(-7*q);d.sx+=(vel.x-d.sx)*k;d.sz+=(vel.z-d.sz)*k}
         const top=d.k.cut*T.cut,side=top&&past===null?Math.max(-top,Math.min(top,d.sx*Math.cos(a)-d.sz*Math.sin(a))):0;
         if(top)v*=1-.4*Math.abs(side)/top;
-        p.x+=(Math.sin(a)*v*d.k.spd+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*v*d.k.spd-Math.sin(a)*side)*q;
+        const V=v*d.k.spd*(d.fast||1);p.x+=(Math.sin(a)*V+Math.cos(a)*side)*q;p.z+=(Math.cos(a)*V-Math.sin(a)*side)*q;
         const L=gap<d.k.near+2.2?d.k.moves:gap<d.k.reach?d.k.far:null;if(d.wait<=0&&L&&d.rage&&d.trick!==1&&(d.trick>1||dice()<.5)){d.trick=1;d.run=d.k.wild(d);d.wait=0}
         else if(d.wait<=0&&L){d.trick=0;let i=Math.floor(Math.random()*L.length);if(i===d.last)i=(i+1)%L.length;d.last=i;d.run=L[i](d);d.wait=0}}
     }else if(!d.mad&&d.mind){if(!stuck(d))WILD.live(d,q)}

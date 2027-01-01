@@ -136,7 +136,7 @@ const HANDS={o:null,t:0,k:0,
 /* ================= what she does in a scene =================
    Poses only the story needs, and what she's holding. DOES.set({sit:1}) goes there by itself, DOES.end() puts everything away again.
    sit: on a stone. eat: whatever is in her right hand. up: holds that up for everybody to see. sleeves: rolls them up. sigh: one deep breath. turn: her head, -1 to her right and 1 to her left. bow: she bends down. on: her bag is in her left hand, until she gets home */
-const DOES=(()=>{const k={sit:0,eat:0,up:0,sleeves:0,sigh:0,turn:0,bow:0},to={...k};let it=null,bag=null;const S=Math.sin;
+const DOES=(()=>{const k={sit:0,eat:0,up:0,sleeves:0,sigh:0,turn:0,bow:0,knock:0,reach:0,laugh:0},to={...k};let it=null,bag=null;const S=Math.sin;
   const hand=(i,m,y,z)=>{hero.arms[i].add(m);m.position.set(0,y,z);m.rotation.set(0,0,0);m.scale.setScalar(1)};
   function set(o){Object.assign(to,o)}
   function hold(n){if(it&&it.parent)it.parent.remove(it);it=null;if(n){it=art.prop(n);hand(0,it,-.57,.045)}}
@@ -147,6 +147,9 @@ const DOES=(()=>{const k={sit:0,eat:0,up:0,sleeves:0,sigh:0,turn:0,bow:0},to={..
     if(k.sit){hero.legs.forEach((l,i)=>{l.rotation.x+=(-1.34+.10*S(now2*1.9+i*2)-l.rotation.x)*k.sit});if(!k.eat&&!k.up)mix(a,-.55,-.30,k.sit);mix(b,-.55,.30,k.sit);hero.up.rotation.x+=.05*k.sit}
     if(k.eat){const u=now2%3.1,w=u<1.3?Math.min(1,u*3.4)*Math.min(1,(1.3-u)*3.4):0;mix(a,-1.15-.95*w,-.18+.34*w,k.eat);hero.head.rotation.x+=(.05*w+.045*w*S(now2*17))*k.eat}
     if(k.up)mix(a,-2.05,-.42,k.up);
+    /* so hard that she has to hold her belly */if(k.laugh){const q=Math.abs(S(now2*8.5));hero.up.rotation.x+=(-.10+.13*q)*k.laugh;hero.head.rotation.x+=(-.24+.10*q)*k.laugh;hero.up.position.y+=.022*q*k.laugh;mix(a,-.95,.42,k.laugh);mix(b,-.95,-.42,k.laugh)}
+    /* one hand held out */if(k.reach){mix(b,-1.34,.06,k.reach);hero.up.rotation.x+=.20*k.reach;hero.head.rotation.x+=.10*k.reach}
+    /* knocking, for as long as it's on */if(k.knock)mix(b,-1.62-.30*Math.abs(S(now2*10.5)),.10,k.knock);
     if(k.sleeves){const w=S(now2*9);mix(b,-1.18,-.12,k.sleeves);mix(a,-1.30+.16*w,.52+.14*w,k.sleeves);hero.head.rotation.x+=.22*k.sleeves}
     if(k.sigh){hero.up.position.y+=.030*k.sigh;hero.up.rotation.x-=.06*k.sigh;hero.head.rotation.x-=.10*k.sigh;mix(a,.05,-.72,k.sigh*.6);mix(b,.05,.72,k.sigh*.6)}
     if(k.turn){hero.up.rotation.y=.22*k.turn;hero.head.rotation.y+=.85*k.turn}else if(hero.up.rotation.y)hero.up.rotation.y=0;
@@ -194,7 +197,7 @@ function pose(dt,v,lf,ls){
   /* both arms around somebody, her head to one side, eyes shut */
   const hk=HUG.s.k,hs=HUG.s;hero.up.rotation.x=hs.bend*hk;hero.head.rotation.y=-.42*hs.side*hk;hero.hat.rotation.x=hero.sit-.34*hk*hero.loose;if(hk>0){hero.arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.x+=(hs.arm-a.rotation.x)*hk;a.rotation.z+=(q*hs.wrap-a.rotation.z)*hk});hero.head.rotation.z+=(-.20*hs.side+hs.rock)*hk;hero.head.rotation.x-=hs.bend*.5*hk;hero.up.rotation.z+=hs.rock*hk;
     if(hs.lift>.02)hero.legs.forEach((l,i)=>{l.rotation.x+=Math.sin(now2*11+i*2.6)*.55*Math.min(1,hs.lift*5)*e})}
-  stag.pose();HANDS.pose();SIPS.pose();DOES.pose(dt);
+  stag.pose();HANDS.pose();SIPS.pose();DOES.pose(dt);LAMP.pose();
   /* at the pot: both hands go where the spoon goes */
   {const q=BAG.reach;if(q.k>0){hero.arms.forEach((a,i)=>{AIM.copy(q.top);a.parent.worldToLocal(AIM).sub(a.position).normalize();AIMQ.setFromUnitVectors(DOWN_,AIM);a.quaternion.slerp(AIMQ,q.k)});hero.head.rotation.x-=.10*q.k;reached=true}else if(reached){reached=false;for(const a of hero.arms)a.rotation.y=0}}
   /* down to whatever she's picking */
@@ -239,7 +242,7 @@ function update(dt,whole=dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;if(!WARD.on)for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  SHUN.step();HUG.step(dt);TALK.step(dt);TUTOR.step(dt);SHADE.step(dt);SEES.step(dt);pyreStep(dt);EVE.step(dt);DAY.step(dt);BAG.step(dt);BAG.indoors(dt);if(room&&NAVE.in);else if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
+  SHUN.step();HUG.step(dt);TALK.step(dt);TUTOR.step(dt);SHADE.step(dt);SEES.step(dt);pyreStep(dt);CANDLE.step(dt);RAIN.step(dt);MIST.step(dt);LAMP.step(dt);EVE.step(dt);DAY.step(dt);BAG.step(dt);BAG.indoors(dt);if(room&&NAVE.in);else if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
