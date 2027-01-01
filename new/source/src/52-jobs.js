@@ -1,0 +1,60 @@
+/* ================= the people who need something =================
+   That's her job. Somebody knocks while she's at home, or stops her in the village: they've cut themselves, they can't sleep, they fell out of a tree. She looks it up in the recipe book, finds what goes in, brews it and hands it over.
+   Whoever came to her door comes back to pick it up. Whoever asked in the village is somewhere around the square. If she already has it in her bag they get it right away, so it's a good idea to have a few things at home.
+   sv.jobs: i: which one of these, st: 0 they're about to ask, 1 she said yes, door: they came to her place. sv.cures: how many she has helped so far. sv.heard: which ones she had already.
+   sv.read: the pages of the recipe book she has seen. The first time she has to look up what helps, after that she knows
+   j.g: what they'll give her for it, see GIFTS. They say so before she says yes
+   w: who, k: what helps, ask: what happened, q: what they'd like to have, thx: what they say when it works */
+const JOBS=(()=>{
+  const ALL=[
+    {w:'farmer',k:'balm',ask:'!A pumpkin fell on my foot. It wasn’t an accident. It was looking at me.',thx:'+Oh, that’s better! Now I’ll go and have a word with it.'},
+    {w:'farmer',k:'rub',ask:'!My back and I aren’t talking anymore. I say up, and it says no.',thx:'+It says yes! Quick, where are my carrots?'},
+    {w:'girl',k:'balm',ask:'I fell out of a tree. I was being a bird. I was really good at it until the end.',thx:'+I’m going to be a squirrel now. They hold on better.'},
+    {w:'girl',k:'broth',ask:'!I only ate the berries. And the other berries. And the ones the cat didn’t want.',thx:'+Can I have that every day?'},
+    {w:'digger',k:'rub',ask:'Forty years of digging. The others never complain about their backs.',thx:'+I feel like I’m sixty again!'},
+    {w:'digger',k:'cough',ask:'It’s so dusty down there. Don’t worry. I always come back up.',thx:'Not even a wheeze. It’s almost too quiet now.'},
+    {w:'seamstress',k:'plaster',ask:'!I’ve pricked my finger, dear. Eleven times. It’s a very difficult button.',thx:'+I’m going back in. That button won’t win.'},
+    {w:'seamstress',k:'ache',ask:'!All those tiny stitches, dear. I see them when I close my eyes.',thx:'!They’re gone! Oh no. They’re gone. Where did I put that dress?'},
+    {w:'shepherd',k:'sneeze',ask:'!Achoo! It’s the wool. Please don’t tell them. They’d be hurt.',thx:'+I can smell again! … Oh. So that’s what sheep smell like.'},
+    {w:'shepherd',k:'tea',ask:'!I count them to fall asleep. But there’s always one too many, and then I have to start again.',thx:'+Tonight I’ll count something else. Not clouds, though.'},
+    {w:'baker',k:'sneeze',ask:'!Achoo! It’s the flour. And I’m a baker!',thx:'+Not one sneeze! That’ll be good for the bread. You didn’t hear that.'},
+    {w:'baker',k:'ache',ask:'!Somebody’s been hammering since five in the morning. It was me. It was the dough.',thx:'+I’ll be gentle with it tomorrow.'},
+    {w:'woodcutter',k:'plaster',ask:'I was fighting with a tree. The tree won.',thx:'+I’ll go and tell it that it’s a draw.'},
+    {w:'woodcutter',k:'broth',ask:'!I ate something in the woods. It was red, and it had dots. It was pretty!',thx:'+My belly’s fine. Is there any more? It just tastes good.'},
+    {w:'innkeeper',k:'plaster',ask:'Somebody broke a glass, love. It was me. I was showing somebody how not to drop it.',thx:'+Now where was I? Right. How not to drop it.'},
+    {w:'innkeeper',k:'ache',ask:'!They sang until three in the morning, love. I sang until three in the morning.',thx:'+Oh, that’s lovely. I think I’ll sing again tonight.'},
+    {w:'hunter',k:'balm',ask:'It’s nothing. Well. It’s my elbow. And the other elbow. And my knee.',thx:'I would’ve been fine. … Thank you.'}];
+  /* how far it is to what goes in. The first ones aren't far, and later on it takes her everywhere */
+  const FAR={tea:0,rub:0,plaster:1,sneeze:1,balm:1,cough:1,ache:2,broth:2};
+  const OK={farmer:'+You’re a treasure, dear.',seamstress:'+You’re an angel, dear.',shepherd:'+You’re the best! Don’t tell the sheep.',baker:'+You’re a lifesaver!',woodcutter:'… Thank you.',innkeeper:'+You’re the best, love. Be back before dark!',girl:'+Yay!',digger:'Take your time. I do.',hunter:'If you insist.'},
+    BACK={girl:'+Is it done? Is it done?',digger:'It’s me. I’m calling, not knocking.',hunter:'I was in the area.'},say_=t=>LINES.bubble(t);
+  const l=()=>sv.jobs,job=j=>ALL[j.i],names=k=>TALK.NAME[k].replace('The ','the ');
+  /* guest: whoever is in her house right now. rest: how long until somebody else needs something */
+  const s={guest:null,rest:9};
+  /* the ones she still has to brew. Two people can need the same thing */
+  const recipes=()=>{const left={...sv.bag},o=[];for(const j of l())if(j.st){const k=job(j).k;if(left[k]>0)left[k]--;else o.push(k)}return o};
+  const knows=k=>sv.read.includes(k),/* leafing through it doesn't count, only when somebody needs it */learn=k=>{if(!knows(k)&&recipes().includes(k)){sv.read.push(k);keep()}},unread=()=>recipes().filter(k=>!knows(k));
+  const waits=k=>{const q=l().filter(j=>j.st&&job(j).k===k);return q.length?'For '+q.map(j=>names(job(j).w)).join(' and '):''};
+  const of=p=>l().find(j=>job(j).w===p.kind&&(p.actor?p===s.guest:!j.door||j.st||j.out));
+  function drop(j){const i=l().indexOf(j);if(i>=0)l().splice(i,1);keep()}
+  function done(j,p){const q=job(j);BAG.add(q.k,-1);sv.cures++;sv.heard=[...sv.heard.filter(i=>i!==j.i),j.i];drop(j);const g=p.o&&p.o.g.position;if(g)for(let i=0;i<3;i++)art.spark(g.x,g.y+1,g.z,[0xffe9a0,0xffb0d8,0xd7f0b0][i],4,1.7,.06);s.rest=Math.max(s.rest,room?16:10);return GIFTS.from(p.kind,j.g,[say_(q.thx)])}
+  /* what they say to her */
+  function says(p){const j=of(p);if(!j)return null;const q=job(j),ready=BAG.has(q.k);
+    if(j.st){if(!ready)return j.door&&!p.actor&&!j.out?null:[say_(OK[p.kind])];return[[...say_(BACK[p.kind]||'Is it ready?').concat(null).slice(0,2),[['Here you are',()=>done(j,p)]]]]}
+    /* what's wrong, and what she gets for it, all at once. Then she can say yes or no */
+    pays(j);const[t,m]=say_(q.ask);return[[t,m||null,[ready?['Here, I’ve got some with me',()=>done(j,p)]:['I’ll make you something',()=>{j.st=1;keep();return[say_(OK[p.kind])]}],['Not right now',()=>{drop(j);s.rest=Math.max(s.rest,60);return[['Another time, then.']]}]],GIFTS.tag(j.g)]]}
+  /* what somebody will give her. It stays the same from the moment they ask, unless she has got one of those in the meantime */
+  const pays=j=>{if(!j.g||!GIFTS.still(job(j).w,j.g))j.g=GIFTS.next(job(j).w);return j.g};
+  const sign=p=>{const j=of(p);return j&&!(j.st&&(j.door&&!p.actor&&!j.out||!BAG.has(job(j).k)))?j.st?'cure':'talk':null};
+  /* somebody new. who: whether they can come at all. Never the same remedy twice at the same time. Then what she hasn't been out for lately, so it's another part of the world every time, then the ones she hasn't heard yet, and nothing far away at the beginning */
+  function next(who){const busy_=l().map(j=>job(j).k),mine=l().map(j=>job(j).w),lately=sv.heard.slice(-5).map(i=>ALL[i].k);let p=ALL.map((q,i)=>i).filter(i=>!busy_.includes(ALL[i].k)&&!mine.includes(ALL[i].w)&&who(ALL[i].w));if(!p.length)return null;
+    for(const f of[i=>!lately.includes(ALL[i].k),i=>!sv.heard.includes(i),i=>FAR[ALL[i].k]<=1+sv.cures/2]){const q=p.filter(f);if(q.length)p=q}
+    const i=p[Math.floor(dice()*p.length)],j={i,st:0,door:false};pays(j);l().push(j);return j}
+  const load=(o)=>{sv.jobs=(Array.isArray(o.jobs)?o.jobs:[]).filter(j=>j&&Number.isInteger(j.i)&&ALL[j.i]&&j.st===1).slice(0,3).map(j=>({i:j.i,st:1,door:!!j.door,g:typeof j.g==='string'?j.g:null}));/* a game from before there was any of this: nobody has to catch up */sv.cures=o.cures>0?Math.min(999,Math.floor(o.cures)):0;sv.heard=(Array.isArray(o.heard)?o.heard:[]).filter(i=>Number.isInteger(i)&&ALL[i]);sv.read=(Array.isArray(o.read)?o.read:[]).filter(k=>typeof k==='string').slice(0,20)};
+  /* where somebody waits for it: the one place of theirs that is closest to the fountain. -1: they aren't waiting for anything */
+  const stop=p=>{const w=l().find(j=>!j.st&&!j.door&&j.n>=0&&job(j).w===p.kind);if(w)return w.n;if(!l().some(j=>j.st&&!j.door&&job(j).w===p.kind))return-1;let b=-1,bd=1e9;(p.far||p.day).forEach((s,i)=>{const q=Math.hypot(s.x,s.z);if(!s.only&&q<bd){bd=q;b=i}});return b};
+  return{ALL,s,job,pays,recipes,unread,stop,knows,learn,waits,of,says,sign,next,drop,done,load,mine:p=>!!of(p),open:()=>l().filter(j=>j.st),ready:()=>l().filter(j=>j.st&&BAG.has(job(j).k)),
+    /* a tap on whoever is in her house */
+    tap(x,y){const p=s.guest;if(!p||!p.o.g.visible||tapOn({g:p.o.g,k:{h:p.o.tall}},x,y)>1e8)return false;return TALK.ask(p)}}})();
+
+JOBS.load(sv);

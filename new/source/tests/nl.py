@@ -1,0 +1,6 @@
+# test helper for the new version: like live/tl.py, with a few more things in G
+import sys,os
+os.environ.setdefault('KNOWS_CH','12');sys.path.insert(0,'/home/claude/work/live')
+import tl,shots2
+shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={dc:t=>drawCombat(t),SEES:typeof SEES==='undefined'?null:SEES,DUEL,wake,tough:typeof tough==='undefined'?null:tough,wheel:()=>wh,solid,DAY,RT_:RT,F_:F,dens:DENS,homes:HOMES,",1)
+go=tl.go
