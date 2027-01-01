@@ -136,7 +136,7 @@ const BAG=(()=>{
   const count=k=>sv.bag[k]||0,has=(k,n=1)=>count(k)>=n,ready=k=>BOOK[k].need.every(([i,n])=>has(i,n));
   function add(k,n=1){sv.bag[k]=Math.max(0,count(k)+n);if(!sv.bag[k])delete sv.bag[k];keep();missT=0;if(n>0){TUTOR.give('bag');nudge('bagb')}}
   /* everything she's working on: the recipe of the story, and whatever people are waiting for. And what's still missing for all of that together */
-  let miss={},missT=0,chosen=null;/* the story can need more than one */const tale_=()=>TUTOR.on?[]:TUTOR.tale.notes.map(o=>o.brew).filter(k=>k&&!has(k)),active=()=>[...new Set([...(sv.brew&&!has(sv.brew)?[sv.brew]:[]),...tale_(),...(chosen?[chosen]:[]),...JOBS.recipes()])];
+  let miss={},missT=0,chosen=null;/* the story can need more than one */const tale_=()=>TUTOR.on?[]:TUTOR.tale.notes.map(o=>o.brew||o.needs).filter(k=>k&&!has(k)),active=()=>[...new Set([...(sv.brew&&!has(sv.brew)?[sv.brew]:[]),...tale_(),...(chosen?[chosen]:[]),...JOBS.recipes()])];
   /* what goes into the pot next: what she picked in the book, then what the story needs, then what people are waiting for */
   const next_=()=>[chosen,sv.brew&&!has(sv.brew)?sv.brew:null,...tale_(),...JOBS.recipes()].find(k=>k&&ready(k))||null;
   function missing(l=active()){const left={...sv.bag},m={};for(const k of l)for(const[i,n]of BOOK[k].need){const h=Math.min(n,left[i]||0);left[i]=(left[i]||0)-h;if(h<n)m[i]=(m[i]||0)+n-h}return m}

@@ -11,17 +11,19 @@
     /* the farmer has only one shoe on */
     function sock_(E,on){if(!E||!E.o)return;const g=E.o.g;if(E.sock){g.remove(E.sock);E.sock=null}if(on){const m=E.sock=art.prop('sock');m.position.set(-.150,0,0);g.add(m)}}
     const bagDown=()=>{const m=prop('bag',PUT.x,PUT.z,YAW-.5,ground(PUT.x,PUT.z)+.345);m.scale.setScalar(.86);return m},shoeDown=(x=SHOE.x,z=SHOE.z)=>prop('shoe',x,z,LIES+.5,ground(x,z)+.005);
+    /* what stands around down there from the beginning: her trunk, the boat, and a stone by the road that's good for sitting on */
+    const things_=()=>{luggage();prop('seat',SEAT.x,SEAT.z,YAW+.2,ground(SEAT.x,SEAT.z))};
     /* the one from the bushes */
     function fangs(b=COMES){const h=guest('imp',...RF(b)),d=h.d;h.wakes=()=>0;h.keeps_=true;d.easy=true;d.fear=1;d.dark.value=1;d.max=d.hp=130;return h}
     /* after a reload: she's standing there, and the farmer is long gone */
-    function arena(){const q=on_(STOP-2);goOut(q.x,q.z,way(q,COMES));me_.s=STOP-2;luggage();shoeDown();bagDown();DOES.carries(false)}
+    function arena(){const q=on_(STOP-2);goOut(q.x,q.z,way(q,COMES));me_.s=STOP-2;things_();shoeDown();bagDown();DOES.carries(false)}
     const ROAD_=[
       /* 0: the boat brings her in, and somebody is already waiting */
-      function*(){const a=at(57.2,-158),b=LAND,T_=7.2,dir=way(a,b),E=lead('farmer');goOut(a.x,a.z,dir);TRAIL.clear();sock_(E,false);DOES.carries(true);{const p=at(51.55,-128.1);put(E,p.x,p.z,YAW+.1)}luggage();const m=boat(a.x,a.z,dir);rides={y:WATER,face:dir};hold=true;let v=0;
+      function*(){const a=at(57.2,-158),b=LAND,T_=7.2,dir=way(a,b),E=lead('farmer');goOut(a.x,a.z,dir);TRAIL.clear();sock_(E,false);DOES.carries(true);{const p=at(51.55,-128.1);put(E,p.x,p.z,YAW+.1)}things_();const m=boat(a.x,a.z,dir);rides={y:WATER,face:dir};hold=true;let v=0;
         for(let t=0,said=0;t<T_;t+=D){const u=t/T_,k=1-(1-u)*(1-u)*(1+.35*u),o=m.position,x=lerp(a.x,b.x,k),z=lerp(a.z,b.z,k);v=D>0?Math.hypot(x-o.x,z-o.z)/D:0;o.x=x;o.z=z;rock(m,v);bow(m,v,D);if(t>5.9&&!said){said=1;E.wave=1.5}yield 0}
         rides.a={x:you.x,y:you.y,z:you.z};rides.b=at(52.4,-138.9);rides.hop=0;SND.play('bump');SND.play('cloth',{at:.15});SND.play('step.wood',{at:.52,v:1.4,gap:0});SND.play('creak',{at:.6});while(rides)yield 0;hold=false},
       /* 1: up the dock to her. If you walk off instead she runs after you */
-      function*(){const E=lead('farmer');DOES.carries(true);if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);luggage()}goal=E;E.idle=GREET;TALK.forget(E);
+      function*(){const E=lead('farmer');DOES.carries(true);if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);things_()}goal=E;E.idle=GREET;TALK.forget(E);
         give('stick');yield .25;E.wave=1.5;shout(E,'Over here!',2.4);hint('Drag to walk',SHOW.drag);let l=0;while(l<1.8){l+=Math.hypot(vel.x,vel.z)*D;yield 0}done();
         let t=0,near=false,idle=0;while(!TALK.heard(E)){if(TALK.on()){done();t=0;near=false;const was=TALK.talks();yield 0;/* you left in the middle of it. She waits */if(was&&!TALK.on()&&!TALK.heard(E))shout(E,'I wasn’t finished!',2);continue}const q=gap(you,E);
           /* past her, and on */if(q>9&&you.x*F.x+you.z*F.z>-131.5||q>16){done();yield*after(E,GREET);break}
@@ -75,16 +77,20 @@
         still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*thinks('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
         while(d.fear){if(!d.stun&&!d.dead&&d.fear){/* she has walked off, and it got up again */stun(d)}if(gap(p,you)>13)again_(d);yield*L.slash(d);yield .1}
         /* one clear note, and it's quiet */SND.play('gift',{i:4,v:1,at:.35,gap:0});look={o:d,k:.5};
-        WILD.start(d,(function*(){const m=d.mind;WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;
+        const brings=function*(){const m=d.mind;if(!h.glad){WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;h.glad=true}
           /* somebody has lost something! It brings it to her */
-          const s_=props.shoe;if(s_&&s_.parent===scene){WILD.pose(d,null,.15);WILD.mark(d,'!');const q=s_.position;yield*DO().go(d,q.x,q.z,4.4,.44,6);m.aim=way(p,q);WILD.pose(d,K().bow,.15);yield .32;carry(d,'shoe');SND.play('got',{v:.5,gap:0});WILD.pose(d,null,.15);yield .1}
-          for(let t=0;t<9;t+=m.dt){const q=gap(p,you);if(q<1.95)break;DO().send(d,you.x,you.z,q>6?5.4:3.8,1.7);yield 0}m.go=null;m.aim=way(p,you);WILD.pose(d,K().bow,.15);yield .4;lets('shoe',you);WILD.pose(d,K().wag,.2);h.gave=true;
-          while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}})(),5);
-        for(let t=0;t<16&&!h.gave;t+=D)yield 0;yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
-        for(let shown=null;!d.vow&&!owns('imp');){const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
+          if(!h.gave){const s_=props.shoe;if(s_&&s_.parent===scene){WILD.pose(d,null,.15);WILD.mark(d,'!');const q=s_.position;yield*DO().go(d,q.x,q.z,4.4,.44,6);m.aim=way(p,q);WILD.pose(d,K().bow,.15);yield .32;carry(d,'shoe');SND.play('got',{v:.5,gap:0});WILD.pose(d,null,.15);yield .1}
+            for(let t=0;t<9;t+=m.dt){const q=gap(p,you);if(q<1.95)break;DO().send(d,you.x,you.z,q>6?5.4:3.8,1.7);yield 0}m.go=null;m.aim=way(p,you);WILD.pose(d,K().bow,.15);yield .4;lets('shoe',you);WILD.pose(d,K().wag,.2);h.gave=true}
+          while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
+          /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
+          goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
+        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
         while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in there. People don’t understand.');hold=false;yield .3}];
+    /* still there, and not in her book yet */
+    const alive_=h=>!!h&&!!h.d&&!h.kept&&mine.includes(h);
     /* she walks there by herself. goes is further down */
     const TALE_goes=(x,z)=>goes(x,z,2.6,3.5);
     /* her shadow, with two ears. It falls towards the camera, so they can be seen, and they pop up, twitch and are gone again */

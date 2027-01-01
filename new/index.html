@@ -4011,15 +4011,18 @@ function flung(t){
   const on=(f.at[1]-cx)*f.x+(f.at[2]-cy)*f.y>T.R*.4,stops=Math.hypot(pad.x,pad.y)<T.R*.35;
   return fine(f,(duel?1:1.25)*(on?1.1:1)*(stops?1.2:1),(duel?1:1.25)*(on?1.15:1))?f:null}
 const gEl=$('game');
-gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
-  if(pad.id!==null)return;
-  if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
-  pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];pad.from=[when(e),e.clientX,e.clientY];
-  try{gEl.setPointerCapture(e.pointerId)}catch(err){}
-  feed(e.clientX,e.clientY,when(e));e.preventDefault();
+/* a thumb that came down a moment too early, while somebody was still talking: it counts as soon as they're done. Nobody has to lift it and put it down again */
+let early=null;
+const takes=(id,x,y,t,from=t)=>{pad.id=id;pad.mode='walk';pad.ten=0;pad.samples=[];pad.from=[from,x,y];try{gEl.setPointerCapture(id)}catch(err){}feed(x,y,t)},
+  earlyStep=()=>{if(early&&pad.id===null&&!TALK.on()&&!TUTOR.no('stick')){const q=early;early=null;takes(q.id,q.x,q.y,q.t+performance.now()-q.at,-1e4)}};
+gEl.addEventListener('pointerdown',e=>{if(pad.id!==null)return;const mine=Math.hypot(e.clientX-cx,e.clientY-cy)<=T.R*2.3&&!inWheel(e.clientX,e.clientY);
+  if(TALK.talks()){if(mine&&!TUTOR.no('stick'))early={id:e.pointerId,x:e.clientX,y:e.clientY,t:when(e),at:performance.now()};return}
+  if(!mine||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
+  takes(e.pointerId,e.clientX,e.clientY,when(e));e.preventDefault();
 });
-gEl.addEventListener('pointermove',e=>{if(e.pointerId!==pad.id)return;const t=when(e);between(e);feed(e.clientX,e.clientY,t)});
+gEl.addEventListener('pointermove',e=>{if(early&&e.pointerId===early.id){early.x=e.clientX;early.y=e.clientY}if(e.pointerId!==pad.id)return;const t=when(e);between(e);feed(e.clientX,e.clientY,t)});
 function release(e){
+  if(early&&e.pointerId===early.id)early=null;
   if(e.pointerId!==pad.id)return;
   const t=when(e);if(e.type==='pointerup')feed(e.clientX,e.clientY,t);
   const f=flung(t);if(f)startDodge(f.x,f.y);
@@ -4368,7 +4371,7 @@ function pose(dt,v,lf,ls){
 function update(dt,whole=dt){
   now2+=dt;if(trip)tripStep(dt);placeStep(dt);
   let ix=0,iy=0,spd=0,mode='idle';
-  if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
+  earlyStep();if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
     if(d>2){ix=pad.x/d;iy=pad.y/d;
       if(pad.mode==='sprint'){spd=T.sprint;mode='sprint'}
       else{const k=Math.max(0,(Math.min(d/T.R,1)-.12)/.88);spd=T.walk*k;if(k>0)mode='walk'}}}
@@ -6581,7 +6584,7 @@ const SHADE=(()=>{
   const S=Math.sin,C=Math.cos,NEAR=11.5,ALONE=14.5,IN=.68,OUT=.80,ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
   let who=null,calls=false,wait=0,slip=null,pool=null,look=0,cool=0,since=0;
   /* how far away the closest person is */
-  const eyes=()=>{let b=1e9;if(!room&&!TUTOR.tale.over)for(const p of TOWN.folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<b)b=q}return b};
+  const eyes=()=>{let b=1e9;/* the story has people coming any moment */if(TUTOR.tale.hush)return 0;if(!room&&!TUTOR.tale.over)for(const p of TOWN.folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<b)b=q}return b};
   /* and how close somebody gets in the next three seconds, if everybody keeps going. Otherwise it would come out just to hide again */
   const soon=()=>{let b=1e9;if(!TUTOR.tale.over)for(const p of TOWN.folk){const x=p.x-P.position.x,z=p.z-P.position.z;if(Math.abs(x)>60||Math.abs(z)>60)continue;const v=p.v||0,u=S(p.yaw)*v-vel.x,w=C(p.yaw)*v-vel.z,s=u*u+w*w,t=s>.01?Math.max(0,Math.min(3,-(x*u+z*w)/s)):0,q=Math.hypot(x+u*t,z+w*t);if(q<b)b=q}return b};
   /* a dark puddle with a violet rim, on the ground */
@@ -6604,7 +6607,7 @@ const SHADE=(()=>{
     q.d=1-ease(up);p.y-=o.k.h*1.08*q.d;if(up>0&&up<1)o.sq=-.45*S(up*Math.PI);else if(up>=1&&!q.top){q.top=true;o.sq=.55}
     lay_(x,z,R*(.28+.72*s)*ease(u*6)*(1-ease((u-.74)/.26)),ease(u*6));drops(x,z,R,dt);if(u>=1){slip=null;pool.visible=false}}
   /* the one with her has changed. k: who it is now, or nobody. Somebody could see it: then it stays in her shadow for now */
-  function meet(k){if(slip)over();who=null;if(k&&!room&&!trip&&eyes()<NEAR){who=k;wait=0;cool=0;since=now2;say('It waits in your shadow until you’re alone.',3);return true}return false}
+  function meet(k){if(slip)over();who=null;if(k&&!room&&!trip&&eyes()<NEAR){who=k;wait=0;cool=0;since=now2;if(!TUTOR.tale.hush)say('It waits in your shadow until you’re alone.',3);return true}return false}
   function step(dt){
     if(slip&&!slip.up){if(trip)over();else sink(dt)}
     if((look-=dt)>0)return;look=.12;
@@ -7307,7 +7310,7 @@ const BAG=(()=>{
   const count=k=>sv.bag[k]||0,has=(k,n=1)=>count(k)>=n,ready=k=>BOOK[k].need.every(([i,n])=>has(i,n));
   function add(k,n=1){sv.bag[k]=Math.max(0,count(k)+n);if(!sv.bag[k])delete sv.bag[k];keep();missT=0;if(n>0){TUTOR.give('bag');nudge('bagb')}}
   /* everything she's working on: the recipe of the story, and whatever people are waiting for. And what's still missing for all of that together */
-  let miss={},missT=0,chosen=null;/* the story can need more than one */const tale_=()=>TUTOR.on?[]:TUTOR.tale.notes.map(o=>o.brew).filter(k=>k&&!has(k)),active=()=>[...new Set([...(sv.brew&&!has(sv.brew)?[sv.brew]:[]),...tale_(),...(chosen?[chosen]:[]),...JOBS.recipes()])];
+  let miss={},missT=0,chosen=null;/* the story can need more than one */const tale_=()=>TUTOR.on?[]:TUTOR.tale.notes.map(o=>o.brew||o.needs).filter(k=>k&&!has(k)),active=()=>[...new Set([...(sv.brew&&!has(sv.brew)?[sv.brew]:[]),...tale_(),...(chosen?[chosen]:[]),...JOBS.recipes()])];
   /* what goes into the pot next: what she picked in the book, then what the story needs, then what people are waiting for */
   const next_=()=>[chosen,sv.brew&&!has(sv.brew)?sv.brew:null,...tale_(),...JOBS.recipes()].find(k=>k&&ready(k))||null;
   function missing(l=active()){const left={...sv.bag},m={};for(const k of l)for(const[i,n]of BOOK[k].need){const h=Math.min(n,left[i]||0);left[i]=(left[i]||0)-h;if(h<n)m[i]=(m[i]||0)+n-h}return m}
@@ -7584,7 +7587,8 @@ const TUTOR=(()=>{
   const xz=(r,f)=>[RT.x*r+F.x*f,RT.z*r+F.z*f],at=(r,f)=>{const[x,z]=xz(r,f);return{x,z}},gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),way=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),you=P.position;
   const $c=document.body.classList,box=$('shout'),poke=$('poke'),dusk=$('slow');
   /* the way from the docks to her door, every two metres: right, up. Through the village and past the church. STOP: where the farmer stops to talk, and where the bushes start to shake, that many metres from the docks */
-  const ROAD0=[[52.4,-131.0],[51.9,-129.0],[51.5,-127.0],[51.0,-124.9],[50.6,-123.1],[50.1,-121.3],[49.6,-119.3],[49.0,-117.3],[48.3,-115.3],[47.6,-113.4],[46.9,-111.8],[46.0,-109.8],[45.1,-108.2],[44.1,-106.3],[43.2,-104.7],[42.2,-102.9],[41.1,-101.2],[40.1,-99.4],[39.0,-97.7],[38.0,-96.1],[36.9,-94.3],[35.9,-92.7],[34.8,-90.9],[33.8,-89.4],[32.8,-87.6],[31.7,-85.9],[30.7,-84.2],[29.7,-82.4],[28.6,-80.6],[27.6,-79.0],[26.5,-77.1],[25.6,-75.5],[24.5,-73.7],[23.5,-72.1],[22.4,-70.4],[21.4,-68.6],[20.3,-67.0],[19.3,-65.4],[18.2,-63.7],[17.0,-62.0],[15.9,-60.4],[14.5,-58.7],[13.4,-57.4],[11.9,-55.7],[10.7,-54.3],[9.4,-52.9],[7.9,-51.4],[6.6,-50.0],[5.3,-48.5],[4.2,-46.8],[3.0,-45.0],[2.0,-43.3],[1.2,-41.5],[0.5,-39.7],[0.2,-37.7],[0.2,-35.6],[0.2,-33.6],[0.1,-31.8],[0.0,-29.7],[-0.0,-27.8],[-0.1,-25.8],[-0.2,-23.7],[-0.2,-21.8],[-0.3,-19.7],[-0.4,-17.7],[-0.4,-15.7],[-0.5,-13.7],[-0.6,-11.6],[-0.8,-9.8],[-1.1,-7.7],[-1.5,-5.8],[-2.3,-3.8],[-3.5,-2.5],[-5.5,-3.1],[-6.9,-4.2],[-8.4,-5.5],[-10.2,-6.6],[-11.9,-7.6],[-13.2,-9.1],[-14.2,-10.7],[-15.4,-12.5],[-17.0,-13.7],[-18.7,-14.3],[-20.8,-14.9],[-22.6,-15.6],[-24.3,-16.6],[-25.8,-17.9],[-26.9,-19.6],[-27.6,-21.4],[-28.2,-23.5],[-28.6,-25.4],[-29.0,-27.3],[-29.3,-29.2],[-29.5,-31.2],[-29.7,-33.2],[-29.8,-35.2],[-29.9,-37.2],[-29.9,-39.3],[-29.8,-41.3],[-29.7,-43.3],[-29.5,-45.3],[-29.2,-47.3],[-28.9,-49.3],[-28.7,-51.3],[-28.6,-53.2],[-28.6,-55.2],[-28.7,-57.2],[-28.8,-59.2],[-29.1,-61.2],[-29.4,-63.2],[-29.9,-65.2],[-30.3,-67.1],[-30.8,-69.0],[-31.5,-70.9],[-32.1,-72.6],[-32.9,-74.6],[-33.8,-76.4],[-34.7,-78.1],[-35.7,-79.9],[-36.8,-81.6],[-37.9,-83.3],[-39.2,-84.9],[-40.4,-86.2],[-42.0,-87.6],[-43.5,-88.7],[-45.4,-89.8],[-47.2,-90.8],[-48.8,-91.5],[-50.8,-92.3],[-52.8,-93.0],[-54.5,-93.6],[-56.5,-94.3],[-58.4,-94.8],[-60.4,-95.3],[-62.2,-95.7],[-64.3,-96.1],[-66.2,-96.4],[-68.2,-96.6],[-70.2,-96.8],[-72.2,-97.0],[-74.3,-97.0],[-76.3,-96.9],[-78.1,-96.7],[-80.1,-96.3],[-82.2,-95.8],[-83.9,-95.3],[-86.0,-94.8],[-88.2,-94.1],[-88.8,-92.5],[-89.2,-90.6]].map(([r,f])=>at(r,f)),STOP=40;let ROAD=ROAD0,walk_=false;
+  const ROAD0=[[52.4,-131.0],[51.9,-129.0],[51.5,-127.0],[51.0,-124.9],[50.6,-123.1],[50.1,-121.3],[49.6,-119.3],[49.0,-117.3],[48.3,-115.3],[47.6,-113.4],[46.9,-111.8],[46.0,-109.8],[45.1,-108.2],[44.1,-106.3],[43.2,-104.7],[42.2,-102.9],[41.1,-101.2],[40.1,-99.4],[39.0,-97.7],[38.0,-96.1],[36.9,-94.3],[35.9,-92.7],[34.8,-90.9],[33.8,-89.4],[32.8,-87.6],[31.7,-85.9],[30.7,-84.2],[29.7,-82.4],[28.6,-80.6],[27.6,-79.0],[26.5,-77.1],[25.6,-75.5],[24.5,-73.7],[23.5,-72.1],[22.4,-70.4],[21.4,-68.6],[20.3,-67.0],[19.3,-65.4],[18.2,-63.7],[17.0,-62.0],[15.9,-60.4],[14.5,-58.7],[13.4,-57.4],[11.9,-55.7],[10.7,-54.3],[9.4,-52.9],[7.9,-51.4],[6.6,-50.0],[5.3,-48.5],[4.2,-46.8],[3.0,-45.0],[2.0,-43.3],[1.2,-41.5],[0.5,-39.7],[0.2,-37.7],[0.2,-35.6],[0.2,-33.6],[0.1,-31.8],[0.0,-29.7],[-0.0,-27.8],[-0.1,-25.8],[-0.2,-23.7],[-0.2,-21.8],[-0.3,-19.7],[-0.4,-17.7],[-0.4,-15.7],[-0.5,-13.7],[-0.6,-11.6],[-0.8,-9.8],[-1.1,-7.7],[-1.5,-5.8],[-2.3,-3.8],[-3.5,-2.5],[-5.5,-3.1],[-6.9,-4.2],[-8.4,-5.5],[-10.2,-6.6],[-11.9,-7.6],[-13.2,-9.1],[-14.2,-10.7],[-15.4,-12.5],[-17.0,-13.7],[-18.7,-14.3],[-20.8,-14.9],[-22.6,-15.6],[-24.3,-16.6],[-25.8,-17.9],[-26.9,-19.6],[-27.6,-21.4],[-28.2,-23.5],[-28.6,-25.4],[-29.0,-27.3],[-29.3,-29.2],[-29.5,-31.2],[-29.7,-33.2],[-29.8,-35.2],[-29.9,-37.2],[-29.9,-39.3],[-29.8,-41.3],[-29.7,-43.3],[-29.5,-45.3],[-29.2,-47.3],[-28.9,-49.3],[-28.7,-51.3],[-28.6,-53.2],[-28.6,-55.2],[-28.7,-57.2],[-28.8,-59.2],[-29.1,-61.2],[-29.4,-63.2],[-29.9,-65.2],[-30.3,-67.1],[-30.8,-69.0],[-31.5,-70.9],[-32.1,-72.6],[-32.9,-74.6],[-33.8,-76.4],[-34.7,-78.1],[-35.7,-79.9],[-36.8,-81.6],[-37.9,-83.3],[-39.2,-84.9],[-40.4,-86.2],[-42.0,-87.6],[-43.5,-88.7],[-45.4,-89.8],[-47.2,-90.8],[-48.8,-91.5],[-50.8,-92.3],[-52.8,-93.0],[-54.5,-93.6],[-56.5,-94.3],[-58.4,-94.8],[-60.4,-95.3],[-62.2,-95.7],[-64.3,-96.1],[-66.2,-96.4],[-68.2,-96.6],[-70.2,-96.8],[-72.2,-97.0],[-74.3,-97.0],[-76.3,-96.9],[-78.1,-96.7],[-80.1,-96.3],[-82.2,-95.8],[-83.9,-95.3],[-86.0,-94.8],[-88.2,-94.1],[-88.8,-92.5],[-89.2,-90.6]].map(([r,f])=>at(r,f)),STOP=40,
+    /* and from where the first one came out of the bushes straight to the church: along the shore, and then across the grass */ROAD1=[...ROAD0.slice(0,21),...[[35.8,-92.6],[34.6,-91.1],[32.9,-90.0],[31.0,-89.5],[29.0,-89.5],[27.0,-89.9],[25.1,-90.5],[23.2,-91.1],[21.3,-91.7],[19.4,-92.2],[17.4,-92.7],[15.5,-93.2],[13.5,-93.7],[11.6,-94.0],[9.6,-94.3],[7.6,-94.5],[5.6,-94.6],[3.6,-94.6],[1.6,-94.6],[-0.4,-94.5],[-2.4,-94.3],[-4.4,-94.2],[-6.4,-94.0],[-8.3,-93.8],[-10.3,-93.5],[-12.3,-93.0],[-14.2,-92.4],[-16.0,-91.6],[-17.7,-90.6],[-19.3,-89.3],[-20.8,-88.0],[-22.2,-86.6],[-23.5,-85.0],[-24.7,-83.4],[-25.8,-81.8],[-26.9,-80.1],[-27.9,-78.4],[-28.8,-76.6],[-29.6,-74.8],[-30.3,-72.9],[-30.9,-71.0],[-31.0,-69.0],[-30.7,-67.0]].map(([r,f])=>at(r,f))];let ROAD=ROAD0,walk_=false;
   /* what you've got and what you've learned */
   const has=new Set(sv.know),no=k=>!has.has(k);
   function dress(){for(const k of['map','stam','heart','book','bag'])$c.toggle('no-'+k,no(k))}
@@ -7915,7 +7919,7 @@ const TUTOR=(()=>{
     const unaim=()=>{const m=TRAIL.mark;if(aim&&m&&m.n===aim[2])TRAIL.clear();aim=null};
     const toFolk=k=>{const p=folk_(k);if(p.x<9e3)goto_(...RF(p),TALK.NAME[k].replace('The ','the '))};
     /* what comes next, in a few words. And again after a while, if she takes her time */
-    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){say(typeof text==='function'?text():text,t);w=every;if(aim&&!TRAIL.mark&&!room)TRAIL.set(...aim)}yield .2}}
+    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){const q=typeof text==='function'?text():text;if(q)say(q,t);w=q?every:first;if(aim&&!TRAIL.mark&&!room)TRAIL.set(...aim)}yield .2}}
     /* the lights come back if she has lost them, or was there already and went away again */
     const atMill=()=>{const s=MILL.state();return!room&&(s===1||s===2)&&gap(you,MILL.YARD)<24};
     const keepUp=()=>{if(aim&&!atMill()&&!TRAIL.mark&&!room&&!near(aim[0],aim[1],14)&&free_())TRAIL.set(...aim)};
@@ -8019,17 +8023,19 @@ const TUTOR=(()=>{
     /* the farmer has only one shoe on */
     function sock_(E,on){if(!E||!E.o)return;const g=E.o.g;if(E.sock){g.remove(E.sock);E.sock=null}if(on){const m=E.sock=art.prop('sock');m.position.set(-.150,0,0);g.add(m)}}
     const bagDown=()=>{const m=prop('bag',PUT.x,PUT.z,YAW-.5,ground(PUT.x,PUT.z)+.345);m.scale.setScalar(.86);return m},shoeDown=(x=SHOE.x,z=SHOE.z)=>prop('shoe',x,z,LIES+.5,ground(x,z)+.005);
+    /* what stands around down there from the beginning: her trunk, the boat, and a stone by the road that's good for sitting on */
+    const things_=()=>{luggage();prop('seat',SEAT.x,SEAT.z,YAW+.2,ground(SEAT.x,SEAT.z))};
     /* the one from the bushes */
     function fangs(b=COMES){const h=guest('imp',...RF(b)),d=h.d;h.wakes=()=>0;h.keeps_=true;d.easy=true;d.fear=1;d.dark.value=1;d.max=d.hp=130;return h}
     /* after a reload: she's standing there, and the farmer is long gone */
-    function arena(){const q=on_(STOP-2);goOut(q.x,q.z,way(q,COMES));me_.s=STOP-2;luggage();shoeDown();bagDown();DOES.carries(false)}
+    function arena(){const q=on_(STOP-2);goOut(q.x,q.z,way(q,COMES));me_.s=STOP-2;things_();shoeDown();bagDown();DOES.carries(false)}
     const ROAD_=[
       /* 0: the boat brings her in, and somebody is already waiting */
-      function*(){const a=at(57.2,-158),b=LAND,T_=7.2,dir=way(a,b),E=lead('farmer');goOut(a.x,a.z,dir);TRAIL.clear();sock_(E,false);DOES.carries(true);{const p=at(51.55,-128.1);put(E,p.x,p.z,YAW+.1)}luggage();const m=boat(a.x,a.z,dir);rides={y:WATER,face:dir};hold=true;let v=0;
+      function*(){const a=at(57.2,-158),b=LAND,T_=7.2,dir=way(a,b),E=lead('farmer');goOut(a.x,a.z,dir);TRAIL.clear();sock_(E,false);DOES.carries(true);{const p=at(51.55,-128.1);put(E,p.x,p.z,YAW+.1)}things_();const m=boat(a.x,a.z,dir);rides={y:WATER,face:dir};hold=true;let v=0;
         for(let t=0,said=0;t<T_;t+=D){const u=t/T_,k=1-(1-u)*(1-u)*(1+.35*u),o=m.position,x=lerp(a.x,b.x,k),z=lerp(a.z,b.z,k);v=D>0?Math.hypot(x-o.x,z-o.z)/D:0;o.x=x;o.z=z;rock(m,v);bow(m,v,D);if(t>5.9&&!said){said=1;E.wave=1.5}yield 0}
         rides.a={x:you.x,y:you.y,z:you.z};rides.b=at(52.4,-138.9);rides.hop=0;SND.play('bump');SND.play('cloth',{at:.15});SND.play('step.wood',{at:.52,v:1.4,gap:0});SND.play('creak',{at:.6});while(rides)yield 0;hold=false},
       /* 1: up the dock to her. If you walk off instead she runs after you */
-      function*(){const E=lead('farmer');DOES.carries(true);if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);luggage()}goal=E;E.idle=GREET;TALK.forget(E);
+      function*(){const E=lead('farmer');DOES.carries(true);if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);things_()}goal=E;E.idle=GREET;TALK.forget(E);
         give('stick');yield .25;E.wave=1.5;shout(E,'Over here!',2.4);hint('Drag to walk',SHOW.drag);let l=0;while(l<1.8){l+=Math.hypot(vel.x,vel.z)*D;yield 0}done();
         let t=0,near=false,idle=0;while(!TALK.heard(E)){if(TALK.on()){done();t=0;near=false;const was=TALK.talks();yield 0;/* you left in the middle of it. She waits */if(was&&!TALK.on()&&!TALK.heard(E))shout(E,'I wasn’t finished!',2);continue}const q=gap(you,E);
           /* past her, and on */if(q>9&&you.x*F.x+you.z*F.z>-131.5||q>16){done();yield*after(E,GREET);break}
@@ -8083,16 +8089,20 @@ const TUTOR=(()=>{
         still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*thinks('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
         while(d.fear){if(!d.stun&&!d.dead&&d.fear){/* she has walked off, and it got up again */stun(d)}if(gap(p,you)>13)again_(d);yield*L.slash(d);yield .1}
         /* one clear note, and it's quiet */SND.play('gift',{i:4,v:1,at:.35,gap:0});look={o:d,k:.5};
-        WILD.start(d,(function*(){const m=d.mind;WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;
+        const brings=function*(){const m=d.mind;if(!h.glad){WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;h.glad=true}
           /* somebody has lost something! It brings it to her */
-          const s_=props.shoe;if(s_&&s_.parent===scene){WILD.pose(d,null,.15);WILD.mark(d,'!');const q=s_.position;yield*DO().go(d,q.x,q.z,4.4,.44,6);m.aim=way(p,q);WILD.pose(d,K().bow,.15);yield .32;carry(d,'shoe');SND.play('got',{v:.5,gap:0});WILD.pose(d,null,.15);yield .1}
-          for(let t=0;t<9;t+=m.dt){const q=gap(p,you);if(q<1.95)break;DO().send(d,you.x,you.z,q>6?5.4:3.8,1.7);yield 0}m.go=null;m.aim=way(p,you);WILD.pose(d,K().bow,.15);yield .4;lets('shoe',you);WILD.pose(d,K().wag,.2);h.gave=true;
-          while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}})(),5);
-        for(let t=0;t<16&&!h.gave;t+=D)yield 0;yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
-        for(let shown=null;!d.vow&&!owns('imp');){const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
+          if(!h.gave){const s_=props.shoe;if(s_&&s_.parent===scene){WILD.pose(d,null,.15);WILD.mark(d,'!');const q=s_.position;yield*DO().go(d,q.x,q.z,4.4,.44,6);m.aim=way(p,q);WILD.pose(d,K().bow,.15);yield .32;carry(d,'shoe');SND.play('got',{v:.5,gap:0});WILD.pose(d,null,.15);yield .1}
+            for(let t=0;t<9;t+=m.dt){const q=gap(p,you);if(q<1.95)break;DO().send(d,you.x,you.z,q>6?5.4:3.8,1.7);yield 0}m.go=null;m.aim=way(p,you);WILD.pose(d,K().bow,.15);yield .4;lets('shoe',you);WILD.pose(d,K().wag,.2);h.gave=true}
+          while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
+          /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
+          goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
+        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
         while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in there. People don’t understand.');hold=false;yield .3}];
+    /* still there, and not in her book yet */
+    const alive_=h=>!!h&&!!h.d&&!h.kept&&mine.includes(h);
     /* she walks there by herself. goes is further down */
     const TALE_goes=(x,z)=>goes(x,z,2.6,3.5);
     /* her shadow, with two ears. It falls towards the camera, so they can be seen, and they pop up, twitch and are gone again */
@@ -8115,19 +8125,28 @@ const TUTOR=(()=>{
     const puts=(p,s,o=0)=>{const a=on_(s),b=on_(s+1),x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z)||1;put(p,a.x-z/l*o,a.z+x/l*o,Math.atan2(x,z));p.s=s};
     /* where the priest waits: on the steps, right in front of the door. And where the others stand */
     const ON_STEPS=(()=>{const[x,z]=art.fromChurch(1.2,5.35);return{x,z}})(),GREEN_={farmer:[-26.0,-66.4],hunter:[-26.3,-64.7],digger:[-25.7,-68.3],innkeeper:[-23.5,-69.3],baker:[-21.7,-70.1]};
-    function*return_(){let fa,hu,di;
-      yield*cut(()=>{for(const k in crew)release(k);walk_=false;ROAD=ROAD0;goOut(SEAT.x,SEAT.z,YAW);me.hp=100;prop('seat',SEAT.x,SEAT.z,YAW+.2,ground(SEAT.x,SEAT.z));{const b=at(40.35,-93.15),m=prop('bag',b.x,b.z,YAW-.35,ground(b.x,b.z)+.345);m.scale.setScalar(.86)}DOES.carries(false);drop_('shoe');
-        fa=lead('farmer');hu=lead('hunter');di=lead('digger');puts(fa,53,.3);puts(hu,56,-.6);puts(di,59,.5);for(const p of[fa,hu,di])p.face=p.yaw;sock_(fa,true);
-        sitsOn(SEAT,ground(SEAT.x,SEAT.z)+.15,look_(...RF(SEAT),36.2,-92.4,.5));DOES.set({sit:1,eat:1});DOES.hold('apple');SCENE.at(37.35,-92.7,.76,{cut:1})});
-      while(trip)yield 0;yield 1.7;walks(fa,[[36.8,-92.7]],4.3);walks(hu,[[35.35,-93.85]],3.6);walks(di,[[35.75,-91.3]],2.9);for(const p of[fa,hu,di])p.face=null;for(let t=0;t<4&&gap(fa,you)>3.3;t+=D)yield 0;yield .25;
-      yield*says(FOUND_(fa,hu,di),true);yield*thinks('That’s going to be a problem one day.',2.6);yield*says(SORRY_(fa),true);note('back');yield .3}
-    /* through the village, and everybody has a look at her */
-    function*toChurch(){let E,H,G,PR,bell=false;const all=()=>[E,H,G,...['innkeeper','baker'].map(k=>crew[k])].filter(Boolean);
-      yield*cut(()=>{for(const k in crew)release(k);rides=null;DOES.end();SCENE.free(true);for(const k of['seat','bag','shoe'])drop_(k);ROAD=ROAD0;walk_=true;const p=on_(108),n=on_(110);goOut(p.x,p.z,way(p,n));me_.s=108;DOES.carries(true);
-        E=lead('farmer');H=lead('hunter');G=lead('digger');PR=lead('priest');sock_(E,false);puts(E,112.5,.4);puts(H,105.4,.8);puts(G,103.4,-.7);put(PR,ON_STEPS.x,ON_STEPS.z,YAW);PR.face=YAW;PR.idle=()=>[['…']];
-        for(const k of['innkeeper','baker']){const p=lead(k),[r,f]=GREEN_[k],q=at(r,f);put(p,q.x,q.z,look_(r,f,-27,-66.5));p.eye=you}for(const k in GREEN_)if(crew[k])crew[k].idle=()=>[['Welcome!','happy']];E.idle=()=>[['It’s not far. Well. It’s a bit far.','happy']];H.idle=()=>[['… Pepper.']];G.idle=()=>[['Welcome! No hurry.','happy']]});
-      ends();acts=deep=false;while(trip)yield 0;tail_=['hunter','digger'];
-      let ran=0;yield*follow(E,213,[],()=>{if(!bell&&me_.s>182){bell=true;EARS.toll(1)}if(running)ran+=D;if(ran>.8&&ran<99&&!sh&&gap(you,E)<9){ran=99;shout(E,'You’re a quick one! My knees used to do that.',3.2)}return me_.s>206&&gap(you,E)<7||gap(you,PR)<8},3);if(!bell)EARS.toll(1);
+    /* she sits down on something, or gets up again: a small hop */
+    function*hops_(p,y,a,T_=.42){const x=you.x,y0=you.y,z=you.z,a0=yaw;rides={on(){}};for(let t=0;t<T_;t+=D){const u=Math.min(1,t/T_),e=ease(u);you.set(lerp(x,p.x,e),lerp(y0,y,e)+S(u*Math.PI)*.15,lerp(z,p.z,e));if(a!==undefined)yaw=a0+wrap(a-a0)*e;yield 0}you.set(p.x,y,p.z);if(a===undefined){rides=null;latch=null}}
+    /* picks something up from the ground, if it isn't far away */
+    function*takes_(k,far_=12){const m=props[k];if(!m||m.parent!==scene){drop_(k);return}const q={x:m.position.x,z:m.position.z};if(gap(q,you)<far_){if(gap(q,you)>.62){const a=way(you,q);yield*goes(q.x-S(a)*.5,q.z-C(a)*.5,3.3,5)}for(let t=0;t<.22;t+=D){turnsTo(q,12);DOES.set({bow:1});yield 0}drop_(k);SND.play('cloth',{v:.8});DOES.set({bow:0});yield .12}else drop_(k)}
+    /* right where the fight was, and without a cut: she picks up the shoe, sits down on the stone and has an apple, as if nothing had ever happened. And there they come running */
+    function*return_(){const cold=!props.bag;if(cold){yield*cut(()=>{for(const k in crew)release(k);walk_=false;ROAD=ROAD0;const q=on_(STOP-1);goOut(q.x,q.z,YAW);me.hp=100;things_();bagDown();shoeDown();DOES.carries(false)});while(trip)yield 0}
+      ROAD=ROAD0;far(me_,you);const near_=gap(you,SEAT)<15,[r0,f0]=near_?[37.35,-92.7]:RF(you).map((v,i)=>v+[-1.9,.5][i]);SCENE.at(r0+(near_?.35:0),f0,cw<ch?.92:.78,{v:1.5});yield .2;yield*takes_('shoe');
+      const fa=lead('farmer'),hu=lead('hunter'),di=lead('digger'),all_=[fa,hu,di];sock_(fa,true);
+      /* up the road, where nobody can see them yet */{let s=me_.s+11;while(s<me_.s+40&&!unseen(on_(s)))s+=1.5;puts(fa,s,.3);puts(hu,s+2.6,-.6);puts(di,s+5,.5)}
+      const spots=near_?[[36.8,-92.7],[35.35,-93.85],[35.75,-91.3]]:[[-2.7,.7],[-4.1,-.5],[-3.7,2.1]].map(([a,b])=>{const[r,f]=RF(you),q=at(r+a,f+b);solid(q,.35);return RF(q)});all_.forEach((p,i)=>{p.face=null;walks(p,[spots[i]],[4.4,3.8,3.2][i])});
+      if(near_){const a=way(SEAT,you),q={x:SEAT.x+S(a)*.62,z:SEAT.z+C(a)*.62};yield*goes(q.x,q.z,3.3,5);SND.play('cloth',{v:.6});DOES.set({sit:1});yield*hops_(SEAT,ground(SEAT.x,SEAT.z)+.15,look_(...RF(SEAT),36.2,-92.4,.5));sitsOn(SEAT,ground(SEAT.x,SEAT.z)+.15,look_(...RF(SEAT),36.2,-92.4,.5))}
+      DOES.set({eat:1});DOES.hold('apple');for(let t=0;t<9&&gap(fa,you)>3.3;t+=D)yield 0;yield .25;
+      yield*says(FOUND_(fa,hu,di),near_);yield*thinks('That’s going to be a problem one day.',2.6);yield*says(SORRY_(fa),near_);note('back');yield .2;
+      /* up she gets, and her bag comes along */DOES.hold(null);DOES.set({eat:0,sit:0,up:0});if(rides){const q=at(38.15,-94.0);yield*hops_(q,ground(q.x,q.z))}yield*takes_('bag',18);DOES.carries(true)}
+    /* to the church, all four of them: back to where the path turns off, along the shore, and up across the grass. cold: the page was closed in between */
+    const END1=(ROAD1.length-1)*2;
+    function*toChurch(){let E,H,G,PR,bell=false;const all=()=>[E,H,G,...['innkeeper','baker'].map(k=>crew[k])].filter(Boolean),cold=!crew.farmer||!crew.hunter||!crew.digger||room||gap(crew.farmer,you)>25;
+      const there=()=>{PR=lead('priest');put(PR,ON_STEPS.x,ON_STEPS.z,YAW);PR.face=YAW;PR.idle=()=>[['…']];for(const k of['innkeeper','baker']){const p=lead(k),[r,f]=GREEN_[k],q=at(r,f);put(p,q.x,q.z,look_(r,f,-27,-66.5));p.eye=you}for(const k in GREEN_)if(crew[k])crew[k].idle=()=>[['Welcome!','happy']];E.idle=()=>[['It’s not far. Well. It’s a bit far.','happy']];H.idle=()=>[['… Pepper.']];G.idle=()=>[['Welcome! No hurry.','happy']]};
+      if(cold)yield*cut(()=>{for(const k in crew)release(k);rides=null;DOES.end();SCENE.free(true);for(const k of['bag','shoe'])drop_(k);ROAD=ROAD1;walk_=true;const p=on_(46),n=on_(48);goOut(p.x,p.z,way(p,n));me_.s=46;DOES.carries(true);E=lead('farmer');H=lead('hunter');G=lead('digger');sock_(E,false);puts(E,50.5,.4);puts(H,43.4,.8);puts(G,41.4,-.7);there()});
+      else{[E,H,G]=['farmer','hunter','digger'].map(k=>crew[k]);ROAD=ROAD1;walk_=true;for(const p of[E,H,G]){p.to=p.then=p.face=p.eye=null;far(p,p)}far(me_,you);there()}
+      ends();acts=deep=false;while(trip)yield 0;tail_=['hunter','digger'];if(!cold)shout(E,'Come on, dear. The priest will want to see you.',3);
+      let ran=0;yield*follow(E,END1,[],()=>{if(!bell&&me_.s>END1-34){bell=true;EARS.toll(1)}if(running)ran+=D;if(ran>.8&&ran<99&&!sh&&gap(you,E)<9){ran=99;shout(E,'You’re a quick one! My knees used to do that.',3.2)}return me_.s>END1-7&&gap(you,E)<7||gap(you,PR)<8},3);if(!bell)EARS.toll(1);
       tail_=[];E.road=null;walks(E,[GREEN_.farmer],2.2);walks(H,[GREEN_.hunter],2.2);walks(G,[GREEN_.digger],1.7);
       /* he doesn't come to her. He never does */
       let t=0;while(gap(you,PR)>3.5||!free_()){t+=D;if(free_()){const[x,y]=onScreen(PR.x,1,PR.z),seen=x>20&&x<cw-20&&y>60&&y<ch-40;if(seen){unaim();goal=PR;if(t>3&&!tip_)hint('Go to the priest',SHOW.drag)}else{if(tip_)done();if(t>1.2){if(!aim)goto_(...RF(PR),'the church');else keepUp()}}}yield 0}done();unaim();goal=null;
@@ -8137,18 +8156,18 @@ const TUTOR=(()=>{
         /* he smiles, and turns to the others */PR.aside=true;PR.face=look_(...RF(PR),-26.4,-68.6,.15);yield .55;
         yield*says([...by(PR,['God protected her. You see? He looks after those who don’t stray.','happy']),Object.assign(['Amen.'],{by:E,name:'Everybody',all:all()})]);PR.aside=false;PR.face=null;yield .3;
         yield*says(by(PR,['Welcome, my child. We’ve been without an apothecary for far too long.',null,[['I’m sorry about him',()=>[...by(PR,['So am I. More than you know.']),...done_()]],['Was he your friend?',()=>[...by(PR,['He was everybody’s friend.']),...done_()]]]]))});
-      note('met');walk_=false;leaves(E,[on_(203),on_(186),on_(170)],1.9);leaves(H,[on_(206),on_(190),on_(170)],2.2);leaves(G,[at(-34.6,-58.6),at(...TOWN.HOME.digger)],1.5);for(const k of['innkeeper','baker'])if(crew[k])leaves(crew[k],[on_(204),on_(188),on_(170)],1.8);PR.idle=()=>[['Be home before dark.']];PR.off={stay:true}}
+      note('met');ROAD=ROAD0;walk_=false;E.eye=E.face=null;leaves(H,[on_(206),on_(190),on_(170)],2.2);leaves(G,[at(-34.6,-58.6),at(...TOWN.HOME.digger)],1.5);for(const k of['innkeeper','baker'])if(crew[k])leaves(crew[k],[on_(204),on_(188),on_(170)],1.8);PR.idle=()=>[['Be home before dark.']];PR.off={stay:true}}
     CH[1]=function*(){want=null;if(no('book'))give('book');if(!did('back'))yield*staged(return_);if(!did('met'))yield*toChurch()};
 
     /* ================= scene 3: the house =================
        Everything he left can be tapped: it glimmers until she has had a look at it. l:…: what she has seen.
-       'kneeAsk': the farmer was at the door, 'kneeRead': she has looked it up, 'knees': they bend again */
+       'kneeAsk': the farmer has asked her, at the door. 'kneeRead': she has looked it up, 'knees': they bend again */
     const LEFT={coat:{at:[-4.22,-.22,6.10],t:'Still smells of tea.',k:.46},glasses:{at:[.94,2.78,-3.90],t:'He read with them right up to the last evening.',k:.50},cat:{at:[-.45,1.80,2.62],t:'It was here first.',k:.48},book:{at:[-3.9,2.45,1.75],t:'“Knee salve. For knees that have walked too far.”',then:'His handwriting is terrible. I like him.',k:.50},
       /* outside, next to the door */hook:{at:[-3.0,1.75,126.67],out:1,t:'Something hung here for years. A lantern, by the look of it.',k:.50}};
     let looks_=null,his=null,gl_=null,/* the two houses that are dark already, see atWindow */early_=false;
-    const there_is=k=>sv.ch>0&&(LEFT[k].out?!room&&!(k==='hook'&&did('hung')):room&&!NAVE.in&&!up)&&!(k==='book'&&did('kneeAsk'));
+    const there_is=k=>sv.ch>0&&(LEFT[k].out?!room&&!(k==='hook'&&did('hung')):room&&!NAVE.in&&!up)&&!(k==='book'&&did('kneeRead'));
     function*lookAt_(k){const q=LEFT[k],[x,y,z]=q.at,p={x,z},T=1.7+q.t.length*.05;hold=true;try{SCENE.shot({x:x*.85+you.x*.15,y:y-.15,z:z*.85+you.z*.15,k:q.k,v:3.6});if(k==='cat')SND.play('cat',{at:.35,v:.7});else if(k==='book')SND.play('book.open',{v:.7});else SND.play('tap',{v:.7});
-        say(q.t,T+.2);for(let t=0;t<T;t+=D){turnsTo(p,7);yield 0}note('l:'+k);if(q.then){say(q.then,2.8);yield 2.7}if(k==='book'){give('bag');nudge('bagb');say('The recipe book is in your bag now.',3.4);yield .6}}finally{hold=false;SCENE.free()}}
+        say(q.t,T+.2);for(let t=0;t<T;t+=D){turnsTo(p,7);yield 0}note('l:'+k);if(q.then){say(q.then,2.8);yield 2.7}if(k==='book'){give('bag');note('kneeRead');if(!BAG.has('salve')&&!did('knees')){sv.brew='salve';keep()}nudge('bagb');say('The recipe book is in your bag now.',3.4);yield .6}}finally{hold=false;SCENE.free()}}
     /* tapped. Only when nothing else is going on, and from wherever she stands */
     function touch(x,y){if(looks_||acts||!free_()||SCENE.busy||BAG.open)return false;let b=null,bd=44;for(const k in LEFT){if(!there_is(k))continue;const[a,c]=onScreen(...LEFT[k].at),d=Math.hypot(a-x,c-y);if(LEFT[k].out&&Math.hypot(LEFT[k].at[0]-you.x,LEFT[k].at[2]-you.z)>7.5)continue;if(d<bd){bd=d;b=k}}if(!b)return false;
       /* somebody stands closer to the finger */if(b!=='cat'&&HUG.at&&HUG.at(x,y))return false;looks_=lookAt_(b);return true}
@@ -8156,46 +8175,51 @@ const TUTOR=(()=>{
     function hisStep(){const in_=room&&!NAVE.in&&sv.ch>0;if(in_&&!his)his=STAGE().batch(()=>({m:STAGE().his(),n:STAGE().nightView()}));if(his){if(his.on!==in_){his.on=in_;his.show(in_)}if(in_)his.v.n.at(DAY.glass,early_)}
       /* what she hasn't seen yet has a glint on it */
       if(!gl_){if(sv.ch<1)return;gl_={};for(const k in LEFT){const o=new THREE.Sprite(STAGE().glintM());o.renderOrder=9;o.visible=false;scene.add(o);gl_[k]=o}}
-      let i=0;for(const k in LEFT){const o=gl_[k],v=there_is(k)&&!did('l:'+k)&&!acts&&!SCENE.on&&!(k==='book'&&did('kneeAsk'));i++;o.visible=v;if(!v)continue;const[x,y,z]=LEFT[k].at;o.position.set(x-F.x*.30,y+.12,z-F.z*.30);o.scale.setScalar(.58+.20*S(now2*3.6+i*1.7))}}
-    /* ---- the farmer at the door. She doesn't come in ---- */
+      let i=0;for(const k in LEFT){const o=gl_[k],v=there_is(k)&&!did('l:'+k)&&!acts&&!SCENE.on&&!(k==='book'&&did('kneeRead'));i++;o.visible=v;if(!v)continue;const[x,y,z]=LEFT[k].at;o.position.set(x-F.x*.30,y+.12,z-F.z*.30);o.scale.setScalar(.58+.20*S(now2*3.6+i*1.7))}}
+    /* ---- the farmer brings her home, and asks her for something before she goes in. She doesn't come in herself ---- */
     const STEP=at(-88.75,-88.35),REST_=at(-88.35,-86.35);
-    const KNEES_ASK=fa=>by(fa,['I’ve only come to say sorry. Again.'],['Ow.','scared',[['What’s wrong with your knees?',()=>by(fa,['I haven’t run like that in forty years.'],['And I ran the wrong way.',null,[['Sit down. I’ll make you something',()=>null]]])]]]);
+    const KNEES_ASK=fa=>by(fa,['Here it is, dear.','happy'],['Ow.','scared',[['What’s wrong with your knees?',()=>by(fa,['I haven’t run like that in forty years.'],['And I ran the wrong way.'],['Can you make something for that? He must have a recipe in there somewhere.',null,[['Sit down. I’ll make you something',()=>null],['I’ll have a look',()=>null]]])]]]);
+    /* somebody points at something: one arm goes up to the side, so you can see it */
+    const points_=(p,on)=>{if(!p.wear||!p.wear.pt){const w0=p.wear,q={k:0,on:0};p.wear=W=>{w0&&w0(W);q.k+=(q.on-q.k)*(1-Math.exp(-9*(D||.016)));const a_=p.o.arms[0];if(a_)a_.scale.y=1+.42*q.k;if(q.k>.01){W.lx=lerp(W.lx,-.16,q.k);W.lz=lerp(W.lz,-1.22+.05*S(now2*5),q.k);W.mood='happy'}};p.wear.pt=q}p.wear.pt.on=on?1:0};
     const KNEES_THX=()=>{BAG.add('salve',-1);note('knees');sv.brew=null;return[['What does it smell like? No, don’t tell me.','scared',null,BAG.svg('salve',66)],does(['Oh! Oh, look at that! They bend!','happy'],()=>{const p=crew.farmer;if(!p)return;sits_(p,false);SND.play('cheer',{v:.6});art.spark(p.x,p.o.g.position.y+.5,p.z,0xbfe09a,8,1.8,.06);p.wave=.01}),
       ...GIFTS.story('farmer',[['Here, take my hat. It’s old, but it’s a good one.','happy']],[['Next time I won’t run, dear. I promise.','happy']])]};
     /* she sits by the door and waits */
     function waits_(){const E=lead('farmer');if(!E.sits){put(E,REST_.x,REST_.z,look_(...RF(REST_),-90,-90,.5));E.face=E.yaw;prop('seat',REST_.x,REST_.z,E.yaw,ground(REST_.x,REST_.z));sits_(E,true)}E.idle=null;return E}
-    /* what somebody needs: to where it grows, home with it, and into the pot. what: who it's for. true: it's in her bag */
-    const grows=k=>{const m=Object.keys(BAG.missing([k])).map(i=>[i,BAG.best(i,1)[0]]).filter(q=>q[1]).sort((a,b)=>a[1].s-b[1].s)[0];return m&&[m[1].r,m[1].f,'the '+BAG.THINGS[m[0]][0].toLowerCase()]};
+    /* what somebody needs: to where it grows, home with it, and into the pot. Everything that can be picked right now comes first, for all of these and for whoever else is waiting for something. Only when nothing is missing any more it's home to the pot. true: all of it is in her bag */
+    const grows=(...l)=>{const m=Object.keys(BAG.missing([...new Set(l)])).map(i=>[i,BAG.best(i,1)[0]]).filter(q=>q[1]).sort((a,b)=>a[1].s-b[1].s)[0];return m&&[m[1].r,m[1].f,'the '+BAG.THINGS[m[0]][0].toLowerCase()]};
     const potAt=()=>[...RF(PORCH),'your pot'];
-    function brews(k){if(BAG.has(k)){if(want==='pot')want=null;return true}if(sv.brew!==k){sv.brew=k;keep()}const r=BAG.ready(k);want=room&&!NAVE.in&&r&&!BAG.cooking?'pot':want==='pot'?null:want;if(!free_()||NAVE.in||room&&r)return false;
-      /* the lights know the way out of the house, too */const q=r?potAt():grows(k);if(!q)return false;if(aim&&(aim[0]!==q[0]||aim[1]!==q[1]))unaim();if(near(q[0],q[1],r?3:8))return false;if(!aim||!TRAIL.mark)goto_(...q);return false}
-    CH[2]=function*(){want=null;
-      /* up the path, and in */
-      if(!did('kneeAsk')){
-        if(!room||NAVE.in){goto_(...RF(PORCH),'your new place');let t=0;while(!room||NAVE.in){keepUp();if(near(...RF(PORCH),9)&&free_()&&!looks_){if((t+=D)>5&&!tip_){goal={x:PORCH.x-1.8,z:PORCH.z};hint('Go in and have a look',SHOW.drag)}}else{t=0;if(tip_)done()}yield 0}done();unaim()}
-        while(trip)yield 0;DOES.carries(false);if(no('home')){give('home');yield .8}
-        /* his recipe book first, then the map. The lights take her there. Everything else that he left she can look at on the way. And once she has both, and has had a moment for the rest, somebody knocks */
-        want='herbs';yield*until(()=>{if(room)unaim();else if(!aim)goto_(...RF(PORCH),'your new place');return did('l:book')},'Have a look around. He left his recipe book open.',{every:12,first:.4,t:4.4});want=null;while(looks_)yield 0;
-        if(no('map')){want='map';yield .3;yield*until(()=>!no('map'),'There’s a map on the round table.',{every:12})}want=null;
-        {let t=0,w=7;while(t<11&&Object.keys(LEFT).some(k=>!LEFT[k].out&&!did('l:'+k))){if(!looks_&&free_()&&chart.hidden)t+=D;else if(looks_)t=Math.max(0,t-D);if((w-=D)<0&&quietly()&&!looks_&&room&&!flies){w=99;say('Tap the rest of his things to have a look at them.',3.6)}yield 0}while(looks_||flies||!chart.hidden)yield 0;yield .8}
-        const E=lead('farmer');put(E,STEP.x,STEP.z,way(STEP,PORCH));E.face=E.yaw;E.idle=null;sock_(E,false);
-        if(room){const hall={x:HALL.x,z:HALL.z,o:{tall:1.7,g:{position:new THREE.Vector3(HALL.x,coven.floor(HALL.x,HALL.z,0),HALL.z),visible:true}}};let t=0;say('Somebody’s at the door!',3);while(room||trip){if((t-=D)<0&&room){t=9;shout(hall,'Knock, knock!',1.8);if(quietly())say('Somebody’s at the door!',3)}yield 0}}
-        else{const q=from(you,8,15);put(E,q.x,q.z,way(q,you));E.to={x:STEP.x,z:STEP.z,v:2.2};E.wave=1.5;while(gap(you,E)>4.5||!free_()){if(!aim)goto_(...RF(STEP),'the farmer');yield .1}unaim()}
-        yield*staged(function*(){SCENE.at(...RF(STEP).map((v,i)=>v+[-.45,.2][i]),.60);{const a=look_(...RF(STEP),-90.1,-88.9),g={x:STEP.x+S(a)*1.5,z:STEP.z+C(a)*1.5};solid(g,.3);yield*goes(g.x,g.z,2,1.6)}E.face=null;yield .2;yield*says(KNEES_ASK(E));note('kneeAsk','kneeRead');sv.brew='salve';keep();
-          /* and she sits down right there */prop('seat',REST_.x,REST_.z,YAW,ground(REST_.x,REST_.z));E.to={x:REST_.x,z:REST_.z,v:1.3};for(let t=0;t<2.4&&E.to;t+=D)yield 0;E.to=null;waits_();yield .3;yield*thinks('Knee salve. I’ve just seen that in his book.',2.8)})}
-      let E=null;if(!did('knees')){E=waits_();E.idle=()=>[['Ow.','scared']]}
-      /* a game from before she had the book and the map first */
-      if(!did('kneeRead')){note('kneeRead');if(!BAG.has('salve')){sv.brew='salve';keep()}}
-      if(no('map')){want='map';yield .4;yield*until(()=>{if(!room&&!aim)goto_(...RF(PORCH),'your place');else if(room)unaim();return!no('map')},'There’s a map on the round table.')}want=null;while(busy())yield .1;
+    function brews(...l){l=l.filter(k=>!BAG.has(k));if(!l.length){if(want==='pot')want=null;return true}if(!l.includes(sv.brew)){sv.brew=l[0];keep()}const g=grows(...l,...JOBS.recipes()),some_=l.some(k=>BAG.ready(k)),r=some_&&!g;want=room&&!NAVE.in&&some_&&!BAG.cooking?'pot':want==='pot'?null:want;if(!free_()||NAVE.in||room&&r)return false;
+      /* the lights know the way out of the house, too */const q=g||(r?potAt():null);if(!q){if(aim&&aim[2]==='your pot')unaim();return false}if(aim&&(aim[0]!==q[0]||aim[1]!==q[1]))unaim();if(near(q[0],q[1],r?3:8))return false;if(!aim||!TRAIL.mark)goto_(...q);return false}
+    /* she takes her there. cold: the page was closed in between, then the farmer waits at the door */
+    function*bringsHome(){let E=crew.farmer;const cold=!E||!!E.off||room||gap(E,you)>24;
+      if(cold){E=lead('farmer');put(E,STEP.x,STEP.z,way(STEP,at(-88.2,-94.1)));E.face=E.yaw;E.idle=null;sock_(E,false);DOES.carries(!room);if(no('home')&&!room)goto_(...RF(PORCH),'your new place');let t=0,w=0;const hall={x:HALL.x,z:HALL.z,o:{tall:1.7,g:{position:new THREE.Vector3(HALL.x,coven.floor(HALL.x,HALL.z,0),HALL.z),visible:true}}};while(gap(E,you)>4.4||room||!free_()){if(room){unaim();/* she's outside, and it's the farmer who has to knock */if((w-=D)<0&&free_()&&!NAVE.in){w=11;shout(hall,'Knock, knock!',1.8);say('Somebody’s at the door!',3)}}else if(!aim)goto_(...RF(PORCH),'your new place');else keepUp();if(!room&&near(...RF(PORCH),9)&&free_()&&!looks_){if((t+=D)>5&&!tip_){goal=E;hint('Tap her to talk',SHOW.tap(()=>({x:E.x,y:E.o.g.position.y,z:E.z,h:E.o.tall}),()=>[[E.o,()=>TALK.ask(E)]]));}}else if(tip_)done();yield 0}done();unaim()}
+      else{DOES.carries(true);ROAD=ROAD0;far(E,E);far(me_,you);
+        /* she turns to the lane and shows her where it goes */
+        yield*staged(function*(){const q=at(-34.5,-77.5);E.eye=null;E.to=E.then=E.road=null;E.idle=null;E.face=look_(...RF(E),-34.5,-77.5,.55);SCENE.at(...RF(E).map((v,i)=>(v+RF(you)[i])/2+[-1.1,-1.3][i]),cw<ch?.96:.86,{v:1.8});for(let t=0;t<1.1;t+=D){turnsTo(E,5);yield 0}points_(E,true);shout(E,'The apothecary’s just down that path, dear.',3.2);for(let t=0;t<2.9;t+=D){turnsTo(q,t<.8?0:5);yield 0}points_(E,false);yield .25});
+        walk_=true;E.face=null;E.idle=()=>[['It’s just down that path, dear.','happy']];shout(E,'Come along!',1.6);
+        yield*follow(E,296,[[252,'He never locked his door, you know. Not once.']],()=>E.s>291&&gap(you,STEP)<5.8,3);walk_=false;E.road=null;walks(E,[RF(STEP)],2.2)}
+      yield*staged(function*(){SCENE.at(...RF(STEP).map((v,i)=>v+[-.45,.2][i]),.60);{const a=look_(...RF(STEP),-90.1,-88.9),g={x:STEP.x+S(a)*1.5,z:STEP.z+C(a)*1.5};solid(g,.3);yield*goes(g.x,g.z,3,6)}for(let t=0;t<2.5&&E.to;t+=D)yield 0;E.to=null;E.eye=null;E.face=null;yield .2;yield*says(KNEES_ASK(E));note('kneeAsk');DOES.carries(false);
+        /* and she sits down right there */prop('seat',REST_.x,REST_.z,YAW,ground(REST_.x,REST_.z));E.to={x:REST_.x,z:REST_.z,v:1.3};for(let t=0;t<2.4&&E.to;t+=D)yield 0;E.to=null;waits_();yield .5})}
+    /* ---- the first day ends with the knee salve. She can sleep through that night, there's nothing she has to do ---- */
+    function*firstEvening(){if(DAY.day&&sv.day<1){const E=crew.farmer;DAY.fall();byes_.add('farmer');
+        if(E&&!room){yield 1.1;sits_(E,false);E.face=null;E.eye=you;E.wave=1.6;shout(E,'You’ve had a long day, dear. Get some good sleep.',3.4);yield 3.3;E.eye=null;leaves(E,[on_(286),on_(262),on_(236)],1.9);yield 1;shout(E,'The seamstress hasn’t slept in days, you know!',3);yield 3.5;shout(E,'And somebody should look at the shepherd’s hands!',3);yield 2.6}else if(E){sits_(E,false);release('farmer')}}
+      drop_('seat');if(!DAY.day||sv.day<1)yield*toBed()}
+    CH[2]=function*(){want=null;ROAD=ROAD0;
+      if(!did('kneeAsk')&&!did('knees'))yield*bringsHome();
+      let E=null;if(!did('knees')){E=waits_();E.idle=()=>[['Ow.','scared']];DOES.carries(false)}
+      /* in, to his recipe book, and then the map. The lights take her there. Everything else that he left she can look at whenever she likes */
+      if(!did('kneeRead')){let t=0;want='herbs';yield*until(()=>{if(room&&!NAVE.in){if(tip_)done();unaim();if(no('home'))give('home')}else{if(!aim)goto_(...RF(PORCH),'your new place');else keepUp();if(near(...RF(PORCH),9)&&free_()){if((t+=.2)>6&&!tip_){goal={x:PORCH.x-1.8,z:PORCH.z};hint('Go in and have a look',SHOW.drag)}}else if(tip_)done()}return did('kneeRead')},()=>room?'Have a look around. He left his recipe book open.':'',{every:12,first:1.4,t:4.4});done();want=null;while(looks_)yield 0}
+      if(no('home'))give('home');
+      if(!did('knees')&&!BAG.has('salve')&&sv.brew!=='salve'){sv.brew='salve';keep()}
+      if(no('map')){want='map';yield .3;yield*until(()=>{if(!room&&!aim)goto_(...RF(PORCH),'your place');else if(room)unaim();return!no('map')},'There’s a map on the round table.',{every:12})}want=null;while(busy()||flies)yield .1;
       /* two things grow in the garden, and one by the lake */
       if(!did('knees')){let w=0;while(!brews('salve')){if(!did('glim')&&!room&&free_()&&BAG.round.some(n=>BAG.wants(n.k))){note('glim');say('What you can use glimmers a little. Tap it to pick it.',5)}if(room&&BAG.ready('salve')&&!BAG.cooking&&quietly()&&(w-=.2)<0){w=14;say('Put it all in the pot.',3.8)}yield .2}
         unaim();want=null;while(BAG.cooking||!free_())yield .1;if(!crew.farmer)waits_();E=crew.farmer;E.idle=null;goto_(...RF(E),'the farmer');yield*hear('farmer',KNEES_THX,{sign:'cure'});unaim();tick('salve','The farmer','Her knees bend again.');
         yield .3;yield*thinks('Everybody says that.',2.4)}
-      E=crew.farmer;if(E){sits_(E,false);shout(E,'The seamstress hasn’t slept in days, you know!',3);E.wave=1.2;leaves(E,[on_(286),on_(262),on_(236)],1.9);yield 3.6}
-      drop_('seat')};
+      yield*firstEvening()};
 
     /* ================= scene 4: the first patients =================
-       The first day goes on with the seamstress, and that night it's the Spider. The second day is the shepherd's, and that night it's Lightning, and the flower for his drops that only opens in the dark. On the third morning he counts his sheep.
+       The second day is for the seamstress and the shepherd. That night it's the Spider at the mill, then Lightning in the meadow, and the flower for his drops that only opens in the dark. On the third morning she has slept, and he counts his sheep.
        'sewAsk', 'sewTea': the seamstress has asked, and has her tea. 'mill': the Spider is itself again. 'sewThx': she has slept.
        'shepAsk': the shepherd has asked. 'cloud': Lightning is itself again. 'herd': the sheep are back at the signpost. 'drops': he has his drops. 'sheep': he has counted them.
        'window': she has seen the lights go out */
@@ -8223,7 +8247,7 @@ const TUTOR=(()=>{
     function*seamstress(){if(did('sewThx'))return;if(!did('mill'))gone.add('seamstress');
       enters=k=>{if(k==='sew'){sewIn();unaim()}};
       while(!did('sewAsk')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&!did('sewAsk')){if(yield*inHere(SEW_ASK())){note('sewAsk');yield .2;yield*thinks('A tea will help her for one night.',2.7);yield*thinks('But she’s that scared. So something out there must be very sick.',4)}}yield .1}
-      while(!did('sewTea')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&BAG.has('tea')&&DAY.day){const ok=yield*inHere([['Go straight home, dear. Promise me.',null,[['I promise',()=>null]],BAG.svg('tea',66)]]);if(ok){BAG.add('tea',-1);note('sewTea');tailor.act='stand';tick('tea','The seamstress','She has her tea.');yield .2;yield*thinks('I’m a terrible person.',2.3);DAY.fall()}}yield .1}
+      while(!did('sewTea')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&BAG.has('tea')&&DAY.day){const ok=yield*inHere([['Go straight home, dear. Promise me.',null,[['I promise',()=>null]],BAG.svg('tea',66)]]);if(ok){BAG.add('tea',-1);note('sewTea');tailor.act='stand';tick('tea','The seamstress','She has her tea.');yield .2;yield*thinks('I’m a terrible person.',2.3)}}yield .1}
       yield*theMill();
       while(!DAY.day||room||trip)yield .2;gone.delete('seamstress');/* she's out of the house again */yield .4;
       yield*hear('seamstress',SEW_THX,{at:[0,2]});note('sewThx');tick('silk','The seamstress','She slept for eleven hours.');yield 1}
@@ -8232,7 +8256,7 @@ const TUTOR=(()=>{
     const EYES_=[[-.52,.30,.20],[-.18,.42,.26],[.20,.42,.26],[.54,.30,.20],[-.36,.02,.15],[-.10,.10,.13],[.12,.10,.13],[.38,.02,.15]];
     let spider=null,sewn_=0;
     const sewn=n=>{sewn_=n};
-    function*theMill(){if(did('mill'))return;let told_=false;sewn_=0;/* the page was closed right after she got her tea */if(DAY.day)DAY.fall();
+    function*theMill(){if(did('mill'))return;let told_=false;sewn_=0;
       for(;;){
         /* somebody might still see her. Once she's on her way she should know */
         if(!told_&&DAY.night&&!room&&quietly()&&near(...RF(PORCH),40)){told_=true;say('Nobody may see you cast. If somebody’s close, get away from them first.',5.2)}
@@ -8241,7 +8265,7 @@ const TUTOR=(()=>{
         if(n&&DAY.night&&free_()&&!alive(spider)){if(!did('eyes')){yield*staged(eyes_);note('eyes')}else{spider=devil('spider',-48.2,82,{fear:1,wakes:60,hp:270});spider.mill=1;wake(spider.d)}}
         if(alive(spider)||spider&&kept_(spider)){if(me.down){drop_h(spider);spider=null;yield .5;continue}hot(spider);if(alive(spider)&&MILL.state()===2&&MILL.mine(spider.d)&&free_())yield*staged(cleans_);if(MILL.state()>3){yield .2;break}}
         yield .2}
-      note('mill');tick('web','The mill','The wheel is turning again.',1);while(!free_()&&!room)yield .2;yield .3}
+      note('mill');if(aim&&aim[2]==='the mill')unaim();tick('web','The mill','The wheel is turning again.',1);while(!free_()&&!room)yield .2;yield .3}
     /* she stays where she is and watches it clean up. And then it has a look at her sleeve */
     function*cleans_(){const d=spider.d,p=d.g.position,q=at(-46.5,80.0);sewn_=0;if(gap(you,q)<9&&TOWN.tools.sight(you.x,you.z,q.x,q.z,.2)&&gap(you,MILL.LAIR)>5)yield*goes(q.x,q.z,2.6,3);SCENE.at(-51.4,81.1,.95,{v:1.5});
       for(let t=0;t<16&&sewn_<.5&&MILL.mine(d);t+=D){turnsTo(MILL.hub,4);yield 0}yield 2.2;SCENE.at(...RF(you),.56,{v:2});for(let t=0;t<14&&sewn_<2&&MILL.mine(d);t+=D){turnsTo(p,5);if(sewn_===1)SCENE.at(RF(you)[0]+(RF(p)[0]-RF(you)[0])*.4,RF(you)[1]+(RF(p)[1]-RF(you)[1])*.4,.50,{v:2});yield 0}
@@ -8272,12 +8296,11 @@ const TUTOR=(()=>{
     const grazes=()=>{const L=sheep_;if(!L)return;sheep_=null;for(const b of L){b.tame=false;b.goal=null;b.gen=b.to=null;b.home={x:b.x,z:b.z}}const f=()=>{if(L.some(b=>gap(b,you)<40)&&!room){later_.push(f);return}for(const b of L)if(b.was){b.home=b.was;b.x=b.was.x;b.z=b.was.z;b.was=null;b.gen=b.to=null}};later_.push(f)};
     /* in front of his house, all day long */
     const pouring=()=>{const[r,f]=TOWN.HOME.shepherd,p=lead('shepherd'),q=at(r+.9,f-1.2);put(p,q.x,q.z,YAW-.1);p.face=YAW-.1;if(!milk)pours(p);return p};
-    /* is it his night: everybody has told her what they had to tell, and now it's dark */
-    const second=()=>did('mill')&&did('sewThx')&&did('shepAsk');
+    /* has he told her about his sheep: then it's his night, too */
+    const second=()=>did('shepAsk');
     function*shepherd(){if(did('sheep'))return;loses();
       if(!herd_()){
-        if(DAY.day||!second()){/* his day is the one after the Spider. Before that he doesn't come out */
-          gone.add('shepherd');while(!did('mill')||!DAY.day)yield .3;gone.delete('shepherd');const E=pouring();
+        if(DAY.day||!second()){gone.add('shepherd');while(!DAY.day)yield .3;gone.delete('shepherd');const E=pouring();
           if(!did('shepAsk')){yield*hear('shepherd',SHEP_ASK);note('shepAsk');yield .2}
           E.idle=()=>[['It’s nothing. They just do that.','scared']];while(DAY.day)yield .3;
           /* it's getting dark, and he goes in */
@@ -8285,8 +8308,8 @@ const TUTOR=(()=>{
             if(crew.shepherd===p)release('shepherd');left_.add('shepherd')}}
         gone.add('shepherd');yield*meadow()}
       yield*counts()}
-    /* ---- the second day is over once the seamstress has slept, he has told her what's wrong, she has picked what grows by day, and whoever else needed something has it ---- */
-    function*secondDay(){while(!herd_()){yield .5;if(!DAY.day||!did('mill'))continue;plan_(1,false,false);if(second()&&(hasDrops()||BAG.has('skullcap',2))&&!people_()&&free_()){yield 1;if(free_())DAY.fall()}}}
+    /* ---- the second day is over once the seamstress has her tea, he has told her what's wrong, and she has picked what grows by day for his drops. That's enough for one day, nobody else comes. (A game from before that had a night for each of them) ---- */
+    function*secondDay(){while(!(did('mill')&&herd_())){yield .5;if(!DAY.day)continue;plan_(did('sewThx')||did('sheep')?1:0,false,false);if((did('mill')?did('sewThx'):did('sewTea'))&&(herd_()?did('sheep'):second()&&(hasDrops()||BAG.has('skullcap',2)))&&!people_()&&free_()){yield 1;if(free_())DAY.fall()}}}
     /* ---- the meadow, that night ---- */
     /* around the signpost: where each of them lies down, and where Lightning does */
     const SPOT_=[[.95,1.75],[2.05,1.55],[3.05,1.0],[.55,-.55],[3.0,-.75],[1.45,-1.45],[2.45,-1.95],[3.9,.2],[1.3,2.6]].map(([a,b])=>at(SIGN_[0]+a,SIGN_[1]+b)),WARM_=at(SIGN_[0]+1.75,SIGN_[1]+.15);
@@ -8296,8 +8319,9 @@ const TUTOR=(()=>{
       const storm=()=>{const t=ph.a-5.05,h=devil('storm',...RF({x:C0.x+S(t)*R_,z:C0.z+C(t)*R_}),{fear:1,hp:265,wakes:0}),d=h.d;h.keeps_=true;d.home={x:C0.x,z:C0.z};WILD.start(d,(function*(){for(;;){const t=ph.a-5.05+.5;WILD.do.send(d,C0.x+S(t)*R_,C0.z+C(t)*R_,4.4,.1);yield 0}})(),4);return h};
       /* they run off to the side, and watch from there */
       const scatter=()=>{L.forEach((b,i)=>{const a=YAW+2.2+(i-4)*.17,l=8.6+(i%3)*1.15,q={x:C0.x+S(a)*l,z:C0.z+C(a)*l};b.tame=false;b.home={x:q.x,z:q.z};b.gen=b.own=(function*(){b.to={x:q.x,z:q.z,v:4.6,near:.4};for(;;){yield .4;b.lookT=lim(wrap(way(b,C0)-b.yaw),-1,1)}})();b.wait=0})};
-      if(!did('cloud')){if(!room)goto_(...MEADOW,'the meadow');let set_=false;
-        for(;;){if(!aim&&!alive(cloud))goto_(...MEADOW,'the meadow');keepUp();ph.a+=D*4.4/R_;
+      /* the mill comes first, unless she'd rather do it the other way around */const his_=()=>did('mill')||!did('sewTea');
+      if(!did('cloud')){if(!room&&his_())goto_(...MEADOW,'the meadow');let set_=false;
+        for(;;){if(his_()){if(!aim&&!alive(cloud))goto_(...MEADOW,'the meadow');keepUp()}ph.a+=D*4.4/R_;
           if(!set_&&!room&&gap(C0,you)<46&&!trip){set_=true;circle();cloud=storm()}
           if(set_&&(room||gap(C0,you)>70)){set_=false;if(alive(cloud))drop_h(cloud);cloud=null;for(const b of L)b.x=b.z=1e4}
           if(set_&&!did('ring9')&&gap(C0,you)<13.5&&free_()){yield*staged(function*(){SCENE.at(...RF(C0),.80,{v:1.8});SND.play('sheep',{i:1,x:C0.x,z:C0.z,far:30});for(let t=0,n=0;t<3.1;t+=D){ph.a+=D*4.4/R_;turnsTo(C0,5);if((n-=D)<0){n=.55;const p=cloud.d.g.position;for(let i=0;i<3;i++)art.spark(p.x+(dice()-.5)*.8,p.y+.7+dice()*.5,p.z+(dice()-.5)*.8,[0xfff3a0,0xbfe3ff][i%2],1,2.2,.06);SND.play('storm.mad',{x:p.x,z:p.z,far:30,v:.35,gap:.9})}yield 0}
@@ -8339,8 +8363,8 @@ const TUTOR=(()=>{
        Once the day's list is done it gets dark, and she goes home. Only then the sun goes down behind her big window, and it's night. Once everything that had to be done that night is done as well she goes to bed, sleeps, and it gets light again */
     let sleep_=false;
     /* is there nothing left for tonight */
-    const fright_=()=>{const q=WORRY.now();return!!q&&q.st===1&&!WORRY.byDay?q:null},late_=()=>DAY.night&&(sv.ch===3?!(did('sewTea')&&!did('mill'))&&!(second()&&!(herd_()&&hasDrops())):sv.ch>3&&!fright_());
-    function*sunset_(){SCENE.shot({x:3.05,y:coven.TOP+1.75,z:-4.75,k:cw<ch?.38:.34,v:2.1});yield 1.5;DAY.sets(4.2);EARS.dusk&&EARS.dusk();yield 4.9;if(!did('dark1')){note('dark1');yield*thinks('They’re all inside. Now nobody will see me.',3.2)}}
+    const fright_=()=>{const q=WORRY.now();return!!q&&q.st===1&&!WORRY.byDay?q:null},late_=()=>DAY.night&&(sv.ch<3||sv.ch===3?!(did('sewTea')&&!did('mill'))&&!(second()&&!(herd_()&&hasDrops())):sv.ch>3&&!fright_());
+    function*sunset_(){SCENE.shot({x:3.05,y:coven.TOP+1.75,z:-4.75,k:cw<ch?.38:.34,v:2.1});yield 1.5;DAY.sets(4.2);EARS.dusk&&EARS.dusk();yield 4.9;if(sv.ch>2&&!did('dark1')){note('dark1');yield*thinks('They’re all inside. Now nobody will see me.',3.2)}}
     function*toBed(){while(DAY.day)yield .3;
       for(let told_=0;DAY.dusk;){if(want)want=null;
         if(room&&!NAVE.in){unaim();let t=0;while(t<.5&&room){t=free_()?t+D:0;yield 0}if(room&&!NAVE.in&&DAY.dusk)yield*staged(sunset_)}
@@ -8375,16 +8399,17 @@ const TUTOR=(()=>{
     /* the lights help her: to whoever it's about right now, to what's missing, or home to the pot */
     function*guide(){const to=(r,f,n)=>{if(!aim||aim[2]!==n||Math.hypot(aim[0]-r,aim[1]-f)>2){unaim();if(!near(r,f,3.2))goto_(r,f,n)}else keepUp()};
       for(;;){yield .4;if(sv.ch!==3)return;if(NAVE.in||trip)continue;
-        if(DAY.day){
-          if(!did('sewAsk'))to(...DOOR_(),'the seamstress');
-          else if(!did('sewTea')){if(brews('tea'))to(...DOOR_(),'the seamstress')}
-          else if(!did('mill')||herd_()&&did('sewThx'));
-          else if(!did('sewThx')){if(aim&&aim[2]!=='the seamstress')unaim();track('seamstress')}
+        if(DAY.day){const tea=did('sewTea')||did('mill'),hands=herd_()||hasDrops()||BAG.has('skullcap',2);
+          if(!herd_()&&second()&&!hasDrops()&&BAG.has('skullcap',2)&&!did('waits')&&quietly()){note('waits');say('Evening primrose only opens at night. That has to wait.',4.2)}
+          /* first to both of them, then everything they need, then home to the pot, and then the tea */
+          if(did('mill')&&!did('sewThx')){if(aim&&aim[2]!=='the seamstress')unaim();track('seamstress')}
+          /* the third morning, see counts */else if(herd_()&&!did('sheep'));
+          else if(!did('mill')&&!did('sewAsk'))to(...DOOR_(),'the seamstress');
           else if(!did('shepAsk')){const p=crew.shepherd;if(p)to(...RF(p),'the shepherd')}
-          else if(!hasDrops()&&!BAG.has('skullcap',2))brews('drops');
+          else if(!tea||!hands){const l=[...(tea?[]:['tea']),...(hands?[]:['drops'])];if(brews(...l)&&!tea)to(...DOOR_(),'the seamstress')}
           /* and now whoever else needs something, see lead_ */
           else if(aim)unaim()}
-        else if(DAY.night){if(did('sewTea')&&!did('mill'))to(...MILL_,'the mill');else if(did('herd')&&!hasDrops())brews('drops');else if(want==='pot'&&!BAG.cooking)want=null}}}
+        else if(DAY.night){if(did('cloud')&&!herd_());else if(did('sewTea')&&!did('mill'))to(...MILL_,'the mill');else if(did('herd')&&!hasDrops())brews('drops');else if(want==='pot'&&!BAG.cooking)want=null}}}
     CH[3]=function*(){want=null;/* and if it was closed while the Spider was cleaning up, then that's done by now */if(MILL.state()>1&&did('sewTea')&&!did('mill'))note('mill');if(did('mill')&&MILL.state()<4)MILL.set(4);
       yield*together_(seamstress(),shepherd(),secondDay(),/* every night ends in her bed */(function*(){while(!(did('mill')&&herd_()&&did('window'))||!DAY.day)yield*toBed()})(),until_(guide(),()=>did('sheep')&&did('sewThx')&&did('window')));gone.clear();enters=null;unaim();yield 1};
     /* g, for as long as that isn't true yet */
@@ -8547,7 +8572,7 @@ const TUTOR=(()=>{
     function lead_(dt){if(aim||atMill()||NAVE.in||(cool_-=dt)>0||room&&(want||jobWant()||!DAY.day&&sv.ch<12))return;const m=TRAIL.mark,away_=(p,q)=>p.x<9e3&&(room||gap(p,you)>q);if(led_){if(m&&m.n===led_.n){/* somebody who has walked on */if(led_.k){const p=folk_(led_.k);if(away_(p,12)&&Math.hypot(...RF(p).map((v,i)=>v-[led_.r,led_.f][i]))>6)set(...RF(p),led_.n,led_.k)}return}/* she took it off the map herself */if(!m&&!near(led_.r,led_.f,7)){led_=null;cool_=75;return}led_=null;cool_=1.6;return}if(m){cool_=2;return}cool_=1;
       const d=JOBS.ready()[0];if(d){const p=folk_(JOBS.job(d).w);if(away_(p,6.5))return set(...RF(p),TALK.NAME[p.kind].replace('The ','the '),p.kind);return}
       const l=JOBS.recipes();if(!l.length){const w=sv.jobs.find(j=>!j.st&&!j.door),q=WORRY.now(),k=w?JOBS.job(w).w:q&&(q.st===2||q.st===0&&!q.door)?q.who:null;if(k){const p=folk_(k);if(away_(p,6.5))set(...RF(p),TALK.NAME[k].replace('The ','the '),k)}return}
-      const q=BAG.missing(l),b=Object.keys(q).map(k=>[k,BAG.best(k,1)[0]]).filter(v=>v[1]).sort((x,y)=>x[1].s-y[1].s)[0];if(!b){if(!room&&!near(...RF(PORCH),6))set(...RF(PORCH),'your pot');return}if(!near(b[1].r,b[1].f,8)||!TRAIL.around(you.x,you.z,at(b[1].r,b[1].f).x,at(b[1].r,b[1].f).z))set(b[1].r,b[1].f,'the '+BAG.THINGS[b[0]][0].toLowerCase())}
+      const q=BAG.missing(l),b=Object.keys(q).map(k=>[k,BAG.best(k,1)[0]]).filter(v=>v[1]).sort((x,y)=>x[1].s-y[1].s)[0];/* never home to the pot while there's still something to pick */if(!b){if(!room&&l.some(k=>BAG.ready(k))&&!near(...RF(PORCH),6))set(...RF(PORCH),'your pot');return}if(!near(b[1].r,b[1].f,8)||!TRAIL.around(you.x,you.z,at(b[1].r,b[1].f).x,at(b[1].r,b[1].f).z))set(b[1].r,b[1].f,'the '+BAG.THINGS[b[0]][0].toLowerCase())}
     /* where she should go at home: to the pot, as soon as there's something she can make */
     const jobWant=()=>(jobs_()||BAG.chosen)&&sv.ch>2&&!JOBS.s.guest&&BAG.next()?'pot':null;
     const jobHalt=()=>{const g=jr;jr=jrc=null;jw=0;if(g)try{g.return()}catch(e){}for(const c of COMING){if(c.j)c.j.out=false;if(c.p)Object.assign(c.p,{idle:null,hid:false})}COMING.length=0;led_=null;if(JOBS.s.guest)outs_(JOBS.s.guest);JOBS.s.rest=3;wipeDen()};
@@ -8638,7 +8663,7 @@ const TUTOR=(()=>{
 
 
     /* ================= running it ================= */
-    let again=0;
+    let again=0,fine_=0;
     function*all(){while(CH[sv.ch]){const c=sv.ch;yield*CH[c]();unaim();if(sv.ch===c){sv.ch=c+1;keep();tries=0}}}
     /* everything the story has put anywhere goes away */
     function halt(){campHalt();const g=run_;run_=null;rest=0;again=1.5;if(g)try{g.return()}catch(e){}if(looks_){try{looks_.return()}catch(e){}looks_=null}ends();DOES.carries(false);rides=null;mapOff();noMilk();tailor=null;dismiss();for(const s of sets)s.drop();sets.length=0;if(his){his.drop();his=null}for(const h of[...mine])away(h);spider=cloud=null;path=null;want=null;enters=locked=revive=null;sleep_=early_=false;gone.clear();for(const o of[talks,signs,stay])for(const k in o)delete o[k];later_.length=0;walk_=false;tail_=[];ROAD=ROAD0;P.visible=true;for(const k in crew){if(crew[k].sits)sits_(crew[k],false);crew[k].hid=false;release(k)}jobHalt();BAG.quit();NAVE.off();NAVE.show(false);if(!room)art.goIn(false);
@@ -8648,6 +8673,7 @@ const TUTOR=(()=>{
       if(later_.length)for(const f of later_.splice(0))f();
       if(looks_){const r=looks_.next();if(r.done)looks_=null}
       if(!run_&&!on&&sv.ch>0&&CH[sv.ch]&&tries<8&&!trip&&(again-=dt)<=0){tries++;run_=all();rest=0}
+      /* it has been going well for a while: then it may start over again later, if it has to */if(run_&&tries&&(fine_+=dt)>20){tries=0;fine_=0}
       if(run_&&!camp_&&(!run||acts)){rest-=dt;for(let i=0;i<6&&run_&&rest<=0;i++){const g=run_,r=g.next();if(run_!==g)break;if(r.done){run_=null;again=1e9;break}if(!r.value){rest=0;break}rest+=r.value}}}
     let glee_=0;
 
@@ -8655,15 +8681,15 @@ const TUTOR=(()=>{
        What she has to do today, and what has to wait until it's dark. They're hers, so it's what she would write down herself. night: it belongs to the night. What's done stays there with a check mark until the next morning, that's sv.today (tick). See NOTES */
     const notes_=()=>{if(on)return[];const c=sv.ch,l=[],N=(k,t,s,o)=>l.push({k,t,s,...o}),brew=(k,t,s,go,o)=>BAG.has(k)?N(k,t,s+' It’s ready.',{go,...o}):N(k,t,s,{brew:k,go,...o}),folk=k=>()=>{const p=crew[k]||folk_(k);return p.x<9e3?[...RF(p),TALK.NAME[k].replace('The ','the ')]:null},P_=PRON_;
       if(DAY.dusk)N('home','Home','It’s getting dark.',{go:'home'});
-      if(c===2&&!did('kneeAsk'))N('home','The house','It’s mine now. I should have a look around.',{go:'home'});else if(c===2&&!did('knees'))brew('salve','The farmer','Knee salve.',folk('farmer'));
-      else if(c===3){const sew=()=>[...DOOR_(),'the seamstress'];
-        if(!did('sewAsk'))N('talk','The seamstress','She can’t sleep. I should see her.',{go:sew});else if(!did('sewTea'))brew('tea','The seamstress','Sleep tea.',sew);
+      if(c===2&&!did('kneeAsk')&&!did('knees'))N('home','The apothecary','It’s mine now.',{go:'home'});else if(c===2&&!did('kneeRead'))N('talk','The farmer','Her knees hurt. There has to be a recipe for that inside.',{go:'home'});else if(c===2&&!did('knees'))brew('salve','The farmer','Knee salve.',folk('farmer'));
+      else if(c===3){const sew=()=>[...DOOR_(),'the seamstress'],morning=DAY.day?{}:{late:1};
+        if(did('mill')){if(!did('sewThx'))N('talk','The seamstress','Did she sleep?',{go:DAY.day?folk('seamstress'):null,...morning})}
+        else if(!did('sewAsk'))N('talk','The seamstress','She can’t sleep. I should see her.',{go:sew});else if(!did('sewTea'))brew('tea','The seamstress','Sleep tea.',sew);
         if(did('sewAsk')&&!did('mill'))N('web','The mill','That’s where she saw it.',{go:[...MILL_,'the mill'],night:1});
-        if(did('mill')&&(DAY.day||did('sewThx'))){if(!did('sewThx'))N('talk','The seamstress','Did she sleep?',{go:folk('seamstress')});
-          if(!did('sewThx'));else if(!did('shepAsk'))N('talk','The shepherd','His hands won’t stop shaking. I should see him.',{go:folk('shepherd')});
-          else if(!herd_()){if(!hasDrops()&&!BAG.has('skullcap',2))N('drops','The shepherd','Calming drops. Skullcap '+BAG.count('skullcap')+'/2',{go:()=>grows('drops')});
+        {if(!did('shepAsk'))N('talk','The shepherd','His hands won’t stop shaking. I should see him.',{go:folk('shepherd')});
+          else if(!herd_()){if(!hasDrops()&&!BAG.has('skullcap',2))N('drops','The shepherd','Calming drops. Skullcap '+BAG.count('skullcap')+'/2',{needs:'drops',go:()=>grows('drops')});
             N('sheep','The meadow',did('cloud')?'The sheep have to get back to the signpost.':'Nine sheep, and something that runs after them.',{go:()=>[...(did('cloud')?SIGN_:MEADOW),did('cloud')?'the signpost':'the meadow'],night:1});
-            if(!hasDrops())N('primrose','Evening primrose',(BAG.has('primrose',2)?'For his drops. That’s enough.':'For his drops. It only opens at night. '+BAG.count('primrose')+'/2'),{go:()=>BAG.has('primrose',2)?null:bed_('primrose'),night:1,done:BAG.has('primrose',2)?true:undefined})}
+            if(!hasDrops())N('primrose','Evening primrose',(BAG.has('primrose',2)?'For his drops. That’s enough.':'For his drops. It only opens at night. '+BAG.count('primrose')+'/2'),{needs:'drops',go:()=>BAG.has('primrose',2)?null:bed_('primrose'),night:1,done:BAG.has('primrose',2)?true:undefined})}
           else if(!did('drops')&&!BAG.has('drops'))brew('drops','The shepherd','Calming drops.',()=>[...SIGN_,'the shepherd'],{night:DAY.night?1:0});
           else if(!did('sheep'))N('drops','The shepherd',(did('drops')?'Has he found his sheep?':'I’ve got his drops. And he’ll be counting his sheep.'),{go:()=>DAY.day?[...SIGN_,'the shepherd']:null,...(DAY.day?{}:{late:1})})}}
       /* whoever else it's about today. She doesn't know yet what it is */
@@ -8680,27 +8706,26 @@ const TUTOR=(()=>{
     const quiet_=g=>sv.ch<2&&!g.pal||g.i===38?sv.ch<12:g.kinds[0]==='spider'&&MILL.state()<4||g.kinds[0]==='storm'&&!did('sheep');
 
     /* ---- straight to one of its parts, for testing ---- */
-    const ROAD_K=['stick','run','roll','stam','heart','s0','s1','s2','s3','odd','smoke','circle','book'],HOME_K=[...ROAD_K,'home'],ALL=[...HOME_K,'map','bag','hide','call','read','cure'],LOOKS=['l:book','l:coat','l:glasses'],C2=['back','met',...LOOKS,'kneeAsk','kneeRead'],C3=[...C2,'glim','knees','chart'],SEW=['sewAsk','sewTea'],SEW2=[...SEW,'eyes','mill','dark1'],SHEP=['sewThx','scarf','shepAsk'],SHEP2=[...SHEP,'ring9','cloud','sniff','herd'],DONE=[...C3,...SEW2,...SHEP2,'window','drops','coat','sheep'];
+    const ROAD_K=['stick','run','roll','stam','heart','s0','s1','s2','s3','odd','smoke','circle','book'],HOME_K=[...ROAD_K,'home'],ALL=[...HOME_K,'map','bag','hide','call','read','cure'],LOOKS=['l:book','l:coat','l:glasses'],C2=['back','met','kneeAsk'],C2B=[...C2,...LOOKS,'kneeRead'],C3=[...C2B,'glim','knees','chart'],TWO_=['sewAsk','shepAsk','sewTea','waits'],MILL3=['eyes','mill','dark1'],HERD3=['ring9','cloud','sniff','herd'],DONE=[...C3,...TWO_,...MILL3,...HERD3,'window','sewThx','scarf','drops','coat','sheep'];
     /* what it's called, the chapter, what she has, what has happened, what's in her bag, the mill, where she starts (null: at home), the time of day, and which day it is */
-    const PARTS_=[['The return',1,ROAD_K,[],{},0,[37.5,-95],0],['The priest',1,ROAD_K,['back'],{},0,[0,-28],0],['His house',2,ROAD_K,['back','met'],{},0,[-80,-96.4],0],['The knock',2,[...HOME_K,'map','bag'],C2.slice(0,-2),{},0,null,0],['The farmer’s knees',2,ALL,C2,{salve:1},0,null,0],
-      ['The seamstress',3,ALL,C3,{},0,[-28,-46],0],['Her tea',3,ALL,[...C3,'sewAsk'],{tea:1},0,[-14,12],0],['The first evening',3,ALL,[...C3,...SEW],{},0,[-60,-92],1],['The mill at night',3,ALL,[...C3,...SEW,'dark1'],{},0,[-40,62],2],['To bed',3,ALL,[...C3,...SEW2],{},4,null,2],
-      ['The second day',3,ALL,[...C3,...SEW2],{},4,null,0,1],['The second evening',3,ALL,[...C3,...SEW2,...SHEP],{skullcap:2},4,[-60,-92],1,1],['The meadow at night',3,ALL,[...C3,...SEW2,...SHEP],{skullcap:2},4,[118,66],2,1],['The window',3,ALL,[...C3,...SEW2,...SHEP2],{drops:1},4,null,2,1],['The third morning',3,ALL,[...C3,...SEW2,...SHEP2,'window'],{drops:1},4,null,0,2],
+    const PARTS_=[['The return',1,ROAD_K,[],{},0,[37.5,-95],0],['To the church',1,ROAD_K,['back'],{},0,[36,-92.8],0],['At the door',2,ROAD_K,['back','met'],{},0,[-80,-96.4],0],['His house',2,ROAD_K,C2,{},0,[-86.6,-91],0],['The farmer’s knees',2,ALL,[...C2B,'glim'],{salve:1},0,null,0],['The first evening',2,ALL,C3,{},0,[-84,-95.2],1],
+      ['The second day',3,ALL,C3,{},0,[-28,-46],0,1],['Her tea',3,ALL,[...C3,'sewAsk','shepAsk','waits'],{tea:1,skullcap:2},0,[-14,12],0,1],['The second evening',3,ALL,[...C3,...TWO_],{skullcap:2},0,[-60,-92],1,1],['The mill at night',3,ALL,[...C3,...TWO_,'dark1'],{skullcap:2},0,[-40,62],2,1],['The meadow at night',3,ALL,[...C3,...TWO_,...MILL3],{skullcap:2},4,[118,66],2,1],['The window',3,ALL,[...C3,...TWO_,...MILL3,...HERD3],{drops:1},4,null,2,1],['The third morning',3,ALL,[...C3,...TWO_,...MILL3,...HERD3,'window'],{drops:1},4,null,0,2],
       ['Good days',4,ALL,DONE,{},4,[-26,-40],0,2],['Good days, in the morning',4,ALL,[...DONE,'part1','good1'],{},4,null,0,3],['Good days, at night',4,ALL,[...DONE,'part1','good1'],{},4,[-86,-96],2,3]],ORDER_=PARTS_.map((_,i)=>i);
-    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p,hour,day=0]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;has.clear();for(const k of know)has.add(k);sv.know=[...has];dress();sv.ch=ch;sv.did=[...d];sv.bag={...bag};sv.lost=[];sv.brew=null;if(!owns('imp')){sv.bound.push('imp');sv.met.push('imp')}MILL.again();if(m)MILL.set(m);if(ch>2&&!sv.own.includes('hat:straw'))sv.own.push('hat:straw');sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}for(const h of haunts)if(with_(h))marks(h);kin_();sv.hour=hour;sv.day=day;sv.plan=hour?day:-1;sv.today=[];sv.worry=null;DAY.back();if(hour===2)TOWN.home(true);else{TOWN.morning();if(hour)TOWN.home()}fearT=0;fearStep(0);sv.jobs=[];sv.heard=[];sv.read=[];TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');sv.met=metBefore();keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
+    const jump=i=>{if(trip){later_.push(()=>jump(i));return}const[,ch,know,d,bag,m,p,hour,day=0]=PARTS_[i];travel(()=>{finish();quit_();halt();tries=0;again=.1;sv.tut=99;has.clear();for(const k of know)has.add(k);sv.know=[...has];dress();sv.ch=ch;sv.did=[...d];sv.bag={...bag};sv.lost=[];sv.brew=null;if(!owns('imp')){sv.bound.push('imp');sv.met.push('imp')}MILL.again();if(m)MILL.set(m);if(d.includes('knees')&&!sv.own.includes('hat:straw'))sv.own.push('hat:straw');sv.free=[];for(const h of haunts){h.free=h.friend=false;h.back=0}for(const h of haunts)if(with_(h))marks(h);kin_();sv.hour=hour;sv.day=day;sv.plan=hour?day:-1;sv.today=[];sv.worry=null;DAY.back();if(hour===2)TOWN.home(true);else{TOWN.morning();if(hour)TOWN.home()}fearT=0;fearStep(0);sv.jobs=[];sv.heard=[];sv.read=[];TRAIL.clear();told|=15;sayT=0;tipEl.classList.add('gone');sv.met=metBefore();keep();if(p){const q=at(...p);goOut(q.x,q.z,YAW)}else goHome()})};
 
     return{/* this is how far the road goes: its parts, see play */ROAD:ROAD_,did,note,step,halt,jump,found,/* 1 while she lies there */get lies(){return lies_},get glee(){return glee_},
       /* how the village is doing: 0 at first, 1 better days, 2 after the sermon, 3 nobody talks to her, 4 the last night */get vil(){return vil()},/* the end is over: nobody is afraid any more */get over(){return sv.ch>11},
-      /* since the sermon they're even more scared */get uneasy(){return vil()>1},/* there's something else to do out there before she goes home */get more(){return sv.ch===3&&DAY.night&&did('sewThx')&&!herd_()},tick,get busy(){return!!jr||!!looks_},
+      /* since the sermon they're even more scared */get uneasy(){return vil()>1},/* there's something else to do out there before she goes home */get more(){return sv.ch===3&&DAY.night&&(did('sewTea')&&!did('mill')||did('shepAsk')&&!herd_())},tick,get busy(){return!!jr||!!looks_},
       FIRE:FIRE_,/* his fire, if it burns */camp:()=>{if(!site||!site.on)return null;const q=xz(...FIRE_);return{x:q[0],z:q[1]}},SITES,PARTS:PARTS_,ORDER:ORDER_,LEFT,MEADOW,SIGN:SIGN_,MILL:MILL_,
       /* where one has gone berserk that belongs to the story, once she has been told */get spots(){return[[did('sewAsk')&&!did('mill'),'spider',MILL_],[did('shepAsk')&&!did('cloud'),'storm',MEADOW]].filter(q=>q[0]).map(([,kind,[r,f]])=>({kind,r,f,told:true}))},
-      /* the second one she has taken home. Only the first time */second(){if(sv.bound.length!==2||did('two')||did('swap'))return false;note('two');return true},get swaps(){return swaps_()},swapped(){if(swaps_()){note('swap');switched=true}},get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},
+      /* the second one she has taken home. Only the first time */second(){if(sv.bound.length!==2||did('two')||did('swap'))return false;note('two');return true},/* the first one stays in her shadow from the circle on until she's at her own door: there's always somebody around */get hush(){return sv.ch<3&&owns('imp')&&(on?part>3:sv.ch===1||sv.ch===2&&!did('kneeAsk')&&!did('knees'))},get swaps(){return swaps_()},swapped(){if(swaps_()){note('swap');switched=true}},get acts(){return acts},/* the ones who are only there for the story */get cast(){return cast},
       get want(){return want||jobWant()},get company(){return company_},get path(){return path},steer,get aim(){return aim},goes_:()=>{if(aim)TRAIL.set(...aim)},get notes(){return notes_()},
-      offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return sv.ch===2&&!did('kneeAsk')?did('l:book')?null:'Read':sv.ch>1;if(k==='map')return no('map')&&(sv.ch>2||did('l:book')||did('kneeAsk'))?'Take the map':null;if(k==='pot')return BAG.able().length&&(sv.ch>2||did('kneeAsk'))?'Brew':null;if(k==='wear')return sv.ch>1;if(k==='bed')return late_()||sv.ch>3&&DAY.night;return null},
+      offer:k=>{if(on||sv.ch<1||acts||sv.tut<99)return null;if(k==='herbs')return sv.ch===2&&!did('kneeRead')?'Read':sv.ch>1;if(k==='map')return no('map')&&(sv.ch>2||did('kneeRead'))?'Take the map':null;if(k==='pot')return BAG.able().length&&(sv.ch>2||did('kneeRead'))?'Brew':null;if(k==='wear')return sv.ch>1;if(k==='bed')return late_()||sv.ch>3&&DAY.night;return null},
       /* she uses something at her place */
       uses(k){const p=P.position;
         if(k==='map')takeMap();else if(k==='bed')sleep_=true;
         else if(k==='wear')WARD.open({at:P.position,yaw:YAW+.20,pitch:.22,open:.40,step:[-3.45,1.03]});
-        else if(k==='herbs'){if(sv.ch===2&&!did('kneeAsk')){if(!looks_)looks_=lookAt_('book');return}
+        else if(k==='herbs'){if(sv.ch===2&&!did('kneeRead')){if(!looks_)looks_=lookAt_('book');return}
           if(sv.ch===2&&!did('knees')){BAG.recipe('salve',BAG.ready('salve')?null:no('map')?'Find these':'Show me where',g=>{note('kneeRead');if(sv.brew!=='salve'&&!BAG.has('salve')){sv.brew='salve';keep()}if(g&&!no('map')){const q=grows('salve');if(q)goto_(...q)}});return}
           const j=JOBS.unread()[0],n=notes_().map(o=>o.brew).filter(Boolean),b=j||n[0];if(!b){BAG.recipe(JOBS.recipes()[0]||BAG.page);return}if(j)BAG.recipe(j);else BAG.recipe(b,BAG.ready(b)?null:'Show me where',g=>{if(g&&!BAG.ready(b)){const q=grows(b);if(q)goto_(...q)}})}
         else if(k==='pot'){const l=BAG.able(),n=BAG.next();if(!l.length)return;/* a list of everything she could make. Not the first time, and not when she has just picked something in the book */const go=n=>{if(n===sv.brew||sv.ch<3)want=null;hold=true;BAG.cook(n,()=>{hold=false;const dye=BAG.part(n)==='dye';for(let i=0;i<8;i++)art.spark(p.x,p.y+1+i*.06,p.z,[0xffe9a0,0xe3c8ff][i%2],1,1.6,.06);if(dye)say('That color is yours now. Use it at your wardrobe, upstairs.',4);else float(p.x,p.z,1.9,'+1 '+BAG.THINGS[n][0],'#fff1d9');/* whoever wants to pick it up doesn't make her wait for long */if(JOBS.ready().some(j=>j.door))JOBS.s.rest=Math.min(JOBS.s.rest,5)})};if(n&&(BAG.chosen===n||sv.ch<3||l.length===1))go(n);else BAG.choose(go)}},

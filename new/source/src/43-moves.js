@@ -206,7 +206,7 @@ function pose(dt,v,lf,ls){
 function update(dt,whole=dt){
   now2+=dt;if(trip)tripStep(dt);placeStep(dt);
   let ix=0,iy=0,spd=0,mode='idle';
-  if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
+  earlyStep();if(pad.id!==null){const d=Math.hypot(pad.x,pad.y);
     if(d>2){ix=pad.x/d;iy=pad.y/d;
       if(pad.mode==='sprint'){spd=T.sprint;mode='sprint'}
       else{const k=Math.max(0,(Math.min(d/T.R,1)-.12)/.88);spd=T.walk*k;if(k>0)mode='walk'}}}

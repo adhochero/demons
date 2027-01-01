@@ -14,7 +14,7 @@
     const unaim=()=>{const m=TRAIL.mark;if(aim&&m&&m.n===aim[2])TRAIL.clear();aim=null};
     const toFolk=k=>{const p=folk_(k);if(p.x<9e3)goto_(...RF(p),TALK.NAME[k].replace('The ','the '))};
     /* what comes next, in a few words. And again after a while, if she takes her time */
-    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){say(typeof text==='function'?text():text,t);w=every;if(aim&&!TRAIL.mark&&!room)TRAIL.set(...aim)}yield .2}}
+    function*until(ok,text,{every=17,first=.2,t=3.8}={}){let w=first;while(!ok()){if((w-=.2)<=0&&quietly()){const q=typeof text==='function'?text():text;if(q)say(q,t);w=q?every:first;if(aim&&!TRAIL.mark&&!room)TRAIL.set(...aim)}yield .2}}
     /* the lights come back if she has lost them, or was there already and went away again */
     const atMill=()=>{const s=MILL.state();return!room&&(s===1||s===2)&&gap(you,MILL.YARD)<24};
     const keepUp=()=>{if(aim&&!atMill()&&!TRAIL.mark&&!room&&!near(aim[0],aim[1],14)&&free_())TRAIL.set(...aim)};

@@ -257,7 +257,7 @@ const SHADE=(()=>{
   const S=Math.sin,C=Math.cos,NEAR=11.5,ALONE=14.5,IN=.68,OUT=.80,ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
   let who=null,calls=false,wait=0,slip=null,pool=null,look=0,cool=0,since=0;
   /* how far away the closest person is */
-  const eyes=()=>{let b=1e9;if(!room&&!TUTOR.tale.over)for(const p of TOWN.folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<b)b=q}return b};
+  const eyes=()=>{let b=1e9;/* the story has people coming any moment */if(TUTOR.tale.hush)return 0;if(!room&&!TUTOR.tale.over)for(const p of TOWN.folk){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<b)b=q}return b};
   /* and how close somebody gets in the next three seconds, if everybody keeps going. Otherwise it would come out just to hide again */
   const soon=()=>{let b=1e9;if(!TUTOR.tale.over)for(const p of TOWN.folk){const x=p.x-P.position.x,z=p.z-P.position.z;if(Math.abs(x)>60||Math.abs(z)>60)continue;const v=p.v||0,u=S(p.yaw)*v-vel.x,w=C(p.yaw)*v-vel.z,s=u*u+w*w,t=s>.01?Math.max(0,Math.min(3,-(x*u+z*w)/s)):0,q=Math.hypot(x+u*t,z+w*t);if(q<b)b=q}return b};
   /* a dark puddle with a violet rim, on the ground */
@@ -280,7 +280,7 @@ const SHADE=(()=>{
     q.d=1-ease(up);p.y-=o.k.h*1.08*q.d;if(up>0&&up<1)o.sq=-.45*S(up*Math.PI);else if(up>=1&&!q.top){q.top=true;o.sq=.55}
     lay_(x,z,R*(.28+.72*s)*ease(u*6)*(1-ease((u-.74)/.26)),ease(u*6));drops(x,z,R,dt);if(u>=1){slip=null;pool.visible=false}}
   /* the one with her has changed. k: who it is now, or nobody. Somebody could see it: then it stays in her shadow for now */
-  function meet(k){if(slip)over();who=null;if(k&&!room&&!trip&&eyes()<NEAR){who=k;wait=0;cool=0;since=now2;say('It waits in your shadow until you’re alone.',3);return true}return false}
+  function meet(k){if(slip)over();who=null;if(k&&!room&&!trip&&eyes()<NEAR){who=k;wait=0;cool=0;since=now2;if(!TUTOR.tale.hush)say('It waits in your shadow until you’re alone.',3);return true}return false}
   function step(dt){
     if(slip&&!slip.up){if(trip)over();else sink(dt)}
     if((look-=dt)>0)return;look=.12;

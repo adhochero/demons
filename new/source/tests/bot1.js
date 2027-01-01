@@ -30,7 +30,7 @@
    if(G.demons.some(d=>d.vow||d.chore&&gap(d.g.position,P)<16)){B.rest();return}
    if(G.emb||G.BAG.going){B.rest();return}
    /* something he left, to look at */
-   if(G.room&&!G.NAVE.in&&G.sv.ch===2&&!did('kneeAsk')&&U.tale.LEFT&&!U.wants()){if(U.crew.farmer&&!U.crew.farmer.off){return B.door()}if((B.wait-=dt)<=0){B.wait=1;const L=U.tale.LEFT,k=['coat','glasses','cat','book'].find(k=>!did('l:'+k));if(k){const a=G.onScreen(...L[k].at);if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0));B.tries=(B.tries||0)+1;if(B.tries>6){B.tries=0;G.sv.did.push('l:'+k)}}}B.rest();return}
+   if(G.room&&!G.NAVE.in&&G.sv.ch===2&&!did('kneeRead')&&U.tale.LEFT&&!U.wants()){if(U.crew.farmer&&!U.crew.farmer.off){return B.door()}if((B.wait-=dt)<=0){B.wait=1;const L=U.tale.LEFT,k=['coat','glasses','cat','book'].find(k=>!did('l:'+k));if(k){const a=G.onScreen(...L[k].at);if(!U.tap(a[0],a[1]))B.note('cannot tap '+k+' at '+a.map(v=>v|0));B.tries=(B.tries||0)+1;if(B.tries>6){B.tries=0;G.sv.did.push('l:'+k)}}}B.rest();return}
    /* picking */
    if(!G.room){const n=(G.BAG.round||[]).filter(n=>n.b!==null&&!n.gone&&G.BAG.wants(n.k)&&(Math.hypot(n.x-P.x,n.z-P.z)<3.4||Math.hypot(n.x-P.x,n.z-P.z)<9&&G.TRAIL.around(P.x,P.z,n.x,n.z))).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(n&&(B.pick-=dt)<=0){B.pick=.6;const[x,y]=G.onScreen(n.x,n.y+n.top*.6,n.z);/* where a finger can get at it */if(x<12||y<92||x>innerWidth-12||y>innerHeight-20||Math.hypot(x-G.cx,y-G.cy)<G.T.R*1.2){B.pick=0;if(!B.g3||B.g3.n!==n)B.g3={x:n.x,z:n.z,n};B.walk(B.g3,1.5,false);return}B.rest();G.BAG.tap(x,y);return}if(n){B.rest();return}}
    /* at home: over to whatever she wants */

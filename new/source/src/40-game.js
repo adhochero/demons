@@ -97,15 +97,18 @@ function flung(t){
   const on=(f.at[1]-cx)*f.x+(f.at[2]-cy)*f.y>T.R*.4,stops=Math.hypot(pad.x,pad.y)<T.R*.35;
   return fine(f,(duel?1:1.25)*(on?1.1:1)*(stops?1.2:1),(duel?1:1.25)*(on?1.15:1))?f:null}
 const gEl=$('game');
-gEl.addEventListener('pointerdown',e=>{if(TALK.talks()||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
-  if(pad.id!==null)return;
-  if(Math.hypot(e.clientX-cx,e.clientY-cy)>T.R*2.3||inWheel(e.clientX,e.clientY))return;
-  pad.id=e.pointerId;pad.mode='walk';pad.ten=0;pad.samples=[];pad.from=[when(e),e.clientX,e.clientY];
-  try{gEl.setPointerCapture(e.pointerId)}catch(err){}
-  feed(e.clientX,e.clientY,when(e));e.preventDefault();
+/* a thumb that came down a moment too early, while somebody was still talking: it counts as soon as they're done. Nobody has to lift it and put it down again */
+let early=null;
+const takes=(id,x,y,t,from=t)=>{pad.id=id;pad.mode='walk';pad.ten=0;pad.samples=[];pad.from=[from,x,y];try{gEl.setPointerCapture(id)}catch(err){}feed(x,y,t)},
+  earlyStep=()=>{if(early&&pad.id===null&&!TALK.on()&&!TUTOR.no('stick')){const q=early;early=null;takes(q.id,q.x,q.y,q.t+performance.now()-q.at,-1e4)}};
+gEl.addEventListener('pointerdown',e=>{if(pad.id!==null)return;const mine=Math.hypot(e.clientX-cx,e.clientY-cy)<=T.R*2.3&&!inWheel(e.clientX,e.clientY);
+  if(TALK.talks()){if(mine&&!TUTOR.no('stick'))early={id:e.pointerId,x:e.clientX,y:e.clientY,t:when(e),at:performance.now()};return}
+  if(!mine||TUTOR.no('stick')||TUTOR.draws(e.clientX,e.clientY))return;
+  takes(e.pointerId,e.clientX,e.clientY,when(e));e.preventDefault();
 });
-gEl.addEventListener('pointermove',e=>{if(e.pointerId!==pad.id)return;const t=when(e);between(e);feed(e.clientX,e.clientY,t)});
+gEl.addEventListener('pointermove',e=>{if(early&&e.pointerId===early.id){early.x=e.clientX;early.y=e.clientY}if(e.pointerId!==pad.id)return;const t=when(e);between(e);feed(e.clientX,e.clientY,t)});
 function release(e){
+  if(early&&e.pointerId===early.id)early=null;
   if(e.pointerId!==pad.id)return;
   const t=when(e);if(e.type==='pointerup')feed(e.clientX,e.clientY,t);
   const f=flung(t);if(f)startDodge(f.x,f.y);
