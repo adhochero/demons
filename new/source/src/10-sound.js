@@ -425,3 +425,4 @@ const about=()=>[],flow=()=>()=>null;
 </script>
 <script type="text/plain" id="snd-rec">@@DATA:snd.rec.json@@</script>
 <script type="text/plain" id="snd-vox">@@DATA:snd.vox.json@@</script>
+<script type="text/plain" id="snd-say">@@DATA:snd.say.json@@</script>

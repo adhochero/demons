@@ -200,7 +200,7 @@ function pose(dt,v,lf,ls){
   /* down to whatever she's picking */
   if(BAG.bend){const b=BAG.bend;hero.up.rotation.x+=.62*b;hero.head.rotation.x+=.10*b;hero.arms.forEach((a,i)=>{a.rotation.x+=((i?-.55:-1.05)-a.rotation.x)*b;a.rotation.z+=((i?.42:-.12)-a.rotation.z)*b})}
   {const g=TUTOR.tale.glee;if(g>0){const a=Math.abs(Math.sin(now2*11)),k=Math.min(1,g*4);hero.up.position.y+=.075*a*k;hero.up.rotation.x+=(-.14+.10*a)*k;hero.head.rotation.x+=(-.26+.16*a)*k;hero.arms.forEach((o,i)=>{o.rotation.x+=(-.95-o.rotation.x)*k;o.rotation.z+=((i?-1:1)*.22-o.rotation.z)*k})}}
-  hero.mood=TUTOR.tale.glee>0?'happy':TUTOR.tale.lies>.55?'blink':hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
+  hero.mood=TUTOR.tale.face?TUTOR.tale.face:TUTOR.tale.glee>0?'happy':TUTOR.tale.lies>.55?'blink':hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
   hero.lean(VIEW.k?lerp(Math.cos(rig.rotation.y-YAW),(VIEW.q.pitch||0)>.3?Math.cos(rig.rotation.y-VIEW.q.yaw):-1,VIEW.k):Math.cos(rig.rotation.y-YAW),hk)}
 /* whole: how much time passed since the last picture. null means more steps follow, so the light and the scenery can wait */
 /* ---- nothing may stop the game ----

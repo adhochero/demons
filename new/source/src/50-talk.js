@@ -143,9 +143,11 @@ const LINES=(()=>{
     was:{goose:['It was a goose','Let’s keep that between us.'],crow:['It was a scarecrow','That’s what it wants you to think.'],cat:['It was a cat','It still looked at me funny.'],wash:['It was the washing','… There were five of them.']}};
   function fright(p){const q=WORRY.now(),k=p.kind,at=t=>t.replace('{at}',WORRY.at()),no=FRIGHT.was[q.what],eat=GIFTS.food(k);
     if(q.st===0)return[bubble(FRIGHT.open[k]||'!…'),[at(FRIGHT.what[q.what]),'scared',[['I’ll have a look. From far away',()=>{WORRY.yes();return[['From very far away. Promise?','scared']]}],['Stay inside tonight',()=>[['I wasn’t going to go anywhere.','scared']]]],GIFTS.tag(eat)]];
-    if(q.st===1){WORRY.show();return[['It was '+WORRY.at()+'.','scared']]}
+    if(q.st===1){WORRY.show();return[[as('It was '+WORRY.at()+'.','It was by the mill.'),'scared']]}
     const end=l=>{WORRY.done();return GIFTS.from(k,eat,l)};
     return[['And? Is it gone?','scared',no?[[no[0],()=>end([[no[1]]])]]:[['It won’t bother you again',()=>[['What did you do?',null,[['Pepper',()=>end([['Pepper. Of course.','happy']])]]]]],['It was only scared',()=>end([bubble(FRIGHT.back[k]||'…')])]]]]}
+  /* a line that's put together while you play, and the one that was spoken for it */
+  const same=new Map(),as=(t,k)=>{same.set(t,k);return t};
   const said={};
   function of(p){const t0=TUTOR.say(p);if(t0)return t0;{const j=JOBS.says(p)||GIFTS.asks(p);if(j)return j}if(WORRY.mine(p))return fright(p);
     const l=talkOf(p.kind),v=p.kind+TUTOR.tale.vil,i=said[v]=(said[v]===undefined?-1:said[v])+1;return[bubble(l[i%l.length])]}
@@ -153,7 +155,7 @@ const LINES=(()=>{
   const about=p=>TUTOR.on||p.led&&!TUTOR.tale.wants(p)?null:TUTOR.tale.sign(p)?TUTOR.tale.sign(p):JOBS.sign(p)?JOBS.sign(p):GIFTS.asks(p)?'talk':WORRY.mine(p)?['smoke',null,'ask'][WORRY.now().st]:null;
   /* who has something on their mind stays where you'll find them. And when it gets dark everybody goes home */
   const waits=p=>TUTOR.tale.stays(p)?TUTOR.tale.stays(p):!p.far&&JOBS.stop(p)>=0?[JOBS.stop(p)]:WORRY.mine(p)&&!p.far&&WORRY.now().st!==1?WORRY.near(p):TUTOR.tale.over&&!p.far&&TOWNED.place(p)?TOWNED.place(p):null;
-  return{of,about,waits,fright,talkOf,bubble}})();
+  return{of,about,waits,fright,talkOf,bubble,same,as}})();
 /* ================= talking =================
    Tap somebody. She walks up to them, they turn to each other, the camera comes closer, and they talk. A tap on the paper goes on to the next line, the X leaves.
    Whoever leaves in the middle of it picks up at the same line the next time. heard(p) is true once she has heard them out, so nothing in the story goes on without her.
@@ -183,7 +185,7 @@ const TALK=(()=>{
   function speaker(q){const b=q.by,p=e.p;if(!b||!p.voice)return;if(p.who&&p.who!==b)p.who.talk=false;for(const o of p.all||[])o.talk=false;p.all=null;
     if(b.kind==='you'){p.who=null;p.kind='witch';p.o={tall:1.7,g:{position:P.position,scale:{x:1}}};p.x=P.position.x;p.z=P.position.z}else{p.who=b;p.kind=b.kind;p.o=b.o;p.x=b.x;p.z=b.z;b.talk=true;b.wave=0}
     if(q.all){p.all=q.all;for(const o of q.all)o.talk=true}who.textContent=q.name||NAME[p.kind]}
-  function line(q){speaker(q);/* something else happens with this line */if(q.does){const f=q.does;q.does=null;f()}e.auto=q.auto;const[t,mood,choices,pic]=q;gift_.innerHTML=pic||'';gift_.hidden=!pic;gift_.classList.toggle('offer',!!pic&&pic.includes('"deal"'));inner.classList.toggle('has',!!pic);e.text=t;e.n=0;e.o=0;const v_=e;e.say={kind:e.p.kind,text:t,p:e.p,fast:false,done:()=>v_.n>=t.length,quick:()=>v_.say&&v_.say.fast};e.grown=false;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','');/* the paper settles before the next words come */e.rest=fit(!e.h)>4?.24:0}
+  function line(q){speaker(q);/* something else happens with this line */if(q.does){const f=q.does;q.does=null;f()}e.auto=q.auto;const[t,mood,choices,pic]=q;gift_.innerHTML=pic||'';gift_.hidden=!pic;gift_.classList.toggle('offer',!!pic&&pic.includes('"deal"'));inner.classList.toggle('has',!!pic);e.text=t;e.n=0;e.o=0;const v_=e;e.say={kind:e.p.kind,text:t,p:e.p,/* what she could say to that */pick:choices?choices.map(c=>c[0]):null,fast:false,done:()=>v_.n>=t.length,quick:()=>v_.say&&v_.say.fast};e.grown=false;s.mood=mood||'calm';e.pick=choices||null;say_.innerHTML='';const a=document.createElement('span'),b=document.createElement('i');b.textContent=t;say_.append(a,b);pick.replaceChildren();more.setAttribute('hidden','');/* the paper settles before the next words come */e.rest=fit(!e.h)>4?.24:0}
   /* the paper gets as high as what's on it. now: right away */
   function fit(now){const h=Math.max(parseFloat(getComputedStyle(paper).minHeight)||0,Math.ceil(inner.getBoundingClientRect().height)+4),d=Math.abs(h-(e.h||h));e.h=h;e.w=innerWidth;if(now)paper.style.transition='none';paper.style.height=h+'px';if(now){void paper.offsetHeight;paper.style.transition=''}return d}
   /* the next line, or all of this one if it's still being said */

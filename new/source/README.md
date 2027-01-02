@@ -31,6 +31,8 @@ Her home is called The apothecary in the game. In the code it's the coven. The o
 | Gestures, the bar over a devil, the signs for the spells | `54g-hands.js` |
 | Her familiars, what she wears, the start screen, what you hear, the map and her own book | `55` to `58` |
 
+`voices/` is what people say. Every line in the game has been spoken, in a language that doesn't exist. `lines.txt` has all of them: which part, who, how, and the line. `speak.py` speaks the ones that are new (it needs the speech models that `tools/models.py` describes), `small.py` makes the little things like "hm" and a laugh, and `pack.py` puts everything together: the sound goes into `../voices/`, next to the page, and the list of it into `data/snd.say.json`. So when a line changes in `src/`, change it in `lines.txt`, too. Until it has been spoken, that person says another one of theirs that sounds about the same.
+
 `world/` is how the new part of the map is drawn: `core.js` and `fill.js` place everything, `story_models.js` has the new church, the graveyard wall, the gravedigger's hut and the last lantern. It builds on the recorded world of the old version (`../../source/world`).
 
 `tests/` has the players that go through the story by themselves: `play.py` (fast), `real.py` (with real touches), `again.py` (closes the page in the middle and opens it again), `old.py` (goes on with saves from the version before), `pics.py` and `shots.py` (pictures of single moments), `newlook.py` (the random look of a new game), `roads.py` (how often devils stand on a road), `cost.py` (what it costs to draw).

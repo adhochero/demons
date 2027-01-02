@@ -1,0 +1,914 @@
+# part (1 the first day, 2 to 6 the story, 3 what they say at any time, 7 after the end) | who | how | line
+1|farmer|ask|What did you do?
+1|farmer|call|I wasn’t finished!
+1|farmer|scared|Not now!
+1|farmer|call|Hey, this way!
+1|farmer|call|Where are you going?
+1|farmer|call|The road is over here!
+1|farmer|call|Not that way!
+1|farmer|ask|Are you coming?
+1|farmer|yell|Wait! Wait for me!
+1|farmer|call|All right, all right. I’ll tell you on the way!
+1|farmer|happy|You must be the new apothecary!
+1|farmer|happy|I told the others I’d walk you up. It’s not far. Well. It’s a bit far.
+1|farmer|happy|Follow me.
+1|farmer|happy|You’ll like it here. Good soup, good people.
+1|farmer|happy|And the priest looks after us.
+1|farmer|happy|More every year, dear. But not on the road!
+1|farmer|calm|Never on the …
+1|farmer|sad|A devil got him, poor man. In the woods, at night.
+1|farmer|calm|The priest says that he strayed from the path.
+1|farmer|call|Over here!
+1|farmer|happy|It’s not far. Well. It’s a bit far.
+1|farmer|happy|You’ve got big shoes to fill.
+1|farmer|calm|We all loved the last one.
+1|farmer|scared|… on the road.
+1|farmer|yell|RUN!
+1|farmer|scared|She was right here! It was as big as a barn, and … oh.
+1|farmer|scared|It’s been chewed!
+1|farmer|sad|I left you there. I just ran.
+1|farmer|sad|You didn’t.
+1|farmer|call|Come on! The priest will want to see you.
+1|farmer|call|You’re a quick one! My knees used to do that.
+1|farmer|calm|Amen.
+1|farmer|happy|Here it is!
+1|farmer|scared|Ow.
+1|farmer|sad|I haven’t run like that in forty years.
+1|farmer|sad|And I ran the wrong way.
+1|farmer|ask|Can you make something for my knees? The last one must have a recipe in there somewhere.
+1|farmer|scared|What’s in it? No, don’t tell me.
+1|farmer|happy|Oh! Oh, look at that! They bend!
+1|farmer|happy|Here, take my hat. It’s old, but it’s a good one.
+1|farmer|happy|If we ever meet a devil again, I won’t run. I promise.
+1|farmer|call|The apothecary’s just down that path.
+1|farmer|call|Come along!
+1|farmer|call|You’ve had a long day. Get some good sleep.
+1|farmer|happy|It’s just down that path.
+3|farmer|hush|Here, carrots. Quick, put them away. I don’t care who sees it. … Is anybody looking?
+3|farmer|calm|Scared? It? … Well. That makes two of us.
+3|farmer|hush|Let’s keep that between us.
+3|farmer|scared|That’s what it wants you to think.
+3|farmer|scared|It still looked at me funny.
+3|farmer|scared|… There were five of them.
+3|farmer|scared|From very far away. Promise?
+3|farmer|scared|I wasn’t going to go anywhere.
+3|farmer|scared|And? Is it gone?
+3|farmer|happy|Pepper. Of course.
+3|farmer|scared|I’ve locked the door. Twice. Then I went out to check, and I had to lock it again.
+3|farmer|calm|See this apron? It used to be a whole apron. Then I met one of them.
+3|farmer|happy|I left the shutters open last night. On purpose! It was lovely.
+3|farmer|happy|I’ve been thinking about dancing. At my age!
+3|farmer|scared|I’ve closed the shutters again. It’s only the wind, dear. I don’t like the wind.
+3|farmer|scared|The Father wasn’t talking about me, was he? I did leave you alone on that road.
+3|farmer|happy|Carrots for everybody! Even for the ones with the teeth.
+3|farmer|happy|I said “sit” to Fangs, and it sat! All right, I said “shoo”. But it sat.
+3|farmer|scared|I didn’t run, dear! I walked. Very, very fast.
+3|farmer|scared|A pumpkin fell on my foot. It wasn’t an accident. It was looking at me.
+3|farmer|ask|Do you have something for the bruise?
+3|farmer|happy|Oh, that’s better! Now I’ll go and have a word with that pumpkin.
+3|farmer|scared|My back and I aren’t talking anymore. I say up, and it says no.
+3|farmer|ask|Can you make something for my back?
+3|farmer|happy|My back says yes! Quick, where are my carrots?
+3|farmer|happy|You’re a treasure, dear.
+3|farmer|ask|Is it ready?
+3|farmer|calm|Another time, then.
+3|farmer|call|Stay on the road, dear!
+3|farmer|call|There she is! Not a scratch!
+3|farmer|call|Good night! Straight home, you hear me?
+3|farmer|happy|Good night! And good night to your dog!
+3|farmer|happy|I walked to the dock and back. On purpose!
+3|farmer|scared|Did that puddle just blink?
+3|farmer|calm|Your roof is leaking. … It isn’t raining.
+3|farmer|calm|You’ve got a puddle over there. It’s got ears.
+3|farmer|call|Bye! Bye, all of you!
+3|farmer|happy|One of them waved at me!
+3|farmer|happy|They’re very polite, aren’t they?
+3|farmer|calm|I’ll come back later.
+3|farmer|scared|I’ll wait outside.
+3|farmer|call|Later, then.
+3|farmer|happy|Thank you!
+3|farmer|call|Apothecary! Do you have a minute?
+3|farmer|happy|I’ll come by later and pick it up.
+3|farmer|happy|Have a good day!
+3|farmer|happy|What a quiet night!
+3|farmer|scared|Did you hear them last night? Right behind my house!
+3|farmer|yell|Get up! It’s still there!
+3|farmer|calm|My grandmother dyed everything with this. Even the goat.
+3|farmer|calm|And here’s a pumpkin pie. I won’t say how much butter is in it.
+3|farmer|call|It suits you, dear!
+3|farmer|happy|Here. For you.
+3|farmer|scared|It was by the mill.
+5|farmer|call|There you are!
+5|farmer|call|Dear? Are you out here? It’s me!
+5|farmer|call|They want to send you away! I had to tell you! I’m not scared!
+5|farmer|yell|I’m very scared!
+5|farmer|yell|I promised you I wouldn’t run!
+5|farmer|yell|No! I’m done looking away!
+5|farmer|scared|That’s the one from the road.
+5|farmer|calm|It ate my shoe.
+5|farmer|hush|So it wasn’t pepper.
+5|farmer|calm|Well. I didn’t see anything.
+5|farmer|happy|It was very dark, and I’m eighty-two.
+5|farmer|happy|No. I didn’t, did I?
+5|farmer|happy|Come on. Both of you. I’ve got carrots at home.
+5|farmer|happy|I’m right behind you.
+5|farmer|call|Not so fast! I’m eighty-two!
+5|farmer|call|So that’s what you do at night.
+5|farmer|call|There’s my window!
+5|farmer|happy|Here we are. Wait, I said there’d be carrots.
+5|farmer|happy|These are for you. And this one’s for whoever ate my shoe.
+5|farmer|happy|Good night. Both of you.
+5|farmer|happy|I won’t tell anybody. But tomorrow you come and say good morning to me. In front of everybody.
+5|farmer|happy|I’m eighty-two. What are they going to do?
+6|farmer|scared|What’s coming?
+6|farmer|sad|He isn’t going to open.
+6|farmer|yell|Get up! I didn’t run, and you won’t either!
+6|farmer|angry|Don’t you dare.
+6|farmer|cold|Long enough.
+6|farmer|call|She’s just saved your life, you big donkey.
+6|farmer|happy|Let them look. I’m done whispering.
+6|farmer|calm|The Father wants everybody in church tonight. Everybody, he said. So that’s you, too.
+6|farmer|scared|Not good. He’s nailing boards over the church window.
+6|farmer|happy|Good. You’re standing with me.
+6|farmer|call|Good morning!
+6|farmer|happy|Go? I’ve only just stopped being scared of your dog!
+7|farmer|hush|It’s only me, dear.
+7|farmer|call|Apothecary! Come quick!
+7|farmer|scared|There’s a devil out there, and it’s shaking all over. I told it to wait for you.
+7|farmer|happy|There it is! I’ve kept a carrot for it. For afterwards.
+7|farmer|happy|There you go. Carrot?
+7|farmer|calm|All right. Another time.
+7|farmer|happy|It’s this way.
+7|farmer|call|It was right here! … Maybe it’s feeling better.
+7|farmer|happy|Look what Fangs brought me! It only ate half of it.
+1|hunter|scared|Not now!
+1|hunter|calm|… Pepper.
+1|hunter|hush|Can I have some of that?
+1|hunter|angry|Where is it? What did you do?
+1|hunter|calm|Pepper, Father.
+1|hunter|call|Over here!
+3|hunter|sad|I’ve hung up the spear. Now I go looking for devils, to say that I’m sorry.
+3|hunter|hush|… Somebody brought my spear back. I don’t know who it was. … Tell them thank you.
+3|hunter|cold|Don’t talk to me.
+3|hunter|calm|Pepper. Against a devil. I keep thinking about that.
+3|hunter|calm|Stay on the road. The devils usually stay off it. But there’s no guarantee.
+3|hunter|calm|I haven’t had anything to do for days. I’ve sharpened the spear four times.
+3|hunter|calm|I’ve been everywhere around here. Except for the marsh. No reason.
+3|hunter|scared|The devils are all over the place again. It was so quiet. I don’t get it.
+3|hunter|calm|You’re out there a lot, for somebody who picks flowers.
+3|hunter|happy|The Snake sleeps on my foot. I haven’t moved since Tuesday.
+3|hunter|calm|It’s nothing. Well. It’s my elbow. And the other elbow. And my knee.
+3|hunter|calm|If you had something for bruises, I wouldn’t say no.
+3|hunter|calm|I would’ve been fine. … Thank you.
+3|hunter|calm|That powder of yours. I’d like a big bag.
+3|hunter|calm|It worked on that road.
+3|hunter|calm|I only ever do.
+3|hunter|calm|If you insist.
+3|hunter|calm|I was in the area.
+3|hunter|ask|Is it ready? … I’m only asking.
+3|hunter|calm|Another time, then.
+3|hunter|calm|Still in one piece. Again.
+3|hunter|calm|Get home. I mean it.
+3|hunter|calm|Good night. Say hello to them out there.
+3|hunter|call|Later, then.
+3|hunter|happy|Thank you!
+3|hunter|call|Apothecary! Do you have a minute?
+3|hunter|calm|You again.
+3|hunter|calm|I’ve started to keep a blanket ready.
+3|hunter|calm|Good thing you’re not heavy.
+3|hunter|calm|Just stay on the road next time.
+3|hunter|ask|You do know there’s a road, right?
+3|hunter|ask|What do you even do out there? … Herbs. Right.
+3|hunter|ask|No pepper today?
+3|hunter|calm|I could carry you or your basket. Not both.
+3|hunter|cold|I don’t know what you are. But I don’t leave people lying in the woods.
+3|hunter|ask|Did you see anything?
+3|hunter|calm|No. Should I have?
+3|hunter|calm|Easy. You’re by my fire.
+3|hunter|calm|Easy.
+3|hunter|calm|This is what I drink when something’s after me.
+3|hunter|calm|My old coat. I’ve grown out of it. Sideways.
+3|hunter|calm|Sausage. It keeps for months.
+3|hunter|calm|Looks good. Watch the ropes when you climb.
+3|hunter|happy|Here. For you.
+3|hunter|scared|I found you by the road. You weren’t moving.
+5|hunter|calm|I tried that powder. In the marsh, on a snake as long as this church.
+5|hunter|scared|I threw the whole bag. It just looked at me. My spear’s still out there.
+5|hunter|ask|What did you really do, that day on the road?
+5|hunter|cold|Lucky.
+5|hunter|sad|Then I don’t know what to tell them.
+5|hunter|call|There you are!
+6|hunter|ask|How long have you known?
+6|hunter|sad|… My spear was out in the marsh. You brought it back.
+6|hunter|scared|That’s what did all this?
+6|hunter|sad|You’ve dug a grave for the Father, too?
+7|hunter|call|Apothecary! Wait!
+7|hunter|calm|I’ve found a sick devil. I left my spear at home. Will you come with me?
+7|hunter|hush|There it is. … You do it. I’ll stay right here.
+7|hunter|calm|So that’s how it’s done.
+7|hunter|calm|All right. Another time.
+7|hunter|happy|It’s this way.
+7|hunter|call|It was right here! … Maybe it’s feeling better.
+7|hunter|calm|Death dug this up. I said thank you. It sneezed.
+1|digger|ask|What did you do?
+1|digger|scared|Not now!
+1|digger|calm|She’s alive.
+1|digger|calm|I’ve brought a shovel. I’ll take it back.
+1|digger|happy|Welcome! No hurry.
+3|digger|hush|I’m going to tell them. I am. Just not today.
+3|digger|hush|Do you sleep well, apothecary? … Good. That’s good.
+3|digger|hush|The Father leaves that candle on all night. It must cost a fortune.
+3|digger|sad|I put fresh flowers on the old apothecary’s grave. I do that every week. … No reason.
+3|digger|calm|Hm. I never thought of asking.
+3|digger|hush|Let’s keep that between us.
+3|digger|scared|That’s what it wants you to think.
+3|digger|scared|It still looked at me funny.
+3|digger|scared|… There were five of them.
+3|digger|scared|From very far away. Promise?
+3|digger|scared|I wasn’t going to go anywhere.
+3|digger|scared|And? Is it gone?
+3|digger|happy|Pepper. Of course.
+3|digger|happy|Welcome! I’ve got a spot for everybody. No hurry.
+3|digger|calm|Nobody visits me. Well. Everybody does, in the end.
+3|digger|calm|Forty years I’ve been digging graves, and not one of them is mine.
+3|digger|happy|I slept last night. Two hours! I’d forgotten what it’s like.
+3|digger|happy|Death looks after the flowers now. I’ve never had such a quiet helper.
+3|digger|happy|People knock at my door now. I still jump. But I open it.
+3|digger|scared|I’d already taken my hat off. I thought, well, that’s that.
+3|digger|calm|Forty years of digging graves. Nobody in there ever complains about their back.
+3|digger|ask|But I do. Would you have something for my back?
+3|digger|happy|I feel like I’m sixty again!
+3|digger|calm|It’s so dusty down in those graves. Don’t worry. I always come back up.
+3|digger|ask|But I’ve been coughing all week. Can you make something for that?
+3|digger|calm|Not even a wheeze. It’s almost too quiet now.
+3|digger|calm|Take your time. I do.
+3|digger|calm|It’s me. I’m calling, not knocking.
+3|digger|ask|Is it ready? No hurry.
+3|digger|calm|Another time, then.
+3|digger|calm|Take care. I’m in no hurry.
+3|digger|calm|Good night. Sleep well. Not too well.
+3|digger|calm|It’s quiet. For once I mean the good kind.
+3|digger|scared|Did that puddle just blink?
+3|digger|calm|Your roof is leaking. … It isn’t raining.
+3|digger|calm|You’ve got a puddle over there. It’s got ears.
+3|digger|call|Bye! Bye, all of you!
+3|digger|happy|One of them waved at me!
+3|digger|happy|They’re very polite, aren’t they?
+3|digger|calm|I’ll come back later.
+3|digger|scared|I’ll wait outside.
+3|digger|call|Later, then.
+3|digger|happy|Thank you!
+3|digger|happy|I’ll come by later and pick it up.
+3|digger|happy|Have a good day!
+3|digger|calm|Apothecary? When you’ve got a minute. No hurry.
+3|digger|calm|I didn’t want to knock.
+3|digger|calm|Here, a robe. It has only been worn once.
+3|digger|calm|And that’s how I get my black. I need a lot of it.
+3|digger|calm|Bone biscuits. They’re only called that.
+3|digger|calm|It looks a lot better on you.
+3|digger|happy|Here. For you.
+3|digger|scared|It was by the mill.
+4|digger|yell|Don’t DO that!
+4|digger|sad|… I’m sorry. It’s nothing. Just don’t knock. Call me.
+4|digger|scared|I live next to forty graves. Nobody ever knocks.
+4|digger|calm|It’s good that you’re here. The Father needs something to sleep.
+4|digger|hush|He’d never ask. But there’s a candle in the church all night, every night. I can see it from my bed.
+4|digger|sad|He and the old apothecary used to play checkers in there, half the night. I could hear them laugh.
+4|digger|sad|Just don’t knock. Call me.
+4|digger|scared|… No.
+5|digger|scared|You’ve been looking at the church door today.
+5|digger|sad|… Yes.
+5|digger|sad|He knocked for so long. I thought, the Father’s in there. The Father will open.
+5|digger|sad|And then I thought, why doesn’t he open?
+5|digger|sad|And then it stopped.
+5|digger|sad|I was twenty steps away. I had a door, too.
+5|digger|sad|Maybe. Maybe there’d have been two of us, and we’d have made it.
+5|digger|sad|Yes. That’s what I did.
+5|digger|sad|I went to confess. The Father said, “Then you let him die, too. Do you want them to know?”
+5|digger|hush|Please don’t tell anybody.
+5|digger|sad|That’s his lantern. It was on the church steps in the morning. Still burning.
+5|digger|sad|Take the lantern. I can’t look at it anymore.
+5|digger|call|There you are!
+6|digger|sad|I heard him, too. That night. I stayed in bed.
+6|digger|sad|I’ve been ashamed every day. I should have told you.
+6|digger|calm|It’s better now that I’ve said it. You should try it, Father.
+6|digger|yell|Get away from there. Child, get away from the door!
+6|digger|calm|I’ve got a spot for everybody.
+6|digger|sad|He was all alone in there, all that time. I should have knocked.
+1|priest|cold|So this is her. Alone on that road, and not a scratch.
+1|priest|cold|Pepper.
+1|priest|happy|God protected her. You see? He looks after those who don’t stray.
+1|priest|calm|Welcome, my child. We’ve been without an apothecary for far too long.
+1|priest|sad|So am I. More than you know.
+1|priest|sad|He was everybody’s friend.
+3|priest|cold|They’re good people. They only need somebody to remind them.
+3|priest|cold|Be home before dark.
+3|priest|cold|I don’t see you in church, apothecary. I see who isn’t there.
+3|priest|cold|They don’t come to confess anymore. I suppose they’ve got nothing on their minds.
+3|priest|cold|Go home.
+3|priest|sad|You look tired. So do I, I’m told.
+3|priest|scared|Did you hear that? … No. Of course not.
+3|priest|scared|Who’s knocking? … Who’s knocking?
+4|priest|cold|Listen to them, down at the inn. They’re in good spirits.
+4|priest|cold|Yes. Your teas.
+4|priest|cold|Very. … I hope they don’t forget whom to thank.
+4|priest|cold|Don’t come after sunset again. It isn’t safe.
+4|priest|cold|The tea on my steps. So you were here last night? I must have been asleep.
+4|priest|cold|Was it.
+4|priest|cold|It happens. In the dark.
+4|priest|cold|I’ve heard laughter this week. At midnight. On a Sunday.
+4|priest|calm|I’m not angry. I’m afraid for you.
+4|priest|cold|There’s a fire that waits. It took a father once, and it remembers the son.
+4|priest|cold|There’s a man who’s so strong that he’s afraid of himself. And he should be. A beast knows a beast.
+4|priest|cold|And there’s a mother who sent somebody else out into the night. For her own child.
+4|priest|call|Devils don’t come for no reason. God sends them to those who stray.
+4|priest|hush|Pray that it isn’t you.
+5|priest|cold|Apothecary. It isn’t Sunday.
+5|priest|cold|It was the weather.
+5|priest|cold|Who?
+5|priest|sad|It’s his move.
+5|priest|angry|Do you know what people here were like before I came? They drank. They fought. They left their children in the street.
+5|priest|sad|Every time I spoke about one of them, something came for them that night. What was I supposed to think?
+5|priest|sad|They need somebody to be afraid of. I’ve carried that for thirty years.
+5|priest|ask|Tell them what?
+5|priest|cold|Some things are between a man and God.
+5|priest|hush|Nothing. He only looks.
+5|priest|sad|Go home. Before it gets dark.
+5|priest|cold|I’ve told you that God protects her. I’ve thought about that a lot.
+5|priest|cold|She walks through the woods, and nothing happens to her. She lives in a dead man’s house, and nothing happens to her.
+5|priest|cold|The devils never hurt her. Have you asked yourselves why?
+5|priest|cold|Has she? And how often were you ill before she came?
+5|priest|cold|I’m not accusing anybody. I’m only asking.
+6|priest|hush|It’s coming tonight.
+6|priest|cold|Lock your doors. Put something in front of them. Don’t look out.
+6|priest|cold|And if it knocks, don’t open. It’ll call your name. It’ll beg. It’ll sound like somebody you know.
+6|priest|scared|It isn’t. He’s dead. It isn’t one of us.
+6|priest|yell|GO HOME!
+6|priest|yell|Go away!
+6|priest|yell|You’re dead! You’re dead, you’re dead!
+6|priest|yell|I heard you! All right? I heard you the whole time!
+6|priest|yell|I had my hand on the bolt! I couldn’t! I COULDN’T!
+6|priest|yell|I carried you to the woods myself! I painted the door! What else do you want from me?
+6|priest|calm|My children. Thank God. I was praying for you.
+6|priest|angry|You dare to judge me? I know every one of you.
+6|priest|yell|Baker! Tell them who burned your father!
+6|priest|yell|Woodcutter! Tell them what you are!
+6|priest|yell|Seamstress! Hunter! I know what you’re afraid of! All of you!
+6|priest|scared|You don’t understand. It isn’t you I’m afraid of.
+6|priest|yell|Open! Please! OPEN THE DOOR!
+6|priest|yell|Please! Pl…
+1|innkeeper|ask|What did you do?
+1|innkeeper|happy|Welcome!
+3|innkeeper|hush|I’ve left some soup by your door, love. I don’t know how it got there.
+3|innkeeper|calm|Poor thing. I’m still locking the door.
+3|innkeeper|hush|Let’s keep that between us.
+3|innkeeper|scared|That’s what it wants you to think.
+3|innkeeper|scared|It still looked at me funny.
+3|innkeeper|scared|… There were five of them.
+3|innkeeper|scared|From very far away. Promise?
+3|innkeeper|scared|I wasn’t going to go anywhere.
+3|innkeeper|scared|And? Is it gone?
+3|innkeeper|happy|Pepper. Of course.
+3|innkeeper|happy|Welcome, love! The first soup is on the house.
+3|innkeeper|calm|Everybody wants to sit with their back to the wall. But I’ve only got four walls.
+3|innkeeper|happy|Every table’s full, love! I’ve had to borrow a bench from the church. Don’t tell the Father.
+3|innkeeper|happy|The old apothecary always sat over there. He used to tell the joke about the goat.
+3|innkeeper|scared|They come in, they sit down, and they look at the door. Nobody sings.
+3|innkeeper|happy|The Clown juggles my plates. It hasn’t dropped a single one yet. … Well. Now it has.
+3|innkeeper|happy|I told the joke about the goat last night. They all laughed. The old apothecary was still better at it.
+3|innkeeper|scared|Sit down, love. No, wait. I’ll sit down.
+3|innkeeper|calm|Somebody broke a glass, love. It was me. I was showing somebody how not to drop it.
+3|innkeeper|ask|And now my finger’s cut. Do you have a plaster?
+3|innkeeper|happy|Now where was I? Right. How not to drop a glass.
+3|innkeeper|scared|They sang until three in the morning, love. I sang until three in the morning.
+3|innkeeper|ask|And now my head hurts. Can you make something for that?
+3|innkeeper|happy|Oh, that’s lovely. I think I’ll sing again tonight.
+3|innkeeper|happy|You’re the best, love!
+3|innkeeper|ask|Is it ready?
+3|innkeeper|calm|Another time, then.
+3|innkeeper|call|Come back before it gets dark, love!
+3|innkeeper|call|Home with you, love! It’s getting dark.
+3|innkeeper|happy|Good night, love! Come and sing with us tomorrow.
+3|innkeeper|scared|Did that puddle just blink?
+3|innkeeper|calm|Your roof is leaking. … It isn’t raining.
+3|innkeeper|calm|You’ve got a puddle over there. It’s got ears.
+3|innkeeper|call|Bye! Bye, all of you!
+3|innkeeper|happy|One of them waved at me!
+3|innkeeper|happy|They’re very polite, aren’t they?
+3|innkeeper|calm|I’ll come back later.
+3|innkeeper|scared|I’ll wait outside.
+3|innkeeper|call|Later, then.
+3|innkeeper|happy|Thank you!
+3|innkeeper|happy|I’ll come by later and pick it up.
+3|innkeeper|happy|Have a good day!
+3|innkeeper|call|Love! Over here!
+3|innkeeper|calm|Did you hear that, love? Nothing. All night.
+3|innkeeper|scared|Stay close today, love. They’re everywhere.
+3|innkeeper|calm|And here’s how you get quick fingers, love. I need them every night.
+3|innkeeper|calm|And a jar of soup for you, love. The good one.
+3|innkeeper|happy|Here. For you.
+3|innkeeper|scared|It was by the mill.
+4|innkeeper|happy|One more song, love! It’s only midnight!
+5|innkeeper|happy|It’s quiet out there. And I can talk again. What did you give me, love?
+5|innkeeper|sad|You were in church. You heard what the Father said.
+5|innkeeper|sad|It’s true. My girl had a fever. It was the middle of the night, and I sent for the old apothecary.
+5|innkeeper|sad|He came. Of course he came. He sat with her until the fever broke. He even sang.
+5|innkeeper|sad|Then he took his lantern and went home. And in the morning they found him in the woods.
+5|innkeeper|sad|If I hadn’t sent for him, he’d have been in bed.
+5|innkeeper|sad|No, love. I’ve thought about that every single day.
+5|innkeeper|sad|He strayed, the Father says. But he was only out there because of my girl.
+5|innkeeper|scared|I’ve never been so scared. The Father had preached that evening. About mothers.
+5|innkeeper|call|There you are!
+6|innkeeper|scared|What’s coming?
+6|innkeeper|yell|My girl! Has anybody got my girl?
+6|innkeeper|sad|That’s my girl’s ribbon.
+6|innkeeper|sad|He was here. The old apothecary. He was on his way home, and he was here.
+6|innkeeper|sad|He had just saved my girl.
+6|innkeeper|angry|You told us that he strayed. You let me think it was my fault.
+6|innkeeper|sad|Is the Father …?
+6|innkeeper|sad|You tried, love. That’s more than … You tried.
+7|innkeeper|happy|The Clown juggled these the whole way, love. Here, catch!
+1|baker|happy|Welcome!
+3|baker|sad|We’re closed.
+3|baker|hush|Take the bread. Put it under your coat. I’m a coward, but I can bake.
+3|baker|calm|I’d offer you bread, but the mill’s standing still. All I’ve got left is hard as a stone. It’s a very nice stone.
+3|baker|scared|I light the oven from over here. With a long stick.
+3|baker|happy|Have I got flour in my mustache? Don’t tell me. I’ll only sneeze.
+3|baker|happy|I took bread to the far farm today. I walked there. I even whistled!
+3|baker|scared|I’m open. Just not very loudly.
+3|baker|happy|My Fire lights the oven every morning. Then it wants a hug. I leave the gloves on.
+3|baker|happy|Bread for everybody! Even for the ones that eat the basket, too.
+3|baker|scared|Achoo! It’s the flour. And I’m a baker!
+3|baker|ask|Can you make something for my nose?
+3|baker|happy|Not one sneeze! That’ll be good for the bread. You didn’t hear that.
+3|baker|scared|Somebody’s been hammering since five in the morning. It was me. It was the dough.
+3|baker|ask|And now it’s hammering in my head. Do you have something for that?
+3|baker|happy|I’ll be gentle with the dough tomorrow.
+3|baker|happy|You’re a lifesaver!
+3|baker|ask|Is it ready?
+3|baker|calm|Another time, then.
+3|baker|scared|Is something burning? … Oh. It’s my bread.
+3|baker|call|She’s back! In one piece!
+3|baker|call|Good night! I have to be up at four.
+3|baker|happy|Open on a Sunday! My father would faint!
+3|baker|scared|Did that puddle just blink?
+3|baker|calm|Your roof is leaking. … It isn’t raining.
+3|baker|calm|You’ve got a puddle over there. It’s got ears.
+3|baker|call|Bye! Bye, all of you!
+3|baker|happy|One of them waved at me!
+3|baker|happy|They’re very polite, aren’t they?
+3|baker|calm|I’ll come back later.
+3|baker|call|Later, then.
+3|baker|happy|Thank you!
+3|baker|call|Apothecary! Do you have a minute?
+3|baker|happy|I’ll come by later and pick it up.
+3|baker|happy|Have a good day!
+3|baker|happy|I slept until four! In one piece!
+3|baker|scared|Something was at the door. All night.
+3|baker|calm|That’s my mother’s yellow. We had a lot of yellow curtains.
+3|baker|calm|Here, a neckerchief. Everybody has one.
+3|baker|call|And a loaf for you. It’s still warm!
+3|baker|call|Now you look like one of us!
+3|baker|happy|Here. For you.
+4|baker|scared|We’re closed. We’re closed on Sundays. We’ve always been closed on Sundays.
+4|baker|sad|I only wanted to put out the oven. All of it, at once. With my hand.
+4|baker|sad|There was a fire. I’d left the oven door open. I was nine.
+4|baker|sad|I’ve told exactly one person. In my whole life.
+4|baker|scared|What’s that smell?
+4|baker|sad|It’s awful. … Don’t stop.
+4|baker|happy|My hand doesn’t hurt anymore. And I’ve lit the oven. Me!
+4|baker|calm|I was nine when it burned. That’s very small, isn’t it?
+4|baker|happy|You’ll get bread from me. Every day. Even on Sundays!
+5|baker|call|She’s helped all of us!
+5|baker|call|There you are!
+6|baker|yell|They’re in my kitchen!
+6|baker|yell|I can see your candle! OPEN THE DOOR!
+6|baker|hush|What did he say?
+6|baker|calm|I did. I was nine.
+6|baker|cold|… And?
+6|baker|ask|So. The bread. Do you still want it every day?
+7|baker|happy|My Fire and I went for a walk. Here, you need this, don’t you?
+1|seamstress|scared|Not now!
+2|seamstress|calm|Don’t mind the candles, dear. I like it bright.
+2|seamstress|sad|I haven’t slept since the mill stopped. I was up there to bring them new flour sacks.
+2|seamstress|scared|There was something in the dark. It had so many eyes. And all of them were looking at me.
+2|seamstress|scared|I ran, dear. And I can still feel it looking at me. Every night.
+2|seamstress|happy|And the mill’s turning! What a morning. Here, I’ve made you a scarf.
+2|seamstress|happy|Eleven hours, dear! I slept for eleven hours! What was in that tea?
+2|seamstress|call|Excuse me!
+2|seamstress|ask|You’re the new apothecary?
+2|seamstress|hush|Could you come inside for a minute? I can’t talk about it out here.
+2|seamstress|happy|Oh, that smells wonderful. Thank you!
+2|seamstress|calm|Go straight home, dear. Promise me.
+3|seamstress|sad|I’m closed, dear. … I’m so sorry. I’m closed.
+3|seamstress|happy|Careful with the pins, dear.
+3|seamstress|scared|I’d sew by the window, the light’s better. But then they can see me from out there.
+3|seamstress|happy|I did twelve buttons by moonlight, dear. Who needs candles?
+3|seamstress|calm|Is there something on my back? … Oh, a button. That’s mine.
+3|seamstress|scared|I’ve dropped three stitches since church. I never drop stitches.
+3|seamstress|scared|Eighteen candles. I’ve counted them. It isn’t enough.
+3|seamstress|happy|The Spider holds my yarn now. With eight legs you never drop a stitch.
+3|seamstress|happy|The Spider made me a scarf. It’s forty feet long. It’s lovely.
+3|seamstress|scared|I’ve pricked my finger, dear. Eleven times. It’s a very difficult button.
+3|seamstress|ask|Do you have a plaster for my finger?
+3|seamstress|happy|I’m going back in. That button won’t win.
+3|seamstress|scared|All those tiny stitches, dear. I see them when I close my eyes.
+3|seamstress|ask|And then my head hurts. Can you make something for that?
+3|seamstress|scared|The stitches are gone! Oh no. All of them. Where did I put that dress?
+3|seamstress|happy|You’re an angel, dear.
+3|seamstress|ask|Is it ready?
+3|seamstress|calm|Another time, then.
+3|seamstress|scared|Did you hear that? … It was my scissors.
+3|seamstress|call|Be careful out there, dear!
+3|seamstress|scared|It’s getting dark. Off you go.
+3|seamstress|happy|Good night! I’m only lighting one candle today.
+3|seamstress|happy|I’ve blown out the candles, dear. All but one.
+3|seamstress|scared|Did that puddle just blink?
+3|seamstress|calm|Your roof is leaking. … It isn’t raining.
+3|seamstress|calm|You’ve got a puddle over there. It’s got ears.
+3|seamstress|call|Bye! Bye, all of you!
+3|seamstress|happy|One of them waved at me!
+3|seamstress|happy|They’re very polite, aren’t they?
+3|seamstress|calm|I’ll come back later.
+3|seamstress|call|Later, then.
+3|seamstress|happy|Thank you!
+3|seamstress|call|Apothecary! Do you have a minute?
+3|seamstress|happy|I’ll come by later and pick it up.
+3|seamstress|happy|Have a good day!
+3|seamstress|happy|I only lit two candles.
+3|seamstress|scared|I lit every candle I have.
+3|seamstress|calm|And that’s how I get my blue, dear.
+3|seamstress|calm|A coat with stars on it. I don’t know why, dear. You look like somebody who’s up at night.
+3|seamstress|calm|And some plum cake, dear. One piece is never enough.
+3|seamstress|call|Turn around, dear. Oh, lovely!
+3|seamstress|happy|Here. For you.
+5|seamstress|scared|She’s got that powder …
+5|seamstress|call|There you are!
+6|seamstress|scared|Who’s dead, Father?
+6|seamstress|yell|Please! They’re right behind us!
+6|seamstress|ask|The tea. It wasn’t the tea, was it?
+6|seamstress|calm|So do we now, Father. You’ve told us often enough.
+6|seamstress|hush|Is that … God?
+6|seamstress|happy|And my sleeve, dear. Would The Spider have a minute?
+7|seamstress|happy|The Spider picked these for you. With eight legs it doesn’t take long.
+1|shepherd|scared|Not now!
+1|shepherd|call|Over here!
+2|shepherd|scared|Don’t mind the milk. It’s my hands. They just shake like that.
+2|shepherd|scared|They’ve done it since the storm. It was on the ground, you know. It ran after us!
+2|shepherd|scared|I’ve lost all nine of my sheep. I ran. They ran. We ran in different directions.
+2|shepherd|scared|In the meadow. Don’t go there!
+2|shepherd|happy|Look! My hands! They’ve stopped!
+2|shepherd|happy|Those are good drops. Here, a coat for you. Every sheep gave a little.
+2|shepherd|happy|One … two … stand still! … nine, ten. All there!
+2|shepherd|happy|Nine, ten. They never stand still.
+2|shepherd|calm|One … two … stand still! … eight, nine. All there.
+2|shepherd|scared|I keep losing count. My hands won’t stop shaking.
+2|shepherd|call|Apothecary! Over here! … Ah, now there’s milk in my boots!
+2|shepherd|scared|They’re still shaking. There’s more milk on my boots than in my cup.
+2|shepherd|call|One … two … stand still!
+2|shepherd|happy|Ten! … Or nine. I don’t care. They’re all there!
+2|shepherd|happy|All there. Every one of them.
+3|shepherd|hush|I shouldn’t have told them that I saw you. … And I shouldn’t be talking to you.
+3|shepherd|scared|Is that a cloud? That is a cloud, isn’t it.
+3|shepherd|scared|The good grass is out in the meadow. The sheep know it, and I know it.
+3|shepherd|happy|The sheep and I are out in the meadow every day! As long as I can still see the houses.
+3|shepherd|happy|I count the sheep every evening. Then they move. It’s very calming. For the sheep.
+3|shepherd|scared|Did you hear thunder last night? Me neither. That’s what worries me.
+3|shepherd|scared|I’m not straying. I’m only standing a bit further out.
+3|shepherd|happy|Ten sheep! This one crackles when you pet it.
+3|shepherd|happy|Is that a cloud? … Oh, good. It’s ours.
+3|shepherd|scared|Achoo! It’s the wool. The sheep would be so hurt if they knew.
+3|shepherd|calm|Can you make something for my nose? I always lose count when I sneeze.
+3|shepherd|happy|I can smell again! … Oh. So that’s what sheep smell like.
+3|shepherd|scared|I count sheep to fall asleep. But there’s always one too many, and then I have to start again.
+3|shepherd|ask|Could you make me something that helps me sleep?
+3|shepherd|happy|Tonight I’ll count something else. Not clouds, though.
+3|shepherd|happy|You’re the best! Don’t tell the sheep.
+3|shepherd|ask|Is it ready?
+3|shepherd|calm|Another time, then.
+3|shepherd|call|If you see a cloud, run!
+3|shepherd|scared|Is it dark already? I’m going in. Good night!
+3|shepherd|happy|Good night! I’ll count them once more. All ten.
+3|shepherd|happy|Is that a cloud? … It’s a nice cloud.
+3|shepherd|scared|Did that puddle just blink?
+3|shepherd|calm|Your roof is leaking. … It isn’t raining.
+3|shepherd|calm|You’ve got a puddle over there. It’s got ears.
+3|shepherd|call|Bye! Bye, all of you!
+3|shepherd|happy|One of them waved at me!
+3|shepherd|happy|They’re very polite, aren’t they?
+3|shepherd|calm|I’ll come back later.
+3|shepherd|call|Later, then.
+3|shepherd|happy|Thank you!
+3|shepherd|call|Apothecary! Do you have a minute?
+3|shepherd|happy|I’ll come by later and pick it up.
+3|shepherd|happy|Have a good day!
+3|shepherd|calm|Not a sound last night. I kept waiting for one.
+3|shepherd|scared|I didn’t sleep. Nobody did.
+3|shepherd|calm|And that’s how I get the wool so white.
+3|shepherd|calm|Here, cheese. The sheep made it. I only helped.
+3|shepherd|call|It looks better on you than on the sheep!
+3|shepherd|happy|Here. For you.
+5|shepherd|scared|I’ve seen her go out. At night. All alone. … I’m sorry.
+5|shepherd|call|There you are!
+6|shepherd|yell|To the church! Everybody to the church!
+6|shepherd|happy|I’ve got ten sheep, haven’t I? I knew it was ten.
+7|shepherd|call|Apothecary! Over here!
+7|shepherd|scared|There’s a devil out there, and it isn’t well. I can show you.
+7|shepherd|hush|There. Poor thing.
+7|shepherd|happy|Look at it now!
+7|shepherd|calm|All right. Another time.
+7|shepherd|happy|It’s this way.
+7|shepherd|call|It was right here! … Maybe it’s feeling better.
+7|shepherd|happy|My tenth sheep found this on the way. It still crackles a bit.
+1|girl|ask|What did you do?
+3|girl|hush|I’m not allowed to talk to you. So I’m talking to the cat. Hello, cat. We miss you.
+3|girl|happy|I knew it!
+3|girl|hush|Let’s keep that between us.
+3|girl|scared|That’s what it wants you to think.
+3|girl|scared|It still looked at me funny.
+3|girl|scared|… There were five of them.
+3|girl|scared|From very far away. Promise?
+3|girl|scared|I wasn’t going to go anywhere.
+3|girl|scared|And? Is it gone?
+3|girl|happy|Pepper. Of course.
+3|girl|happy|Is it true that you met a devil? A real one? Was it soft?
+3|girl|calm|I’m not allowed past the last lantern. From there it’s forty-one steps to the woods. I’ve counted them.
+3|girl|happy|I lost a tooth! I put it under a stone for the devils. They need them more than I do.
+3|girl|calm|Something took my blanket. I’m not even mad. I think it was cold.
+3|girl|scared|Mama says I have to be good, or else. She didn’t say or else what.
+3|girl|calm|How long does a night take? I mean, if you walk fast.
+3|girl|happy|I told everybody that they’re nice! … No, I didn’t. But I thought it!
+3|girl|happy|I’m playing hide and seek with The Dark. It always wins. That isn’t fair!
+3|girl|calm|I know, I know. I’m not supposed to go that far.
+3|girl|calm|I fell out of a tree. I was being a bird. I was really good at it until the end.
+3|girl|ask|Now I’ve got bumps everywhere. Can you make something for them?
+3|girl|happy|I’m going to be a squirrel now. They hold on better.
+3|girl|scared|I only ate the berries. And the other berries. And the ones the cat didn’t want.
+3|girl|ask|Now my belly hurts. Can you make it stop?
+3|girl|happy|Can I have that every day?
+3|girl|happy|Yay!
+3|girl|happy|Is it done? Is it done?
+3|girl|calm|Another time, then.
+3|girl|ask|Can I come?
+3|girl|happy|You’re back! What did you see? What did you see?
+3|girl|call|Mama says I have to go in. Good night!
+3|girl|scared|Did that puddle just blink?
+3|girl|calm|Your roof is leaking. … It isn’t raining.
+3|girl|calm|You’ve got a puddle over there. It’s got ears.
+3|girl|call|Bye! Bye, all of you!
+3|girl|happy|One of them waved at me!
+3|girl|happy|They’re very polite, aren’t they?
+3|girl|calm|I’ll come back later.
+3|girl|scared|I’ll wait outside.
+3|girl|call|Later, then.
+3|girl|happy|Thank you!
+3|girl|happy|I’ll come by later and pick it up.
+3|girl|happy|Have a good day!
+3|girl|call|Apothecary! Hey!
+3|girl|call|And this makes everything pink. Everything!
+3|girl|happy|For you! I only licked it once.
+3|girl|happy|Here. For you.
+3|girl|scared|It was by the mill.
+4|girl|calm|Mama says sit down, love.
+4|girl|calm|Mama says the soup’s good today.
+4|girl|sad|Mama’s crying, but she says she isn’t.
+4|girl|scared|Something laughs at night. Over at the travelling show. Mama thinks it’s laughing at her.
+4|girl|ask|Is that for Mama?
+4|girl|happy|Mama says thank you.
+4|girl|yell|Apothecary! Apothecary!
+4|girl|sad|Mama doesn’t talk anymore. She only moves her mouth.
+4|girl|call|She’s in front of the inn. Hurry!
+5|girl|ask|Did he get home?
+5|girl|sad|The old apothecary. He said he’d look in on me in the morning. And then he didn’t.
+5|girl|sad|She says he’s asleep. But he wouldn’t sleep that long.
+5|girl|sad|I tied my red ribbon to his lantern. So he’d find the way home.
+5|girl|scared|I can’t sleep when it’s dark. What if he’s still looking for the way?
+5|girl|happy|I slept! And I wasn’t alone. I don’t know who it was, but it was nice.
+5|girl|hush|I’m not supposed to talk to you.
+5|girl|scared|The farmer isn’t home. She took her rake and a candle, and she went into the woods. She wanted to find you.
+5|girl|scared|Over to the berries. Please hurry!
+5|girl|scared|I will. And you’ll bring her back, yes?
+5|girl|call|There you are!
+6|girl|scared|It’s too loud.
+6|girl|call|She’s a witch!
+6|girl|happy|That’s so good!
+6|girl|scared|Who’s in there?
+6|girl|happy|It’s so little!
+6|girl|ask|Has the old apothecary found his way home now?
+7|girl|happy|I was playing with The Dark, and then we found these!
+1|woodcutter|ask|What did you do?
+1|woodcutter|call|Over here!
+3|woodcutter|sad|I’m staying home today. Just in case the Father’s right about me.
+3|woodcutter|sad|I know what it’s like when they look at you like that. … I should say something. I’m not good at it.
+3|woodcutter|ask|… Of me?
+3|woodcutter|hush|Let’s keep that between us.
+3|woodcutter|scared|That’s what it wants you to think.
+3|woodcutter|scared|It still looked at me funny.
+3|woodcutter|scared|… There were five of them.
+3|woodcutter|scared|From very far away. Promise?
+3|woodcutter|scared|I wasn’t going to go anywhere.
+3|woodcutter|scared|And? Is it gone?
+3|woodcutter|happy|Pepper. Of course.
+3|woodcutter|happy|You didn’t run away. That’s nice.
+3|woodcutter|calm|I only cut what grows right next to the houses. There isn’t much left of it.
+3|woodcutter|happy|People waved at me today. I looked behind me. There was nobody there.
+3|woodcutter|calm|A tree doesn’t run away. I’ve always liked that.
+3|woodcutter|happy|The Bear carries my logs. All of them at once. And then it takes a nap on them.
+3|woodcutter|happy|The Bear hugged me this morning. Something went crack. My back’s better now!
+3|woodcutter|scared|For once it was me who ran.
+3|woodcutter|calm|I was fighting with a tree. The tree won.
+3|woodcutter|ask|Do you have a plaster for my arm?
+3|woodcutter|happy|I’ll go and tell that tree that it’s a draw.
+3|woodcutter|scared|I ate something in the woods. It was red, and it had dots. It was pretty!
+3|woodcutter|ask|Now my belly hurts. Can you make something for that?
+3|woodcutter|happy|My belly’s fine. Is there any more? It just tastes good.
+3|woodcutter|calm|… Thank you.
+3|woodcutter|ask|Is it ready?
+3|woodcutter|calm|Another time, then.
+3|woodcutter|scared|Did something growl? … It was my belly.
+3|woodcutter|calm|You’re back. That’s good.
+3|woodcutter|calm|… Good night.
+3|woodcutter|happy|I went all the way to the big rock today. Nothing ate me.
+3|woodcutter|scared|Did that puddle just blink?
+3|woodcutter|calm|Your roof is leaking. … It isn’t raining.
+3|woodcutter|calm|You’ve got a puddle over there. It’s got ears.
+3|woodcutter|call|Bye! Bye, all of you!
+3|woodcutter|happy|One of them waved at me!
+3|woodcutter|happy|They’re very polite, aren’t they?
+3|woodcutter|calm|I’ll come back later.
+3|woodcutter|scared|I’ll wait outside.
+3|woodcutter|call|Later, then.
+3|woodcutter|happy|Thank you!
+3|woodcutter|call|Apothecary! Do you have a minute?
+3|woodcutter|happy|I’ll come by later and pick it up.
+3|woodcutter|happy|Have a good day!
+3|woodcutter|calm|… Quiet out there. Good.
+3|woodcutter|scared|I’m not going out there today.
+3|woodcutter|calm|That’s how you get brown. You don’t see the mud anymore.
+3|woodcutter|calm|I’ve made you a hat. There’s rope on it. Rope is always good.
+3|woodcutter|calm|Chestnuts. Careful, they’re hot.
+3|woodcutter|calm|Good. It fits.
+3|woodcutter|happy|Here. For you.
+3|woodcutter|scared|It was by the mill.
+4|woodcutter|calm|I can’t work today. It’s my back.
+4|woodcutter|sad|… No.
+4|woodcutter|sad|Children run away when I come out of the trees. I’ve always thought, maybe they’re right.
+4|woodcutter|sad|I told the Father that. Now they all know.
+4|woodcutter|sad|I’ve never let anybody close enough.
+4|woodcutter|scared|My sled’s still out there. Something stood up behind it, and it looked like me.
+4|woodcutter|calm|It smells good.
+4|woodcutter|ask|You pulled my sled back? By yourself?
+4|woodcutter|happy|… I’m strong, too. I suppose that’s all right.
+4|woodcutter|happy|Here. I’ve made you a bigger bag. I can do small things, too.
+5|woodcutter|happy|Nice color, isn’t it? That’s my paint. I sold it to the Father.
+5|woodcutter|calm|The morning they found the old apothecary. The Father came to get it himself.
+5|woodcutter|hush|He never comes himself.
+5|woodcutter|call|There you are!
+6|woodcutter|yell|Father! Let us in!
+6|woodcutter|calm|Shy, mostly.
+6|woodcutter|ask|Is The Bear around? I’d like to say hello.
+7|woodcutter|call|Apothecary!
+7|woodcutter|calm|… There’s a devil in the woods. It doesn’t sound good. I’ll walk in front.
+7|woodcutter|hush|That one.
+7|woodcutter|calm|… Good. Good.
+7|woodcutter|calm|All right. Another time.
+7|woodcutter|happy|It’s this way.
+7|woodcutter|call|It was right here! … Maybe it’s feeling better.
+7|woodcutter|calm|The Bear carried this all the way home. I think it’s for you.
+5|old|yell|Open! Please! Open the door!
+1|witch|calm|You’re not mean. You’re in pain.
+1|witch|calm|Let’s get that off you.
+1|witch|calm|That’s enough. Now hold still.
+1|witch|calm|That shoe isn’t yours. … And it isn’t mine.
+1|witch|hush|Stay in my shadow. People don’t understand.
+1|witch|calm|Pepper and nettle. Right in the nose. It ran off sneezing.
+1|witch|ask|Are there many devils here?
+1|witch|ask|What happened to the last apothecary?
+1|witch|calm|I’ll make you a bag
+1|witch|calm|I threw pepper at it
+1|witch|calm|I’m an apothecary. I had something in my bag
+1|witch|calm|… It was like that
+1|witch|calm|Here’s your shoe
+1|witch|calm|Everybody would have
+1|witch|sad|I’m sorry about the last one
+1|witch|ask|Was he your friend?
+1|witch|calm|Sit down. I’ll make you something
+1|witch|calm|I’ll have a look
+1|witch|ask|What’s wrong with your knees?
+1|witch|ask|What did you do?
+2|witch|happy|Oh. Thank you.
+2|witch|calm|You’ve wrapped yourself up. You’re hiding.
+2|witch|calm|You don’t want to hurt the sheep. You want to come along.
+2|witch|calm|Stay right here. The shepherd will find you in the morning.
+2|witch|calm|I’ll make you a tea
+2|witch|happy|Mostly chamomile
+2|witch|calm|It’s an old recipe
+2|witch|calm|I’ll make you something for your hands
+2|witch|calm|Of course not
+2|witch|ask|Where did you see the storm last?
+2|witch|ask|Didn’t you say nine?
+2|witch|calm|All there
+2|witch|calm|Here, for your hands
+2|witch|happy|I am
+2|witch|calm|I promise
+3|witch|calm|I’ll have a look. From far away
+3|witch|calm|Stay inside tonight
+3|witch|calm|Pepper
+3|witch|calm|It won’t bother you again
+3|witch|calm|It was only scared
+3|witch|calm|Here you are
+3|witch|calm|Here, I’ve got some with me
+3|witch|calm|I’ll make you something
+3|witch|calm|Not right now
+3|witch|ask|Did you see anything?
+3|witch|happy|Thank you
+3|witch|calm|Put it on
+3|witch|calm|Save it for later
+3|witch|calm|I’ll make you a bruise balm
+3|witch|calm|I’ll make you a back rub
+3|witch|calm|I’ll make you a honey plaster
+3|witch|calm|I’ll make you sneeze drops
+3|witch|calm|I’ll make you a cough syrup
+3|witch|calm|I’ll make you headache drops
+3|witch|calm|I’ll make you a belly broth
+3|witch|calm|I’ll make you a sleep tea
+3|witch|calm|It doesn’t always work
+3|witch|calm|Only use it if you have to
+3|witch|calm|It was a goose
+3|witch|calm|It was a scarecrow
+3|witch|calm|It was a cat
+3|witch|calm|It was the washing
+4|witch|calm|You’re not chasing anybody. You’re scared of going out.
+4|witch|calm|You’re scared of your own noise.
+4|witch|calm|You can’t stop laughing, can you?
+4|witch|calm|They’re sleeping better
+4|witch|ask|Isn’t that nice?
+4|witch|ask|Did he send you?
+4|witch|ask|Is everything all right?
+4|witch|call|I can see your candle
+4|witch|call|Father? I’ve brought you some tea
+4|witch|calm|Your candle was burning
+4|witch|calm|I must have been mistaken
+4|witch|calm|You’ve never hurt anybody
+4|witch|calm|It isn’t your back
+4|witch|calm|Sorry. It’s for your hand
+4|witch|happy|Rub it in. Don’t eat it!
+4|witch|calm|Very small
+4|witch|happy|I’m stronger than I look
+4|witch|calm|I’ll make her something
+4|witch|calm|For her voice
+4|witch|call|I’m coming
+4|witch|calm|Let me see your hand
+4|witch|ask|What did he mean, about your father?
+5|witch|calm|She’s lying up there, wide awake. And you get all of her fear.
+5|witch|hush|Whose fear is that?
+5|witch|calm|The hunter threw pepper at you. I’m sorry. That was my fault.
+5|witch|happy|Honey, mostly
+5|witch|ask|When?
+5|witch|calm|You heard something that night
+5|witch|calm|The old apothecary didn’t die in the woods
+5|witch|calm|You’d have died
+5|witch|calm|Say nothing
+5|witch|calm|That’s yours to say, not mine
+5|witch|call|It’s me. I’m not knocking. I’m calling
+5|witch|calm|You know who
+5|witch|calm|He walked home past this church
+5|witch|calm|You’ve painted the door
+5|witch|ask|And what does God say?
+5|witch|calm|I was lucky
+5|witch|calm|I can’t tell you
+5|witch|ask|Which way did she go?
+5|witch|call|Go home and lock the door
+5|witch|yell|Close your eyes!
+5|witch|hush|I’m a witch
+5|witch|calm|No. It wasn’t pepper
+5|witch|calm|Yes
+5|witch|calm|You didn’t run
+5|witch|ask|Are you sure?
+5|witch|calm|I will
+5|witch|hush|Nobody’s looking
+5|witch|sad|It wasn’t your fault
+5|witch|ask|Did anybody go with him?
+5|witch|ask|Who?
+5|witch|ask|Didn’t your mama tell you?
+5|witch|ask|What were you afraid of that night?
+5|witch|calm|You can still tell them
+6|witch|yell|I’m here! I’ve got it! Pull!
+6|witch|call|Lock your doors. … No. Leave them open. I might need one.
+6|witch|call|I’ve got her!
+6|witch|calm|It was a bit of the tea
+6|witch|sad|I know
+6|witch|call|Father. It’s me. Open the door
+6|witch|calm|Nobody’s going to hurt you
+6|witch|call|Get inside. All of you!
+6|witch|sad|That’s what the Father was afraid of
+6|witch|calm|No
+6|witch|hush|It’s all right. Nobody’s angry with you
+6|witch|sad|No. His fear did
+6|witch|sad|I couldn’t get the door open
+6|witch|ask|You don’t want me to go?
+6|witch|happy|Yes. He’s home
+6|witch|ask|How is he?
+6|witch|calm|I’ll be there
+7|witch|happy|Come in
+7|witch|call|Show me

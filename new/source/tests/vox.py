@@ -1,0 +1,30 @@
+# the voices: does the list fit the files, is everybody's fetched when they come close, does everybody say the line that's written, and does nobody get cut off. python3 vox.py page.html
+import sys,json,os,random;sys.path.insert(0,'/home/claude/work/new/t');os.environ.setdefault('KNOWS_CH','8')
+import nl,shots2
+if 'EARS,' not in shots2.HOOK:shots2.HOOK=shots2.HOOK.replace("window.G={","window.G={EARS,NAVE,",1)
+V='/home/claude/work/new/voices/';page=sys.argv[1];bad=[]
+def ok(c,t):print(('  ok   ' if c else '  BAD  ')+str(t)[:420],flush=True);c or bad.append(t)
+LINES=[l.rstrip('\n').split('|',3) for l in open(V+'lines.txt',encoding='utf8') if l.strip() and l[0]!='#']
+async def fn(pg):
+    ev=pg.evaluate
+    await ev("async()=>{for(let i=0;i<100&&!SND.list.size;i++)await new Promise(f=>setTimeout(f,100))}");WHO=await ev("Object.keys(SND.folk)")
+    r=await ev("()=>Object.entries(SND.folk).flatMap(([k,q])=>q.f.map(f=>[k,f.name,f.size,!!f.b,f.at]))");print('      ',[(a,b,c//1024,'here' if d else '') for a,b,c,d,_ in r][:40])
+    ok(all(c==os.path.getsize(V+'say/%s.mp3'%b)==e for _,b,c,_,e in r),'the list fits the %d files'%len(r));ok(all(n==len(set(n2)) for n,n2 in await ev("()=>Object.values(SND.folk).map(q=>[q.l.length,q.l.map(e=>e.name)])")),'no two lines are mixed up')
+    # a file that doesn't come: nothing breaks, and it's tried again
+    r=await ev("async()=>{const f=window.fetch;let n=0;window.fetch=(...a)=>/voices/.test(a[0])?(n++,Promise.reject(new Error('gone'))):f(...a);const k=Object.keys(SND.folk).find(k=>!SND.folk[k].f.some(f=>f.b))||'old',q=SND.folk[k].f[0];q.b=null;q.when=0;const a=SND.tell(k,'Hello there.','calm',1);await new Promise(f=>setTimeout(f,60));const w=q.when-performance.now();window.fetch=f;return[k,a,n,Math.round(w)]}");ok(r[1] is None and r[2]==1 and 500<r[3]<9000,'%s couldn’t be fetched: nothing is said, and it’s tried again in %d ms'%(r[0],r[3]))
+    await ev("async w=>{for(let i=0;i<400;i++){let all=true;for(const k of w){for(const f of SND.folk[k].f)if(!f.b&&f.when>performance.now()+40000===false)f.when=0;if(!SND.person(k))all=false}if(all)break;await new Promise(f=>setTimeout(f,25))}}",WHO);ok(await ev("Object.values(SND.folk).every(q=>q.f.every(f=>f.b))"),'and then all of them are here')
+    r=await ev("""async()=>{const bad=[];let n=0;for(const k in SND.folk)for(const e of SND.folk[k].l){const D=window.__D||(window.__D=new OfflineAudioContext(1,1,44100));let b=null;try{b=await D.decodeAudioData(e.f.b.slice(e.at,e.at+e.n))}catch(x){}n++;if(!b){bad.push([e.name,'broken']);continue}const x=b.getChannelData(0);let m=0;for(let i=0;i<x.length;i+=3)m=Math.max(m,Math.abs(x[i]));m*=e.g;if(Math.abs(b.duration-e.T)>.25||m>1.05||m<.02||e.rest.some(t=>t<.03||t>e.T))bad.push([e.name,b.duration,e.T,+m.toFixed(2),e.rest])}return[n,bad]}""");ok(r[1]==[],'%d lines, none of them is broken: %s'%(r[0],r[1][:4]))
+    await ev("()=>{window.LOG=[];SND.lab(900);const run=G.run;G.run=(n,f)=>{for(let i=0;i<n;i++){run(1);f&&f(i);SND.tick(1/60);G.EARS.frame(1/60)}};window.heard=()=>LOG.splice(0).filter(q=>/^(%s)[.:]/.test(q[1]));window.nr=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)};window.tells=async(k,t,m='calm')=>{for(let i=0;i<200;i++){if(G.EARS.speak(k,t,m,null)!==false)break;await new Promise(f=>setTimeout(f,5))}}}"%'|'.join(WHO))
+    R=random.Random(4);have=await ev("()=>Object.fromEntries(Object.entries(SND.folk).map(([k,q])=>[k,q.l.map(e=>e.name.split(':')[1])]))");num=await ev("l=>l.map(t=>nr(t))",[t for *_,t in LINES]);L=[(w,t,h) for (_,w,h,t),n in zip(LINES,num) if n in have.get(w,[]) and not __import__('re').match(r'^[….\s]*(h+m+|oh+|ow+|ha)[.!?…\s]*$',t,2)];wrong=[]
+    for w,t,h in R.sample(L,min(40,len(L))):
+        r=await ev("async([k,t])=>{heard();G.EARS.hush(.01);await tells(k,t);const l=heard();SND.tick(5);return[l.map(q=>q[1]),nr(t),l.length&&SND.about(l[0][1])?SND.about(l[0][1]).how:'']}",[w,t])
+        if r[0]!=[w+':'+r[1]] or r[2]!=h:wrong.append((w,t,h,r))
+    ok(not wrong,'%d lines tried, everybody says exactly what’s written, the way it’s meant: %s'%(min(40,len(L)),wrong[:3]))
+    r=await ev("async()=>{const o=[];for(const[k,t]of[['farmer','This is a line that nobody has ever said before!'],['hunter','Hm.'],['farmer','WATCH OUT!'],['farmer','Who would do something like that?'],['priest','…'],['farmer','Ow.'],['farmer','Shh!']]){heard();G.EARS.hush(.01);await tells(k,t);const l=heard();o.push([t,l.map(q=>q[1]),l.length&&SND.about(l[0][1])?SND.about(l[0][1]).how:'',l.map(q=>q[3])]);SND.tick(5)}return o}");ok(all(q[1] for q in r if q[0]!='…') and r[1][1]==['hunter.hm'] and r[4][1]==[],'and for a line that’s new they find something that fits: %s'%[(q[0],q[1],q[2],q[3]) for q in r])
+    r=await ev("async()=>{const s=new Set();for(let i=0;i<8;i++){heard();G.EARS.hush(.01);await tells('farmer','Something new, every time I look.');for(const q of heard())s.add(q[1]);SND.tick(4)}return s.size}");ok(r>=4,'eight times the same new line: %d different recordings'%r)
+    long_=next((w,t) for w,t,h in L if t.count('.')+t.count('!')+t.count('?')>=2 and len(t)>45)
+    r=await ev("async([k,t])=>{const s=[];const P=AudioBufferSourceNode.prototype,st=P.stop;P.stop=function(t){s.push(+(t-SND.now()).toFixed(2));return st.call(this,t)};G.EARS.hush(.01);s.length=0;heard();await tells(k,t);const e=SND.about(heard()[0][1]);SND.tick(.3);G.EARS.hush(0,true);const a=[...s],b=(e.rest||[]).find(r=>r>.34);s.length=0;SND.tick(.2);G.EARS.hush(.2);P.stop=st;return[a,b,[...s]]}",list(long_));ok(len(r[0])==1 and abs(r[0][0]-(r[1]-.3+.12))<.12,'tapped on: goes on to the next breath, %s (the breath is at %s)'%(r[0],r[1]))
+    ok(await ev("()=>G.EARS.oops.length+SND.oops.length")==0,'nothing went wrong: %s'%await ev("()=>[...G.EARS.oops,...SND.oops].slice(0,3)"))
+    ok(await ev("()=>[...SND.lost].filter(n=>/^(farmer|hunter|priest|baker|shepherd|woodcutter|digger|seamstress|innkeeper|girl|witch|old)/.test(n))")==[],'and nothing was asked for that isn’t there')
+    print('all fine' if not bad else '%d BAD'%len(bad))
+nl.go(page,fn,390,780,.4)

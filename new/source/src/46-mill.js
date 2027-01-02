@@ -6,7 +6,7 @@ const MILL=(()=>{
   /* where it rages, where it stands to clean up, what the camera shows meanwhile and when the wheel gets going, and the Spider's own home, a little further on */
   const DEN=[-48.2,82],LAIR=spot(-48.2,82),CORNER=spot(-49.5,81.2),SHOW=spot(-51.6,81.2),WHEEL=spot(-53.4,81.7),hub=spot(-54.4,82.6),YARD=spot(-46,81),home=packs.find(g=>g.kinds[0]==='spider'&&Math.hypot(g.x-YARD.x,g.z-YARD.z)<26);
   /* k: how far the camera has moved over, x, z: by how much */
-  const s={k:0,x:0,z:0},V=new THREE.Vector3(),Q=new THREE.Vector3();
+  /* far: she isn't there, but the camera is */const s={k:0,x:0,z:0,far:false},V=new THREE.Vector3(),Q=new THREE.Vector3();
   let M=null,who=null,ball=null,strand=null,size=0,v=0,held=true,burst=0,push=0,pull=null,hops=[],fly=null,note=0,watch=0,reach=3.6,clock=0,left=false,seen=false,look=null;
   const state=()=>sv.mill||0,set=n=>{sv.mill=n;keep()};
   const den=g=>g===home&&state()<2?DEN:null;
@@ -23,7 +23,7 @@ const MILL=(()=>{
   function finish(){who=null;watch=0;pull=null;sew=null;hops.length=0;fly=null;if(ball)ball.visible=strand.visible=false;if(state()===2)set(4)}
   function step(dt){
     if(who&&(!who.chore||who.dead||!who.mind))finish();
-    if(!M)return;const p=P.position,near=!room&&Math.hypot(p.x-YARD.x,p.z-YARD.z)<46;M.g.visible=near;
+    if(!M)return;const p=P.position,near=!room&&(s.far||Math.hypot(p.x-YARD.x,p.z-YARD.z)<46);M.g.visible=near;
     if(look&&((look.t+=dt)>3||unrest()||me.down||trip||room))look=null;
     /* the camera: while the Spider cleans up it goes over there, too, unless she walks around, then she stays in the picture. And it comes back together with the Spider */
     const at=watch===2&&who?who.g.position:null,on=who&&!held?WHEEL:SHOW,x=at?(at.x-p.x)*.6:on.x-p.x,z=at?(at.z-p.z)*.6:on.z-p.z,l=Math.hypot(x,z)||1,k=room||target||unrest()?0:look||who&&watch&&l<17?1:0;s.k+=(k-s.k)*(1-Math.exp(-2.6*dt));if(s.k<.002)s.k=0;reach+=((look||who&&Math.hypot(vel.x,vel.z)<.5?18:3.6)-reach)*(1-Math.exp(-3*dt));const w=Math.min(1,reach/l)*s.k;s.x=x*w;s.z=z*w;
