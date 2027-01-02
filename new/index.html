@@ -9726,7 +9726,7 @@ const TUTOR=(()=>{
 
     /* ================= scene 20: the other side of the door =================
        Everybody is outside. And somebody knocks, from in there */
-    const knocksAt=(u,v,y,V=1,r=.9)=>{const p=STEP_(u,v);SND.play('pound',{x:p.x,z:p.z,far:60,v:V,r:r+.06*dice(),gap:0});for(let i=0;i<5;i++)art.spark(p.x+(dice()-.5)*.7,DOOR_Y()+y+(dice()-.5)*.6,p.z+(dice()-.5)*.7,[0xe8dfd2,0xcfc3bd][i%2],1,.9,.05);kick=Math.max(kick,.22*V)};
+    const knocksAt=(u,v,y,V=1,r=.9)=>{const p=STEP_(u,v);/* deeper than her own, there's a door in between. And it never gets quieter, however often he does it */SND.play('fist',{x:p.x,z:p.z,far:60,v:V*.56,r:r*.84+.06*dice(),gap:0});for(let i=0;i<5;i++)art.spark(p.x+(dice()-.5)*.7,DOOR_Y()+y+(dice()-.5)*.6,p.z+(dice()-.5)*.7,[0xe8dfd2,0xcfc3bd][i%2],1,.9,.05);kick=Math.max(kick,.22*V)};
     function*lost20(){if(did('lost'))return;const M=M4;if(!who4('baker')){const q=STEP_(.25,7.15);yield*cut(()=>{goOut(q.x,q.z,way(q,DOOR_C));ready4(ASIDE4)})}
       yield*staged(function*(){const G=gate4();G.open(1);const pr=priest4(),q=STEP_(.25,7.15);pr.still=false;yield*goes(q.x,q.z,2,2);
         SCENE.shot({...STEP_(1.2,6.0),y:DOOR_Y()+.95,k:cw<ch?.58:.48,v:1.5});for(let i=0,t=0;t<2.4;t+=D){if(t>i*.21+.3){i++;knocksAt(1.2,3.6,1.2,.9)}turnsTo(DOOR_C,5);yield 0}
