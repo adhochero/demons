@@ -391,11 +391,13 @@ function keepPace(ms){
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
 let last=performance.now(),first=true;
-function frame(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);requestAnimationFrame(frame);return}
+/* the next picture is asked for first: whatever goes wrong in this one, there will be another */
+function frame(now){requestAnimationFrame(frame);try{frame_(now)}catch(e){slip(e)}}
+function frame_(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);return}
   if(first){first=false;if(room===false)goHome();TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);pad.f+=(Math.min(now-last,90)-pad.f)*.15;const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;sv.time+=dt;
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   const go=TUTOR.clock(dt);for(let n=stepsIn(dt),i=1;i<=n;i++)update(go/n,i===n?go:null);
-  drawPad(dt);drawCombat(dt);EARS.frame(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
+  try{drawPad(dt);drawCombat(dt)}catch(e){slip(e)}EARS.frame(dt);renderer.render(scene,cam)}
 fearT=0;fearStep(0);if(sv.mine)QUEST.mine(...sv.mine);cross();goHome();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

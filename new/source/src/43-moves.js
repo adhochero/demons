@@ -203,6 +203,9 @@ function pose(dt,v,lf,ls){
   hero.mood=TUTOR.tale.glee>0?'happy':TUTOR.tale.lies>.55?'blink':hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
   hero.lean(VIEW.k?lerp(Math.cos(rig.rotation.y-YAW),(VIEW.q.pitch||0)>.3?Math.cos(rig.rotation.y-VIEW.q.yaw):-1,VIEW.k):Math.cos(rig.rotation.y-YAW),hk)}
 /* whole: how much time passed since the last picture. null means more steps follow, so the light and the scenery can wait */
+/* ---- nothing may stop the game ----
+   If something goes wrong in one of these, then only that one doesn't happen this time. Everything else goes on. slips: what it was, for me */
+const slips=[],slip=e=>{const t=String(e&&e.stack||e).slice(0,500);if(slips.length<20&&!slips.includes(t)){slips.push(t);try{TUTOR.oops.push('SLIP '+t)}catch(_){}}};
 function update(dt,whole=dt){
   now2+=dt;if(trip)tripStep(dt);placeStep(dt);
   let ix=0,iy=0,spd=0,mode='idle';
@@ -239,11 +242,11 @@ function update(dt,whole=dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;if(!WARD.on)for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  SHUN.step();HUG.step(dt);TALK.step(dt);TUTOR.step(dt);SHADE.step(dt);SEES.step(dt);pyreStep(dt);CANDLE.step(dt);RAIN.step(dt);MIST.step(dt);LAMP.step(dt);EVE.step(dt);DAY.step(dt);BAG.step(dt);BAG.indoors(dt);if(room&&NAVE.in);else if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
+  try{SHUN.step()}catch(e){slip(e)}try{HUG.step(dt)}catch(e){slip(e)}try{TALK.step(dt)}catch(e){slip(e)}try{TUTOR.step(dt)}catch(e){slip(e)}try{SHADE.step(dt)}catch(e){slip(e)}try{SEES.step(dt)}catch(e){slip(e)}try{pyreStep(dt)}catch(e){slip(e)}try{CANDLE.step(dt)}catch(e){slip(e)}try{RAIN.step(dt)}catch(e){slip(e)}try{MIST.step(dt)}catch(e){slip(e)}try{LAMP.step(dt)}catch(e){slip(e)}try{EVE.step(dt)}catch(e){slip(e)}try{DAY.step(dt)}catch(e){slip(e)}try{BAG.step(dt)}catch(e){slip(e)}try{BAG.indoors(dt)}catch(e){slip(e)}if(room&&NAVE.in);else if(room){try{guestStep(dt)}catch(e){slip(e)}try{HERD.indoors(dt)}catch(e){slip(e)}try{WORRY.step(dt)}catch(e){slip(e)}try{stock(dt)}catch(e){slip(e)}}else{try{fearStep(dt)}catch(e){slip(e)}try{stir(dt)}catch(e){slip(e)}try{WILD.step(dt)}catch(e){slip(e)}try{TOWN.step(dt)}catch(e){slip(e)}try{MILL.step(dt)}catch(e){slip(e)}try{HERD.step(dt)}catch(e){slip(e)}try{WORRY.step(dt)}catch(e){slip(e)}try{flowStep(dt)}catch(e){slip(e)}}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
-  WARD.step(dt);SIPS.step(dt);GIFTS.step();CALL.step(dt);HANDS.step(dt);SWEAT.step(dt,mode==='winded'&&v>.5);rig.rotation.y=yaw;
+  try{WARD.step(dt)}catch(e){slip(e)}try{SIPS.step(dt)}catch(e){slip(e)}try{GIFTS.step()}catch(e){slip(e)}try{CALL.step(dt)}catch(e){slip(e)}try{HANDS.step(dt)}catch(e){slip(e)}try{SWEAT.step(dt,mode==='winded'&&v>.5)}catch(e){slip(e)}rig.rotation.y=yaw;
   const sprinting=mode==='sprint'&&v>T.walk*.9;
   lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));
   /* lean toward where she is moving, which can be sideways or backward while locked on */
@@ -258,8 +261,8 @@ function update(dt,whole=dt){
   if(sprinting){dustT-=dt;if(dustT<=0){dustT+=.083;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
   const drag=1-share(2/60,dt);for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
     p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.42;p.vx*=drag;p.vz*=drag;const u=1-p.life,k=p.s*(u<.5?.42+1.16*Math.sqrt(u):1.24*Math.sqrt(Math.max(0,1-(u-.5)/.5)));p.o.scale.set(k*p.w,k,k/p.w)}
-  art.airStep(dt);art.bitStep(dt);TRAIL.step(dt);
-  combat(dt);
+  try{art.airStep(dt)}catch(e){slip(e)}try{art.bitStep(dt)}catch(e){slip(e)}try{TRAIL.step(dt)}catch(e){slip(e)}
+  try{combat(dt)}catch(e){slip(e)}
   /* in a fight, lean the camera toward the target and pull back a little */
   const inF=target&&target.mad?1:0;
   /* o: the last one she fought. It stays in the picture for two seconds, unless she has run away from it or somebody else is next. x, z: how far the camera leans over */

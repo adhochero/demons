@@ -4270,7 +4270,7 @@ const RAIN=(()=>{const N=150,W=17,H=10;let m=null,at=null,k=0,drip=0,lit=false;
     if(!m)make();m.visible=true;const u=m.material.uniforms,c=SCENE.on?SCENE.s:p;u.t.value=now2;u.k.value=k;u.o.value.set(c.x,ground(p.x,p.z)-.1,c.z);SND.loop('rain',k*.9,0,1,.8);
     /* it gets a bit darker under it */if(DAY.day){lit=true;EVE.to(.30*k,1,.4)}
     drip-=dt*k*34;while(drip<0){drip++;const a=dice()*6.283,r=Math.sqrt(dice())*7.5,x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r;art.spark(x,ground(x,z)+.05,z,0xe6eefa,1,.7,.032)}
-    for(const h of at.hot||[])if(dice()<dt*3.2*k&&Math.hypot(h[0]-p.x,h[1]-p.z)<15){const a=dice()*6.283,r=Math.sqrt(dice())*h[2];puff(h[0]+Math.sin(a)*r,h[1]+Math.cos(a)*r,(dice()-.5)*.3,(dice()-.5)*.3)}}
+    for(const h of at&&at.hot||[])if(dice()<dt*3.2*k&&Math.hypot(h[0]-p.x,h[1]-p.z)<15){const a=dice()*6.283,r=Math.sqrt(dice())*h[2];puff(h[0]+Math.sin(a)*r,h[1]+Math.cos(a)*r,(dice()-.5)*.3,(dice()-.5)*.3)}}
   return{step,over(x,z,R=26,hot=[]){at={x,z,R,hot}},stop(){if(at)at.end=true},off(){at=null},get k(){return k},get on(){return!!at&&!at.end}}})();
 
 /* ================= fog =================
@@ -4501,6 +4501,9 @@ function pose(dt,v,lf,ls){
   hero.mood=TUTOR.tale.glee>0?'happy':TUTOR.tale.lies>.55?'blink':hk>.65&&hs.hat<.3?'happy':me.down>0||me.hit>0||st.slop>.5||stag.k>.3||LOW.k>.35?'hurt':target||me.cast>0?'focus':'calm';hero.blink(dt);
   hero.lean(VIEW.k?lerp(Math.cos(rig.rotation.y-YAW),(VIEW.q.pitch||0)>.3?Math.cos(rig.rotation.y-VIEW.q.yaw):-1,VIEW.k):Math.cos(rig.rotation.y-YAW),hk)}
 /* whole: how much time passed since the last picture. null means more steps follow, so the light and the scenery can wait */
+/* ---- nothing may stop the game ----
+   If something goes wrong in one of these, then only that one doesn't happen this time. Everything else goes on. slips: what it was, for me */
+const slips=[],slip=e=>{const t=String(e&&e.stack||e).slice(0,500);if(slips.length<20&&!slips.includes(t)){slips.push(t);try{TUTOR.oops.push('SLIP '+t)}catch(_){}}};
 function update(dt,whole=dt){
   now2+=dt;if(trip)tripStep(dt);placeStep(dt);
   let ix=0,iy=0,spd=0,mode='idle';
@@ -4537,11 +4540,11 @@ function update(dt,whole=dt){
     /* in small steps, so a roll never jumps over a fence or a railing */
     const mx=far?rollX*far:vel.x*dt,mz=far?rollZ*far:vel.z*dt;if(!WARD.on)for(let n=Math.max(1,Math.ceil(Math.hypot(mx,mz)/.16)),i=0;i<n;i++){P.position.x+=mx/n;P.position.z+=mz/n;block(P.position,.34)}
     P.position.y+=(ground(P.position.x,P.position.z)-P.position.y)*(1-Math.exp(-20*dt));if(spd<=0)latch=null;else if(!dg&&!me.down)wayOn(wx,wz)}
-  SHUN.step();HUG.step(dt);TALK.step(dt);TUTOR.step(dt);SHADE.step(dt);SEES.step(dt);pyreStep(dt);CANDLE.step(dt);RAIN.step(dt);MIST.step(dt);LAMP.step(dt);EVE.step(dt);DAY.step(dt);BAG.step(dt);BAG.indoors(dt);if(room&&NAVE.in);else if(room){guestStep(dt);HERD.indoors(dt);WORRY.step(dt);stock(dt)}else{fearStep(dt);stir(dt);WILD.step(dt);TOWN.step(dt);MILL.step(dt);HERD.step(dt);WORRY.step(dt);flowStep(dt)}
+  try{SHUN.step()}catch(e){slip(e)}try{HUG.step(dt)}catch(e){slip(e)}try{TALK.step(dt)}catch(e){slip(e)}try{TUTOR.step(dt)}catch(e){slip(e)}try{SHADE.step(dt)}catch(e){slip(e)}try{SEES.step(dt)}catch(e){slip(e)}try{pyreStep(dt)}catch(e){slip(e)}try{CANDLE.step(dt)}catch(e){slip(e)}try{RAIN.step(dt)}catch(e){slip(e)}try{MIST.step(dt)}catch(e){slip(e)}try{LAMP.step(dt)}catch(e){slip(e)}try{EVE.step(dt)}catch(e){slip(e)}try{DAY.step(dt)}catch(e){slip(e)}try{BAG.step(dt)}catch(e){slip(e)}try{BAG.indoors(dt)}catch(e){slip(e)}if(room&&NAVE.in);else if(room){try{guestStep(dt)}catch(e){slip(e)}try{HERD.indoors(dt)}catch(e){slip(e)}try{WORRY.step(dt)}catch(e){slip(e)}try{stock(dt)}catch(e){slip(e)}}else{try{fearStep(dt)}catch(e){slip(e)}try{stir(dt)}catch(e){slip(e)}try{WILD.step(dt)}catch(e){slip(e)}try{TOWN.step(dt)}catch(e){slip(e)}try{MILL.step(dt)}catch(e){slip(e)}try{HERD.step(dt)}catch(e){slip(e)}try{WORRY.step(dt)}catch(e){slip(e)}try{flowStep(dt)}catch(e){slip(e)}}
   const v=climb?1.6:Math.hypot(vel.x,vel.z);
   running=mode==='sprint'||mode==='winded';
   if(!dg&&!climb&&(!target||running&&me.face<=0)&&v>.15){const ty=Math.atan2(vel.x,vel.z);let df=ty-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));yaw+=df*(1-Math.exp(-14*dt))}
-  WARD.step(dt);SIPS.step(dt);GIFTS.step();CALL.step(dt);HANDS.step(dt);SWEAT.step(dt,mode==='winded'&&v>.5);rig.rotation.y=yaw;
+  try{WARD.step(dt)}catch(e){slip(e)}try{SIPS.step(dt)}catch(e){slip(e)}try{GIFTS.step()}catch(e){slip(e)}try{CALL.step(dt)}catch(e){slip(e)}try{HANDS.step(dt)}catch(e){slip(e)}try{SWEAT.step(dt,mode==='winded'&&v>.5)}catch(e){slip(e)}rig.rotation.y=yaw;
   const sprinting=mode==='sprint'&&v>T.walk*.9;
   lean+=((sprinting?.24:Math.min(v/T.walk,1)*.07)-lean)*(1-Math.exp(-10*dt));
   /* lean toward where she is moving, which can be sideways or backward while locked on */
@@ -4556,8 +4559,8 @@ function update(dt,whole=dt){
   if(sprinting){dustT-=dt;if(dustT<=0){dustT+=.083;puff(P.position.x-vel.x/v*.35,P.position.z-vel.z/v*.35,-vel.x*.08,-vel.z*.08);if(Math.random()<.6){const q=(Math.random()-.5)*1.7;art.gust(P.position.x-vel.x/v*.9+vel.z/v*q,P.position.y+.35+Math.random()*1.1,P.position.z-vel.z/v*.9-vel.x/v*q,-vel.x/v,-vel.z/v,1.2+Math.random()*.9)}}}
   const drag=1-share(2/60,dt);for(const p of puffs){if(p.life<=0)continue;p.life-=dt*1.9;if(p.life<=0){p.o.visible=false;continue}
     p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*.42;p.vx*=drag;p.vz*=drag;const u=1-p.life,k=p.s*(u<.5?.42+1.16*Math.sqrt(u):1.24*Math.sqrt(Math.max(0,1-(u-.5)/.5)));p.o.scale.set(k*p.w,k,k/p.w)}
-  art.airStep(dt);art.bitStep(dt);TRAIL.step(dt);
-  combat(dt);
+  try{art.airStep(dt)}catch(e){slip(e)}try{art.bitStep(dt)}catch(e){slip(e)}try{TRAIL.step(dt)}catch(e){slip(e)}
+  try{combat(dt)}catch(e){slip(e)}
   /* in a fight, lean the camera toward the target and pull back a little */
   const inF=target&&target.mad?1:0;
   /* o: the last one she fought. It stays in the picture for two seconds, unless she has run away from it or somebody else is next. x, z: how far the camera leans over */
@@ -6134,7 +6137,7 @@ function combat(dt){
 
   readHer(dt);
   const half=share(.5,dt);
-  for(const d of demons){
+  for(const d of demons)try{
     if(d.mind)WILD.undress(d);
     if(d.dead>0){d.dead-=dt;if(d.dead<=0){d.dead=0;reset(d)}continue}
     if(d.bye>0){bindStep(d,dt);continue}
@@ -6177,7 +6180,7 @@ function combat(dt){
     p.y=ground(p.x,p.z);d.g.rotation.y=d.yaw;d.sq+=((d.wind?1:0)-d.sq)*(1-Math.exp(-12*q));
     const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.mind&&d.mind.mood==='wind'?1:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.mind)WILD.dress(d,q);else if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?d.cold?0x143f58:0x1c4a14:x.userData.e);
-  }
+  }catch(e){slip(e)}
   fogStep(dt);COLD.step(dt);
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
     if(t.ride){const p=t.d.g.position;t.o.position.x=p.x;t.o.position.z=p.z;t.o.rotation.y=t.d.yaw}
@@ -9772,7 +9775,9 @@ const TUTOR=(()=>{
     const dinner=()=>{dinStep();runStep();boardStep();far4+=(far4_-far4)*(1-Math.exp(-1.6*D));const o=did('burst')||sv.ch>11;art.rebuild('church',o?'churchB':'church')};
     CH[11]=function*(){want=null;enters=null;ROAD=ROAD0;gone.clear();unaim();for(const k in M4)delete M4[k];RUN4.length=0;GOD=null;far4=far4_=0;EVE.deep(0,1);bar4(0,false);HORDE.length=0;GUARD_4=[];lampOff=false;PR4=null;gloom(0);
       if(!did('last')){
-        if(!did('lastBell')){while(!DAY.day)yield*toBed();/* he finds his spear in the morning, if she's outside */const t0=now2;yield*until_(finds_(),()=>!did('spear')&&room&&!acts&&now2-t0>45);if(did('spearLeft')&&!did('spear'))note('spear');yield*alone_();/* heavy clouds: it gets dark faster than usual */EVE.to(1,.30,1/9);note('lastBell')}
+        if(!did('lastBell')){while(!DAY.day)yield*toBed();/* he finds his spear in the morning, as soon as she's outside. And somebody says good morning to her */yield*until_(together_(finds_(),hello11_()),()=>did('hello11')&&!acts);if(did('spearLeft')&&!did('spear'))note('spear');
+          /* it starts when she goes to the church, and not before */unaim();for(;;){yield .3;if(!DAY.day)break;if(room||trip||acts||!free_()||SCENE.busy)continue;if(gap(you,DOOR_O)<46)break;if(!aim)goto_(...RF(DOOR_O),'the church')}
+          /* heavy clouds: it gets dark faster than usual */if(DAY.day)DAY.fall();EVE.to(1,.30,1/9);note('lastBell')}
         yield*together_until2(lastBell_(),theSpear());yield*lastSermon();
         yield*cut(()=>{for(const p of[...cast])if(p.nave)dismiss(p);drop('boards');gloom(0);SCENE.free(true);note('last');sv.hour=2;keep();NAVE.leave();gone.clear();for(const k of people)gone.add(k);left_.clear();for(const k of people)left_.add(k);away_to=null;START4();DAY.back();EVE.now(1,1);TOWN.home(true)});keep()}
       for(const k of people){gone.add(k);left_.add(k)}sv.hour=2;EVE.now(1,1);
@@ -9781,6 +9786,16 @@ const TUTOR=(()=>{
       yield*stands17();yield*known17();yield*knocks18();yield*opens19();yield*lost20();if(!did('burst'))yield*burst21();
       if(!did('small')){while(!(yield*fight21()))yield .5;yield*small21()}
       /* and then it gets light, see CH[12] */};
+    /* ---- the morning of the last day ----
+       Somebody knows now, and she doesn't whisper anymore. She's at her stall, where everybody can hear it, and she has the next thing for her: tonight everybody has to go to church.
+       'hello11': they've talked */
+    const HELLO11=()=>[['Let them look. I’m done whispering.','happy'],['He wants everybody in church tonight. Everybody, he said. So that’s you, too.',null,ask2('How is he?',[['Not good. He’s nailing boards over the window.','scared']],'I’ll be there',[['Good. You’re standing with me.','happy']])]];
+    function*hello11_(){if(did('hello11'))return;let hi=0;while(!DAY.day)yield .3;
+      yield*hear('farmer',HELLO11,{at:[0],seek:true,also(){const p=folk_('farmer'),d=room||p.x>9e3?99:gap(p,you);if(hi===0&&d<12&&free_()&&!sh&&!unseen(p)){hi=1;p.wave=1.8;p.hi=14;shout(p,'Good morning!',2);
+          /* and whoever stands next to her would rather not have heard it */let b=null,bd=13;for(const q of TOWN.folk){const l=gap(q,p);if(q!==p&&!q.inside&&!q.talk&&q.o&&q.o.g.visible&&!unseen(q)&&l<bd){b=q;bd=l}}if(b)later11={p:b,t:1.5}}
+        if(later11&&(later11.t-=.1)<0){const q=later11.p;later11=null;if(!room&&gap(q,you)<22){q.fear=Math.max(q.fear||0,.5);shout(q,'Shh!',1.5)}}}});
+      note('hello11');tick('talk','The farmer','She said good morning. Out loud.');yield .2}
+    let later11=null;
     /* f until it's over, and g for as long as that takes */
     function*together_until2(f,g){let a=0,b=0,on_=true;for(;;){if((a-=D)<=0){const r=f.next();if(r.done){g.return();return r.value}a=r.value||0}if(on_&&(b-=D)<=0){const r=g.next();if(r.done)on_=false;else b=r.value||0}yield 0}}
     /* ================= chapter 12: the morning after, the last evening, and everything after that =================
@@ -10126,9 +10141,10 @@ const TUTOR=(()=>{
     /* ---- what that does to the next day ----
        Three or more since yesterday morning, and it's quiet out there: hardly any of them are sick by day, and nobody has had a fright. None at all, and they're everywhere, even right behind the houses, and people can tell.
        sv.mood: 1 a quiet day, 0 like any other, -1 a bad one. Only once people have begun to hope, and not on the last night */
-    const wakesUp_=()=>{const h=help_();sv.mood=sv.ch<4||sv.ch>10?0:h.day>2?1:h.day?0:-1;h.day=0;keep();if(sv.mood)dawn_=6};let dawn_=0,told__=-1;
+    const wakesUp_=()=>{const h=help_();sv.mood=sv.ch<4||sv.ch>10?0:h.day>2?1:h.day?0:-1;h.day=0;keep();if(sv.mood)dawn_=6;woke_=1.3};let dawn_=0,told__=-1,/* and then there's what she wants to do today */woke_=0;
     const MOODS={'1':{farmer:'What a quiet night!',baker:'I slept until four! In one piece!',shepherd:'Not a sound last night. I kept waiting for one.',innkeeper:'Did you hear that, love? Nothing. All night.',woodcutter:'… Quiet out there. Good.',seamstress:'I only lit two candles.'},'-1':{farmer:'Did you hear them last night? Right behind my house!',baker:'Something was at the door. All night.',shepherd:'I didn’t sleep. Nobody did.',innkeeper:'Stay close today, love. They’re everywhere.',woodcutter:'I’m not going out there today.',seamstress:'I lit every candle I have.'}};
     function moodStep(dt){if(dawn_>0&&free_()&&DAY.day&&quietly()){dawn_-=dt;if(dawn_<5){dawn_=0;MIND.think(sv.mood>0?'It was quiet when it got light. I think that was me.':'I could still hear them when it got light. I should have gone out there.',4)}}
+      if(woke_>0&&DAY.day&&!on){if(dawn_>0||!quietly()||acts||SCENE.busy)woke_=Math.max(woke_,.7);else if((woke_-=dt)<=0){woke_=0;const t=mind_();if(t)MIND.think(t,2.4+t.length*.05)}}
       if(!sv.mood||!DAY.day||room||told__===sv.day||vil()>2||acts||sh||!free_()||asks__||jr)return;for(const p of TOWN.folk){const t=MOODS[sv.mood][p.kind];if(!t||p.inside||!p.o||!p.o.g.visible||p.run||p.talk||p.led||gap(p,you)>6.8||unseen(p)||signs[p.kind]||talks[p.kind]||JOBS.mine(p))continue;told__=sv.day;p.hi=Math.max(p.hi||0,14);p.wave=1.3;if(sv.mood<0)p.fear=.5;shout(p,t,2.4+t.length*.05);break}}
     /* ================= home, on the wind =================
        From the map she can go home from wherever she is. The wind goes around her, closer and closer, with stars in it, and she's gone. In front of her own door it sets her down again.
@@ -10283,7 +10299,8 @@ const TUTOR=(()=>{
       else if(c===9){if(!did('asked12')){if(DAY.day&&!people_()&&(did('ribbon')||!did('dark')))N('talk','The priest','He’s alone in there now.',{go:()=>[...RF(DOOR_O),'the priest']})}else if(!did('hung'))N('lamp_','The lantern','It belongs next to this door.',{go:DAY.night?()=>[...RF(HSPOT),'the hook by the door']:'home',night:DAY.night?1:0})}
       else if(c===10){if(!did('turned')){if(did('rung'))N('bell','The church','The bell is ringing. And it isn’t Sunday.',{go:()=>[...RF(STEP_(1.2,14.2)),'the church']})}else{if(did('alone1')&&!did('carrots')&&DAY.day)N('talk','The farmer','She waved at me. Just a little.',{go:folk('farmer')});if(did('alone1')&&!did('girlTold')&&!DAY.day)N('home','My door',athome()?'Somebody’s knocking.':'It’s getting dark. I should go home.',{go:()=>[...RF(KNOCK),'my door'],night:DAY.night?1:0});else if(did('girlTold')&&!did('friend'))N('moon_','The woods','The farmer’s out there. With a candle and a rake.',{go:()=>[...CLEAR,'the woods'],night:1});else if(did('friend')&&!did('walked'))N('home','The farmer','I’m taking her home.',{go:()=>[...TOWN.HOME.farmer.slice(0,2),'her house'],night:1})}
         if(did('turned')&&!did('spearGot'))N('snake','The marsh','His spear must still be out there.',{go:()=>[...MARSH_,'the marsh'],night:1});else if(did('spearGot')&&!did('spearLeft'))N('snake','The hunter','His spear. When nobody sees it.',{go:()=>[...HDOOR_,'the hunter’s door'],night:1})}
-      if(c===11){if(did('lastBell')&&!did('last')){N('bell','The church','The bell. At this time of the evening.',{go:()=>[...RF(DOOR_O),'the church'],night:1});if(!did('spearGot'))N('snake','The marsh','His spear must still be out there.',{go:()=>[...MARSH_,'the marsh'],night:1});else if(!did('spearLeft'))N('snake','The hunter','His spear. When nobody sees it.',{go:()=>[...HDOOR_,'the hunter’s door'],night:1})}
+      if(c===11){if(!did('lastBell')&&DAY.day){if(!did('hello11'))N('talk','The farmer','She knows now. I should go and say good morning.',{go:folk('farmer')});else N('bell','The church','Tonight. When I’m ready.',{go:()=>[...RF(DOOR_O),'the church']})}
+        else if(did('lastBell')&&!did('last')){N('bell','The church','The bell. At this time of the evening.',{go:()=>[...RF(DOOR_O),'the church'],night:DAY.night?1:0});if(!did('spearGot'))N('snake','The marsh','His spear must still be out there.',{go:()=>[...MARSH_,'the marsh'],night:1});else if(!did('spearLeft'))N('snake','The hunter','His spear. When nobody sees it.',{go:()=>[...HDOOR_,'the hunter’s door'],night:1})}
         else if(did('last')&&!did('girlIn'))N('girl_','The village','They’re everywhere.',{go:()=>[...WELL,'the village'],night:1});else if(did('girlIn')&&!did('steps'))N('bell','The church','Everybody’s running there.',{go:()=>[...RF(FRONT_),'the church'],night:1});else if(did('known')&&!did('heard'))N('bell','The church','He’s in there. And he won’t open.',{go:()=>[...RF(DOOR_O),'the door'],night:1})}
       if(c===12){if(way12){const w=way12;N('odd',TALK.NAME[w.k],PRON_(w.k)[0]+'’s showing me where it is.',{go:()=>[...w.at,'the dark spot']})}if(did('stay')&&!did('gift'))N('talk','The churchyard','They’re all going over there.',{go:()=>[...RF(GMID),'the churchyard']});else if(did('gift')&&!did('yard'))N('chamomile','The two graves','I could leave something here. I don’t have to.',{go:()=>[...RF(GMID),'the churchyard']});
         else if(did('lights')&&!did('hung2'))N('lamp_','Home','His lantern belongs next to this door.',{go:()=>[...RF(HSPOT),'the hook by the door'],night:1});else if(did('hung2')&&!did('open22'))N('home','Home','There’s no reason to keep the door closed.',{go:()=>[...RF(PORCH),'your door'],night:1})}
@@ -10304,7 +10321,21 @@ const TUTOR=(()=>{
         if(n&&c>3&&!fright_()&&(c>4||late_()))N('imp','Out there',nightly_(),{go:outThere,night:1,low:1});
         if(n&&late_())N('moon_','To bed','It’s late.',{go:'home',night:1,low:1});
         if(c===12&&did('open22')){const b=sv.bound.length;N('book','My book',b<11?b+' of 11 are in it. The others are still out there.':'All 11 of them are in it.',{low:1,go:null})}}
+      /* and if there's really nothing else: it's the same as always */if(!l.length&&DAY.day&&(vil()===3||vil()===4)&&!did('last'))N('moon_','Out there','It’s never been this bad. They still need me.',{low:1,go:null});
       return l};
+    /* ---- what's on her mind when she wakes up ----
+       Every morning she knows what she wants to do today. It's what the card says, in her own words. See moodStep */
+    const mind_=()=>{const c=sv.ch,q=QUEST.cur,every='I should go and see how everybody’s doing.',card=q?q.t+'. '+(q.s||''):every;
+      if(c===3)return!did('sewCall')&&!did('shepCall')?every:did('mill')&&!did('sewThx')?'Did the seamstress sleep?'+(herd_()&&!did('sheep')?' And the shepherd will be counting his sheep.':''):herd_()&&!did('sheep')?'The shepherd will be counting his sheep.':card;
+      if(c===4)return did('digAsk')&&!did('teaLeft')?'Tea for the priest. He’s awake all night anyway.':!did('good1')?'Nothing’s urgent today. But somebody always needs something small.':every;
+      if(c===5)return!did('cupTalk')?'Did the priest drink his tea?':!did('sermon')?'That bell won’t stop ringing.':card;
+      if(c===6)return!did('burnAsk')||!did('woodAsk')?'That was about the two of them, in church. I should see how they are.':!did('burnGiven')||!did('woodGiven')?'They’re still waiting for what I promised them.':!did('fire')?'Something’s still burning out there. I’ll go tonight.':'His sled’s still out there, in the berry woods. I’ll go tonight.';
+      if(c===7)return!did('burn')||!did('wood')?'How’s the baker’s hand? And the woodcutter’s back?':did('innAsk')&&!did('innGiven')?'The innkeeper still can’t talk.':did('innGiven')&&!did('clown')?'Something laughs over there at night. I’ll go and see.':every;
+      if(c===8)return!did('strayed')?'The innkeeper should have her voice back. I want to hear it.':did('line')&&!did('paint')?'I want to walk home the way he did.':did('paint')&&!did('told')?'The gravedigger lives right next to the church. He must have heard something.':card;
+      if(c===9)return!did('asked12')?'I want to hear it from the priest himself. But first I’ll see how everybody’s doing.':!did('hung')?'His lantern belongs next to this door.':card;
+      if(c===10)return did('rung')&&!did('turned')?'The bell’s ringing. And it isn’t Sunday.':!did('turned')?'A day like any other. I should go and see how everybody’s doing.':did('alone1')&&!did('carrots')?'Nobody talks to me anymore. But the farmer waved.':'It’s never been this bad. They still need me.';
+      if(c===11)return!did('hello11')?'Somebody knows now. I should go and say good morning.':'The church. When I’m ready.';
+      return c===12?did('open22')?every:null:card};
     /* the closest one she knows about. If she's there and there's nobody, it has moved on */const moved_={},outThere=()=>{let b=null,l=1e9;for(const k in berserk){const e=berserk[k];if(!e.told&&!e.seen||moved_[k]===hour_())continue;const q=gap(e,you);if(!room&&q<9&&!demons.some(d=>d.fear&&!d.dead&&gap(d.g.position,e)<16)){moved_[k]=hour_();continue}if(q<l){l=q;b=e}}return b&&[b.r,b.f,'the dark spot']};
     /* into the village, to whoever is waiting for her there */const toVillage=()=>{const w=asks_who();return w?[...RF(w),'the village']:[2,-3,'the village']};
     /* somebody who hasn't told her yet */const asks_who=()=>{const k=sv.ch===3&&!did('sewCall')&&!did('sewAsk')?null:sv.ch===3&&!did('shepAsk')?'shepherd':sv.jobs.filter(j=>!j.st&&!j.door).map(j=>JOBS.job(j).w)[0],q=WORRY.now(),w=k||(q&&q.st===0&&!q.door?q.who:null),p=w&&(crew[w]||folk_(w));return p&&p.x<9e3?p:null};
@@ -11607,11 +11638,13 @@ function keepPace(ms){
 function rearm(){pace.n=-45;pace.sum=pace.was=0;pace.off=false}
 const stepsIn=dt=>Math.max(1,Math.ceil(dt*60-.35));
 let last=performance.now(),first=true;
-function frame(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);requestAnimationFrame(frame);return}
+/* the next picture is asked for first: whatever goes wrong in this one, there will be another */
+function frame(now){requestAnimationFrame(frame);try{frame_(now)}catch(e){slip(e)}}
+function frame_(now){if(HOME.on||first&&HOME.first(now,()=>{last=performance.now()})){HOME.frame(now);return}
   if(first){first=false;if(room===false)goHome();TUTOR.boot();document.body.classList.remove('fresh')}keepPace(now-last);pad.f+=(Math.min(now-last,90)-pad.f)*.15;const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;sv.time+=dt;
   /* a phone that manages 30 pictures a second takes two steps for each, so it plays exactly like one that manages 60 */
   const go=TUTOR.clock(dt);for(let n=stepsIn(dt),i=1;i<=n;i++)update(go/n,i===n?go:null);
-  drawPad(dt);drawCombat(dt);EARS.frame(dt);renderer.render(scene,cam);requestAnimationFrame(frame)}
+  try{drawPad(dt);drawCombat(dt)}catch(e){slip(e)}EARS.frame(dt);renderer.render(scene,cam)}
 fearT=0;fearStep(0);if(sv.mine)QUEST.mine(...sv.mine);cross();goHome();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

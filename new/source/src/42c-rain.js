@@ -12,6 +12,6 @@ const RAIN=(()=>{const N=150,W=17,H=10;let m=null,at=null,k=0,drip=0,lit=false;
     if(!m)make();m.visible=true;const u=m.material.uniforms,c=SCENE.on?SCENE.s:p;u.t.value=now2;u.k.value=k;u.o.value.set(c.x,ground(p.x,p.z)-.1,c.z);SND.loop('rain',k*.9,0,1,.8);
     /* it gets a bit darker under it */if(DAY.day){lit=true;EVE.to(.30*k,1,.4)}
     drip-=dt*k*34;while(drip<0){drip++;const a=dice()*6.283,r=Math.sqrt(dice())*7.5,x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r;art.spark(x,ground(x,z)+.05,z,0xe6eefa,1,.7,.032)}
-    for(const h of at.hot||[])if(dice()<dt*3.2*k&&Math.hypot(h[0]-p.x,h[1]-p.z)<15){const a=dice()*6.283,r=Math.sqrt(dice())*h[2];puff(h[0]+Math.sin(a)*r,h[1]+Math.cos(a)*r,(dice()-.5)*.3,(dice()-.5)*.3)}}
+    for(const h of at&&at.hot||[])if(dice()<dt*3.2*k&&Math.hypot(h[0]-p.x,h[1]-p.z)<15){const a=dice()*6.283,r=Math.sqrt(dice())*h[2];puff(h[0]+Math.sin(a)*r,h[1]+Math.cos(a)*r,(dice()-.5)*.3,(dice()-.5)*.3)}}
   return{step,over(x,z,R=26,hot=[]){at={x,z,R,hot}},stop(){if(at)at.end=true},off(){at=null},get k(){return k},get on(){return!!at&&!at.end}}})();
 

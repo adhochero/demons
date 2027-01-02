@@ -906,7 +906,7 @@ function combat(dt){
 
   readHer(dt);
   const half=share(.5,dt);
-  for(const d of demons){
+  for(const d of demons)try{
     if(d.mind)WILD.undress(d);
     if(d.dead>0){d.dead-=dt;if(d.dead<=0){d.dead=0;reset(d)}continue}
     if(d.bye>0){bindStep(d,dt);continue}
@@ -949,7 +949,7 @@ function combat(dt){
     p.y=ground(p.x,p.z);d.g.rotation.y=d.yaw;d.sq+=((d.wind?1:0)-d.sq)*(1-Math.exp(-12*q));
     const br=Math.sin(now2*3+d.home.z)*.02,sy=(d.dash?1.08:1-.2*d.sq)+br;d.b.scale.set(1+.12*d.sq,sy,d.dash?1.3:1+.12*d.sq);d.b.rotation.x=d.dash?.35:0;art.act(d,q,now2,{wind:d.mind&&d.mind.mood==='wind'?1:d.wind,dash:!!(d.dash||d.hop),calm:!d.mad,low:!!d.rush&&d.wind>0,run:!!d.rush&&!d.wind});if(d.mind)WILD.dress(d,q);else if(d.kind==='fire')d.w.rage=d.mad?1-d.hp/d.max:0;
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?d.cold?0x143f58:0x1c4a14:x.userData.e);
-  }
+  }catch(e){slip(e)}
   fogStep(dt);COLD.step(dt);
   for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
     if(t.ride){const p=t.d.g.position;t.o.position.x=p.x;t.o.position.z=p.z;t.o.rotation.y=t.d.yaw}
