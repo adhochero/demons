@@ -412,8 +412,9 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   const t=new T.DataTexture(d,W,Hh,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t};
  /* ================= her room: the seamstress =================
     Far too many candles, in the middle of the day. The curtains are drawn, and the bed hasn't been slept in for a while */
- const Z=S.SEW={y:1.5,cx:.15,wz:-2.55,wx:-2.75,ex:2.85,ez:2.75};
- const DOOR_X=-2.02;
+ const Z=S.SEW={y:1.5,cx:.15,wz:-2.55,wx:-2.75,ex:2.85,ez:2.75,way:.30};
+ /* a mat on the floor at the front edge: that's where the door is. Straw, and its border has the colour of the door outside */
+ const matAt=(F,x,EZ,c)=>{const a=EZ-.76,b=EZ-.12,q=(w,d,h,k)=>F([[x-w,h,b-d],[x+w,h,b-d],[x+w,h,a+d],[x-w,h,a+d]],k);q(.58,0,.012,mix(c,0x2a1420,.45));q(.55,.03,.018,c);q(.44,.12,.024,0xe2c27c);for(let i=0;i<3;i++){const z=b-.19-i*.125;F([[x-.44,.030,z],[x+.44,.030,z],[x+.44,.030,z-.05],[x-.44,.030,z-.05]],0xb8924e)}};
  S.sewing=()=>{const{y,cx,wz:WZ,wx:WX,ex:EX,ez:EZ}=Z,o=A.clay(),n=rnd(41),tone=(c,k)=>mix(c,n()<.5?0x2a1420:0xffffff,n()*k),F=(p,c,x)=>o.face(p.map(q=>[q[0],q[1]+y,q[2]]),c,x),
    bx=(x0,x1,y0,y1,z0,z1,c,t)=>{const v=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]];for(const[q,k]of[[[0,1,2,3],1],[[1,5,6,2],.82],[[5,4,7,6],.7],[[4,0,3,7],.86],[[3,2,6,7],0]])F(q.map(i=>v[i]),k?mix(0x2a1420,c,k):t||mix(c,0xffffff,.14))},
    TU=(k,p,c,x)=>o.tube(k,p.map(q=>[q[0],q[1]+y,q[2],q[3]]),c,x),LO=(k,p,x)=>o.loft(k,p.map(q=>({...q,y:q.y+y})),x),TI=0x8a5740,TIl=0xb97f58,TId=0x5c382d,PL=0xf0dcc4,GO=0xe0a23c,cn=[];
@@ -427,12 +428,8 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   /* ---- the window, with the curtains drawn. A bit of daylight gets through in the middle ---- */
   {const x=-.35,z=WZ,w=.74,h0=1.02,h1=2.36;bx(x-w-.07,x+w+.07,h0-.09,h1+.09,z,z+.06,TI,TIl);F([[x-w,h0,z+.065],[x+w,h0,z+.065],[x+w,h1,z+.065],[x-w,h1,z+.065]],0xffe6ae,{g:.8});TU(5,[[x-w-.22,h1+.16,z+.15,.026],[x+w+.22,h1+.16,z+.15,.026]],GO);
    for(const s of SD){const m=6;for(let i=0;i<m;i++){const a=x+s*(.035+(w+.06)*i/m),b=x+s*(.035+(w+.06)*(i+1)/m),d=i%2?.155:.105,e=i%2?.105:.155,p=[[a,h0-.34,z+d],[b,h0-.34,z+e],[b,h1+.14,z+e],[a,h1+.14,z+d]];F(s>0?p:p.reverse(),i%2?0xa8485c:0x8a354e)}}bx(x-w-.15,x+w+.15,h0-.12,h0-.06,z,z+.17,TI,TIl)}
-  /* ---- the door, with a mat in front of it. That's the way out. Daylight comes through the small window in it ---- */
-  {const x=DOOR_X,z=WZ,w=.43,h=2.02,T0=0x3f766e,T1=0x5a9a8e,T2=0x7cb8a8;bx(x-w-.11,x+w+.11,0,h+.11,z,z+.075,TId,TI);for(const s of SD)bx(x+s*(w+.055)-.055,x+s*(w+.055)+.055,0,h+.10,z+.06,z+.13,TI,TIl);bx(x-w-.14,x+w+.14,h,h+.12,z+.06,z+.15,TI,TIl);
-   for(let i=0;i<5;i++){const a=x-w+i*w*.4,b=a+w*.4;F([[a+.008,.03,z+.082],[b-.008,.03,z+.082],[b-.008,h-.01,z+.082],[a+.008,h-.01,z+.082]],i%2?T1:mix(T1,T2,.35))}F([[x-w,.02,z+.078],[x+w,.02,z+.078],[x+w,h,z+.078],[x-w,h,z+.078]],T0);for(const y of[.34,1.02])bx(x-w+.02,x+w-.02,y,y+.10,z+.08,z+.11,T0,T1);
-   F([...Array(10)].map((_,i)=>{const t=i/10*TAU;return[x+Math.sin(t)*.17,1.56+Math.cos(t)*-.17,z+.092]}),TI);F([...Array(10)].map((_,i)=>{const t=i/10*TAU;return[x+Math.sin(t)*.125,1.56+Math.cos(t)*-.125,z+.097]}),0xffeec0,{g:.9});bx(x-.012,x+.012,1.44,1.68,z+.098,z+.108,TI);bx(x-.12,x+.12,1.55,1.57,z+.098,z+.108,TI);
-   LO(6,[{y:.92,r:0,x:x+w-.11,z:z+.15,c:GO},{y:.945,r:.036,x:x+w-.11,z:z+.15,c:GO},{y:.985,r:.030,x:x+w-.11,z:z+.15,c:0xffd878},{y:1.0,r:0,x:x+w-.11,z:z+.15,c:0xffe8a0}]);
-   F([[x-.46,.012,z+.80],[x+.46,.012,z+.80],[x+.46,.012,z+.20],[x-.46,.012,z+.20]],0x6e5a38);F([[x-.40,.018,z+.75],[x+.40,.018,z+.75],[x+.40,.018,z+.25],[x-.40,.018,z+.25]],0xc2a566);for(let i=0;i<3;i++)F([[x-.40,.022,z+.37+i*.14],[x+.40,.022,z+.37+i*.14],[x+.40,.022,z+.31+i*.14],[x-.40,.022,z+.31+i*.14]],0x9a7a42)}
+  /* ---- the way out is at the front, where the door is from outside ---- */
+  matAt(F,Z.way,EZ,0x3f766e);
   /* ---- her table: cloth, scissors, thread ---- */
   {const x0=.95,x1=2.62,z0=WZ+.16,z1=WZ+1.06,h=.80;bx(x0,x1,h-.07,h,z0,z1,TI,TIl);for(const x of[x0+.10,x1-.10])for(const z of[z0+.10,z1-.10])TU(4,[[x,0,z,.045],[x,h-.06,z,.052]],[TId,TI]);
    F([[x0+.12,h+.012,z1-.08],[x0+.92,h+.012,z1-.04],[x0+.98,h+.012,z0+.22],[x0+.10,h+.012,z0+.18]],0x7f9fd0);F([[x0+.16,h+.012,z1+.012],[x0+.92,h+.012,z1+.012],[x0+.84,h-.30,z1+.014],[x0+.24,h-.24,z1+.014]].reverse(),0x6a8abc);F([[x0+.30,h+.020,z1-.20],[x0+.62,h+.020,z1-.24],[x0+.58,h+.020,z0+.40],[x0+.34,h+.020,z0+.42]],0xf0cf8a);
@@ -470,12 +467,7 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   const WR=(a,h,d=0)=>[WX+a,h,WZ+d],LR=EX-WX,WL=(a,h,d=0)=>[WX+d,h,EZ-a],LL=EZ-WZ;
   for(const[P,L]of[[WR,LR],[WL,LL]]){const m=Math.round(L/.44);for(let i=0;i<m;i++){const a=L*i/m,b=L*(i+1)/m;F([P(a+.010,0,.035),P(b-.010,0,.035),P(b-.010,low,.035),P(a+.010,low,.035)],tone(WO,.12));const q=mix(PL,PW,n()*.24),X=hole&&P===WR&&WX+b>hole[0]&&WX+a<hole[1]?hole:null;if(!X)F([P(a,low+.06,0),P(b,low+.06,0),P(b,H,0),P(a,H,0)],q);else{F([P(a,low+.06,0),P(b,low+.06,0),P(b,X[2],0),P(a,X[2],0)],q);F([P(a,X[3],0),P(b,X[3],0),P(b,H,0),P(a,H,0)],q);const l=X[0]-WX,r=X[1]-WX;if(a<l)F([P(a,X[2],0),P(l,X[2],0),P(l,X[3],0),P(a,X[3],0)],q);if(b>r)F([P(r,X[2],0),P(b,X[2],0),P(b,X[3],0),P(r,X[3],0)],q)}}F([P(0,0,.01),P(L,0,.01),P(L,low+.04,.01),P(0,low+.04,.01)],mix(WO,0x2a1420,.4));F([P(0,low,.07),P(L,low,.07),P(L,low+.08,.07),P(0,low+.08,.07)],TI);F([P(0,low+.08,.07),P(L,low+.08,.07),P(L,low+.08,0),P(0,low+.08,0)],TIl);F([P(0,H-.15,.09),P(L,H-.15,.09),P(L,H,.09),P(0,H,.09)],TI);F([P(0,H,.09),P(L,H,.09),P(L,H,-.10),P(0,H,-.10)],TIl);
    for(const a of[.07,L-.07])F([P(a-.07,0,.10),P(a+.07,0,.10),P(a+.07,H,.10),P(a-.07,H,.10)],TId)}
-  /* a door in the back wall, with a mat in front of it. c: three shades. light: what comes through its small window */
-  const door=(x,c=[0x3f766e,0x5a9a8e,0x7cb8a8],light=0xffeec0)=>{const z=WZ,w=.43,h=2.02;bx(x-w-.11,x+w+.11,0,h+.11,z,z+.075,TId,TI);for(const s of SD)bx(x+s*(w+.055)-.055,x+s*(w+.055)+.055,0,h+.10,z+.06,z+.13,TI,TIl);bx(x-w-.14,x+w+.14,h,h+.12,z+.06,z+.15,TI,TIl);
-   for(let i=0;i<4;i++){const a=x-w+i*w*.5,b=a+w*.5;F([[a+.008,.03,z+.082],[b-.008,.03,z+.082],[b-.008,h-.01,z+.082],[a+.008,h-.01,z+.082]],i%2?c[1]:mix(c[1],c[2],.35))}F([[x-w,.02,z+.078],[x+w,.02,z+.078],[x+w,h,z+.078],[x-w,h,z+.078]],c[0]);for(const y_ of[.34,1.02])bx(x-w+.02,x+w-.02,y_,y_+.10,z+.08,z+.11,c[0],c[1]);
-   if(light){F([...Array(8)].map((_,i)=>{const t=i/8*TAU;return[x+Math.sin(t)*.17,1.56+Math.cos(t)*-.17,z+.092]}),TI);F([...Array(8)].map((_,i)=>{const t=i/8*TAU;return[x+Math.sin(t)*.125,1.56+Math.cos(t)*-.125,z+.097]}),light,{g:.9});F([[x-.012,1.44,z+.10],[x+.012,1.44,z+.10],[x+.012,1.68,z+.10],[x-.012,1.68,z+.10]],TI)}
-   LO(5,[{y:.93,r:0,x:x+w-.11,z:z+.15,c:0xe0a23c},{y:.96,r:.036,x:x+w-.11,z:z+.15,c:0xffd878},{y:1.0,r:0,x:x+w-.11,z:z+.15,c:0xffe8a0}]);F([[x-.46,.012,z+.80],[x+.46,.012,z+.80],[x+.46,.012,z+.20],[x-.46,.012,z+.20]],0x6e5a38);F([[x-.40,.018,z+.75],[x+.40,.018,z+.75],[x+.40,.018,z+.25],[x-.40,.018,z+.25]],0xc2a566)};
-  return{o,n,tone,F,bx,TU,LO,WR,WL,LR,LL,H,TI,TIl,TId,door,WX,EX,WZ,EZ,y}};
+  return{o,n,tone,F,bx,TU,LO,WR,WL,LR,LL,H,TI,TIl,TId,WX,EX,WZ,EZ,y}};
  /* ---- the lantern he carried that night. Somebody has tied a red ribbon to it. lit(v): is it burning ---- */
  /* the iron of it, and the bow if there is one. c: what burns in it */const lampIron=(o,rib)=>{const IR=0x3f3846,IL=0x675c72,R1=0xd3304f,R2=0x9c1f3d,R3=0xee5a72;
   o.loft(6,[{y:0,r:.120,c:IR},{y:.035,r:.130,c:IL},{y:.055,r:.104,c:IR},{y:.056,r:0,c:IR}]);for(let i=0;i<6;i+=1){const a=(i+.5)/6*TAU;if(i%3===2)continue;o.tube(3,[[Math.sin(a)*.100,.05,Math.cos(a)*.100,.012],[Math.sin(a)*.096,.285,Math.cos(a)*.096,.011]],IR)}
@@ -505,9 +497,9 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
  /* a bunch of carrots for her arm */
  S.carrots=()=>{const o=A.clay();[[-.055,0],[.055,.01],[0,.045],[.01,-.05]].forEach(([x,z],i)=>{o.tube(5,[[x*.4,-.25-.02*i,z*.4,.004],[x*.8,-.12,z*.8,.024],[x,.01,z,.036],[x,.045,z,.020]],[0xd9642a,0xf0883a,0xf7a050,0xd9642a]);for(const q of[-1,1])o.tube(3,[[x,.04,z,.010],[x+q*.03,.13,z,.016],[x+q*.06,.21,z+.02,.003]],0x6fae52)});return S.X.mesh(o,S.X.mat())};
  /* ---- the gravedigger's hut, from inside: one candle, one chair, one bed. The window over the table is a real one, so you can see who's out there ---- */
- const HUTR=S.HUTR={y:1.5,cx:0,wz:-1.95,wx:-2.25,ex:2.15,ez:1.95,door:-1.35,win:[.28,1.34,1.02,1.92],candle:[.98,.80,-1.30],box:[-1.62,.10,.80]};
- S.hutRoom=()=>{const{o,n,tone,F,bx,TU,LO,WX,EX,WZ,EZ,TI,TIl,TId,door,y}=kit(HUTR,91,{PL:0xb9a896,PW:0x8f7d78,WO:0x7b5745,BO:0x7d5843,H:2.5,TI:0x6b4636,TIl:0x8f6449,TId:0x47302b,low:.80,hole:HUTR.win}),[X0,X1,H0,H1]=HUTR.win;
-  door(HUTR.door,[0x4a3a34,0x6a5648,0x86705e],0);
+ const HUTR=S.HUTR={y:1.5,cx:0,wz:-1.95,wx:-2.25,ex:2.15,ez:1.95,way:.45,win:[.28,1.34,1.02,1.92],candle:[.98,.80,-1.30],box:[-1.62,.10,.80]};
+ S.hutRoom=()=>{const{o,n,tone,F,bx,TU,LO,WX,EX,WZ,EZ,TI,TIl,TId,y}=kit(HUTR,91,{PL:0xb9a896,PW:0x8f7d78,WO:0x7b5745,BO:0x7d5843,H:2.5,TI:0x6b4636,TIl:0x8f6449,TId:0x47302b,low:.80,hole:HUTR.win}),[X0,X1,H0,H1]=HUTR.win;
+  matAt(F,HUTR.way,EZ,0x5a4a58);
   /* the window: its frame, and a cross in it */
   {const z=WZ,t=.055;for(const[a,b,c,d]of[[X0-.07,X0,H0-.07,H1+.07],[X1,X1+.07,H0-.07,H1+.07],[X0,X1,H0-.07,H0],[X0,X1,H1,H1+.07]])bx(a,b,c,d,z-.06,z+t,TI,TIl);bx((X0+X1)/2-.022,(X0+X1)/2+.022,H0,H1,z-.03,z+.03,TI,TIl);bx(X0,X1,(H0+H1)/2-.022,(H0+H1)/2+.022,z-.03,z+.03,TI,TIl);bx(X0-.14,X1+.14,H0-.13,H0-.06,z,z+.16,TI,TIl)}
   /* a small table with the candle on it, and one chair */
@@ -581,11 +573,11 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
  /* the box he pulls out from under it. lid(k): how far it's open */
  S.chest=()=>{const g=S.X.group(0,0,0),o=A.clay(),W=.27,D=.36,H=.27,t=.03,C0=0x6a4736,C1=0x8a6048,C2=0xa97a5a,box=(o,x0,x1,y0,y1,z0,z1,c,c2)=>{const v=[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]];for(const[q,k]of[[[0,1,2,3],1],[[1,5,6,2],.84],[[3,2,6,7],0],[[4,0,3,7],.74],[[5,4,7,6],.7]])o.face(q.map(i=>v[i]),k?mix(0x2a1420,c,k):c2||c)};
   box(o,-W,W,0,.03,-D,D,C0);box(o,-W,-W+t,.03,H,-D,D,C1,C2);box(o,W-t,W,.03,H,-D,D,C1,C2);box(o,-W+t,W-t,.03,H,-D,-D+t,C0,C2);box(o,-W+t,W-t,.03,H,D-t,D,C0,C2);/* something soft in it */o.face([[-W+t,.10,D-t],[W-t,.10,D-t],[W-t,.10,-D+t],[-W+t,.10,-D+t]],0x8f7f78);
-  g.add(S.X.mesh(o,S.X.mat()));const l=A.clay(),L=S.X.group(-W,H,0);box(l,0,2*W,0,.045,-D-.01,D+.01,C1,C2);for(const z of[-.2,.2])box(l,-.005,2*W+.008,-.03,.052,z-.03,z+.03,0x3f3846,0x5a5062);L.add(S.X.mesh(l,S.X.mat()));g.add(L);g.lid=k=>{L.rotation.z=k*1.9};return g};
- const INN=S.INN={y:1.5,cx:0,wz:-2.9,wx:-3.7,ex:3.5,ez:3.05,door:-1.18,step:i=>[-3.16,.27*(i+1),1.95-i*.38]};
+  g.add(S.X.mesh(o,S.X.mat()));const l=A.clay(),L=S.X.group(-W,H,0);box(l,0,2*W,0,.045,-D-.01,D+.01,C1,C2);/* and from inside, once it's open */l.face([[0,0,-D-.01],[2*W,0,-D-.01],[2*W,0,D+.01],[0,0,D+.01]],C0);for(const z of[-.2,.2])box(l,-.005,2*W+.008,-.03,.052,z-.03,z+.03,0x3f3846,0x5a5062);L.add(S.X.mesh(l,S.X.mat()));g.add(L);g.lid=k=>{L.rotation.z=k*1.5};return g};
+ const INN=S.INN={y:1.5,cx:0,wz:-2.9,wx:-3.7,ex:3.5,ez:3.05,way:.28,step:i=>[-3.16,.27*(i+1),1.95-i*.38]};
  /* before it opens: the chairs are still on the tables. Stairs go up on the left, and somebody small can sit on them */
- S.tavern=()=>{const{o,n,tone,F,bx,TU,LO,WX,EX,WZ,EZ,TI,TIl,TId,door,H,y}=kit(INN,67,{PL:0xf3dfbe,PW:0xdcae86,WO:0x9c6244,BO:0xa0694a});
-  door(INN.door,[0x8a3a3e,0xb5525a,0xd07a78]);
+ S.tavern=()=>{const{o,n,tone,F,bx,TU,LO,WX,EX,WZ,EZ,TI,TIl,TId,H,y}=kit(INN,67,{PL:0xf3dfbe,PW:0xdcae86,WO:0x9c6244,BO:0xa0694a});
+  matAt(F,INN.way,EZ,0xa8404c);
   /* ---- the big window, and the morning in it. Its curtains are open ---- */
   {const x=.62,z=WZ,w=.80,h0=1.06,h1=2.40;bx(x-w-.07,x+w+.07,h0-.09,h1+.09,z,z+.06,TI,TIl);for(let i=0;i<3;i++)for(let j=0;j<2;j++){const a=x-w+i*w*2/3,b=a+w*2/3,c=h0+j*(h1-h0)/2,d=c+(h1-h0)/2;F([[a+.025,c+.025,z+.066],[b-.025,c+.025,z+.066],[b-.025,d-.025,z+.066],[a+.025,d-.025,z+.066]],j?0xfff3cc:0xffe2a0,{g:.92})}bx(x-w-.15,x+w+.15,h0-.13,h0-.06,z,z+.19,TI,TIl);
    TU(4,[[x-w-.34,h1+.17,z+.14,.026],[x+w+.34,h1+.17,z+.14,.026]],0xe0a23c);for(const s of SD)for(let i=0;i<3;i++){const a=x+s*(w-.02+i*.11),b=a+s*.11,d=i%2?.145:.10,e=i%2?.10:.145,p=[[a,h0-.34,z+d],[b,h0-.34,z+e],[b,h1+.15,z+e],[a,h1+.15,z+d]];F(s>0?p:p.reverse(),i%2?0xd98a3a:0xb86a2a)}
@@ -610,10 +602,10 @@ const STAGE=(()=>{const her=P;let S=null;return()=>{if(S)return S;
   /* the one she's at: it's clean, and there's nobody else */table(INN.at[0],INN.at[1],.58);chair(INN.at[0]-.84,INN.at[1]+.30,1.9,0);chair(INN.at[0]+.10,INN.at[1]-.88,.12,0);
   /* ---- a rug, and a wheel with candles over all of it ---- */
   {const c=[0x8a354e,0xe0b070,0xb0607a,0xf0dcc0];for(let j=0;j<4;j++){const r=1.10-j*.25;F([...Array(14)].map((_,i)=>{const a=i/14*TAU;return[INN.at[0]+Math.sin(a)*r*1.15,.008+j*.004,INN.at[1]+.05+Math.cos(a)*r*.95]}),c[j])}}
-  /* a broom by the door */TU(4,[[INN.door-.74,.20,WZ+.30,.020],[INN.door-.80,1.34,WZ+.12,.018]],[0xb98a5a,0xd0a26e]);LO(6,[{y:0,r:.13,rz:.06,x:INN.door-.72,z:WZ+.32,c:0xb98a3a},{y:.20,r:.07,rz:.05,x:INN.door-.735,z:WZ+.30,c:0xd8b060},{y:.26,r:.03,x:INN.door-.74,z:WZ+.29,c:0x8a5a3a}]);
+  /* a broom against the wall */TU(4,[[-1.92,.20,WZ+.30,.020],[-1.98,1.34,WZ+.12,.018]],[0xb98a5a,0xd0a26e]);LO(6,[{y:0,r:.13,rz:.06,x:-1.90,z:WZ+.32,c:0xb98a3a},{y:.20,r:.07,rz:.05,x:-1.915,z:WZ+.30,c:0xd8b060},{y:.26,r:.03,x:-1.92,z:WZ+.29,c:0x8a5a3a}]);
   const m=S.X.mesh(o,S.X.mat());G.scene.add(m);S.mine.push(m);S.halo(G.scene,.62,y+1.75,WZ+.45,2.6,.34);return INN};
  INN.at=[.10,.28];
- S.tavernLight=()=>{const y=INN.y,w=[2.9,2.25,1.45];return S.roomLight(y,[[.62,y+1.9,INN.wz+.6,[3.6,2.9,1.9],2.9],[.9,y+1.1,-.6,w,2.2],[1.4,y+.9,1.0,w,1.9],[INN.door,y+1.5,INN.wz+.5,w,1.2],[-1.6,y+1.2,1.2,[1.9,1.5,1.05],2.0]],[.40,.32,.30],[.17,.13,.135],[.30,.235,.215])};
+ S.tavernLight=()=>{const y=INN.y,w=[2.9,2.25,1.45];return S.roomLight(y,[[.62,y+1.9,INN.wz+.6,[3.6,2.9,1.9],2.9],[.9,y+1.1,-.6,w,2.2],[1.4,y+.9,1.0,w,1.9],[INN.way,y+1.1,INN.ez-.3,w,1.3],[-1.6,y+1.2,1.2,[1.9,1.5,1.05],2.0]],[.40,.32,.30],[.17,.13,.135],[.30,.235,.215])};
  /* ---- what he left in her house: his coat on a hook by the door, his glasses on the open book, his bag on the chair ---- */
  S.his=()=>{const o=A.clay(),W=0x6b6748,D=0x4a4a38,LT=0x8d875e,G=0xe2b04a,SD_=[-1,1];
   /* on the wall to the left when you come in. a: along the wall, d: away from it */
