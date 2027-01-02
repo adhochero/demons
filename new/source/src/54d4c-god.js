@@ -32,7 +32,7 @@
     const mark4=(d,k,x,z,a,w,l,T,hold=.12)=>FIGHT.tele(d,k,x,z,a,w,l,T,hold),
       hit4=(d,T,k,x,z,a,w,l,dmg,f)=>{mark4(d,k,x,z,a,w,l,T);d.later.push({t:T,f:()=>{strike('fallen',k,x,z,a,w,k==='r'?l:w,k==='r'?.17:k==='o'?.18:.12,dmg,k==='o'?l:0);
         if(k==='o')for(let i=0;i<12;i++){const b=i*.5236+dice()*.3,q=(w+l)/2;art.spark(x+S(b)*q,.3,z+C(b)*q,[0xffe08a,0xffa03a][i%2],1,2.6,.09);if(i%2)puff(x+S(b)*q,z+C(b)*q,S(b)*1.2,C(b)*1.2)}f&&f()}})},
-      pound4=(p,v,r)=>SND.play('pound',{x:p.x,z:p.z,far:50,v,r,gap:0});
+      pound4=(p,v,r)=>SND.play('fist',{x:p.x,z:p.z,far:50,v:v*.46,r:r*.86,gap:0});
     /* it looks at her, over and over, and where it has looked the ground burns. Whoever stands still burns, too */
     function*chase4(d,n,w0,every,r=1.45,dmg=10){for(let i=0;i<n;i++){const w=w0*haste(d),{x,z}=FIGHT.drop(w);SND.play('glint',{x,z,v:.5,r:.8+i*.04});d.wind=1;hit4(d,w,'c',x,z,0,r,0,dmg,()=>{ray4(d.god,eye4(d),{x,y:.1,z});burn4(d.god,x,z)});yield every*haste(d)}yield (w0-every)*haste(d)+.2}
     /* right across the green: stripes of light. And the next ones fall where it was safe a moment ago */

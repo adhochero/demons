@@ -55,11 +55,14 @@
         /* up, to the boards */SCENE.shot({x:C_.cx-.35,y:FL+3.15,z:C_.wz+.9,k:cw<ch?.62:.52,v:1.2});ear.y=.5;ear.x=-.34;for(let i=0;i<5;i++)SND.play('pound',{v:.15+.03*i,r:.72,at:.35+i*.17,gap:0});yield 2.5;ear.x=ear.y=0;him(.84,1.6);yield .7;
         yield*says(by(pr,['It isn’t. He’s dead. It isn’t one of us.']),true);at_('seamstress');yield .7;yield*says(by(L.seamstress,['Who’s dead, Father?','scared']),true);
         him(.72,4.2);yield .30;kick=1.3;SND.play('bump',{v:.8,r:.7});pr.nod=.1;yield*says(by(pr,['GO HOME!']),true);pr.nod=0;
-        /* it comes out of all of them at once, and there's so much of it that the candles go out */
-        SCENE.shot({x:-.1,y:FL+1.1,z:2.7,k:cw<ch?1.06:.90,v:1.5});const from_=Object.values(L),N=36,b=STAGE().birds(N,(i,t)=>{const p=from_[i%from_.length],d=i*.03,u=(t-d)/3.6;if(u<0||u>1)return null;const e=Math.min(1,u*2.2),w=i*2.399+t*(2.0+.1*(i%5)),R_=.5+2.3*e*(.6+.4*S(i)),h=FL+1.1+e*2.9+S(i*1.3+t*2)*.5,g=ease(e);return[lerp(p.x-.2,C_.cx+S(w)*R_,g),h,lerp(p.z-.2,1.6+C(w)*R_*.9,g),(1.15+(i%3)*.2)*(u>.85?(1-u)/.15:1)]}),fly=b.userData.fly;cast.push({o:{g:b},x:0,z:0,asleep:true,nave:true});
-        for(let i=0;i<12;i++)SND.play('flap',{v:.36,r:.55+dice()*.2,at:i*.16+dice()*.06,gap:0});SND.play('wind',{v:.8,r:.8,at:.1});SND.play('dread',{v:.7,at:.2});let out=false;
-        for(let t=0,w=0;t<3.9;t+=D){fly(D);w+=D*(t<2.4?46:10);while(w>1){w--;const p=from_[dice()*from_.length|0];art.smoke(p.x-.2+(dice()-.5)*.4,FL+.7+dice()*.5,p.z-.2+(dice()-.5)*.4,(C_.cx-p.x)*.25,1.2+dice()*.8,(1.5-p.z)*.25,.46+dice()*.3,1.5+dice()*.7,.85)}
-          if(t>1.5&&!out){out=true;gloom(.80);for(let i=0;i<6;i++)SND.play('pop',{v:.35,r:.55+.05*i,at:i*.09,gap:0})}if(t>2.2&&t-D<=2.2)MIND.think('He isn’t talking to them. He’s talking to himself.',3.6);yield 0}yield 1.9})}
+        /* it comes out of all of them at once: the same dark wisps as everywhere. They go up, and round and round over the benches, and there's so much of it that the candles go out */
+        SCENE.shot({x:-.1,y:FL+1.55,z:2.6,k:cw<ch?1.06:.90,v:1.5});const from_=Object.values(L),N=Math.min(20,from_.length*3),MID={x:C_.cx-.15,z:2.0},
+          W_=WSP(N,(i,t)=>{const p=from_[i%from_.length],u=t-(i%from_.length)*.07-(i/from_.length|0)*.42;if(u<0)return null;const up=ease(u/1.5),in_=ease((u-.45)/1.5),a0=Math.atan2(p.x-MID.x,p.z-MID.z),a=a0+u*u/(u+1.2)*1.75,r0=Math.hypot(p.x-MID.x,p.z-MID.z),r=lerp(r0,1.35+.42*(i%4),in_),b=i*2.1+u*3.1,w=.30*(1-in_*.55);
+            return[MID.x+S(a)*r+S(b)*w,FL+.95+up*(2.15+.36*(i%5))+.16*S(u*2.2+i),MID.z+C(a)*r+C(b)*w]},.27);
+        for(let i=0;i<8;i++)SND.play('wisp',{v:.55,r:.5+i*.035,i:i%5,at:i*.21,gap:0});SND.play('wind',{v:.8,r:.8,at:.1});SND.play('dread',{v:.7,at:.2});let out=false;
+        try{for(let t=0,w=0;t<5.9;t+=D){W_.step(t,D);w+=D*(t<2.6?30:13);while(w>1){w--;if(t<2.6&&dice()<.6){const p=from_[dice()*from_.length|0];art.smoke(p.x-.2+(dice()-.5)*.4,FL+.7+dice()*.5,p.z-.2+(dice()-.5)*.4,(MID.x-p.x)*.25,1.2+dice()*.8,(MID.z-p.z)*.25,.50+dice()*.35,1.5+dice()*.7,.85)}
+            /* and up there it gets thicker and thicker */else{const a=dice()*6.283,r=.5+dice()*1.9,q=Math.min(1,t/2.4);art.smoke(MID.x+S(a)*r,FL+3.1+dice()*1.3,MID.z+C(a)*r,C(a)*1.5,.15,-S(a)*1.5,(.7+dice()*.7)*q,1.7+dice()*.8,.72)}}
+          if(t>1.5&&!out){out=true;gloom(.80);for(let i=0;i<6;i++)SND.play('pop',{v:.35,r:.55+.05*i,at:i*.09,gap:0})}if(t>2.2&&t-D<=2.2)MIND.think('He isn’t talking to them. He’s talking to himself.',3.6);yield 0}}finally{W_.off()}})}
 
     /* ================= scene 16: the church =================
        The first ones walk down the main street. She runs through the village, and everybody runs past her */

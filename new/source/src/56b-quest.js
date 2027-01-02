@@ -1,10 +1,22 @@
-/* ================= how many she has helped =================
-   Next to her other bars: one small mark for each of them, until it's enough and they come to her. See sv.help.
+/* ================= the way to the next familiar =================
+   One bar under the others, in the color of fear. What comes off a devil goes into her, and from there into the bar. When it's full, one of them may come along. See sv.help, and the end of the first fight, where it fills up with a single one.
    In the last night it's the faces of everybody who came with her. Whoever has to rest goes dark. See falls4 */
-const HELPBAR=(()=>{const el=$('helps'),PIC='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M7 15C5 9 4 5 5 2c4 1 7 3 9 5M27 15c2-6 3-10 2-13-4 1-7 3-9 5" fill="#b2305a" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round"/><path d="M17 31C8 25 4 20 4 14.500A7 7 0 0 1 17 11a7 7 0 0 1 13 3.500C30 20 26 25 17 31Z" fill="#ff8fb2" stroke="#251b38" stroke-width="2.800" stroke-linejoin="round"/><circle cx="12.500" cy="17" r="1.900" fill="#251b38"/><circle cx="21.500" cy="17" r="1.900" fill="#251b38"/></svg>';let was='',t=0;
-  function paint(pop){const T_=TUTOR.tale,q=T_.help,m=T_.mates;if(m){el.hidden=false;const k=m.map(o=>o.join()).join('|');if(k===was)return;was=k;el.className='mates'+(m.length>6?' many':'');el.innerHTML=m.map(([k,r])=>`<b class="${r?'off':''}${r&&k===pop?' pop':''}">${badge(k)}</b>`).join('');return}
-    const v=!TUTOR.on&&sv.ch>2&&(q.n>0||q.lv>0);el.hidden=!v;if(!v){was='';return}const n=Math.min(q.n,q.need),k=n+'/'+q.need+(q.full?'!':'');if(k===was&&pop===undefined)return;was=k;el.className=(q.need>8?'many':'')+(q.full?' full':'');el.innerHTML=PIC+Array.from({length:q.need},(_,i)=>`<u class="${i<n?'on':''}${i===pop?' pop':''}"></u>`).join('')}
-  return{paint,pop(i){paint(i);SND.play('got',{i:Math.min(4,i),v:.6,at:.15})},step(dt){if((t-=dt)<=0){t=.5;paint()}}}})();
+const HELPBAR=(()=>{const el=$('helps'),al=$('mates'),PIC='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M7 15C5 9 4 5 5 2c4 1 7 3 9 5M27 15c2-6 3-10 2-13-4 1-7 3-9 5" fill="#b2305a" stroke="#251b38" stroke-width="3.400" stroke-linejoin="round"/><path d="M17 31C8 25 4 20 4 14.500A7 7 0 0 1 17 11a7 7 0 0 1 13 3.500C30 20 26 25 17 31Z" fill="#ff8fb2" stroke="#251b38" stroke-width="3.700" stroke-linejoin="round"/><circle cx="12.500" cy="17" r="2.200" fill="#251b38"/><circle cx="21.500" cy="17" r="2.200" fill="#251b38"/></svg>';
+  /* own: how full it is in the first fight. late: it waits until the last wisp has reached her */
+  let was='',with_='',t=0,own=0,late=null,now_=0;
+  function paint(pop){const T_=TUTOR.tale,q=T_.help,m=T_.mates,k_=m?m.map(o=>o.join()).join('|'):'';al.hidden=!m;if(k_!==with_){with_=k_;al.className=m&&m.length>6?'many':'';al.innerHTML=m?m.map(([k,r])=>`<b class="${r?'off':''}${r&&k===pop?' pop':''}">${badge(k)}</b>`).join(''):''}
+    const v=!m&&!TUTOR.no('meter')&&!q.all;el.hidden=!v;if(!v){was='';late=null;there();return}if(late&&!late.in)return;
+    const k=TUTOR.on?own:Math.min(1,q.n/q.need),full=TUTOR.on?own>=1:q.full,key='bar'+k.toFixed(3)+(full?'!':'');if(key===was)return;if(!was){el.className='new';el.innerHTML='<i style="width:'+(now_*100).toFixed(1)+'%"></i>'+PIC;void el.offsetWidth}was=key;now_=k;el.firstChild.style.width=(k*100).toFixed(1)+'%';el.classList.toggle('full',full)}
+  /* one more wisp, the same as all the others: out of her, and up into the bar. It stays as far away from the camera as she is, so it doesn't get bigger on the way */
+  const T_IN=.72,GAP=.10,V_=new THREE.Vector3();let ws=[];
+  function goes(t){const r=el.getBoundingClientRect(),X=r.left+r.width*Math.max(.15,now_),Y=r.top+r.height/2,H=P.position;V_.set(H.x,H.y+.95,H.z).project(cam);const z=V_.z,x0=V_.x,y0=V_.y,x1=X/cw*2-1,y1=1-Y/ch*2;
+    ws.forEach((w,i)=>{const u=Math.min(1,(t-i*GAP)/T_IN);if(u<0||w===0)return;if(!w)w=ws[i]=art.wisp();const k=u*u*(3-2*u),e=Math.sin(u*Math.PI),s=i===1?-1:1;V_.set(x0+(x1-x0)*k+e*(.16-.07*i)*s,y0+(y1-y0)*k-e*.05*(i-1),z).unproject(cam);w.position.copy(V_);if(u>=1){w.userData.fade=.001;ws[i]=0}})}
+  const there=()=>{for(const w of ws)if(w)w.userData.fade=.001;ws=[]};
+  return{paint,/* another one helped */pop(){if(TUTOR.tale.mates)paint();else if(late&&late.in)late.again=true;else late=late||{t:0,f:0}},
+    /* the first fight: how full, and whether a wisp brings it */first(k,wisp){own=k;there();late=wisp?{t:9,f:0}:null;if(!wisp)paint()},
+    step(dt){const L=late;if(!L){if((t-=dt)<=0){t=.5;paint()}return}
+      if(!L.f){/* the last ones are still on their way to her */if((L.t+=dt)>.35&&!wisps.length||L.t>3){L.f=.0001;ws=el.hidden?[]:[null,null,null]}return}
+      L.f+=dt;goes(L.f);if(!L.in&&L.f>=T_IN){L.in=true;paint();SND.play('got',{i:2,v:.6});SND.play('wisp',{v:.7,r:.8,gap:0})}if(L.f>T_IN+GAP*2+.03){there();late=L.again?{t:0,f:0}:null}}}})();
 /* ================= what she's doing right now =================
    One card under the map, the book and the bag: the thing she's after at the moment. The lights lead there, and the cross on the map is where it is. A tap opens the rest of her list under it. Whatever she taps there is what it's about from then on, and the list closes again.
    When something is done the card says so for a moment, and then it goes on with the next one. What's new slides in underneath, and after that it's in the list.

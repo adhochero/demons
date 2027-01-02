@@ -24,11 +24,11 @@
           /* and they all step aside */wide4(.92,1.4,1.1,8.0);for(const k of ALL_){const[u,v]=ASIDE4[k];step4(k,u,v,1.7,STEP_(1.2,5.4));yield .12}yield 1.5});else{for(const k of ALL_){const q=STEP_(...ASIDE4[k]),p=M[k];if(gap(p,q)>.6&&!p.to)step4(k,...ASIDE4[k],1.7,STEP_(1.2,5.4))}}
       /* up the steps */for(;;){yield 0;if(room||trip||acts)continue;if(!aim&&!tip_)goto_(...RF(DOOR_O),'the door');else keepUp();if(yield*knockAt(DOOR_O,DOOR_C,1.5,()=>true,'Tap the door to knock'))break}unaim();const C_=NAVE.ROOMS.church.C();let pr=null;
       yield*staged(function*(){SCENE.shot({...STEP_(1.9,5.8),y:DOOR_Y()+.8,k:cw<ch?.52:.44,v:2});yield*goes(DOOR_O.x,DOOR_O.z,2,2.5);yield*knocks3(DOOR_C);yield 1.9;
-        /* louder and louder */SCENE.shot({...STEP_(1.7,5.6),y:DOOR_Y()+.9,k:cw<ch?.44:.38,v:.8});yield*mash_('Tap again, as fast as you can',17,c=>{SND.play('pound',{x:DOOR_C.x,z:DOOR_C.z,far:44,v:.22+.052*c,r:.98-.006*c+.03*(c%2),gap:0});kick=Math.max(kick,.02*c)});
-        /* until it's the same sound */for(let i=0;i<9;i++)SND.play('pound',{x:DOOR_C.x,z:DOOR_C.z,far:44,v:1.1,r:.88+.03*(i%3),at:.1+i*.17+(i>4?.16:0),gap:0});DOES.set({knock:1});yield 1.9;DOES.set({knock:0});
+        /* louder and louder */SCENE.shot({...STEP_(1.7,5.6),y:DOOR_Y()+.9,k:cw<ch?.44:.38,v:.8});yield*mash_('Tap again, as fast as you can',17,c=>{/* she can be heard from the first one on */SND.play('fist',{x:DOOR_C.x,z:DOOR_C.z,far:44,v:.28+.018*c,r:1.02-.007*c+.03*(c%2),gap:0});kick=Math.max(kick,.02*c)});
+        /* until it's the same sound */for(let i=0;i<9;i++)SND.play('fist',{x:DOOR_C.x,z:DOOR_C.z,far:44,v:.60,r:.88+.03*(i%3),at:.1+i*.17+(i>4?.16:0),gap:0});DOES.set({knock:1});yield 1.9;DOES.set({knock:0});
         /* ---- in there ---- */
         yield*cut(()=>{NAVE.enter('church',C_.cx+2.9,6.1);P.visible=false;gloom(.56);put_('inside',()=>{STAGE().boards(1);return STAGE().under()});pr=STAGE().inn('priest',C_.cx-.05,-.30,.06,'scared',C_.y-.46,'free');pr.nave=pr.still=true;cast.push(pr);HANDS4(pr);pr.h.ears=1;pr.face=pr.yaw;SCENE.shot({x:C_.cx,y:C_.y+.2,z:4.6,k:cw<ch?.60:.50,cut:1})});
-        const mu=(function*(){let t=0;for(;;){if((t-=D)<0){t=.19+dice()*.10;SND.play('pound',{v:.55,r:.62,gap:0})}yield 0}})();
+        const mu=(function*(){let t=0;for(;;){if((t-=D)<0){t=.19+dice()*.10;/* the same, from inside */SND.play('fist',{v:.30,r:.62,gap:0})}yield 0}})();
         yield*together_until(pause_(1.9),mu);SCENE.shot({x:C_.cx+.05,y:C_.y+.30,z:-.15,k:cw<ch?.38:.33,v:.95});yield*together_until(pause_(2.3),mu);
         yield*together_until(speaks(pr,'Go away!',1.9),mu);yield*together_until(pause_(.4),mu);yield*together_until(speaks(pr,'You’re dead! You’re dead, you’re dead!',3.0),mu);
         /* ---- and out here everybody has heard it ---- */

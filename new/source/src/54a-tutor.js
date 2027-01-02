@@ -240,7 +240,7 @@ const TUTOR=(()=>{
   /* ================= every step ================= */
   let leaving=null;const oops=[];
   function step(dt){try{step_(dt)}catch(e){/* whatever went wrong in here, the game goes on */oops.push(String(e.stack||e));if(on)finish();else quit_();if(!room&&art.waterAt(you.x,you.z)<.3&&!art.lift(you.x,you.z))goOut()}}
-  function step_(dt){D=dt;if(sh&&((sh.t+=dt/Math.max(.12,pace))>sh.T||TALK.talks()&&!sh.keep||trip&&!sh.keep||!sh.p.o))hush_();
+  function step_(dt){D=dt;if(on)HELPBAR.step(dt);if(sh&&((sh.t+=dt/Math.max(.12,pace))>sh.T||TALK.talks()&&!sh.keep||trip&&!sh.keep||!sh.p.o))hush_();
     if(on||walk_)far(me_,you);
     for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>26)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
     for(let i=mine.length;i--;){const h=mine[i];/* gone home, or with her */if(h.gone||h.d&&h.d.dead>1e8){if(!h.gone)h.kept=true;away(h)}}
@@ -307,7 +307,7 @@ const TUTOR=(()=>{
   /* nobody has a part in it any more */
   function quit_(){TALE.halt();run=null;hold=false;look=null;close=0;aside=TIGHT;rides=null;lines=talker=null;slowly=null;still=deep=false;tail_=[];done();hush_();showPoke(false)}
   /* the road is over */
-  const BASE=['stick','run','roll','stam','heart','s0','s1','s2','s3','odd','smoke','circle','book'];
+  const BASE=['stick','run','roll','stam','heart','s0','s1','s2','s3','odd','smoke','meter','circle','book'];
   function finish(){if(!on)return;on=gone_=false;run=leaving=null;hold=false;rides=null;look=null;close=0;lines=talker=null;slowly=null;tip_=null;COMPASS.show(-1);tail_=[];if(sayT>1e6)sayT=0;tipEl.classList.add('gone');tipEl.classList.remove('high','now');hush_();showPoke(false);
     for(const k of BASE)has.add(k);sv.tut=99;if(!(sv.ch>0))sv.ch=1;sv.know=[...has];keep();dress();for(const h of[...mine])away(h);/* whoever is still here goes home */for(const k in crew)if(!crew[k].off)release(k);told|=1;fearT=0}
   /* where the story goes on. After a reload, or when she went down, nobody should have to look for it */
@@ -315,7 +315,7 @@ const TUTOR=(()=>{
   const folk_=k=>TOWN.folk.find(p=>p.kind===k);
   let gone_=false;
   /* kept: goes on where she was when the page was closed */
-  function begin(k,kept){quit_();if(!kept){sv.ch=0;sv.did=[];sv.bag={};sv.brew=null;sv.lost=[];sv.left=null;sv.camp=sv.fire=0;sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=0;sv.seen=[];sv.met=[];SEEN.clear();sv.own=[];sv.fresh=[];sv.pages=[];sv.news=[];wear({hat:'witch',coat:'witch',neck:'scarf',hatC:'',coatC:'',neckC:''});sv.free=[];sv.hour=sv.day=0;MILL.again();for(const h of haunts){h.free=h.friend=false;h.back=0}for(const i in berserk)berserk[i].seen=false;DAY.back()}TALE.halt();if(!kept)sv.road=0;for(const q in crew)release(q);for(const h of[...mine])away(h);for(const q in props)drop_(q);on=true;gone_=false;told=15;tipHide=1;calls=0;/* it's quiet out there for now */fearT=0;fearStep(0);fresh=k>0;
+  function begin(k,kept){quit_();if(!kept){sv.ch=0;sv.did=[];sv.bag={};sv.brew=null;sv.lost=[];sv.left=null;sv.camp=sv.fire=0;sv.jobs=[];sv.heard=[];sv.read=[];sv.cures=0;sv.seen=[];sv.met=[];SEEN.clear();sv.own=[];sv.fresh=[];sv.pages=[];sv.news=[];sv.help=null;sv.tired=[];wear({hat:'witch',coat:'witch',neck:'scarf',hatC:'',coatC:'',neckC:''});sv.free=[];sv.hour=sv.day=0;MILL.again();for(const h of haunts){h.free=h.friend=false;h.back=0}for(const i in berserk)berserk[i].seen=false;DAY.back()}TALE.halt();if(!kept)sv.road=0;for(const q in crew)release(q);for(const h of[...mine])away(h);for(const q in props)drop_(q);on=true;gone_=false;told=15;tipHide=1;calls=0;/* it's quiet out there for now */fearT=0;fearStep(0);fresh=k>0;
     has.clear();if(k>0)has.add('stick');if(k>3)for(const q of['run','stam','roll','heart','s0','s1','s2','s3'])has.add(q);sv.know=[...has];pace=1;dusk.hidden=true;dress();$('tip').classList.add('gone');sayT=0;TRAIL.clear();run=play(k);wait=0;step(1/60);trip={t:.27,f:null};tripStep(0)}
 
   /* ================= what you hear about the first time it comes up ================= */

@@ -73,7 +73,7 @@
           if(gap(p,you)>14&&!d.run&&!d.dash&&!d.rush&&!d.wind&&!me.down)again_(d);if(!d.mad&&!shots.length&&!me.down)wake(d);
           /* she seems to have forgotten how */idle=me.cd[0]>0||shots.length?0:idle+D;if(n>2){const k=idle>3.8&&!me.down&&!slowly?target===d?1:2:0;if(k!==help){help=k;if(!k)done();else if(k===1)hint('Swipe up to attack!',SHOW.swipe[0]);else aim()}}yield 0}done();target=null},
       /* 4: that's enough. The slash, somebody's shoe, and the circle */
-      function*(){let h=mine[0];if(fresh)arena();give(...BASE.filter(k=>k!=='circle'&&k!=='book'));if(!h){h=fangs();yield .1;stun(h.d)}const d=h.d,p=d.g.position;h.wakes=()=>0;h.keeps_=true;
+      function*(){let h=mine[0];if(fresh)arena();give(...BASE.filter(k=>k!=='meter'&&k!=='circle'&&k!=='book'));HELPBAR.first(0);if(!h){h=fangs();yield .1;stun(h.d)}const d=h.d,p=d.g.position;h.wakes=()=>0;h.keeps_=true;
         still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*tells_('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
         while(d.fear){if(!d.stun&&!d.dead&&d.fear){/* she has walked off, and it got up again */stun(d)}if(gap(p,you)>13)again_(d);yield*L.slash(d);yield .1}
         /* one clear note, and it's quiet */SND.play('gift',{i:4,v:1,at:.35,gap:0});look={o:d,k:.5};
@@ -84,9 +84,11 @@
           while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
           /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
           goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
-        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That shoe isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        /* the wisps have reached her. A new bar comes up under the others, and they go into it. This first time a single devil is enough, and then she may keep one */
+        const meets_=function*(){for(let t=0;t<3.5&&(t<.5||wisps.length);t+=D){goesOn();yield 0}for(let t=0;t<.25;t+=D){goesOn();yield 0}give('meter');HELPBAR.first(0);SND.play('pop',{v:.5,r:.9});for(let t=0;t<.55;t+=D){goesOn();yield 0}HELPBAR.first(1,true);for(let t=0;t<1.45;t+=D){goesOn();yield 0}SND.play('gift',{i:3,v:.8});say('You can accept a familiar now.',3.2)};
+        goesOn();yield*meets_();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That shoe isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
         for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
-        done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
+        done();give('circle','book');look={o:d,k:.3};/* that's what it was for */HELPBAR.first(0);while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
         while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in my shadow. People don’t understand.');hold=false;yield .3}];
     /* still there, and not in her book yet */
