@@ -2,7 +2,7 @@
        jobs_: whether anybody comes at all right now. Only by day, not while the story needs everybody, and not before she knows what she's doing */
     let company_=false,jr=null,jw=0;
     const jobs_=()=>!on&&!acts&&sv.tut>=99&&(sv.ch>=12||DAY.day&&sv.ch>2&&sv.ch<11&&vil()<3);
-    const may=k=>{const p=folk_(k);return!!p&&!crew[k]&&!gone.has(k)&&!p.inside&&!TOWN.absent(p)&&!talks[k]&&!called(k)&&!WORRY.mine(p)&&!TALK.with(p)&&(sv.ch>3||/farmer|girl|digger/.test(k))&&(vil()<2||vil()>4||!/baker|woodcutter|innkeeper/.test(k)||did({baker:'burn',woodcutter:'wood',innkeeper:'syrup'}[k]))};
+    const may=k=>{const p=folk_(k);return!!p&&!crew[k]&&!gone.has(k)&&!p.inside&&!TOWN.absent(p)&&!talks[k]&&!called(k)&&!WORRY.mine(p)&&!TALK.with(p)&&(sv.ch>3||/farmer|girl|digger/.test(k))&&(vil()<2||vil()>4||!/baker|woodcutter|innkeeper|girl/.test(k)||did({baker:'burn',woodcutter:'wood',innkeeper:'syrup',/* she's with her mother all day, see innkeeper_ */girl:'syrup'}[k]))};
 
     /* ---- what the day is about ----
        Settled once, in the morning: whoever still wants to hear about last night, somebody who has had a fright, and the rest are people who need something. all: how many that are, three unless somebody has changed it for testing. Once every one of them is taken care of it gets dark, and until then nobody new comes.
@@ -106,7 +106,7 @@
     /* the story needs everybody, or this one */
     function taken_(k){const c=called(k);if(!c)return;if(jrc===c){const g=jr;jr=jrc=null;jw=0;if(g)try{g.return()}catch(e){}}COMING.splice(COMING.indexOf(c),1);if(c.j){c.j.out=false;if(!c.j.st&&sv.jobs.includes(c.j))JOBS.spot(c.j)}const p=crew[k];if(p)Object.assign(p,{to:null,then:null,idle:null,face:null,eye:null,act:'stand',hid:false,fear:0})}
     function callsOff(){for(const c of[...COMING]){if(c===jrc||c.st==='in')continue;if(room||!c.p||unseen(c.p)&&gap(c.p,you)>6)home_(c);else if(!c.over){c.over=true;c.asked=true;if(c.st!=='goes')turnBack(c)}}}
-    const HEY={girl:'Apothecary! Hey!',innkeeper:'Love! Over here!',digger:'I didn’t want to knock.'},hey_=(c,s)=>c.j&&c.j.st?'There you are!':HEY[c.w]||'Apothecary! Do you have a minute?';
+    const HEY={girl:'Apothecary! Hey!',innkeeper:'Love! Over here!',digger:'Apothecary? When you’ve got a minute. No hurry.'},/* that one only makes sense where there's a door to knock on */hey_=(c,s)=>c.j&&c.j.st?'There you are!':c.w==='digger'&&Math.hypot(c.p.x-PORCH.x,c.p.z-PORCH.z)<20?'I didn’t want to knock.':HEY[c.w]||'Apothecary! Do you have a minute?';
     /* outside: they've seen her, come over and ask. tapped: she came to them */
     function*meets(c,tapped){const p=c.p,was=c.st;c.st='talks';let ok=false;const scare_=()=>unrest()||demons.some(d=>d.mad&&!d.dead&&!d.stun&&gap(d.g.position,p)<9.5),gone__=()=>room||crew[c.w]!==p;p.to=p.then=null;p.act='stand';p.since=0;
       if(!tapped){p.face=way(p,you);p.wave=1.4;shout(p,hey_(c,was),2.2);yield .5;let st=0,sx=p.x,sz=p.z;

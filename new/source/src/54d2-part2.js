@@ -3,7 +3,7 @@
        The day on which the shepherd counts his sheep is the first one of the better days: two people need something, and in the evening the priest stands on his steps. On the next one it's only one, and the hunter wants some of her powder.
        'good1': the first list is made. 'spirits': the priest has looked over at the inn. 'eve1': that day is over */
     const LANE_=s=>on_(s),DOOR_C=at(NAVE.DOOR.r,NAVE.DOOR.f),DOOR_O=at(NAVE.DOOR.or,NAVE.DOOR.of),STEP_=(u,v)=>{const[x,z]=art.fromChurch(u,v);return{x,z}};
-    const SPIRITS=()=>[['They’re in good spirits.',null,[['They’re sleeping better',()=>[['Yes. Your teas.']]],['Isn’t that nice?',()=>[['Very. … I hope they don’t forget whom to thank.']]]]]];
+    const SPIRITS=()=>[['Listen to them, down at the inn. They’re in good spirits.',null,[['They’re sleeping better',()=>[['Yes. Your teas.']]],['Isn’t that nice?',()=>[['Very. … I hope they don’t forget whom to thank.']]]]]];
     /* the priest in front of his doors, looking over to the village. He's simply there when she comes by */
     const LOW_=STEP_(.5,7.85);function stands_(q=LOW_,to=[4,9]){const p=lead('priest');put(p,q.x,q.z,look_(...RF(q),...to,.35));p.face=p.yaw;p.idle=()=>[['Be home before dark.']];return p}
     /* some of them on their way to the church, and in through the doors. l: who, n: how far the first one still has to go, v: how fast. Only those she can't see right now, and only where she can't see them yet */
@@ -48,7 +48,7 @@
       done();knock_=null;knocked_=now2;return true}
     function*knocks3(door,n=3){const a=way(you,door);for(let t=0;t<.25;t+=D){yaw=turn(yaw,a,1-Math.exp(-12*D));yield 0}DOES.set({knock:1});yield .16;SND.play('knock',{gap:0});for(let t=0;t<.62;t+=D){yaw=turn(yaw,a,1-Math.exp(-12*D));yield 0}DOES.set({knock:0});yield .15}
     /* ---- at the gravedigger's hut. He's outside, around the corner, with a cup of tea. Then somebody knocks at his door ---- */
-    const DIG_ASK=di=>[...by(di,['Don’t DO that!','scared'],['… I’m sorry. It’s nothing. Just don’t knock. Call me.',null,[['Is everything all right?',()=>by(di,['I live next to forty graves. Nobody ever knocks.'],['It’s good that you’re here. He needs something to sleep. The Father.',null,[['Did he send you?',()=>by(di,['He’d never ask. But there’s a candle in there all night, every night. I can see it from my bed.'])]]])]]])];
+    const DIG_ASK=di=>[...by(di,['Don’t DO that!','scared'],['… I’m sorry. It’s nothing. Just don’t knock. Call me.',null,[['Is everything all right?',()=>by(di,['I live next to forty graves. Nobody ever knocks.'],['It’s good that you’re here. The Father needs something to sleep.',null,[['Did he send you?',()=>by(di,['He’d never ask. But there’s a candle in the church all night, every night. I can see it from my bed.'])]]])]]])];
     function*drops_(p){/* his cup: up in the air, down, and in pieces */const c=put_('cup',()=>{const m=STAGE().cup(0,0,0);return m||STAGE().mine[STAGE().mine.length-1]}),m=c.l[0],y0=p.o.g.position.y,x0=p.x+S(p.yaw)*.34,z0=p.z+C(p.yaw)*.34;let vy=3.1,y=y0+.92,a=0;for(let t=0;y>y0+.02&&t<2;t+=D){vy-=11*D;y+=vy*D;a+=D*9;m.position.set(x0+S(p.yaw)*t*.35,y,z0+C(p.yaw)*t*.35);m.rotation.set(a,0,a*.6);yield 0}
       const X=m.position.x,Z=m.position.z;drop('cup');SND.play('clink',{x:X,z:Z,v:1.1,r:.74,gap:0});SND.play('splash',{x:X,z:Z,v:.35,r:1.3,gap:0});for(let i=0;i<12;i++)art.spark(X,y0+.08,Z,[0x8dbdb0,0x6f9f94,0x8a4f2c][i%3],1,2.4,.07)}
     const hutTime=()=>{const j=sv.jobs.find(j=>JOBS.job(j).must);return did('pepper')||!!j&&!!j.st};
@@ -57,13 +57,13 @@
       goto_(...RF(HUT_),'the gravedigger');let here=null;
       while(!(yield*knockAt(HUT_,HUTDOOR,1.05,()=>DAY.day)))yield .4;unaim();
       yield*staged(function*(){gone.delete('digger');const di=here=lead('digger'),a0=at(-43.4,-51.2),a1=at(-41.55,-55.9);put(di,a0.x,a0.z,way(a0,a1));di.idle=null;const cup=put_('hiscup',()=>STAGE().cup(0,0,0)),m=cup.l[0];di.wear0=di.wear;const w0=di.wear;let held=true;di.wear=W=>{w0&&w0(W);if(held){W.lx=-1.10;W.lz=.16;W.hx=.20}};di.after=()=>{if(held)m.position.set(di.x+S(di.yaw)*.40+C(di.yaw)*.20,di.o.g.position.y+.80,di.z+C(di.yaw)*.40-S(di.yaw)*.20)};
-        SCENE.at(-40.15,-55.6,cw<ch?.66:.56,{v:2});walks(di,[RF(a1)],1.5);yield*goes(HUT_.x,HUT_.z,2.4,4);for(let t=0;t<4&&gap(di,a1)>1.5;t+=D){turnsTo(HUTDOOR,8);yield 0}yield*knocks3(HUTDOOR);
+        SCENE.about([di,you],cw<ch?.66:.56,{v:2});walks(di,[RF(a1)],1.5);yield*goes(HUT_.x,HUT_.z,2.4,4);for(let t=0;t<4&&gap(di,a1)>1.5;t+=D){turnsTo(HUTDOOR,8);yield 0}yield*knocks3(HUTDOOR);
         /* and up he goes */di.to=di.then=null;held=false;drop('hiscup');float(di.x,di.z,2.1,'!','#ffd35a');SND.play('gasp',{x:di.x,z:di.z,v:.8,r:.9});di.fear=1;const y0=di.o.g.position.y,hop=(function*(){for(let t=0;t<.52;t+=D){di.hop=S(Math.min(1,t/.52)*Math.PI)*.55;yield 0}di.hop=0;puff(di.x,di.z,.8,0);puff(di.x,di.z,-.8,0)})();di.after=()=>{if(di.hop)di.o.g.position.y+=di.hop};yield*together_(hop,drops_(di));
         di.face=way(di,you);for(let t=0;t<.45;t+=D){turnsTo(di,9);yield 0}di.fear=.35;{const q={x:di.x+S(way(di,you))*1.55,z:di.z+C(way(di,you))*1.55};if(gap(q,you)<2.6)yield*goes(q.x,q.z,1.8,1.6)}yield*says(DIG_ASK(di));di.after=null});
       note('digAsk');unaim();const p=here;if(p&&crew.digger===p){p.fear=0;p.face=null;p.idle=()=>[['Just don’t knock. Call me.']];p.off={stay:true}}yield .3}
     /* ---- the second of the better days: whatever is on the list, and the tea last. Everything that's missing comes first, see brews ---- */
     function*theTea(){const j=()=>sv.jobs.find(j=>JOBS.job(j).must);if(!did('pepper'))JOBS.must('pepper');let told=!!(j()&&j().st);
-      while(DAY.day&&!(did('digAsk')&&did('pepper')&&BAG.has('tea')&&!people_())){yield .4;const q=j();if(!told&&q&&q.st&&!TALK.on()&&free_()){told=true;yield .5;yield*thinks('I should tell him.',1.8);yield*thinks('I can’t tell him.',2)}
+      while(DAY.day&&!(did('digAsk')&&did('pepper')&&BAG.has('tea')&&!people_())){yield .4;const q=j();if(!told&&q&&q.st&&!TALK.on()&&free_()){told=true;yield .5;yield*thinks('I should tell the hunter that it was never the pepper.',2.4);yield*thinks('But I can’t.',2)}
         if(did('digAsk')&&!BAG.has('tea')){const o=others_();if(o){if(!aim||aim[2]!==o[2]||Math.hypot(aim[0]-o[0],aim[1]-o[1])>2){unaim();if(room||!near(o[0],o[1],3.2))goto_(...o)}else keepUp()}else brews('tea')}else if(want==='pot'&&!BAG.cooking&&BAG.has('tea'))want=null;if(did('digAsk')&&BAG.has('tea')&&aim&&!/your place/.test(aim[2]))unaim()}
       if(DAY.day){unaim();yield .8;while(!free_())yield .1;DAY.fall()}}
     /* ---- the church, in the dark. Somebody is there, and he doesn't open ---- */
@@ -71,14 +71,14 @@
     function*atTheDoor(){if(did('teaLeft'))return;while(!DAY.night||acts)yield .3;
       while(!did('teaLeft')){if(!aim&&!trip&&!acts)goto_(...RF(DOOR_O),'the church');if(room||trip||me.down){yield .3;continue}
         if(!did('knocked')){if(!(yield*knockAt(DOOR_O,DOOR_C,1.5,()=>DAY.night&&!me.down)))continue;unaim();
-          yield*staged(function*(){const C_=CANDLE.s;C_.who=C_.to=-2.6;SCENE.shot({...STEP_(2.45,5.9),k:cw<ch?.58:.48,v:1.9});yield*goes(DOOR_O.x,DOOR_O.z,2.2,4);yield*knocks3(DOOR_C);yield .8;
+          yield*staged(function*(){const C_=CANDLE.s;C_.who=C_.to=-2.6;SCENE.shot({...STEP_(2.35,5.9),y:ground(DOOR_O.x,DOOR_O.z)+.75,k:cw<ch?.58:.48,v:1.9});yield*goes(DOOR_O.x,DOOR_O.z,2.2,4);yield*knocks3(DOOR_C);yield .8;
             /* something moves behind the window. Then it stands completely still */C_.v=1.25;C_.to=.08;for(let t=0;t<2.7;t+=D){turnsTo(CANDLE.at,2.5);yield 0}yield .7;
             yield*tells('door',[['…',null,[['Father? I’ve brought you some tea',()=>[['…',null,[['I can see your candle',()=>null]]]]]]]]);yield .7;
-            SND.play('breath',{x:DOOR_C.x,z:DOOR_C.z,far:30,v:.9});yield 1.5;CANDLE.s.out=true;SND.play('pop',{v:.22,r:.5});yield 1.5;yield*thinks('He’s right there.',2.4)});note('knocked')}
+            SND.play('breath',{x:DOOR_C.x,z:DOOR_C.z,far:30,v:.9});yield 1.5;CANDLE.s.out=true;SND.play('pop',{v:.22,r:.5});yield 1.5;yield*thinks('He’s right there. Why doesn’t he open?',2.4)});note('knocked')}
         /* the tea stays out here */
         let put=false;const y=ground(TEA_.x,TEA_.z)+.05,o={g:{position:new THREE.Vector3(TEA_.x,y,TEA_.z),scale:{x:1}},k:{h:0}};
         while(!put&&!room&&!me.down&&DAY.night){if(gap(you,TEA_)<7&&free_()){if(!tip_)hint('Leave the tea on the steps',SHOW.tap(()=>({x:TEA_.x,y,z:TEA_.z,h:0}),()=>[[o,()=>{put=true}]]))}else if(tip_&&gap(you,TEA_)>9){done();if(!aim)goto_(...RF(DOOR_O),'the church')}yield 0}done();if(!put)continue;
-        yield*staged(function*(){SCENE.shot({...STEP_(.9,6.0),k:cw<ch?.44:.38,v:2});const q=STEP_(-.02,6.10);yield*goes(q.x,q.z,2.2,3);for(let t=0;t<.3;t+=D){turnsTo(TEA_,10);yield 0}DOES.set({bow:1});yield .45;teaCup(false);SND.play('clink',{v:.5,r:.8});BAG.add('tea',-1);DOES.set({bow:0});note('teaLeft');yield 1.1});
+        yield*staged(function*(){SCENE.shot({...STEP_(.62,6.0),y:ground(DOOR_O.x,DOOR_O.z)+.60,k:cw<ch?.46:.40,v:2});const q=STEP_(-.02,6.10);yield*goes(q.x,q.z,2.2,3);for(let t=0;t<.3;t+=D){turnsTo(TEA_,10);yield 0}DOES.set({bow:1});yield .45;teaCup(false);SND.play('clink',{v:.5,r:.8});BAG.add('tea',-1);DOES.set({bow:0});note('teaLeft');yield 1.1});
         tick('tea','The church','The tea is on the steps.',1)}
       unaim();yield .3}
     /* the cup on the top step, with a bit of steam over it. empty: he has come out for it */
@@ -94,7 +94,7 @@
     /* ================= scene 7: the sermon =================
        The next morning the cup is empty, and he says that he was asleep. Then he goes in and rings the bell until everybody is there.
        'cupTalk': he has said so. 'sermon': everybody has heard it, and she has seen where all of that comes from */
-    const CUP_=()=>{const end=()=>[['Don’t come after sunset again. It isn’t safe.']];return[['You were here last night? I must have been asleep.',null,[['The candle was on',()=>[['Was it.'],...end()]],['I must have been mistaken',()=>[['It happens. In the dark.'],...end()]]]]]};
+    const CUP_=()=>{const end=()=>[['Don’t come after sunset again. It isn’t safe.']];return[['The tea on my steps. So you were here last night? I must have been asleep.',null,[['Your candle was burning',()=>[['Was it.'],...end()]],['I must have been mistaken',()=>[['It happens. In the dark.'],...end()]]]]]};
     const AT_DOOR=STEP_(1.75,5.95);
     function*morning_(){if(did('cupTalk'))return;teaCup(true);const PR=stands_(AT_DOOR,[-27,-69]);goto_(...RF(PR),'the priest');signs.priest='talk';
       for(;;){yield 0;if(room||trip)continue;keepUp();if(crew.priest!==PR)return;if(gap(you,PR)<4.6&&free_()){unaim();yield*talkTo(PR,CUP_());break}}
@@ -129,7 +129,7 @@
       yield*about('woodcutter',['There’s a man who’s so strong that he’s afraid of himself. And he should be. A beast knows a beast.'],HIDES);
       yield*about('innkeeper',['And there’s a mother who sent somebody else out into the night. For her own child.'],MOUTH,()=>{const g=cast_.girl;g.face=way(g,cast_.innkeeper)+.25;g.still=false});
       for(const k in cast_)dark(k);SCENE.shot({x:you.x-.2,y:FL+1.05,z:you.z-.15,k:cw<ch?.40:.34,v:1.8});yield*together_until(thinks('How does he know these things?',2.9),rises);
-      SCENE.shot({x:C_.booth[0]-.15,y:FL+1.55,z:C_.booth[2]+.3,k:cw<ch?.50:.40,v:1.7});yield*together_until(pause_(.7),rises);yield*together_until(thinks('… They told him. In there. Behind the curtain.',3.4),rises);
+      SCENE.shot({x:C_.booth[0]-.15,y:FL+1.55,z:C_.booth[2]+.3,k:cw<ch?.50:.40,v:1.7});yield*together_until(pause_(.7),rises);yield*together_until(thinks('… They told him. When they confessed.',3.4),rises);
       SCENE.shot({x:C_.px+.5,y:FL+2.65,z:C_.pz+1.1,k:cw<ch?.56:.46,v:1.9});yield*together_until(says(P_(['Devils don’t come for no reason. God sends them to those who stray.'],['Pray that it isn’t you.']),true),rises);
       /* and then it leaves them: dark wisps, the same that lead to whoever is sick. Up they go, and out through the roof */
       SCENE.shot({x:.15,y:FL+2.1,z:3.2,k:cw<ch?1.10:.92,v:1.5});const from_=Object.values(cast_),W_=WSP(from_.length,(i,t)=>{const p=from_[i],u=(t-i*.14)/2.7;if(u<0||u>1)return null;const e=u*u,a=i*2.1+t*2.4,r=.20+.45*u;return[p.x-.25+S(a)*r+(C_.cx-p.x)*.3*e,FL+1.0+7.6*e,p.z-.25+C(a)*r]});
@@ -149,7 +149,7 @@
       /* all of it in the picture, up to the ridge */SCENE.shot({...STEP_(.9,4.2),y:y0+4.9,k:cw<ch?1.46:1.22,v:1.5,hero:P.position,open:.01});yield*goes(...Object.values(STEP_(.2,8.6)),2.4,3);
       const N=12,at_=[...Array(N)].map((_,i)=>{const u=1.2+[-.4,1.1,-1.6,.5,2.3,-2.2,0,1.7,-1,2.7,-.1,.9][i],q=STEP_(u,3.9-i*.72);return{x:q.x,z:q.z,y:ROOF(u),t:.2+i*.27}}),W_=WSP(N,(i,t)=>{const q=at_[i],s=t-q.t;if(s<0||s>5.2)return null;/* slowly through the slates, and then off */const a=ease(s/1.5),b=Math.pow(lim((s-1.1)/4.1,0,1),1.7),w=(.35+1.6*b);return[lerp(q.x,WOODS.x,b)+S(i*2.4+t*1.7)*w*a,q.y-.5+1.9*a+2.2*S(b*3.14)-6*b*b+S(t*2.2+i)*.2,lerp(q.z,WOODS.z,b)+C(i*1.7+t*1.5)*w*a]});
       SND.play('wind',{v:.6,r:.8});for(let i=0;i<6;i++)SND.play('wisp',{x:you.x,z:you.z,v:.45,r:.52+i*.035,i,at:.2+i*.42,gap:0});let told=0,n=0;
-      try{for(let t=0;t<7.6;t+=D){W_.step(t,D);if(t<5.4)for(n-=D*lim(t*18,0,34)*(t>3.6?.5:1);n<0;n++){/* through every gap between the slates */const u=1.2+(dice()-.5)*5.6,q=STEP_(u,4.6-dice()*9.4);art.smoke(q.x,ROOF(u)+.05,q.z,-.35-dice()*.5,.55+dice()*.6,-.15+dice()*.3,.85+dice()*.95,2+dice()*1.1,.88)}turnsTo(t<2.2?DOOR_C:WOODS,2.4);if(t>3.4){const q=STEP_(-1.6,1.6);SCENE.shot({x:q.x,z:q.z,y:y0+6.2,k:cw<ch?1.56:1.30,v:.7,hero:P.position,open:.01})}if(t>1.9&&!told){told=1;MIND.think('That’s where it comes from.',2.7)}if(t>4.9&&told<2){told=2;MIND.think('It was never the place. It’s him.',3.2)}yield 0}}finally{W_.off()}yield .8;note('sermon');WILD_.turn()}
+      try{for(let t=0;t<7.6;t+=D){W_.step(t,D);if(t<5.4)for(n-=D*lim(t*18,0,34)*(t>3.6?.5:1);n<0;n++){/* through every gap between the slates */const u=1.2+(dice()-.5)*5.6,q=STEP_(u,4.6-dice()*9.4);art.smoke(q.x,ROOF(u)+.05,q.z,-.35-dice()*.5,.55+dice()*.6,-.15+dice()*.3,.85+dice()*.95,2+dice()*1.1,.88)}turnsTo(t<2.2?DOOR_C:WOODS,2.4);if(t>3.4){const q=STEP_(-1.6,1.6);SCENE.shot({x:q.x,z:q.z,y:y0+6.2,k:cw<ch?1.56:1.30,v:.7,hero:P.position,open:.01})}if(t>1.9&&!told){told=1;MIND.think('So that’s where all the fear comes from.',2.7)}if(t>4.9&&told<2){told=2;MIND.think('It was never the place. It’s him.',3.2)}yield 0}}finally{W_.off()}yield .8;note('sermon');WILD_.turn()}
     /* they come out again, one after the other, and nobody says a word */
     function*goHome_(){const l=['seamstress','farmer','shepherd','digger'];for(let i=0;i<l.length;i++){const k=l[i],p0=folk_(k);if(room||crew[k]||gap(you,DOOR_O)>30)continue;const p=lead(k),q=STEP_(1.2+(i%2?.5:-.4),5.7);put(p,q.x,q.z,YAW);p.inside=0;SND.play('door',{x:q.x,z:q.z,v:.4,r:.82,far:26,gap:.5});p.wear=W=>{W.hx+=.26;W.mood='scared'};const s0=(()=>{far(p,STEP_(.4,9.4));return p.s})(),to=k==='digger'?[STEP_(.2,9),at(-34.6,-58.6),at(...TOWN.HOME.digger)]:[STEP_(.2,9),on_(s0-12),on_(s0-30),on_(s0-50)];leaves(p,to,1.5);yield 1.7}}
     CH[5]=function*(){want=null;enters=null;ROAD=ROAD0;
@@ -164,9 +164,9 @@
        '…Ask': they've told her. '…Given': they have what she has made for them. 'fire', 'bear', 'clown': that one is itself again. 'burn', 'wood', 'syrup': the next morning, and they're well */
     /* two things to ask, and she asks both of them, one after the other, in whatever order */
     /* rest: what comes after both of them */const ask2=(q1,a1,q2,a2,rest=[])=>{const on=(l,q,f)=>{const o=l.map(v=>Object.assign([...v],v.by?{by:v.by}:null));o[o.length-1][2]=[[q,f]];return o};return[[q1,()=>on(a1,q2,()=>[...a2,...rest])],[q2,()=>on(a2,q1,()=>[...a1,...rest])]]};
-    const BURN_ASK=()=>[['We’re closed. We’re closed on Sundays. We’ve always been closed on Sundays.','scared',ask2('Let me see your hand',[['I only wanted to put out the oven. All of it, at once. With my hand.','scared']],'What did he mean, about your father?',[['I left the oven door open. I was nine.'],['I’ve told exactly one person. In my whole life.','scared']])]];
-    const WOOD_ASK=()=>[['It’s my back.',null,[['It isn’t your back',()=>[['… No.'],['Children run away when I come out of the trees. I’ve always thought, maybe they’re right.'],['I told him that. Now they all know.','scared',[['You’ve never hurt anybody',()=>[['I’ve never let anybody close enough.'],['My sled’s still out there. I saw it, and it stood up, and it looked like me.','scared']]]]]]]]]];
-    const pic_=k=>BAG.svg(k,66),BURN_GIVE=()=>[['What’s that smell?','scared',[['Sorry. It’s for your hand',()=>null]],pic_('burn')]],WOOD_GIVE=()=>[['It smells good.',null,[['Rub it in. Don’t eat it!',()=>null]],pic_('rub')]];
+    const BURN_ASK=()=>[['We’re closed. We’re closed on Sundays. We’ve always been closed on Sundays.','scared',ask2('Let me see your hand',[['I only wanted to put out the oven. All of it, at once. With my hand.','scared']],'What did he mean, about your father?',[['There was a fire. I’d left the oven door open. I was nine.'],['I’ve told exactly one person. In my whole life.','scared']])]];
+    const WOOD_ASK=()=>[['I can’t work today. It’s my back.',null,[['It isn’t your back',()=>[['… No.'],['Children run away when I come out of the trees. I’ve always thought, maybe they’re right.'],['I told the Father that. Now they all know.','scared',[['You’ve never hurt anybody',()=>[['I’ve never let anybody close enough.'],['My sled’s still out there. Something stood up behind it, and it looked like me.','scared']]]]]]]]]];
+    const pic_=k=>BAG.svg(k,66),BURN_GIVE=()=>[['What’s that smell?','scared',[['Sorry. It’s for your hand',()=>[['It’s awful. … Don’t stop.']]]],pic_('burn')]],WOOD_GIVE=()=>[['It smells good.',null,[['Rub it in. Don’t eat it!',()=>null]],pic_('rub')]];
     /* somebody who isn't well stays at one place all day. where: right, up, and what they look at. wear: how they hold themselves */
     function sick_(k,[r,f,a,b,t=.3],wear,idle){const p=lead(k),q=at(r,f),y=look_(r,f,a,b,t);put(p,q.x,q.z,y);p.face=y;p.inside=0;p.fear=0;const w0=p.wear;p.wear=W=>{w0&&w0(W);wear&&wear(W,p)};p.idle=null;return p}
     /* first they tell her, then she brings it to them. o: who, where, how they hold themselves, what they say, which remedy, and what's remembered */
@@ -246,8 +246,8 @@
     /* ---- the next morning, and the innkeeper ----
        'burn', 'wood': they've thanked her. 'bigbag': two of everything at once. 'laughs': the Clown has done its trick, and she has laughed */
     const BAG_PIC=()=>`<svg viewBox="0 0 64 64" width="72" height="72" style="overflow:visible" aria-hidden="true">${$('bagb').querySelector('svg').innerHTML}</svg>`;
-    const BURN_THX=()=>[['It doesn’t hurt. And I lit the oven. Me!','happy'],['I was nine. That’s very small, isn’t it?',null,[['Very small',()=>{GIFTS.bite('bread',2);note('burn');return[['You’ll get bread from me. Every day. Even on Sundays!','happy',null,pic_('bread')]]}]]]];
-    const WOOD_THX=()=>[['You pulled that? By yourself?',null,[['I’m stronger than I look',()=>{note('wood','bigbag');return[['… Me, too. I suppose that’s all right.','happy'],['Here. I’ve made you a bigger bag. I can do small things, too.','happy',null,BAG_PIC()]]}]]]];
+    const BURN_THX=()=>[['My hand doesn’t hurt anymore. And I’ve lit the oven. Me!','happy'],['I was nine when it burned. That’s very small, isn’t it?',null,[['Very small',()=>{GIFTS.bite('bread',2);note('burn');return[['You’ll get bread from me. Every day. Even on Sundays!','happy',null,pic_('bread')]]}]]]];
+    const WOOD_THX=()=>[['You pulled my sled back? By yourself?',null,[['I’m stronger than I look',()=>{note('wood','bigbag');return[['… I’m strong, too. I suppose that’s all right.','happy'],['Here. I’ve made you a bigger bag. I can do small things, too.','happy',null,BAG_PIC()]]}]]]];
     /* the sled stands next to his house now */
     const SLEDHOME=[27.6,13.0],cutSled=()=>sledAt(...SLEDHOME,look_(...SLEDHOME,24.5,9.5));
     function*thanks_(k,at_,l,flag,tk,ts,near_){if(did(flag))return;while(!DAY.day||acts)yield .3;const p=sick_(k,at_,null);if(near_)near_(p);yield*hear(k,l);note(flag);p.idle=()=>[LINES.bubble(LINES.talkOf(k)[0])];p.off={stay:true};tick(tk,TALK.NAME[k],ts);yield .5}
@@ -256,7 +256,7 @@
     /* her little girl comes running, she's the only one of them who can still ask */const INN_CALL=()=>[['Mama doesn’t talk anymore. She only moves her mouth.','scared',[['I’m coming',()=>[['She’s in front of the inn. Hurry!','scared']]]]]];
     function*innkeeper_(){if(did('innGiven'))return;while(!DAY.day||acts)yield .4;if(!did('innCall')&&!did('innAsk')){const p=yield*comesUp_('girl',INN_CALL(),'Apothecary! Apothecary!',[1.6,6.9]);note('innCall');QUEST.kick();leaves(p,[at(2.55,8.10)],3.4);for(let t=0;t<9&&crew.girl===p&&p.off&&!room&&gap(p,at(2.55,8.10))>.8;t+=D)yield 0;p.off=false}let M=null,G_=null;const set=()=>{M=sick_('innkeeper',[3.30,8.85,2.9,4.5,.25],(W,p)=>{/* her mouth opens and closes, and that's all */const u=now2%2.7;W.mood=u<1.7?(S(now2*9)>0?'scared':'happy'):'happy';W.hx+=.04*S(now2*5)*(u<1.7?1:.2)});G_=sick_('girl',[2.55,8.10,2.4,4.5,.25],null)};
       const still=()=>{M.idle=()=>[['…','happy']]};set();still();
-      if(!did('innAsk')){yield*hear('girl',INN_ASK);note('innAsk')}const quiet=()=>[['Mama says sit down, love.']];G_.idle=quiet;
+      if(!did('innAsk')){yield*hear('girl',INN_ASK);note('innAsk')}/* and if she has asked for something herself, she can still say that */const quiet=()=>JOBS.says(G_)||[['Mama says sit down, love.']];G_.idle=quiet;
       while(!did('innGiven')){yield .25;if(!DAY.day)continue;if(crew.girl!==G_||crew.innkeeper!==M){set();still();G_.idle=quiet}if(BAG.has('syrup')){G_.idle=null;yield*hear('girl',INN_GIVE,{sign:'cure'});BAG.add('syrup',-1);note('innGiven');G_.idle=quiet;if(sv.brew==='syrup')sv.brew=null;tick('syrup','The innkeeper','She has something for her voice.')}}
       while(DAY.day)yield .4;for(const p of[M,G_])if(crew[p.kind]===p)p.off={stay:true}}
 
@@ -272,7 +272,7 @@
             /* there's nobody there. Only a small cloud, and it's already laughing somewhere else */if(gap(q,you)<5.2&&free_()){hush_();SND.play('hexer.calm',{x:q.x,z:q.z,v:.8,r:.9});for(let i=0;i<7;i++)puff(q.x,q.z,S(i*.9)*1.6,C(i*.9)*1.6);yield 1.1;st++;w=.2;lost_=0;hunt_=null;unaim()}continue}}
         /* from up close it's sobbing */
         const c=clown.d,p=c.g.position;hunt_=clown.sees!==60?p:null;if(clown.sees!==60){if((w-=D)<0){w=1.6;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.55,r:.78,gap:0});if(!sh&&d<20)shout({x:p.x,z:p.z,o:{tall:1.3,g:{position:p}}},'… hic …',1.1)}c.g.rotation.z=.03*S(now2*11);
-          if(gap(p,you)<7.5&&free_()){unaim();if(!did('clownSeen')){yield*staged(function*(){const q=nears(c,2.3);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.66:.52,v:1.9});yield*goes(q.x,q.z,2.1,3.4);for(let t=0,n=.3;t<2.2;t+=D){turnsTo(p,5);if((n-=D)<0){n=1.2;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.5,r:.74,gap:0});WILD.mark(c,'drop')}yield 0}MIND.speak('You can’t stop, can you?',3.2);yield 2.7;WILD.mark(c,'!');c.mind.aim=way(p,you);yield .7});note('clownSeen')}
+          if(gap(p,you)<7.5&&free_()){unaim();if(!did('clownSeen')){yield*staged(function*(){const q=nears(c,2.3);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.66:.52,v:1.9});yield*goes(q.x,q.z,2.1,3.4);for(let t=0,n=.3;t<2.2;t+=D){turnsTo(p,5);if((n-=D)<0){n=1.2;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.5,r:.74,gap:0});WILD.mark(c,'drop')}yield 0}MIND.speak('You can’t stop laughing, can you?',3.2);yield 2.7;WILD.mark(c,'!');c.mind.aim=way(p,you);yield .7});note('clownSeen')}
             clown.sees=60;WILD.quit&&WILD.quit(c);wake(c);c.wait=.9}continue}
         hot(clown);if(tamed(clown))break}
       hunt_=null;note('clown');unaim();yield*calms(clown,function*(d){const p=d.g.position,m=d.mind;let laughed=false,fell=false;const q=nears(d,2.0);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.62:.50,v:2.2});yield*goes(q.x,q.z,2.4,3);
@@ -280,7 +280,7 @@
         WILD.start(d,(function*(){m.aim=way(p,you);WILD.pose(d,WILD.POSE.hexer.bow,.3);yield 1;WILD.pose(d,WILD.POSE.hexer.juggle,.25);yield 1.8;m.turnWay=1;WILD.pose(d,WILD.POSE.hexer.wheel,.16);const a=d.yaw+1.57;yield*WILD.do.leap(d,p.x+S(a)*1.1,p.z+C(a)*1.1,.2,.62);WILD.pose(d,WILD.POSE.hexer.bonk,.08);SND.play('bump',{x:p.x,z:p.z,v:.8,r:.9});kick=.5;for(let i=0;i<6;i++)puff(p.x,p.z,S(i)*1.6,C(i)*1.6);fell=true;yield 1.6;WILD.pose(d,WILD.POSE.hexer.sit,.3);m.aim=way(p,you);while(!laughed)yield .1;WILD.mark(d,'note');WILD.pose(d,WILD.POSE.hexer.clap,.2);yield 2;WILD.pose(d,WILD.POSE.hexer.jig,.2);for(;;)yield 1})(),6);
         for(let t=0;t<9&&!fell;t+=D){turnsTo(p,5);yield 0}/* she can't help it */yield .6;laughed=true;
         DOES.set({laugh:1});EARS.laughs&&EARS.laughs();for(let t=0,n=0;t<2.7;t+=D){turnsTo(p,5);if((n-=D)<0){n=.5;art.spark(you.x+(dice()-.5)*.5,you.y+1.6,you.z+(dice()-.5)*.5,[0xffe2a0,0xffb0d8][dice()*2|0],1,1.5,.05)}yield 0}DOES.set({laugh:0});WILD.mark(d,'heart');yield .9});
-      note('laughs');tick('hexer','The travelling show','Somebody has laughed with it.',1);if(alive(clown))fades(clown);clown=null}
+      note('laughs');tick('hexer','The travelling show','Somebody has laughed with The Clown.',1);if(alive(clown))fades(clown);clown=null}
     DUE_[7]=()=>!did('clown')||!did('laughs')&&alive(clown);
     function*guide7(){const to=q=>{if(!q)return;if(!aim||aim[2]!==q[2]||Math.hypot(aim[0]-q[0],aim[1]-q[1])>2){unaim();if(room||!near(q[0],q[1],3.2))goto_(...q)}else keepUp()},who=who_;
       while(!(did('clown')&&DAY.day)){yield .35;if(NAVE.in||trip||acts)continue;
@@ -301,15 +301,15 @@
       /* and on the stairs, wide awake */const G_=S_.inn('girl',-3.05,1.12,1.25,'calm',C_.y+.54,null);S_.nolamp(G_);G_.o.up.position.y-=.10;G_.nave=G_.still=true;if(did('line'))asks_(G_);cast.push(G_);kid_=G_;return M};
     /* they're in there as long as somebody is there to see it */
     const hostStep=()=>{if(host_&&!(NAVE.in&&NAVE.kind==='inn')){dismiss(host_);if(kid_)dismiss(kid_);host_=kid_=null}};
-    const STRAYED=M=>by(M,['It’s quiet out there. And I can talk again. What did you give me, love?','happy',[['Honey, mostly',()=>by(M,['You were in church. You heard what he said.'],['It’s true. My girl had a fever. It was the middle of the night, and I sent for the old one.'],['He came. Of course he came. He sat with her until it broke. He even sang.'],
-      ['Then he took his lantern and went home. And in the morning they found him in the woods.','scared',ask2('It wasn’t your fault',by(M,['If I hadn’t sent for him, he’d have been in bed.','scared']),'Did anybody go with him?',by(M,['No, love. I’ve thought about that every single day.','scared']),by(M,['He strayed, the Father says. My girl’s alive because he strayed.','scared']))])]]]);
+    const STRAYED=M=>by(M,['It’s quiet out there. And I can talk again. What did you give me, love?','happy',[['Honey, mostly',()=>by(M,['You were in church. You heard what the Father said.'],['It’s true. My girl had a fever. It was the middle of the night, and I sent for the old apothecary.'],['He came. Of course he came. He sat with her until the fever broke. He even sang.'],
+      ['Then he took his lantern and went home. And in the morning they found him in the woods.','scared',ask2('It wasn’t your fault',by(M,['If I hadn’t sent for him, he’d have been in bed.','scared']),'Did anybody go with him?',by(M,['No, love. I’ve thought about that every single day.','scared']),by(M,['He strayed, the Father says. But he was only out there because of my girl.','scared']))])]]]);
     function*theInn(){for(const k of['innkeeper','girl'])gone.add(k);note('syrup');
       if(!did('strayed')){enters=k=>{if(k==='inn')unaim()};goto_(...INNDOOR(),'the inn');
         for(;;){yield 0;if(NAVE.in&&NAVE.kind==='inn'&&host_&&!trip&&free_()){const M=host_,C_=NAVE.C;
-            yield*staged(function*(){SCENE.shot({x:-.95,y:C_.y+.85,z:.05,k:cw<ch?.56:.50,v:1.8});yield*goes(-1.40,.36,2.1,4);M.still=false;M.face=way(M,you)+.30;for(let t=0;t<.5;t+=D){turnsTo(M,6);yield 0}yield*says(STRAYED(M));yield .5;yield*thinks('He went home from here.',2.6)});note('strayed');break}
+            yield*staged(function*(){SCENE.shot({x:-.95,y:C_.y+.85,z:.05,k:cw<ch?.56:.50,v:1.8});yield*goes(-1.40,.36,2.1,4);M.still=false;M.face=way(M,you)+.30;for(let t=0;t<.5;t+=D){turnsTo(M,6);yield 0}yield*says(STRAYED(M));yield .5;yield*thinks('He walked home from here that night.',2.6)});note('strayed');break}
           if(!NAVE.in&&!trip)keepUp()}}
       /* she looks it up herself */
       let w=0;while(!did('line')){yield 0;if(trip||room&&!NAVE.in&&false)continue;if(chart.hidden){if(!tip_&&free_()&&!SCENE.busy)hint('Open your map',press(()=>mid('mapb')));if(tip_&&(w-=D)<=0){w=1.75;flash('map')}continue}
         done();yield .35;const q=at(...INNDOOR()),l=TRAIL.way(q.x,q.z,...RF(PORCH))||[q,PORCH];WAYLINE.show([q,...l,{x:PORCH.x,z:PORCH.z}]);while(!chart.hidden&&!WAYLINE.done)yield 0;if(chart.hidden)continue;
-        WAYLINE.says('That’s the way home. I walk it every day.');yield 3.2;if(chart.hidden)continue;WAYLINE.says('So what was he doing in the woods?');yield 3.2;note('line')}
+        WAYLINE.says('That’s the way home. I walk it every day.');yield 3.2;if(chart.hidden)continue;WAYLINE.says('So what was the old apothecary doing in the woods?');yield 3.2;note('line')}
       while(!chart.hidden)yield 0;/* somebody on the stairs is wide awake */yield .7;if(kid_)asks_(kid_,true);enters=null;while(NAVE.in||trip)yield .2;gone.delete('innkeeper')}

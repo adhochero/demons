@@ -35,15 +35,15 @@ const SIPS=(()=>{
 const GIFTS=(()=>{
   /* story: what she gets for the big things. list: each of them once, food: always. After each: what they say when they hand it over, if anything */
   const OF={
-    farmer:{story:['hat:straw','knees'],list:[['r:dye:orange','My grandmother dyed everything with this. Even the goat.']],food:['pie'],nice:'It suits you, dear!'},
-    girl:{list:[['r:dye:pink']],food:['apple','+I only licked it once.']},
-    digger:{list:[['coat:robe','It has only been worn once.'],['r:dye:black']],food:['biscuit','They’re only called that.'],nice:'It looks a lot better on you.'},
-    seamstress:{story:['neck:silk','scarf'],list:[['r:dye:blue'],['coat:long','With stars on it. I don’t know why, dear. You look like somebody who’s up at night.']],food:['cake'],nice:'Turn around, dear. Oh, lovely!'},
-    shepherd:{story:['coat:wool','coat'],list:[['r:dye:white']],food:['cheese','The sheep made it. I only helped.'],nice:'It looks better on you than on them!'},
-    baker:{list:[['r:dye:yellow','We had a lot of yellow curtains.'],['neck:kerchief']],food:['bread'],nice:'Now you look like one of us!'},
-    woodcutter:{list:[['r:dye:brown','You don’t see the mud anymore.'],['hat:rope']],food:['nuts'],nice:'Good. It fits.'},
-    innkeeper:{list:[['r:quick']],food:['soup']},
-    hunter:{list:[['r:wind','I drink this when something’s after me.'],['coat:rope']],food:['sausage'],nice:'Looks good. Watch the ropes when you climb.'}};
+    farmer:{story:['hat:straw','knees'],list:[['r:dye:orange','My grandmother dyed everything with this. Even the goat.']],food:['pie','And here’s a pumpkin pie. I won’t say how much butter is in it.'],nice:'It suits you, dear!'},
+    girl:{list:[['r:dye:pink','And this makes everything pink. Everything!']],food:['apple','+For you! I only licked it once.']},
+    digger:{list:[['coat:robe','Here, a robe. It has only been worn once.'],['r:dye:black','And that’s how I get my black. I need a lot of it.']],food:['biscuit','Bone biscuits. They’re only called that.'],nice:'It looks a lot better on you.'},
+    seamstress:{story:['neck:silk','scarf'],list:[['r:dye:blue','And that’s how I get my blue, dear.'],['coat:long','A coat with stars on it. I don’t know why, dear. You look like somebody who’s up at night.']],food:['cake','And some plum cake, dear. One piece is never enough.'],nice:'Turn around, dear. Oh, lovely!'},
+    shepherd:{story:['coat:wool','coat'],list:[['r:dye:white','And that’s how I get the wool so white.']],food:['cheese','Here, cheese. The sheep made it. I only helped.'],nice:'It looks better on you than on the sheep!'},
+    baker:{list:[['r:dye:yellow','That’s my mother’s yellow. We had a lot of yellow curtains.'],['neck:kerchief','Here, a neckerchief. Everybody has one.']],food:['bread','And a loaf for you. It’s still warm!'],nice:'Now you look like one of us!'},
+    woodcutter:{list:[['r:dye:brown','That’s how you get brown. You don’t see the mud anymore.'],['hat:rope','I’ve made you a hat. There’s rope on it. Rope is always good.']],food:['nuts','Chestnuts. Careful, they’re hot.'],nice:'Good. It fits.'},
+    innkeeper:{list:[['r:quick','And here’s how you get quick fingers, love. I need them every night.']],food:['soup','And a jar of soup for you, love. The good one.']},
+    hunter:{list:[['r:wind','This is what I drink when something’s after me.'],['coat:rope','My old coat. I’ve grown out of it. Sideways.']],food:['sausage','Sausage. It keeps for months.'],nice:'Looks good. Watch the ropes when you climb.'}};
   /* the robe has a hood */
   const WITH={'coat:robe':['hat:hood']},wear_=k=>/^(hat|coat|neck):/.test(k),had=k=>k.startsWith('r:')?BAG.knows(k.slice(2)):given(k);
   let note=null;

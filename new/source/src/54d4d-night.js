@@ -17,7 +17,7 @@
     /* ---- the morning of the last day ----
        Somebody knows now, and she doesn't whisper anymore. She's at her stall, where everybody can hear it, and she has the next thing for her: tonight everybody has to go to church.
        'hello11': they've talked */
-    const HELLO11=()=>[['Let them look. I’m done whispering.','happy'],['He wants everybody in church tonight. Everybody, he said. So that’s you, too.',null,ask2('How is he?',[['Not good. He’s nailing boards over the window.','scared']],'I’ll be there',[['Good. You’re standing with me.','happy']])]];
+    const HELLO11=()=>[['Let them look. I’m done whispering.','happy'],['The Father wants everybody in church tonight. Everybody, he said. So that’s you, too.',null,ask2('How is he?',[['Not good. He’s nailing boards over the church window.','scared']],'I’ll be there',[['Good. You’re standing with me.','happy']])]];
     function*hello11_(){if(did('hello11'))return;let hi=0;while(!DAY.day)yield .3;
       yield*hear('farmer',HELLO11,{at:[0],seek:true,also(){const p=folk_('farmer'),d=room||p.x>9e3?99:gap(p,you);if(hi===0&&d<12&&free_()&&!sh&&!unseen(p)){hi=1;p.wave=1.8;p.hi=14;shout(p,'Good morning!',2);
           /* and whoever stands next to her would rather not have heard it */let b=null,bd=13;for(const q of TOWN.folk){const l=gap(q,p);if(q!==p&&!q.inside&&!q.talk&&q.o&&q.o.g.visible&&!unseen(q)&&l<bd){b=q;bd=l}}if(b)later11={p:b,t:1.5}}

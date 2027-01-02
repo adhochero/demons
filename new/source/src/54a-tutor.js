@@ -51,7 +51,7 @@ const TUTOR=(()=>{
   const unseen=p=>{const[a,b]=onScreen(p.x,.8,p.z);return a<-50||a>cw+50||b<-70||b>ch+90};
   function led(p,dt){const hx=you.x-p.x,hz=you.z-p.z,q=Math.hypot(hx,hz)||1e-3,toHer=Math.atan2(hx,hz),K=TOWN.tools;let want=0,go=null;p.since+=dt;p.hi=p.t=99;p.wave=Math.max(0,p.wave-dt);
     if(p.talk);
-    else if(p.to){const x=p.to.x-p.x,z=p.to.z-p.z,l=Math.hypot(x,z),on_=p.then&&p.then.length;if(l<(on_?.6:.12)){if(on_)p.to=p.then.shift();else{if(p.to.a!==undefined)p.face=p.to.a;p.to=null}}else{go=Math.atan2(x,z);want=Math.min(p.to.v||1.8,on_?99:.4+l*(p.to.hard?9:2.6))}
+    else if(p.to){const x=p.to.x-p.x,z=p.to.z-p.z,l=Math.hypot(x,z),on_=p.then&&p.then.length;if(l<(on_?p.to.v>3?.8:.6:.12)){if(on_)p.to=p.then.shift();else{if(p.to.a!==undefined)p.face=p.to.a;p.to=null}}else{go=Math.atan2(x,z);want=Math.min(p.to.v||1.8,on_?99:.4+l*(p.to.hard?9:2.6))}
       /* something is in the way: around it */
       if(go!==null){if(p.v<want*.35&&p.since>.5){p.jam=(p.jam||0)+dt}else p.jam=Math.max(0,(p.jam||0)-dt*2);if(p.jam>.25)go+=1.15*(p.jam%2.4<1.2?1:-1)}}
     else if(p.road!==null){far(p,p,8);const a=on_(p.s),b=on_(p.s+2),x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z)||1,side=A(x*RT.x+z*RT.z)/l,
@@ -60,7 +60,7 @@ const TUTOR=(()=>{
       let v=ahead_>L+2.6?0:hv+(L-ahead_)*1.5+.8;v=p.waits||p.s>=p.road-.06?0:Math.min(v,p.rush||6.4,(p.road-p.s)*2.4+.5);want=p.v>.1?(v<.15?0:v):v>.45?v:0;
       if(want>.5&&p.v<want*.3){if((p.jam=(p.jam||0)+dt)>1.1){p.jam=0;p.ghost=1.4}}else p.jam=Math.max(0,(p.jam||0)-dt*2);if(want){const t=on_(Math.min(p.s+1.5,p.road)),up=(-z*F.x+x*F.z)/l>0?1:-1,o=.55*lim((p.road-p.s)/2,0,1);go=Math.atan2(t.x-z/l*up*o-p.x,t.z+x/l*up*o-p.z)}}
     /* a hit is about to land right there: out of it first, whatever the story wants */
-    const x_=p.talk||p.sits||p.stab?null:SHUN.person(p,dt);p.shy=x_?1:Math.max(0,(p.shy||0)-dt*1.4);if(x_){go=x_.a;want=x_.a===null?0:x_.v;p.jam=0}
+    let x_=p.talk||p.sits||p.stab?null:SHUN.person(p,dt);/* but somebody who has somewhere to be only waits for a moment, and then runs past. Or they'd stand there for as long as she fights, and she couldn't even cast, because they're watching */if(x_&&p.to){p.held=(p.held||0)+dt;if(p.held>4.2)p.held=0;else if(p.held>1.6)x_=null}else p.held=Math.max(0,(p.held||0)-dt*.4);p.shy=x_?1:Math.max(0,(p.shy||0)-dt*1.4);if(x_){go=x_.a;want=x_.a===null?0:x_.v;p.jam=0}
     const e=p.eye,toIt=e?Math.atan2(e.x-p.x,e.z-p.z):0,/* aside: somebody who says something to the others */f=p.talk&&!p.aside?toHer+lim(wrap(YAW-toHer),-.80,.80):e?toIt:p.face!==null?p.face:toHer+lim(wrap(YAW-toHer),-.45,.45);K.turnTo(p,go===null?f:go,go===null?6:9,dt);
     const u=wrap((e?toIt:toHer)-p.yaw),n=p.talk?lim(u,-.5,.5)*.6:(e||q<9)&&A(u)<2.2?lim(u,-1,1)*(go===null?1:.75):0;p.look+=(n-p.look)*(1-Math.exp(-5*dt));
     /* she's standing right in the way: around her */if(go!==null&&!p.talk){const k=wrap(toHer-go);if(q<1.3&&A(k)<1.05||p.by&&q<1.6&&A(k)<1.5){if(!p.by)p.by=k>0?-1:1;go+=p.by*lim(1.9-q*.75,.5,1.35)}else p.by=0}

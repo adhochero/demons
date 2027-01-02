@@ -1,9 +1,9 @@
     /* ================= Part 1, scene 1: the road =================
        The boat, the farmer, and the first of them. See play: after a reload it starts at the beginning of the part you were in */
-    const GREET=()=>[['You must be the new apothecary!','happy'],['I said I’d walk you up. It’s not far. Well. It’s a bit far.','happy'],['Follow me.','happy']];
+    const GREET=()=>[['You must be the new apothecary!','happy'],['I told the others I’d walk you up. It’s not far. Well. It’s a bit far.','happy'],['Follow me.','happy']];
     /* she only gets to the end of the sentence when it's too late */
     const ONWAY=()=>{const devils=['Are there many devils here?',()=>[['More every year, dear. But not on the road!'],cuts(['Never on the …'],.25)]];
-      return[['You’ll like it here. Good soup, good people.','happy'],['And the priest looks after us.','happy',[['What happened to the last apothecary?',()=>[['A devil got him, poor man. In the woods, at night.','scared'],['The priest says that he strayed.',null,[devils]]]],devils]]]};
+      return[['You’ll like it here. Good soup, good people.','happy'],['And the priest looks after us.','happy',[['What happened to the last apothecary?',()=>[['A devil got him, poor man. In the woods, at night.','scared'],['The priest says that he strayed from the path.',null,[devils]]]],devils]]]};
     /* where the bushes shake, where it comes out on the road, and where the farmer's shoe and her own bag end up */
     const BUSH=at(38.4,-86.9),COMES=at(35.5,-91.5),SHOE=at(37.3,-93.1),PUT=at(38.5,-95.3),SEAT=at(39.5,-93.4);
     /* the bushes shake: leaves fly off them */
@@ -84,11 +84,11 @@
           while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
           /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
           goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
-        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That shoe isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
         for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
-        while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in there. People don’t understand.');hold=false;yield .3}];
+        while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in my shadow. People don’t understand.');hold=false;yield .3}];
     /* still there, and not in her book yet */
     const alive_=h=>!!h&&!!h.d&&!h.kept&&mine.includes(h);
     /* she walks there by herself. goes is further down */

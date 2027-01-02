@@ -10,16 +10,23 @@ const EVE=(()=>{
 
 /* ================= what the camera shows =================
    In a scene it leaves the witch and looks at whatever matters. It goes over there by itself, or it's simply there (cut), while the screen is dark.
-   x, y, z: what it looks at, k: how far away, 1 is as far as ever, v: how quickly it goes, hero: whatever may never be hidden behind a wall */
+   x, y, z: what it looks at, k: how far away, 1 is as far as ever, v: how quickly it goes, hero: whatever may never be hidden behind a wall.
+   on: who it's about, one or a few of them. Then they're in the middle of the picture, wherever they go. dr, df: a bit to the right, a bit further up.
+   While somebody is talking the paper covers the lower part of the screen. So everything moves up, into the middle of what's left */
 const SCENE=(()=>{
-  const s={on:false,w:0,x:0,y:0,z:0,k:1,tx:0,ty:0,tz:0,tk:1,v:2.6,hero:null,open:2},p=new THREE.Vector3();
+  const s={on:false,w:0,x:0,y:0,z:0,k:1,tx:0,ty:0,tz:0,tk:1,v:2.6,hero:null,open:2,who:null,dr:0,df:0,lift:0},p=new THREE.Vector3(),up=new THREE.Vector3();let paper=0,seen=0,keep_=0;
+  /* the middle of everybody it's about */
+  const mid=()=>{let n=0,x=0,y=0,z=0;for(const q of s.who){const g=q.g?q.g.position:q.o&&q.o.g?{x:q.x,y:q.o.g.position.y,z:q.z}:q;if(!(g.x<9e3))continue;n++;x+=g.x;z+=g.z;y+=(g.y===undefined?ground(g.x,g.z):g.y)+(q.k&&q.k.h?q.k.h*.5:q.up===undefined?.85:q.up)}if(!n)return;s.tx=x/n+RT.x*s.dr+F.x*s.df;s.tz=z/n+RT.z*s.dr+F.z*s.df;s.ty=y/n-.6};
+  function lifts(dt){if((seen-=dt)<0){seen=.15;const t=TALK.talks()?$('talk').getBoundingClientRect().top:ch;paper=Math.max(0,Math.min(ch*.6,ch-t))}const to=paper>40?paper*.36:0;keep_=to?2.6:keep_-dt;if(to||keep_<0)s.lift+=(to-s.lift)*(1-Math.exp(-(to>s.lift?3.2:1.3)*dt))}
   return{s,get on(){return s.on},get busy(){return s.on||s.w>.03},
-    shot(o){const c=camT;if(!s.on&&s.w<.03){s.x=c.x;s.y=c.y;s.z=c.z;s.k=1}s.on=true;s.tx=o.x;s.tz=o.z;s.ty=o.y===undefined?ground(o.x,o.z):o.y;s.tk=o.k||1;s.v=o.v||2.6;s.hero=o.hero||null;s.open=o.open||2;s.w=1;if(o.cut){s.x=s.tx;s.y=s.ty;s.z=s.tz;s.k=s.tk}},
+    shot(o){const c=camT;if(!s.on&&s.w<.03){s.x=c.x;s.y=c.y;s.z=c.z;s.k=1}s.on=true;s.tx=o.x;s.tz=o.z;s.ty=o.y===undefined?ground(o.x,o.z):o.y;s.tk=o.k||1;s.v=o.v||2.6;s.hero=o.hero||null;s.open=o.open||2;s.w=1;s.who=o.on||null;s.dr=o.dr||0;s.df=o.df||0;if(s.who)mid();if(o.cut){if(!TALK.talks())s.lift=0;s.x=s.tx;s.y=s.ty;s.z=s.tz;s.k=s.tk}},
     /* right and up from the village square */
     at(r,f,k=1,o={}){const[x,z]=[RT.x*r+F.x*f,RT.z*r+F.z*f];this.shot({x,z,k,...o})},
-    free(cut){s.on=false;s.hero=null;if(cut)s.w=0},
-    look(dt,c,far){if(s.on){const e=1-Math.exp(-s.v*dt);s.x+=(s.tx-s.x)*e;s.y+=(s.ty-s.y)*e;s.z+=(s.tz-s.z)*e;s.k+=(s.tk-s.k)*e;p.set(s.x,s.y,s.z);return[p,DIST*s.k]}
-      if(s.w>0){s.w=s.w>.004?s.w*Math.exp(-3.2*dt):0;const w=s.w*s.w*(3-2*s.w);p.set(c.x+(s.x-c.x)*w,c.y+(s.y-c.y)*w,c.z+(s.z-c.z)*w);return[p,far+(DIST*s.k-far)*w]}p.copy(c);return[p,far]}}})();
+    /* on whoever it's about */
+    about(who,k=1,o={}){const on=Array.isArray(who)?who:[who];this.shot({x:0,z:0,y:0,k,...o,on})},
+    free(cut){s.on=false;s.hero=null;s.who=null;if(cut){s.w=0;s.lift=0}},
+    look(dt,c,far){lifts(dt);if(s.on){if(s.who)mid();const e=1-Math.exp(-s.v*dt);s.x+=(s.tx-s.x)*e;s.y+=(s.ty-s.y)*e;s.z+=(s.tz-s.z)*e;s.k+=(s.tk-s.k)*e;p.set(s.x,s.y,s.z);if(s.lift>.5)p.addScaledVector(up.set(0,1,0).applyQuaternion(cam.quaternion),-s.lift*2*DIST*s.k*Math.tan(cam.fov*Math.PI/360)/ch);return[p,DIST*s.k]}
+      if(s.w>0){s.w=s.w>.004?s.w*Math.exp(-3.2*dt):0;const w=s.w*s.w*(3-2*s.w);p.set(c.x+(s.x-c.x)*w,c.y+(s.y-c.y)*w,c.z+(s.z-c.z)*w);if(s.lift>.5)p.addScaledVector(up.set(0,1,0).applyQuaternion(cam.quaternion),-s.lift*w*2*DIST*s.k*Math.tan(cam.fov*Math.PI/360)/ch);return[p,far+(DIST*s.k-far)*w]}p.copy(c);return[p,far]}}})();
 
 
 /* ================= day and night =================
