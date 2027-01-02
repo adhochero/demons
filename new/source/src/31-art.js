@@ -169,7 +169,8 @@ void main(){vec3 at=position;
 
   vec4 v=viewMatrix*worldPosition;
 #ifdef EDGE
-  v.z-=.10;gl_Position=projectionMatrix*v;gl_Position.xy+=vec2(-.86,.51)*uPx*2./uRes*gl_Position.w*min(1.,30./-v.z);
+  /* it's a little further away than the shape itself. From close by it would slide towards the middle of the picture, and the line would get as wide as a ribbon. So there only its depth changes */
+  vec4 w0=projectionMatrix*v;v.z-=.10;gl_Position=projectionMatrix*v;gl_Position.xy=mix(gl_Position.xy,w0.xy*gl_Position.w/w0.w,smoothstep(12.,7.,-v.z));gl_Position.xy+=vec2(-.86,.51)*uPx*2./uRes*gl_Position.w*min(1.,30./-v.z);
 #else
   gl_Position=projectionMatrix*v;
 #endif

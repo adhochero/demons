@@ -96,7 +96,7 @@ body.title #kit,body.title #bars,body.title #pad,body.title #tip,body.title #gea
   <div id="wbox"><div id="wtabs" role="tablist" aria-label="What to change"></div><div id="wsheet"><div id="wgrid"></div><div id="wend"><button id="wluck" class="call" aria-label="Surprise me"></button><button id="wdone" class="call">Done</button></div></div><button id="wshut" class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
 </div>
 <div id="home" class="off" hidden>
-  <h1 id="hname"><span>Witch</span><i>&amp;</i><span>Devils</span><small>New story, Part 1</small></h1>
+  <h1 id="hname"><span>Witch</span><i>&amp;</i><span>Devils</span><small>New story</small></h1>
   <div id="hbtn"><button id="hgo" class="call">Continue<small></small></button><button id="hnew" class="call">New game</button><button id="hold" class="call">Saved games</button></div>
   <div id="hlist" role="dialog" aria-label="Saved games" hidden><h2>Saved games</h2><p id="hfull" hidden>There’s room for six. Delete one to start a new game.</p><div id="hgames"></div><button id="hshut" class="seal" aria-label="Close"><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#a33a5e" stroke="#251b38" stroke-width="2.600" stroke-linejoin="round" d="M23 3.500c4 0 5.500 2.500 9 3.300s6.500 2 7.500 5.700-.6 5.300.5 8.900 3 6 .8 9.700-5.300 3.300-7.700 6.300-4 5.600-8.300 5.300-5.700-2.700-9.300-2.900-7 .4-9.400-2.600-.7-5.800-1.800-9.300-2.900-6-.9-9.700 4.800-3.700 7-6.700S18.500 3.500 23 3.500Z"/><circle cx="22.800" cy="23" r="12.300" fill="#8c2f50"/><path fill="none" stroke="#d9748f" stroke-width="1.700" stroke-linecap="round" d="M9.500 16.500c1.500-3.300 3.800-5.300 7.200-6.600"/><path fill="none" stroke="#f6d9c4" stroke-width="3.400" stroke-linecap="round" d="m18 18.200 9.600 9.600m0-9.600L18 27.800"/></svg></button></div>
 </div>
@@ -1122,7 +1122,8 @@ void main(){vec3 at=position;
 
   vec4 v=viewMatrix*worldPosition;
 #ifdef EDGE
-  v.z-=.10;gl_Position=projectionMatrix*v;gl_Position.xy+=vec2(-.86,.51)*uPx*2./uRes*gl_Position.w*min(1.,30./-v.z);
+  /* it's a little further away than the shape itself. From close by it would slide towards the middle of the picture, and the line would get as wide as a ribbon. So there only its depth changes */
+  vec4 w0=projectionMatrix*v;v.z-=.10;gl_Position=projectionMatrix*v;gl_Position.xy=mix(gl_Position.xy,w0.xy*gl_Position.w/w0.w,smoothstep(12.,7.,-v.z));gl_Position.xy+=vec2(-.86,.51)*uPx*2./uRes*gl_Position.w*min(1.,30./-v.z);
 #else
   gl_Position=projectionMatrix*v;
 #endif
