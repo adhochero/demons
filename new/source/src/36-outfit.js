@@ -104,6 +104,8 @@ function witch(){
         if(Q.dots)for(const[u,v]of Q.dots){p.fillStyle=css(F.lash);p.beginPath();p.arc(x+s*a*u,Y+B*v*.94,1.75,0,TAU);p.fill()}}
       /* her brows do half of the talking. From up there a straight one looks like a frown, so they fall off a little toward the outside */
       if(!only||only==='brow')BROWS(p,L.brow,x,Y-B-6.5-(m===4?3:0),s,m===2?-8:m===3?9:3.2,m===2?1.5:m===4?5.5:4.4,F.brow,mixc(S.s,S.d,.16))}};
+  /* old pages, for the hat that has them wrapped around it: three lines of his handwriting */
+  const script_=p=>{p.save();p.beginPath();p.rect(0,203,486,22);p.clip();const q=k=>{const v=Math.sin(k*91.7)*43758.55;return v-Math.floor(v)};for(let j=0;j<3;j++)for(let x=5+q(j)*7,c=j*50;x<470;){/* a word: loops, now and then a tall one */const k=2+Math.floor(q(x*1.3+j)*5),y=210.4+j*6.2,W_=[[x-.8,y-.3]];for(let e=0;e<k;e++){const h=q(++c)>.76?4.5:1.9+q(c*2.3)*.7;for(let i=0;i<6;i++){const u=i/6;W_.push([x+(e+u)*2.05+.75*Math.sin(u*TAU),y-h*(1-Math.cos(u*TAU))/2])}}W_.push([x+k*2.05+1,y-.5]);swash(p,W_,()=>.40,css(0x3f2c30,.88));x+=k*2.05+3+q(x*1.7)*3}p.restore()};
   const sheet=L=>{const S=OUTFIT.skin[L.skin],D=DYED.coat(L.coat,L.coatC),F=inks(L);
     return fineSheet((p,l)=>{
       const sx=128/(W*K),sy=96/((TOP-LOW)*K);
@@ -123,8 +125,7 @@ function witch(){
         for(const q of[p,l])q.restore()}
       /* what she wears, unrolled. 0 is the middle of the front, 190 goes all the way to the back, 0 is her neck and 98 the hem */
       p.save();p.beginPath();p.rect(130,103,382,99);p.clip();p.translate(320,103);COATS[L.coat].paint(p,D,L);p.restore();
-      /* old pages, for the hat that has them wrapped around it */
-      if(L.hat==='pages'){p.save();p.beginPath();p.rect(0,203,486,22);p.clip();const q=k=>{const v=Math.sin(k*91.7)*43758.55;return v-Math.floor(v)};for(let j=0;j<3;j++)for(let x=5+q(j)*7,c=j*50;x<470;){/* a word: loops, now and then a tall one */const k=2+Math.floor(q(x*1.3+j)*5),y=210.4+j*6.2,W_=[[x-.8,y-.3]];for(let e=0;e<k;e++){const h=q(++c)>.76?4.5:1.9+q(c*2.3)*.7;for(let i=0;i<6;i++){const u=i/6;W_.push([x+(e+u)*2.05+.75*Math.sin(u*TAU),y-h*(1-Math.cos(u*TAU))/2])}}W_.push([x+k*2.05+1,y-.5]);swash(p,W_,()=>.40,css(0x3f2c30,.88));x+=k*2.05+3+q(x*1.7)*3}p.restore()}
+      if(L.hat==='pages')script_(p);
       /* gold edge for hat and cape */
       p.fillStyle=css(HATS.witch.trim);p.fillRect(0,226,486,8);p.fillStyle=css(HATS.witch.hatD);p.fillRect(0,234,486,4);
       /* the scarf, unrolled: folds that run into the knot */
@@ -323,6 +324,8 @@ function witch(){
     put(w.hat,'hat',h.on);put(w.tip,'tip',h.top);w.tip.position.set(...h.at);w.hat.rotation.set(...h.sit);w.hat.position.y=.345;/* how it sits, and whether it's loose: a hood doesn't tip back in a hug, and it doesn't jump */w.sit=h.sit[0];w.loose=L.hat==='hood'?0:1;
     put(w.up,'body',c.body);put(w.up,'neck',N?NECK[L.neck](N):null);SD.forEach((s,i)=>{put(w.arms[i],'arm'+i,c.arms[i]);put(w.legs[i],'leg'+i,c.legs[i])})};
   w.dress(FIRST);
+  /* one of her hats all by itself, to put somewhere. It has a sheet of its own with only the writing on it */
+  w.hatOnly=k=>{const h=HAT[k](DYED.hat(k,'')),m=paint({...SOFT,velvet:1,px:1.5,map:fineSheet(p=>script_(p)),light:0xfff2d8,lining:[0,0,0,0],lift:1.35}),g=group(0,0,0,mesh(h.on,m));if(h.top){const t=mesh(h.top,m);t.position.set(...h.at);g.add(t)}g.drop=()=>{if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()});m.uniforms.tMap.value.dispose();m.dispose()};return g};
   /* a little picture of one of her features, in her own colors. k: eye, pup, brow or cheek */
   const PICS_={};let pics_=0;w.pic=(k,v,L)=>{L={...FIRST,...w.look,...L,[k]:v};const id=[k,v,L.skin,L.eyes,L.tone,k==='pup'?'':L.eye].join();if(PICS_[id])return PICS_[id];/* after a lot of dice they'd fill up the memory */if(++pics_>150){pics_=1;for(const q in PICS_)delete PICS_[q]}const wide=k!=='pup'&&k!=='cheek',c=document.createElement('canvas'),x=c.getContext('2d'),S=OUTFIT.skin[L.skin],F=inks(L);c.width=wide?168:120;c.height=wide?100:120;x.lineCap=x.lineJoin='round';
     if(k==='pup'){/* one eye, as if you were right in front of it */x.translate(60,60);const e={ellipse:0};x.scale(2.5,2.5);const a=18,b=20,el=(q,u,v,m,n,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(u,v,m,n,0,0,TAU);q.fill()},U=a*.98,V=b*.98;el(x,0,0,U*1.08,V*1.07,css(F.lash));el(x,0,0,U,V,fade(x,0,-V,0,V,[0,F.deep,1],[.36,F.deep,1],[.86,F.iris,1],[1,F.iris,1]));PUPIL[v](x,el,0,0,U,V,[.40,.44],F);el(x,-U*.36,-V*.30,U*.25,V*.20,'#fff');el(x,U*.34,V*.46,U*.16,V*.11,css(0xffffff,.85))}

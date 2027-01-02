@@ -46,6 +46,8 @@ const TUTOR=(()=>{
   function release(kind){const p=crew[kind];if(!p)return;delete crew[kind];if(p.stab){p.stab=null;wield(p)}p.led=p.wear=p.after=null;p.fear=0;p.o.arms.forEach(a=>a&&a.rotation.set(0,0,0));if(p.path===1)p.path=null;TOWN.back(p);/* she was out of breath a moment ago, so she can't be at her stall before you are */if(kind==='farmer'&&JOBS.stop(p)<0)TOWN.late(p,75)}
   /* they walk off, and are gone once they're off the screen */
   function leaves(p,l,v){p.waits=false;p.road=null;p.eye=p.face=null;p.off={v,t:0,n:0,x:p.x,z:p.z};p.then=l.map(q=>({x:q.x,z:q.z,v}));p.to=p.then.shift()}
+  /* a sick devil turns up right where somebody is standing, and there's nothing that keeps them there any more: off they go. Otherwise they'd stand there and watch, and she could never dispel it */
+  function scared_(p,dt){const o=p.off,d=p.talk||TALK.with(p)?null:demons.find(d=>!d.dead&&(d.mad||d.stun&&!d.odd&&!d.bye)&&d.g.visible&&gap(d.g.position,p)<10);o.w=d?(o.w||0)+dt:0;if(o.w<.8)return;if(now2>(p.eek||0)){p.eek=now2+40;float(p.x,p.z,(p.o.tall||1.6)+.35,'!','#ff7d9a')}p.fear=1;leaves(p,[from(p,6,26,0,true,[d.g.position])],3.8)}
   /* something is in the way, or she has come after them and they're still on the screen: then they go somewhere else. If there's no way at all they walk through whatever it is */
   function onward(p,dt){const o=p.off;if(p.talk){o.t=0;return}if(p.to&&(o.t+=dt)<1.3)return;const stuck=p.to&&Math.hypot(p.x-o.x,p.z-o.z)<.7;o.t=0;o.x=p.x;o.z=p.z;if(p.to&&!stuck)return;if(stuck)o.n++;const q=from(p,5,26);p.jam=0;p.then=null;p.to={x:q.x,z:q.z,v:o.v}}
   const unseen=p=>{const[a,b]=onScreen(p.x,.8,p.z);return a<-50||a>cw+50||b<-70||b>ch+90};
@@ -242,7 +244,7 @@ const TUTOR=(()=>{
   function step(dt){try{step_(dt)}catch(e){/* whatever went wrong in here, the game goes on */oops.push(String(e.stack||e));if(on)finish();else quit_();if(!room&&art.waterAt(you.x,you.z)<.3&&!art.lift(you.x,you.z))goOut()}}
   function step_(dt){D=dt;if(on)HELPBAR.step(dt);if(sh&&((sh.t+=dt/Math.max(.12,pace))>sh.T||TALK.talks()&&!sh.keep||trip&&!sh.keep||!sh.p.o))hush_();
     if(on||walk_)far(me_,you);
-    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>26)release(k);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
+    for(const k in crew){const p=crew[k];if(!p.off)continue;if(p.off.stay){if(room||unseen(p)&&gap(p,you)>26)release(k);else scared_(p,dt);continue}if(room||unseen(p)&&gap(p,you)>6||!p.to&&gap(p,you)>24)release(k);else onward(p,dt)}
     for(let i=mine.length;i--;){const h=mine[i];/* gone home, or with her */if(h.gone||h.d&&h.d.dead>1e8){if(!h.gone)h.kept=true;away(h)}}
     {const k=1-Math.exp(-3.4*dt/Math.max(.12,pace)),o=look&&look.o?look.o.g?look.o.g.position:look.o:null,/* the camera leans towards what you're aiming at by itself, that counts */l=o?gap(o,you):0,m=o?Math.min(Math.max(0,look.k-(target?.35*zoom:0)),(look.max||(hold?14:4.6))/(l||1)):0;s.x+=((o?(o.x-you.x)*m:0)-s.x)*k;s.z+=((o?(o.z-you.z)*m:0)-s.z)*k;if(o&&hold&&!look.free)yaw=turn(yaw,Math.atan2(o.x-you.x,o.z-you.z),1-Math.exp(-6*dt))}
     near_+=(close-near_)*(1-Math.exp(-2.6*dt));if(near_<.002)near_=0;kick=kick>.01?kick*Math.exp(-11*dt):0;

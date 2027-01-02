@@ -110,7 +110,7 @@ const LINES=(()=>{
       1:['+Every table’s full, love! I’ve had to borrow a bench from the church. Don’t tell the Father.','+The old apothecary always sat over there. He used to tell the joke about the goat.'],
       2:[['!…'],['!They come in, they sit down, and they look at the door. Nobody sings.']],
       3:['!I’ve left some soup by your door, love. I don’t know how it got there.'],
-      5:['+The Clown juggles my plates. It hasn’t dropped a single one yet. … Well. Now it has.','+I told the joke about the goat last night. They all laughed. The old apothecary was still better at it.']},
+      /* for somebody who hasn't found it yet */5:()=>[...(given('hat:pages')?[]:['The old apothecary had a hat just for thinking, love. It must still be out there, by the old ruin.']),'+The Clown juggles my plates. It hasn’t dropped a single one yet. … Well. Now it has.','+I told the joke about the goat last night. They all laughed. The old apothecary was still better at it.']},
     girl:{0:['+Is it true that you met a devil? A real one? Was it soft?','I’m not allowed past the last lantern. From there it’s forty-one steps to the woods. I’ve counted them.'],
       1:['+I lost a tooth! I put it under a stone for the devils. They need them more than I do.','Something took my blanket. I’m not even mad. I think it was cold.'],
       2:['!Mama says I have to be good, or else. She didn’t say or else what.','How long does a night take? I mean, if you walk fast.'],

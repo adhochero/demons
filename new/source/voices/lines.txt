@@ -258,7 +258,10 @@
 3|digger|calm|It’s quiet. For once I mean the good kind.
 4|farmer|sad|Not that one, dear. That one’s his.
 4|farmer|sad|He did.
+4|farmer|calm|He’d walk all the way out to the old ruin, just to think of a new one. He had a hat for that.
+3|farmer|calm|Oh! For a moment I thought it was him. … It suits you, dear.
 4|girl|call|The goat! Tell the one about the goat!
+4|girl|happy|His thinking hat!
 4|shepherd|calm|Mine do that, too.
 4|woodcutter|happy|… Oh. Because she knows them.
 3|digger|scared|Did that puddle just blink?
@@ -420,8 +423,8 @@
 3|innkeeper|calm|Did you hear that, love? Nothing. All night.
 3|innkeeper|scared|Stay close today, love. They’re everywhere.
 3|innkeeper|calm|And here’s how you get quick fingers, love. I need them every night.
-3|innkeeper|calm|The old apothecary had two hats, love. This is the one for thinking. His notes are still on it.
-3|innkeeper|happy|He’d have liked that, love.
+7|innkeeper|calm|The old apothecary had a hat just for thinking, love. It must still be out there, by the old ruin.
+3|innkeeper|happy|That’s his thinking hat! … He’d have liked that, love.
 3|innkeeper|calm|And a jar of soup for you, love. The good one.
 3|innkeeper|happy|Here. For you.
 3|innkeeper|scared|It was by the mill.
@@ -429,6 +432,7 @@
 4|innkeeper|happy|And now sing with me, love!
 4|innkeeper|calm|Well. He wouldn’t want us to sit here like that.
 4|innkeeper|sad|He always did the voices.
+4|innkeeper|calm|It must still be out there.
 4|innkeeper|happy|“She has. But she knows them all. So she says hello to every single one.”
 4|innkeeper|happy|“Has she tried counting sheep?” says the apothecary.
 4|innkeeper|happy|A farmer brings her goat to the apothecary. “She can’t sleep,” says the farmer.
@@ -643,6 +647,10 @@
 3|shepherd|calm|Not a sound last night. I kept waiting for one.
 3|shepherd|scared|I didn’t sleep. Nobody did.
 3|shepherd|calm|And that’s how I get the wool so white.
+4|shepherd|call|Good morning! Over here!
+4|shepherd|calm|Everybody asks me how I get my wool so white. I’ve never told anyone.
+4|shepherd|happy|Here. Now there’s two of us.
+4|shepherd|happy|Not even the sheep. They think it’s all their own work.
 3|shepherd|happy|A scarf for you. It’s from the tenth sheep. It’s very warm. It crackles a bit.
 3|shepherd|calm|Here, cheese. The sheep made it. I only helped.
 3|shepherd|call|It looks better on you than on the sheep!
@@ -796,6 +804,9 @@
 3|woodcutter|calm|… Quiet out there. Good.
 3|woodcutter|scared|I’m not going out there today.
 3|woodcutter|calm|That’s how you get brown. You don’t see the mud anymore.
+5|woodcutter|hush|… Psst. Morning.
+5|woodcutter|calm|I’ve written something down for you. It took me two days.
+5|woodcutter|happy|Good. I wasn’t sure about the spelling.
 3|woodcutter|calm|I’ve made you a hat. There’s rope on it. Rope is always good.
 3|woodcutter|calm|Chestnuts. Careful, they’re hot.
 3|woodcutter|calm|Good. It fits.
@@ -905,6 +916,7 @@
 3|witch|calm|The baker made too many
 3|witch|happy|I’ll take it to him
 3|witch|happy|I’ll count to ten
+4|witch|hush|I won’t tell a soul
 3|witch|call|… eight, nine, ten!
 3|witch|call|One, two, three … eight, nine, ten!
 3|witch|calm|I’ll make you a bruise balm
