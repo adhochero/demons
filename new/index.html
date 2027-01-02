@@ -8448,7 +8448,7 @@ const TUTOR=(()=>{
           /* she seems to have forgotten how */idle=me.cd[0]>0||shots.length?0:idle+D;if(n>2){const k=idle>3.8&&!me.down&&!slowly?target===d?1:2:0;if(k!==help){help=k;if(!k)done();else if(k===1)hint('Swipe up to attack!',SHOW.swipe[0]);else aim()}}yield 0}done();target=null},
       /* 4: that's enough. The slash, somebody's shoe, and the circle */
       function*(){let h=mine[0];if(fresh)arena();give(...BASE.filter(k=>k!=='circle'&&k!=='book'));if(!h){h=fangs();yield .1;stun(h.d)}const d=h.d,p=d.g.position;h.wakes=()=>0;h.keeps_=true;
-        still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*thinks('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
+        still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*tells_('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
         while(d.fear){if(!d.stun&&!d.dead&&d.fear){/* she has walked off, and it got up again */stun(d)}if(gap(p,you)>13)again_(d);yield*L.slash(d);yield .1}
         /* one clear note, and it's quiet */SND.play('gift',{i:4,v:1,at:.35,gap:0});look={o:d,k:.5};
         const brings=function*(){const m=d.mind;if(!h.glad){WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;h.glad=true}
@@ -8458,7 +8458,7 @@ const TUTOR=(()=>{
           while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
           /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
           goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
-        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
         for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
@@ -8472,7 +8472,7 @@ const TUTOR=(()=>{
         const g=(e,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(64-17-e,8);x.bezierCurveTo(64-30-e,30,64-50-e,52,64-44-e,88);x.bezierCurveTo(64-40-e*.8,116+e,64+40+e*.8,116+e,64+44+e,88);x.bezierCurveTo(64+50+e,52,64+30+e,30,64+17+e,8);x.closePath();x.fill();
           for(const s of[-1,1]){x.beginPath();x.moveTo(64+s*(13-e*.7),98);x.quadraticCurveTo(64+s*(22-e*.9),140,64+s*(43+e*.1),184+e*1.2);x.quadraticCurveTo(64+s*(53+e*1.1),136,64+s*(43+e),82);x.closePath();x.fill()}};
         g(5,'rgba(190,140,255,.75)');g(0,'#1b0f33');earM=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.25).rotateX(-Math.PI/2).translate(0,0,1.0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:0}));earM.renderOrder=3;scene.add(earM)}
-      SCENE.at(you.x*RT.x+you.z*RT.z+.55,you.x*F.x+you.z*F.z-1.25,.50,{v:2.2});yield .7;say(t,T+1);earM.visible=true;SND.play('rustle',{v:.5,r:1.2});
+      SCENE.at(you.x*RT.x+you.z*RT.z+.55,you.x*F.x+you.z*F.z-1.25,.50,{v:2.2});yield .7;MIND.speak(t,T+1);earM.visible=true;SND.play('rustle',{v:.5,r:1.2});
       for(let u=0;u<T;u+=D){const k=ease(u/.25)*(1-ease((u-T+.45)/.45)),up=1-Math.exp(-7*u)*C(u*13),w=(u>.9&&u<1.25||u>1.6&&u<1.85)?S(u*36)*.05:0;earM.position.set(you.x,you.y+.045,you.z);/* the way all shadows fall here */earM.rotation.y=YAW+.86+w;earM.scale.set(.96+w*.6,1,(.45+.55*up)*(1+w));earM.material.opacity=.86*k;yield 0}earM.visible=false;SCENE.free()}
     /* ================= Part 1, scene 2: the return =================
        'back': the three have found her. 'met': the priest has welcomed her */
@@ -8636,12 +8636,12 @@ const TUTOR=(()=>{
     /* she stays where she is and watches it clean up. And then it has a look at her sleeve */
     function*cleans_(){const d=spider.d,p=d.g.position,q=at(-46.5,80.0);sewn_=0;if(gap(you,q)<9&&TOWN.tools.sight(you.x,you.z,q.x,q.z,.2)&&gap(you,MILL.LAIR)>5)yield*goes(q.x,q.z,2.6,3);SCENE.at(-51.4,81.1,.95,{v:1.5});
       for(let t=0;t<16&&sewn_<.5&&MILL.mine(d);t+=D){turnsTo(MILL.hub,4);yield 0}yield 1.6;SCENE.at(...RF(you),.56,{v:2});/* she has only just noticed it herself */yield*thinks('My sleeve’s torn. That must have been the wheel.',3);for(let t=0;t<14&&sewn_<2&&MILL.mine(d);t+=D){turnsTo(p,5);if(sewn_===1)SCENE.at(RF(you)[0]+(RF(p)[0]-RF(you)[0])*.4,RF(you)[1]+(RF(p)[1]-RF(you)[1])*.4,.50,{v:2});yield 0}
-      yield .2;yield*thinks('It’s sewn it up again.',2.2);yield*thinks('Oh. Thank you.',2.4)}
+      yield .2;yield*thinks('It’s sewn it up again.',2.2);yield*tells_('Oh. Thank you.',2.4)}
     function*eyes_(){const{x,z}=MILL.hub,y=3.75;SCENE.at(-52.3,81.9,.86,{v:1.5});SND.play('creak',{x,z,far:40,v:.9,r:.62});yield 1.5;
       const E=put_('eyes',()=>EYES_.map(([a,b,s])=>{const X=x+RT.x*(a*1.5+.5)-F.x*1.15,Z=z+RT.z*(a*1.5+.5)-F.z*1.15;return[STAGE().eye(X,y+b*1.5,Z,s*1.9),s*1.9]})).v,set=(i,v)=>{const[m,k]=E[i];m.material.opacity=v;m.scale.set(k,k*Math.max(.08,v),1)};
       SND.play('creak',{x,z,far:40,v:.7,r:.5,at:.4});SND.play('spider.hurt',{x,z,far:40,v:.30,r:.80,at:1.3,gap:0});SND.play('spider.hurt',{x,z,far:40,v:.22,r:.72,at:2.6,gap:0});
       const on=[0,3,1,2,5,6,4,7],T_=3.1;for(let t=0;t<T_;t+=D){turnsTo({x,z},5);on.forEach((i,n)=>{const u=(t-n*.23)/.14,b=(t-1.9-n*.12)/.09;set(i,lim(u,0,1)*(b>0&&b<2?A(b-1):1))});yield 0}
-      MIND.think('You’ve wrapped yourself up. You’re hiding.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
+      MIND.speak('You’ve wrapped yourself up. You’re hiding.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
       /* and down it comes */
       SCENE.at(-48.9,81.0,.92,{v:2.6});const h=spider=devil('spider',...RF(MILL.hub),{fear:1,wakes:0,hp:270}),d=h.d,p=d.g.position;h.mill=1;d.yaw=way(p,you);h.x=MILL.LAIR.x;h.z=MILL.LAIR.z;d.home={x:MILL.LAIR.x,z:MILL.LAIR.z};SND.play('creak',{x,z,far:40,v:1.1,r:.8});SND.play('spider.mad',{x,z,far:40,v:.8,at:.35});
       let down=false;WILD.start(d,(function*(){const J=WILD.do.jump(d,MILL.LAIR.x,MILL.LAIR.z,3.4,.78,{face:way(MILL.LAIR,you)});if(J&&J.next)yield*J;while(d.mind.leap)yield 0;down=true;for(let i=0;i<9;i++)puff(p.x,p.z,S(i*.7)*2.2,C(i*.7)*2.2);kick=1;WILD.pose(d,WILD.POSE.spider.show,.15);for(;;)yield .2})(),5);
@@ -8714,7 +8714,7 @@ const TUTOR=(()=>{
           if(me.down||room){quits();fled=true;flee(false);if(!me.down)stands(2,true);set_=false;yield .5;continue}
           if(gap(C0,you)<17)flee(true);
           if(!did('ring9')&&gap(C0,you)<13&&free_()){unaim();yield*staged(function*(){SCENE.at(...RF(C0),cw<ch?.84:.7,{v:1.8});SND.play('sheep',{i:1,x:C0.x,z:C0.z,far:30});for(let t=0,n=0;t<2.9;t+=D){turnsTo(C0,5);if((n-=D)<0){n=.4;const p=live[dice()*live.length|0].d.g.position;for(let i=0;i<3;i++)art.spark(p.x+(dice()-.5)*.8,p.y+.7+dice()*.5,p.z+(dice()-.5)*.8,[0xfff3a0,0xbfe3ff][i%2],1,2.2,.06);SND.play('storm.mad',{x:p.x,z:p.z,far:30,v:.35,gap:.9})}yield 0}
-              MIND.think('You don’t want to hurt them. You want to come along.',4);yield 3.3});note('ring9');wakes_();
+              MIND.speak('You don’t want to hurt them. You want to come along.',4);yield 3.3});note('ring9');wakes_();
             /* now they can get away */trio(2).forEach((b,i)=>{const a=way(you,C0)+(i-1)*.35,q={x:C0.x+S(a)*9.5,z:C0.z+C(a)*9.5};b.gen=b.own=(function*(){b.to={x:q.x,z:q.z,v:4.8,near:.4};for(;;){yield .4;b.lookT=lim(wrap(way(b,C0)-b.yaw),-1,1)}})();b.wait=0})}
           else if(did('ring9')&&live.some(h=>h.sees!==60)&&gap(C0,you)<13)wakes_();
           for(const h of live)if(h.sees===60)hot(h);
@@ -9000,7 +9000,7 @@ const TUTOR=(()=>{
         if(set&&d>78&&!trip){set=false;drop('burned');RAIN.off();if(alive(blaze))drop_h(blaze);blaze=null}if(!set){yield .2;continue}
         if(!alive(blaze)){if(d<44&&!me.down){const q=tree(0);blaze=devil('fire',...RF(q),{fear:1,hp:280,wakes:0});blaze.keeps_=true;blaze.d.home={x:C0.x,z:C0.z};clings(blaze)}continue}
         if(me.down||room){drop_h(blaze);blaze=null;yield .5;continue}
-        if(blaze.sees!==60){if(d<11.5&&free_()){if(!did('fireSeen')){unaim();yield*staged(function*(){const d=blaze.d,p=d.g.position,n0=blaze.hops||0;SCENE.at(13.4,230.1,cw<ch?.74:.58,{v:1.7});for(let t=0;t<7&&(blaze.hops||0)<n0+1;t+=D){turnsTo(p,4);yield 0}MIND.think('You’re not chasing anybody. You’re scared of going out.',4.2);for(let t=0;t<4.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(d,'!');d.mind.aim=way(p,you);yield .7});note('fireSeen')}
+        if(blaze.sees!==60){if(d<11.5&&free_()){if(!did('fireSeen')){unaim();yield*staged(function*(){const d=blaze.d,p=d.g.position,n0=blaze.hops||0;SCENE.at(13.4,230.1,cw<ch?.74:.58,{v:1.7});for(let t=0;t<7&&(blaze.hops||0)<n0+1;t+=D){turnsTo(p,4);yield 0}MIND.speak('You’re not chasing anybody. You’re scared of going out.',4.2);for(let t=0;t<4.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(d,'!');d.mind.aim=way(p,you);yield .7});note('fireSeen')}
             blaze.sees=60;WILD.quit&&WILD.quit(blaze.d);wake(blaze.d);blaze.d.wait=.9}continue}
         hot(blaze);if(tamed(blaze))break}
       note('fire');RAIN.stop();yield*calms(blaze,function*(d){const p=d.g.position;WILD.start(d,(function*(){for(;;){d.mind.aim=way(p,you);yield .1}})(),5);const q=nears(d,.75);yield*goes(q.x,q.z,2,2.4);SCENE.at((RF(you)[0]+RF(p)[0])/2,(RF(you)[1]+RF(p)[1])/2+.3,cw<ch?.40:.34,{v:2.2});for(let t=0;t<.5;t+=D){turnsTo(p,7);yield 0}DOES.set({reach:1});yield .7;
@@ -9020,7 +9020,7 @@ const TUTOR=(()=>{
     /* every twig that snaps, and it roars at it */
     function*snaps_(){const b=bear.d,p=b.g.position,m=b.mind;let go=null;const twig=(x,z)=>{SND.play('snap',{x,z,v:1.2,r:.8,far:30,gap:0});for(let i=0;i<4;i++)art.spark(x,ground(x,z)+.15,z,[0x8a5f42,0xc39a64][i%2],1,1.6,.05)},roar=function*(x,z){WILD.mark(b,'!');m.aim=way(p,{x,z});yield .35;WILD.pose(b,WILD.POSE.brute.warn,.14);SND.play('brute.mad',{x:p.x,z:p.z,far:40,v:.9,gap:0});kick=.8;yield 1.25;WILD.pose(b,null,.2)};
       WILD.start(b,(function*(){for(;;){if(go){const g=go;go=null;yield*g}yield 0}})(),5);SCENE.at(SLED_[0]+.3,SLED_[1]+.2,cw<ch?.66:.52,{v:1.8});for(let t=0;t<1.1;t+=D){turnsTo(p,5);yield 0}
-      /* one under her own foot */twig(you.x,you.z);go=roar(you.x+RT.x*3,you.z+RT.z*3);yield 2.1;{const q=at(SLED_[0]+3.2,SLED_[1]+1.6);twig(q.x,q.z);go=roar(q.x,q.z)}yield 1.1;MIND.think('You’re scared of your own noise.',3.6);yield 1;go=(function*(){WILD.pose(b,WILD.POSE.brute.panic,.15);yield 2;WILD.pose(b,null,.2)})();yield 2.3;WILD.mark(b,'!');m.aim=way(p,you);yield .5}
+      /* one under her own foot */twig(you.x,you.z);go=roar(you.x+RT.x*3,you.z+RT.z*3);yield 2.1;{const q=at(SLED_[0]+3.2,SLED_[1]+1.6);twig(q.x,q.z);go=roar(q.x,q.z)}yield 1.1;MIND.speak('You’re scared of your own noise.',3.6);yield 1;go=(function*(){WILD.pose(b,WILD.POSE.brute.panic,.15);yield 2;WILD.pose(b,null,.2)})();yield 2.3;WILD.mark(b,'!');m.aim=way(p,you);yield .5}
     /* whoever pulls it: the rope is always tight. Gives back how much it moves */
     const nose_=()=>({x:sled.position.x+S(sled.rotation.y)*1.75,z:sled.position.z+C(sled.rotation.y)*1.75}),tows=p=>{const n=nose_(),x=p.x-n.x,z=p.z-n.z,l=Math.hypot(x,z),s=sled.position;sled.rotation.y=turn(sled.rotation.y,Math.atan2(p.x-s.x,p.z-s.z),1-Math.exp(-5*D));let v=0;if(l>.75){v=l-.75;s.x+=x/l*v;s.z+=z/l*v}s.y+=(ground(s.x,s.z)-s.y)*(1-Math.exp(-12*D));return v/(D||.016)};
     /* it takes the rope, and pulls her home. She sits on top of the logs, and she doesn't have to do anything */
@@ -9080,7 +9080,7 @@ const TUTOR=(()=>{
             /* there's nobody there. Only a small cloud, and it's already laughing somewhere else */if(gap(q,you)<5.2&&free_()){hush_();SND.play('hexer.calm',{x:q.x,z:q.z,v:.8,r:.9});for(let i=0;i<7;i++)puff(q.x,q.z,S(i*.9)*1.6,C(i*.9)*1.6);yield 1.1;st++;w=.2;lost_=0;hunt_=null;unaim()}continue}}
         /* from up close it's sobbing */
         const c=clown.d,p=c.g.position;hunt_=clown.sees!==60?p:null;if(clown.sees!==60){if((w-=D)<0){w=1.6;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.55,r:.78,gap:0});if(!sh&&d<20)shout({x:p.x,z:p.z,o:{tall:1.3,g:{position:p}}},'… hic …',1.1)}c.g.rotation.z=.03*S(now2*11);
-          if(gap(p,you)<7.5&&free_()){unaim();if(!did('clownSeen')){yield*staged(function*(){const q=nears(c,2.3);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.66:.52,v:1.9});yield*goes(q.x,q.z,2.1,3.4);for(let t=0,n=.3;t<2.2;t+=D){turnsTo(p,5);if((n-=D)<0){n=1.2;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.5,r:.74,gap:0});WILD.mark(c,'drop')}yield 0}MIND.think('You can’t stop, can you?',3.2);yield 2.7;WILD.mark(c,'!');c.mind.aim=way(p,you);yield .7});note('clownSeen')}
+          if(gap(p,you)<7.5&&free_()){unaim();if(!did('clownSeen')){yield*staged(function*(){const q=nears(c,2.3);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.66:.52,v:1.9});yield*goes(q.x,q.z,2.1,3.4);for(let t=0,n=.3;t<2.2;t+=D){turnsTo(p,5);if((n-=D)<0){n=1.2;SND.play('hexer.hurt',{x:p.x,z:p.z,far:26,v:.5,r:.74,gap:0});WILD.mark(c,'drop')}yield 0}MIND.speak('You can’t stop, can you?',3.2);yield 2.7;WILD.mark(c,'!');c.mind.aim=way(p,you);yield .7});note('clownSeen')}
             clown.sees=60;WILD.quit&&WILD.quit(c);wake(c);c.wait=.9}continue}
         hot(clown);if(tamed(clown))break}
       hunt_=null;note('clown');unaim();yield*calms(clown,function*(d){const p=d.g.position,m=d.mind;let laughed=false,fell=false;const q=nears(d,2.0);SCENE.shot({x:lerp(p.x,q.x,.45),z:lerp(p.z,q.z,.45),k:cw<ch?.62:.50,v:2.2});yield*goes(q.x,q.z,2.4,3);
@@ -9165,7 +9165,7 @@ const TUTOR=(()=>{
       for(;;){yield 0;const d=room||trip?1e9:gap(C0,you);if(!DAY.night){if(alive(dusky)){drop_h(dusky);dusky=null}yield .3;continue}
         if(!alive(dusky)){if(d<46&&!me.down){dusky=devil('dark',...DSPOT,{fear:1,hp:300,wakes:0});dusky.keeps_=true;const b=dusky.d;b.home={x:C0.x,z:C0.z};b.g.scale.setScalar(1.28);b.yaw=look_(...DSPOT,...[6.03,4.76]);b.fast=1.75;WILD.start(b,(function*(){const m=b.mind;for(;;){m.go=null;m.aim=look_(...DSPOT,6.03,4.76);WILD.pose(b,WILD.POSE.dark.stars,.6);yield 1}})(),5)}continue}
         if(me.down||room){drop_h(dusky);dusky=null;yield .5;continue}
-        if(dusky.sees!==60){if(d<9.5&&free_()){const b=dusky.d,p=b.g.position;if(!did('darkSeen')){unaim();yield*staged(function*(){SCENE.shot({...at(5.35,4.55),y:1.15,k:cw<ch?.72:.58,v:1.6});for(let t=0;t<2.3;t+=D){turnsTo(p,4);yield 0}MIND.think('She’s lying up there with her eyes open. And you get all of it.',4.6);for(let t=0;t<4.3;t+=D){turnsTo(p,4);yield 0}b.mind.aim=way(p,you);yield .5;WILD.mark(b,'!');yield .7});note('darkSeen')}
+        if(dusky.sees!==60){if(d<9.5&&free_()){const b=dusky.d,p=b.g.position;if(!did('darkSeen')){unaim();yield*staged(function*(){SCENE.shot({...at(5.35,4.55),y:1.15,k:cw<ch?.72:.58,v:1.6});for(let t=0;t<2.3;t+=D){turnsTo(p,4);yield 0}MIND.speak('She’s lying up there with her eyes open. And you get all of it.',4.6);for(let t=0;t<4.3;t+=D){turnsTo(p,4);yield 0}b.mind.aim=way(p,you);yield .5;WILD.mark(b,'!');yield .7});note('darkSeen')}
             dusky.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.7}continue}
         hot(dusky);dusky.d.fast=SEES.who?1.75:1;if(tamed(dusky))break}
       const h=guard_=dusky;note('dark');unaim();
@@ -9202,7 +9202,7 @@ const TUTOR=(()=>{
           /* she's at his door, and it comes out of the fog */if(!did('deathSeen')){if(gap(HUT_,you)<2.5&&free_()){unaim();const q=at(-28.5,-62.5);reaper=reaps(...RF(q),1,way(q,C_));const b=reaper.d,p=b.g.position;b.g.scale.setScalar(1.3);
               yield*staged(function*(){toll_=6.8;SND.play('bell',{x:p.x,z:p.z,far:80,v:1.2,r:.5,gap:0});let there=false;/* it stops a few steps in front of her */const[ru,fu]=RF(you),T0=at(ru+.5,fu-4.7);solid(T0,.9);WILD.start(b,(function*(){yield*WILD.do.go(b,T0.x,T0.z,2.9,.5,9);b.mind.go=null;there=true;for(;;){b.mind.aim=way(p,you);WILD.pose(b,WILD.POSE.boss.stand,.5);yield .4}})(),6);
                 SCENE.at(-37.0,-58.6,cw<ch?1.02:.80,{v:1.6});for(let t=0;t<8&&(!there||t<2);t+=D){turnsTo(p,4);if(t>1.9)SCENE.shot({x:lerp(you.x,p.x,.5),z:lerp(you.z,p.z,.5),y:1,k:cw<ch?.84:.74,v:1.7});yield 0}
-                yield .5;MIND.think('Whose are you?',3);for(let t=0;t<2.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(b,'!');yield .8});note('deathSeen');if(alive(reaper)){reaper.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.6}}}
+                yield .5;MIND.speak('Whose are you?',3);for(let t=0;t<2.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(b,'!');yield .8});note('deathSeen');if(alive(reaper)){reaper.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.6}}}
           /* and if she had to go away in between it's still standing there */else if(d<46){reaper=reaps(...FRONT,1,YAW-.2);reaper.d.g.scale.setScalar(1.3)}continue}
         if(reaper.sees!==60){if(d<9.5&&free_()){const b=reaper.d;reaper.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.2}continue}
         hot(reaper);reaper.d.fast=SEES.who?1.65:1;if(tamed(reaper))break}
@@ -9359,7 +9359,7 @@ const TUTOR=(()=>{
       for(;;){yield 0;const d=room||trip?1e9:gap(C0,you);if(d<60&&!lies&&!did('spearGot'))lay();else if(lies&&d>80&&!trip&&!acts){lies=false;drop('pole');pole=null}if(!LATE_()||sv.ch!==10&&sv.ch!==11){if(alive(viper)){drop_h(viper);viper=null}yield .3;continue}
         if(!alive(viper)){if(d<46&&!me.down){viper=devil('snake',...MARSH_,{fear:1,hp:305,wakes:0});viper.keeps_=true;const b=viper.d;b.home={x:C0.x,z:C0.z};b.yaw=YAW+.5;WILD.start(b,(function*(){const m=b.mind;for(;;){m.go=null;m.aim=YAW+.5;WILD.pose(b,WILD.POSE.snake.nap||WILD.POSE.snake.bask,.4);yield 1}})(),5)}continue}
         if(me.down||room){drop_h(viper);viper=null;yield .5;continue}
-        if(viper.sees!==60){if(d<9&&free_()){const b=viper.d,p=b.g.position;if(!did('snakeSeen')){unaim();yield*staged(function*(){unaim();SCENE.shot({x:C0.x,z:C0.z,y:.4,k:cw<ch?.60:.48,v:1.7});for(let t=0;t<1.8;t+=D){turnsTo(p,4);yield 0}yield*thinks('He threw pepper at you. I’m sorry. That was my fault.',4);WILD.pose(b,null,.3);b.mind.aim=way(p,you);yield .5;WILD.mark(b,'!');yield .7});note('snakeSeen')}viper.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.2}continue}
+        if(viper.sees!==60){if(d<9&&free_()){const b=viper.d,p=b.g.position;if(!did('snakeSeen')){unaim();yield*staged(function*(){unaim();SCENE.shot({x:C0.x,z:C0.z,y:.4,k:cw<ch?.60:.48,v:1.7});for(let t=0;t<1.8;t+=D){turnsTo(p,4);yield 0}yield*tells_('He threw pepper at you. I’m sorry. That was my fault.',4);WILD.pose(b,null,.3);b.mind.aim=way(p,you);yield .5;WILD.mark(b,'!');yield .7});note('snakeSeen')}viper.sees=60;WILD.quit&&WILD.quit(b);wake(b);b.wait=1.2}continue}
         hot(viper);if(tamed(viper))break}
       const h=viper;note('snake');unaim();yield*calms_(h,function*(d){const p=d.g.position,m=d.mind;let got=false;if(!pole)lay();
         /* it slides back to it, and pushes it over to her */const q0=nears(d,1.5);SCENE.shot({x:lerp(p.x,q0.x,.4),z:lerp(p.z,q0.z,.4),k:cw<ch?.66:.54,v:2});yield*goes(q0.x,q0.z,2.4,2.5);const L=pole.position,a0=way({x:L.x,z:L.z},you),far_=gap(L,you);let push=0;

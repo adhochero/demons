@@ -74,7 +74,7 @@
           /* she seems to have forgotten how */idle=me.cd[0]>0||shots.length?0:idle+D;if(n>2){const k=idle>3.8&&!me.down&&!slowly?target===d?1:2:0;if(k!==help){help=k;if(!k)done();else if(k===1)hint('Swipe up to attack!',SHOW.swipe[0]);else aim()}}yield 0}done();target=null},
       /* 4: that's enough. The slash, somebody's shoe, and the circle */
       function*(){let h=mine[0];if(fresh)arena();give(...BASE.filter(k=>k!=='circle'&&k!=='book'));if(!h){h=fangs();yield .1;stun(h.d)}const d=h.d,p=d.g.position;h.wakes=()=>0;h.keeps_=true;
-        still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*thinks('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
+        still=deep=hold=true;look={o:d,k:lean_(p,.5)};close=.16;yield .75;yield*tells_('That’s enough. Now hold still.',2.3);hold=still=false;close=0;
         while(d.fear){if(!d.stun&&!d.dead&&d.fear){/* she has walked off, and it got up again */stun(d)}if(gap(p,you)>13)again_(d);yield*L.slash(d);yield .1}
         /* one clear note, and it's quiet */SND.play('gift',{i:4,v:1,at:.35,gap:0});look={o:d,k:.5};
         const brings=function*(){const m=d.mind;if(!h.glad){WILD.peek(d,you,30);m.aim=way(p,you);yield*DO().hold(d,K().shake,.75,.1);yield .3;WILD.mark(d,'heart');WILD.pose(d,K().wag,.2);yield 1.2;h.glad=true}
@@ -84,7 +84,7 @@
           while(!h.may)yield 0;for(;;){yield*WILD.offer(d);yield .2}},
           /* she may hug it whenever she likes. After that it goes on with whatever it was doing, and the circle still comes */
           goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
-        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*thinks('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        goesOn();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
         for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
@@ -98,5 +98,5 @@
         const g=(e,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(64-17-e,8);x.bezierCurveTo(64-30-e,30,64-50-e,52,64-44-e,88);x.bezierCurveTo(64-40-e*.8,116+e,64+40+e*.8,116+e,64+44+e,88);x.bezierCurveTo(64+50+e,52,64+30+e,30,64+17+e,8);x.closePath();x.fill();
           for(const s of[-1,1]){x.beginPath();x.moveTo(64+s*(13-e*.7),98);x.quadraticCurveTo(64+s*(22-e*.9),140,64+s*(43+e*.1),184+e*1.2);x.quadraticCurveTo(64+s*(53+e*1.1),136,64+s*(43+e),82);x.closePath();x.fill()}};
         g(5,'rgba(190,140,255,.75)');g(0,'#1b0f33');earM=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.25).rotateX(-Math.PI/2).translate(0,0,1.0),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:0}));earM.renderOrder=3;scene.add(earM)}
-      SCENE.at(you.x*RT.x+you.z*RT.z+.55,you.x*F.x+you.z*F.z-1.25,.50,{v:2.2});yield .7;say(t,T+1);earM.visible=true;SND.play('rustle',{v:.5,r:1.2});
+      SCENE.at(you.x*RT.x+you.z*RT.z+.55,you.x*F.x+you.z*F.z-1.25,.50,{v:2.2});yield .7;MIND.speak(t,T+1);earM.visible=true;SND.play('rustle',{v:.5,r:1.2});
       for(let u=0;u<T;u+=D){const k=ease(u/.25)*(1-ease((u-T+.45)/.45)),up=1-Math.exp(-7*u)*C(u*13),w=(u>.9&&u<1.25||u>1.6&&u<1.85)?S(u*36)*.05:0;earM.position.set(you.x,you.y+.045,you.z);/* the way all shadows fall here */earM.rotation.y=YAW+.86+w;earM.scale.set(.96+w*.6,1,(.45+.55*up)*(1+w));earM.material.opacity=.86*k;yield 0}earM.visible=false;SCENE.free()}

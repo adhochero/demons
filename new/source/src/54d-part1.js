@@ -160,12 +160,12 @@
     /* she stays where she is and watches it clean up. And then it has a look at her sleeve */
     function*cleans_(){const d=spider.d,p=d.g.position,q=at(-46.5,80.0);sewn_=0;if(gap(you,q)<9&&TOWN.tools.sight(you.x,you.z,q.x,q.z,.2)&&gap(you,MILL.LAIR)>5)yield*goes(q.x,q.z,2.6,3);SCENE.at(-51.4,81.1,.95,{v:1.5});
       for(let t=0;t<16&&sewn_<.5&&MILL.mine(d);t+=D){turnsTo(MILL.hub,4);yield 0}yield 1.6;SCENE.at(...RF(you),.56,{v:2});/* she has only just noticed it herself */yield*thinks('My sleeve’s torn. That must have been the wheel.',3);for(let t=0;t<14&&sewn_<2&&MILL.mine(d);t+=D){turnsTo(p,5);if(sewn_===1)SCENE.at(RF(you)[0]+(RF(p)[0]-RF(you)[0])*.4,RF(you)[1]+(RF(p)[1]-RF(you)[1])*.4,.50,{v:2});yield 0}
-      yield .2;yield*thinks('It’s sewn it up again.',2.2);yield*thinks('Oh. Thank you.',2.4)}
+      yield .2;yield*thinks('It’s sewn it up again.',2.2);yield*tells_('Oh. Thank you.',2.4)}
     function*eyes_(){const{x,z}=MILL.hub,y=3.75;SCENE.at(-52.3,81.9,.86,{v:1.5});SND.play('creak',{x,z,far:40,v:.9,r:.62});yield 1.5;
       const E=put_('eyes',()=>EYES_.map(([a,b,s])=>{const X=x+RT.x*(a*1.5+.5)-F.x*1.15,Z=z+RT.z*(a*1.5+.5)-F.z*1.15;return[STAGE().eye(X,y+b*1.5,Z,s*1.9),s*1.9]})).v,set=(i,v)=>{const[m,k]=E[i];m.material.opacity=v;m.scale.set(k,k*Math.max(.08,v),1)};
       SND.play('creak',{x,z,far:40,v:.7,r:.5,at:.4});SND.play('spider.hurt',{x,z,far:40,v:.30,r:.80,at:1.3,gap:0});SND.play('spider.hurt',{x,z,far:40,v:.22,r:.72,at:2.6,gap:0});
       const on=[0,3,1,2,5,6,4,7],T_=3.1;for(let t=0;t<T_;t+=D){turnsTo({x,z},5);on.forEach((i,n)=>{const u=(t-n*.23)/.14,b=(t-1.9-n*.12)/.09;set(i,lim(u,0,1)*(b>0&&b<2?A(b-1):1))});yield 0}
-      MIND.think('You’ve wrapped yourself up. You’re hiding.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
+      MIND.speak('You’ve wrapped yourself up. You’re hiding.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
       /* and down it comes */
       SCENE.at(-48.9,81.0,.92,{v:2.6});const h=spider=devil('spider',...RF(MILL.hub),{fear:1,wakes:0,hp:270}),d=h.d,p=d.g.position;h.mill=1;d.yaw=way(p,you);h.x=MILL.LAIR.x;h.z=MILL.LAIR.z;d.home={x:MILL.LAIR.x,z:MILL.LAIR.z};SND.play('creak',{x,z,far:40,v:1.1,r:.8});SND.play('spider.mad',{x,z,far:40,v:.8,at:.35});
       let down=false;WILD.start(d,(function*(){const J=WILD.do.jump(d,MILL.LAIR.x,MILL.LAIR.z,3.4,.78,{face:way(MILL.LAIR,you)});if(J&&J.next)yield*J;while(d.mind.leap)yield 0;down=true;for(let i=0;i<9;i++)puff(p.x,p.z,S(i*.7)*2.2,C(i*.7)*2.2);kick=1;WILD.pose(d,WILD.POSE.spider.show,.15);for(;;)yield .2})(),5);
@@ -238,7 +238,7 @@
           if(me.down||room){quits();fled=true;flee(false);if(!me.down)stands(2,true);set_=false;yield .5;continue}
           if(gap(C0,you)<17)flee(true);
           if(!did('ring9')&&gap(C0,you)<13&&free_()){unaim();yield*staged(function*(){SCENE.at(...RF(C0),cw<ch?.84:.7,{v:1.8});SND.play('sheep',{i:1,x:C0.x,z:C0.z,far:30});for(let t=0,n=0;t<2.9;t+=D){turnsTo(C0,5);if((n-=D)<0){n=.4;const p=live[dice()*live.length|0].d.g.position;for(let i=0;i<3;i++)art.spark(p.x+(dice()-.5)*.8,p.y+.7+dice()*.5,p.z+(dice()-.5)*.8,[0xfff3a0,0xbfe3ff][i%2],1,2.2,.06);SND.play('storm.mad',{x:p.x,z:p.z,far:30,v:.35,gap:.9})}yield 0}
-              MIND.think('You don’t want to hurt them. You want to come along.',4);yield 3.3});note('ring9');wakes_();
+              MIND.speak('You don’t want to hurt them. You want to come along.',4);yield 3.3});note('ring9');wakes_();
             /* now they can get away */trio(2).forEach((b,i)=>{const a=way(you,C0)+(i-1)*.35,q={x:C0.x+S(a)*9.5,z:C0.z+C(a)*9.5};b.gen=b.own=(function*(){b.to={x:q.x,z:q.z,v:4.8,near:.4};for(;;){yield .4;b.lookT=lim(wrap(way(b,C0)-b.yaw),-1,1)}})();b.wait=0})}
           else if(did('ring9')&&live.some(h=>h.sees!==60)&&gap(C0,you)<13)wakes_();
           for(const h of live)if(h.sees===60)hot(h);
