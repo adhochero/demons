@@ -320,12 +320,13 @@ ACT.cherub=(w,q)=>{const{t,dt,k,wind,seed,e}=q,a=t*1.6+seed,shy=w.shy||0;swapFac
   w.veil.forEach((g,i)=>{const s=i?1:-1;g.rotation.y=s*2.35*clamp(w.o+(i?.12:-.10)*(shy?0:1));g.rotation.z=s*.12*w.o});
   w.fl=(w.fl||0)+dt*(3.2+9*k);w.back.forEach((g,i)=>{const s=i?1:-1,b=Math.sin(w.fl+i*.25);g.rotation.z=s*(.10+(.12+.30*k)*b);g.rotation.y=s*(.35+(.12+.16*k)*b)})};
 DEMON.angel=(M,S)=>angelOf(M,S,HOLY);DEMON.fallen=(M,S)=>angelOf(M,S,FALLEN);
-ACT.angel=ACT.fallen=(w,q)=>{mood(w,q);const{t,dt,wind,dash,hit,stun,seed,e}=q,at=wind||hit||dash,a=t*1.1+seed;w.o+=((at?1:0)-w.o)*Math.min(1,e*.55);const o=w.o;
-  w.up.position.y=.42+Math.sin(a)*.07;lean(w.head,-.16+.05*Math.sin(a*.8)-.10*o,Math.sin(a*.6)*.03,e);lean(w.body,.02*Math.sin(a*.9),.02*Math.sin(a*.7),e);
+/* low: it's out of breath. Its wings hang down to the ground, the rings nearly stand still, and its eyes stay open */
+ACT.angel=ACT.fallen=(w,q)=>{mood(w,q);const{t,dt,wind,dash,hit,stun,seed,e}=q,at=wind||hit||dash,a=t*1.1+seed,k=w.low||0,pant=k*Math.sin(t*6.8);w.o+=((at?1:0)-w.o)*Math.min(1,e*.55);const o=w.o;if(k>.5)swapFace(w,3);
+  w.up.position.y=.42+Math.sin(a)*.07*(1-k)-.27*k+.035*pant;lean(w.head,-.16+.05*Math.sin(a*.8)-.10*o+.34*k+.05*pant,Math.sin(a*.6)*.03+.07*k,e);lean(w.body,.02*Math.sin(a*.9)+.07*k,.02*Math.sin(a*.7),e);
   w.veil.forEach((g,i)=>{const s=i?1:-1;g.rotation.y=s*(2.55*o+.03*Math.sin(a*1.3+i));g.rotation.z=s*.10*o});
-  w.big.forEach((g,i)=>{const s=i?1:-1,b=Math.sin(t*(1.4+2.2*o));g.rotation.z=s*(lerp(-.36,.34,o)+b*.05);g.rotation.y=-s*(lerp(-.30,.10,o)+b*.06)});
-  w.turn+=dt*(.22+1.5*o);w.wheel[0].rotation.set(-.10,0,w.turn);w.wheel[1].rotation.set(-1.571+.06*Math.sin(a*.7),.06*Math.sin(a*.5),-w.turn*1.2,'YXZ');w.wheel[1].position.y=.10-Math.sin(a)*.05;
-  w.hand.forEach((g,i)=>{const s=i?1:-1;g.position.set(s*lerp(.115,1.95,o),lerp(1.10,1.62,o)+Math.sin(a*1.4+i*.6*o)*.05,lerp(1.08,1.05,o));g.rotation.set(lerp(-.22,-.20,o),lerp(-s*1.30,-s*.25,o),lerp(s*.10,-s*.34,o),'YXZ')});w.halo.scale.setScalar(1+.03*Math.sin(t*3)*o);
+  w.big.forEach((g,i)=>{const s=i?1:-1,b=Math.sin(t*(1.4+2.2*o));g.rotation.z=s*(lerp(lerp(-.36,.34,o),-.58,k)+b*.05*(1-k)+.03*pant);g.rotation.y=-s*(lerp(lerp(-.30,.10,o),.16,k)+b*.06*(1-k))});
+  w.turn+=dt*(.22+1.5*o)*(1-.88*k);w.wheel[0].rotation.set(-.10-.20*k,.16*k,w.turn);w.wheel[1].rotation.set(-1.571+.06*Math.sin(a*.7)+.10*k,.06*Math.sin(a*.5)+.12*k,-w.turn*1.2,'YXZ');w.wheel[1].position.y=.10-Math.sin(a)*.05+.24*k;
+  w.hand.forEach((g,i)=>{const s=i?1:-1;g.position.set(s*lerp(.115,1.95,o)*(1-.16*k),lerp(1.10,1.62,o)+Math.sin(a*1.4+i*.6*o)*.05*(1-k)-.92*k,lerp(1.08,1.05,o)+.12*k);g.rotation.set(lerp(-.22,-.20,o),lerp(-s*1.30,-s*.25,o),lerp(s*.10,-s*.34,o),'YXZ')});w.halo.scale.setScalar(1+.03*Math.sin(t*3)*o);
   /* its wings come down on the ground */if(w.beat>.002){const b=w.beat;w.big.forEach((g,i)=>{const s=i?1:-1;g.rotation.z+=s*(1.25*b-.42);g.rotation.x=-.35*b});w.up.position.y-=.20*(1-b);w.hand.forEach((g,i)=>{g.position.y+=.5*b-.3})}else w.big.forEach(g=>{g.rotation.x=0})};}
 
 DEMON.storm=(M,S)=>{const T=0xc3c9ee,C=0x959ed4,D=0x5f68ad,DD=0x434b8f,N=0x272d62,NL=0x434c94,ND=0x1a1e48,Y=0xffd138,YL=0xfff2a8,YD=0xe58d1c,INK=0x11122c;

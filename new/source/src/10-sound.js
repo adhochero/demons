@@ -416,6 +416,8 @@ S('frog',4,-32,i=>{const x=buf(.7),c=(t,T,hz,f)=>{const n=floor(T*hz);for(let j=
 /* wings: a hen that jumps up, a goose that shows how big it is, and something larger */
 S('flap',4,-30,i=>{const n=[4,6,3,5][i],x=buf(n*.11+.25);for(let j=0;j<n;j++)add(x,swoosh(.075,rr(420,520),rr(900,1200),.8,.45),j*rr(.085,.11),1-.1*j);return lp(x,2600)});
 S('flap.big',3,-24,()=>{const x=buf(.8);add(x,swoosh(.30,190,520,.7,.45),0,1);add(x,swoosh(.24,420,900,.8,.5),.04,.35);return lp(x,1800)});
+/* the god devil's look when it doesn't let go: low and wide, like a choir from far away, with something burning under it */
+S('beam4',2,-25,i=>{const T=2.7,x=buf(T),q=drift(T,[1,2,3]);for(const[f,g]of[[73.4,1],[110,.7],[146.8,.55],[155.6,.28],[220,.16]])add(x,tone(T,()=>f*(1+.002*i),.5),0,g*.5);const n=pink(T);sv(n,'bp',t=>420+260*q(t/T),.9);for(let k=0;k<x.length;k++){const t=k/SR;x[k]=x[k]*(.75+.25*Math.sin(t*TAU*5.2))+(n[k]||0)*.9}amp(x,t=>Math.min(1,t/.12)*Math.min(1,(T-t)/.5));return lp(x,1500)});
 const about=()=>[],flow=()=>()=>null;
 </script>
 <script type="text/plain" id="snd-rec">@@DATA:snd.rec.json@@</script>

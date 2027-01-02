@@ -121,10 +121,16 @@ const HIT={};
     c:()=>[...waves([[.32,6],[.86,13]]),...eyes([[.62,4]])],
     o:w=>w<5.5?[...waves([[.08,11],[.52,16],[.94,21]]),...eyes([[.30,4],[.74,6]])]:[...waves([[.08,22],[.52,28],[.94,34]]),...eyes([[.30,7],[.74,9]])]};
   /* Death: dark magic, no solid shapes at all. It is drawn further down */
-  HIT.boss={stay:.12,sink:.30,st:5,dark:1};HIT.fallen=HIT.fire;
+  HIT.boss={stay:.12,sink:.30,st:5,dark:1};
+  /* the god devil: feathers of light that shoot up out of the ground, and between them a few of its eyes */
+  const quill=[0,1].map(k=>spike(4,[[0,-.06,0,.07,.5],[.03-.06*k,.38,0,.19,.42],[-.03+.06*k,.98,.03,.15,.42],[.02-.04*k,1.62,.02,0]],[0xb5601a,0xffb43c,0xffe39a,0xffffff],[.75,1,1,1]));
+  HIT.fallen={stay:.16,sink:.26,st:3,
+    r:w=>w>1.5?[...seq(20,(i,t)=>[quill[i%2],[-.36,.36,0][i%3],.02+t*.96,.5*(nth(i)-.5),(.62+.44*nth(i+3))*(i%3===2?1.22:.9),-.35,.16,1]),...seq(4,(i,t)=>[eye,(i%2?.20:-.20),.12+t*.72,0,1.15,0,0,3])]:seq(15,(i,t)=>[quill[i%2],(i%2?.20:-.20),.02+t*.96,.5*(nth(i)-.5),.58+.40*nth(i+2),-.3,.14,1]),
+    c:()=>[[quill[0],0,0,0,1.5,0,0,1],...seq(6,i=>[quill[i%2],i/6*TAU+.4,.50,0,.98+.22*nth(i),-.3,.14,1]),...seq(10,i=>[quill[i%2],i/10*TAU,.90,0,.66+.26*nth(i+7),-.5,.34,1]),...seq(2,i=>[eye,i*PI+.8,.44,0,.95,0,0,3])],
+    o:()=>[...[[.10,18],[.52,24],[.92,28]].flatMap(([v,n],k)=>seq(n,i=>[quill[(i+k)%2],(i+k*.5)/n*TAU,v,.5*(nth(i+k*31)-.5),.72+.44*nth(i*3+k),-.45,.26,1])),...seq(8,i=>[eye,(i+.4*nth(i))/8*TAU,.5,0,1.05,0,0,3])]};
 }
 /* the wash and its two colors: settled, and hot at the front */
-const HUE={imp:[0x4a0c2a,0xff4a80],brute:[0x3a2220,0xffc48a],paws:[0x3a2220,0xb98a62],hexer:[0x1f8f8a,0xf0c566],fire:[0xe2451c,0xffd666],dark:[0x0b0926,0x6a63e0],boss:[0x2c0f3f,0xa56bff],fallen:[0xa8501c,0xffe39a]};
+const HUE={imp:[0x4a0c2a,0xff4a80],brute:[0x3a2220,0xffc48a],paws:[0x3a2220,0xb98a62],hexer:[0x1f8f8a,0xf0c566],fire:[0xe2451c,0xffd666],dark:[0x0b0926,0x6a63e0],boss:[0x2c0f3f,0xa56bff],fallen:[0xb86a1e,0xffecb0]};
 const washFs=(shape,round)=>`varying vec2 q,w;uniform vec2 s;uniform float k,z,st;uniform vec3 c,c2;uniform sampler2D tNoise;void main(){float e,f;vec2 m;${shape}
   float a=max(fwidth(e),.004),in_=smoothstep(-a,a,e);if(in_<.01)discard;vec4 nz=texture2D(tNoise,w*.42);float br=nz.b-.5,on=smoothstep(-.06,.06,f+br*.12);if(on<.01)discard;
   float hot=on*(1.-smoothstep(0.,1.1,f)),left=1.-z,torn=smoothstep(0.,.20,e+(nz.g-.5)*.34);vec4 o;

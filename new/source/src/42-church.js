@@ -43,7 +43,7 @@ const NAVE=(()=>{
 /* k is the share it closes in 1/60 s. Closes the same distance in the same time at any frame rate */
 const share=(k,dt)=>1-Math.pow(1-k,dt*60);
 const vel=new THREE.Vector3();let rollX=0,rollZ=0,yaw=0,phase=0,dg=null,cool=0,dustT=0,lean=0;
-const camT=new THREE.Vector3(),fcam={o:null,t:0,x:0,z:0};let zoom=0,now2=0,running=false;
+const camT=new THREE.Vector3(),fcam={o:null,t:0,x:0,z:0,big:null};let zoom=0,now2=0,running=false;
 /* stamina: it never blocks anything. Empty just means a slower run; any use restarts the wait before it refills */
 const st={v:100,wait:0,slop:0};
 function spend(n){if(SIPS.on('wind'))return;st.v=Math.max(0,st.v-n);st.wait=st.v>0?0:T.rwait}

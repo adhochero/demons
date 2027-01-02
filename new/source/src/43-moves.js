@@ -267,8 +267,9 @@ function update(dt,whole=dt){
   const inF=target&&target.mad?1:0;
   /* o: the last one she fought. It stays in the picture for two seconds, unless she has run away from it or somebody else is next. x, z: how far the camera leans over */
   if(inF){fcam.o=target;fcam.t=2.1}else if(fcam.o){fcam.t-=dt;const q=fcam.o;if(fcam.t<=0||target||me.down||trip||room||q.mad&&!q.stun||dist2(q.g.position,P.position)>13)fcam.o=null}
-  zoom+=((inF||fcam.o?1:0)-zoom)*(1-Math.exp(-(inF||fcam.o?3:1.5)*dt));
-  {const q=target||fcam.o,to=q?q.g.position:P.position,gx=(to.x-P.position.x)*.35*zoom,gz=(to.z-P.position.z)*.35*zoom,e=1-Math.exp(-(target?60:fcam.o?14:1.7)*dt);if(trip){fcam.x=fcam.z=0}else{fcam.x+=(gx-fcam.x)*e;fcam.z+=(gz-fcam.z)*e}}
+  /* big: something so large that she should see it even while she isn't aiming at it */const big=fcam.big&&!fcam.big.dead&&!me.down&&!trip&&!room?fcam.big:null;
+  zoom+=((inF||fcam.o||big?1:0)-zoom)*(1-Math.exp(-(inF||fcam.o||big?3:1.5)*dt));
+  {const q=big||target||fcam.o,to=q?q.g.position:P.position,L_=big?.44*Math.min(1,9/Math.max(1,dist2(to,P.position))):.35,gx=(to.x-P.position.x)*L_*zoom,gz=(to.z-P.position.z)*L_*zoom,e=1-Math.exp(-(big?3.2:target?60:fcam.o?14:1.7)*dt);if(trip){fcam.x=fcam.z=0}else{fcam.x+=(gx-fcam.x)*e;fcam.z+=(gz-fcam.z)*e}}
   const tx2=fcam.x,tz2=fcam.z;
   const tk=TALK.s.k,tm=tk*(TALK.on()?1:0),FAR=DIST*(1+.14*zoom)*(1-TUTOR.aside.near*tk)*(1+.24*MILL.s.k)*(1-TUTOR.near)*(1+(cw<ch?.34:.24)*TUTOR.tale.far);
   camT.lerp(new THREE.Vector3(lerp(P.position.x+vel.x*.22+tx2+MILL.s.x+TUTOR.s.x,TALK.s.x-F.x*.95,tm),P.position.y,lerp(P.position.z+vel.z*.22+tz2+MILL.s.z+TUTOR.s.z,TALK.s.z-F.z*.95,tm)),1-Math.exp(-6*dt/Math.max(.2,TUTOR.pace)));

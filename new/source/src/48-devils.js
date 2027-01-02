@@ -951,7 +951,7 @@ function combat(dt){
     for(const x of d.ms)x.emissive.setHex(d.flash>0?0xaaaaaa:d.slow>0?d.cold?0x143f58:0x1c4a14:x.userData.e);
   }catch(e){slip(e)}
   fogStep(dt);COLD.step(dt);
-  for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)}
+  for(let i=teles.length;i--;){const t=teles[i];t.t+=dt*(t.d.slow>0?.5:1);{const q=t.o.material.uniforms;q.k.value=Math.min(t.t/t.dur,1);q.o.value=Math.min(1,t.t/.16)*(t.t>t.dur?Math.max(0,1-(t.t-t.dur)/t.hold):1)*(/* a lot of light and a lot of dark around that one */t.d.god?1.5:1)}
     if(t.ride){const p=t.d.g.position;t.o.position.x=p.x;t.o.position.z=p.z;t.o.rotation.y=t.d.yaw}
     if(t.t>=t.dur+t.hold){dropTele(t);teles.splice(i,1)}}
   for(let i=hits.length;i--;){const h=hits[i];h.t+=dt;const out=Math.min(h.t/h.go,1);
