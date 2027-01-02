@@ -11,6 +11,6 @@
       else if(!did('small')&&room)yield*cut(()=>{const q=STEP_(.85,11);goOut(q.x,q.z,way(q,DOOR_C));DAY.back();EVE.now(1,1)});
       yield*stands17();yield*known17();yield*knocks18();yield*opens19();yield*lost20();if(!did('burst'))yield*burst21();
       if(!did('small')){while(!(yield*fight21()))yield .5;yield*small21()}
-      /* NEXT: the morning */for(;;)yield 1};
+      /* and then it gets light, see CH[12] */};
     /* f until it's over, and g for as long as that takes */
     function*together_until2(f,g){let a=0,b=0,on_=true;for(;;){if((a-=D)<=0){const r=f.next();if(r.done){g.return();return r.value}a=r.value||0}if(on_&&(b-=D)<=0){const r=g.next();if(r.done)on_=false;else b=r.value||0}yield 0}}

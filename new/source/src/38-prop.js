@@ -313,7 +313,7 @@ DEMON.cherub=(M,S)=>{const K=HOLY,{faces,hair}=headBits(M,S,K,1);
   const foot=s=>{const o=clay().loft(7,[{y:0,r:0,z:.05,c:K.V},{y:0,r:.085,rz:.125,z:.06},{y:.07,r:.080,rz:.10,z:.04,c:K.V},{y:.16,r:.05,c:K.VD}]);for(const k of[-1,0,1])o.tube(3,[[k*.045,.03,.16,.024],[k*.055,.012,.235,0]],[K.G,K.GL]);return blank(o)};
   const w={};w.faces=faces;w.horns=SD.map(s=>group(0,0,0,M(horn(s))));w.veil=SD.map(s=>group(s*.70,.30,s>0?.12:.04,M(wing(-s,.86,5,.55,-.75,-.08))));w.veil.forEach((g,i)=>{g.children[0].rotation.y=(i?1:-1)*.77});
   w.head=group(0,.50,.02,...faces,M(blank(hair)),...w.horns,...w.veil);w.head.scale.setScalar(.80);
-  w.back=SD.map(s=>group(s*.12,.56,-.20,M(wing(s,.74,6,.62,-.95,-.10))));w.up=group(0,0,0,M(blank(robe)),w.head,...w.back);w.legs=SD.map(s=>group(s*.13,0,.10,M(foot(s))));w.all=[w.up,...w.legs];w.spot=[.42,.40];return w};
+  w.back=SD.map(s=>group(s*.12,.56,-.20,M(wing(s,.74,6,.62,-.95,-.10))));w.up=group(0,0,0,M(blank(robe)),w.head,...w.back);w.legs=SD.map(s=>group(s*.13,0,.10,M(foot(s))));w.all=[w.up,...w.legs];/* something small */for(const q of w.all){q.scale.setScalar(.80);q.position.multiplyScalar(.80)}w.spot=[.34,.32];return w};
 ACT.cherub=(w,q)=>{const{t,dt,k,wind,seed,e}=q,a=t*1.6+seed,shy=w.shy||0;swapFace(w,(t*.31+seed)%1<.03?1:0);w.lit=0;w.o=(w.o||0)+((wind||shy<0?1:shy>0?.02:.50+.22*Math.sin(t*.9))-(w.o||0))*Math.min(1,e*(shy||wind?1.3:.5));w.shy=0;
   const y=.16+Math.sin(t*1.9+seed)*.055;w.up.position.y+=(y-w.up.position.y)*Math.min(1,e);lean(w.up,.40*k,.04*Math.sin(a*.7),e);lean(w.head,-.22-.20*k+.03*Math.sin(a),.06*Math.sin(a*.6),e);
   w.legs.forEach((l,i)=>{l.position.y=w.up.position.y;lean(l,.70*k+.10*Math.sin(a+i*1.3),0,e)});

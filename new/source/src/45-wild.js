@@ -6,7 +6,8 @@
    Nobody is afraid of them any more, so they come and hang out, a few at a time. Everybody gets along with exactly the one they used to be afraid of.
    Only kinds she has already helped: a new one is still berserk out there, and until she has been to it whoever is waiting for it says so.
    k: which devil, w: who it's with, n: which of their places in WHO, or me: a place of its own for the two (where they stand, where they look, the corner next to it), at: where the devil is, right and up from the square, yaw: which way it looks.
-   always: it's there every time. own: the small one, in front of her house. It lives there and does what the ones in the wild do */
+   always: it's there every time. own: the small one, in the open church. It lives there and does what the ones in the wild do */
+/* inside the church, which hasn't had a front since that night */const CHURCH_IN=(([x,z])=>[x*RT.x+z*RT.z,x*F.x+z*F.z])(art.fromChurch(1.2,1.6));
 const TOWNIES=[
   {k:'imp',w:'farmer',n:0,at:[4.45,-6.55],yaw:.15},
   {k:'spider',w:'seamstress',n:0,at:[1.75,-8.05],yaw:.30},
@@ -18,7 +19,7 @@ const TOWNIES=[
   {k:'snake',w:'hunter',me:[12.5,-10.1,14,-10.6,'e2'],at:[14.15,-10.45],yaw:.30},
   {k:'knife',at:[1.25,-12.5],yaw:2.0},
   {k:'boss',w:'digger',n:3,at:[-4.4,-66.6],yaw:.25,see:[-5.6,-65.8],always:1},
-  {k:'cherub',at:[-88.4,-90.4],yaw:.45,R:3.2,own:1}];
+  {k:'cherub',at:CHURCH_IN,yaw:.45,R:2.3,own:1}];
 /* who is here today. A few at a time, whoever hasn't been here for the longest comes first */
 const TOWNED={now:new Set(),near:false,left:-999,seen:{},all:[],
   of:w=>TOWNED.all.find(g=>g.pal.w===w),
@@ -35,17 +36,7 @@ const TOWNED={now:new Set(),near:false,left:-999,seen:{},all:[],
   call(g){for(const o of TOWN.folk)if(o.kind!==g.pal.w&&!o.path&&!o.led&&!o.far&&!LINES.waits(o)&&TOWNED.taken(o,o))o.t=0;const p=g.pal.w&&TOWN.folk.find(o=>o.kind===g.pal.w);if(!p||p.led||p.far||p.talk||p.x>9e3||!LINES.waits(p)||LINES.waits(p)[0]!==g.pal.n)return;const s=p.day[g.pal.n],see=(x,z)=>{const[a,b]=onScreen(x,.8,z);return a>-50&&a<cw+50&&b>-70&&b<ch+60};if(p.n===g.pal.n&&!p.path)return;
     if(!see(p.x,p.z)&&!see(s.x,s.z))Object.assign(p,{n:g.pal.n,x:s.x,z:s.z,yaw:s.at,path:null,run:null,act:s.act,t:s.t0,since:0,stuck:0,v:0});else p.t=0},
   /* what they say about it. There, or still waiting for theirs */
-  WITH:{farmer:[[['It ate my whole basket. The basket, too.'],['Tomorrow I’ll bring two!','happy']],[['Look, it sits! I said “sit”, and it sat!','happy'],['All right, I said “shoo”. But it sat.']]],
-    seamstress:[[['She holds my yarn now.','happy'],['With eight legs you never drop a stitch.','happy']],[['She made me a scarf, dear. It’s forty feet long.'],['It’s lovely.','happy']]],
-    baker:[[['It lights my oven every morning.','happy'],['After that it wants a hug. I leave the oven gloves on.','happy']],[['I’ve never had such a good crust!','happy']]],
-    shepherd:[[['Ten sheep! This one crackles when you pet it.','happy']],[['I pet it before it rains.'],['And after that I comb my hair again.','happy']]],
-    girl:[[['We’re playing hide and seek. It always wins.','happy'],['It’s the dark. That isn’t fair!']],[['It looked under my bed for me.'],['There was nothing there. It was so relieved!','happy']]],
-    woodcutter:[[['It carries my logs. All of them at once.','happy'],['And then it takes a nap on them.']],[['It hugged me this morning. Something went crack.'],['That was my back. It’s better now!','happy']]],
-    innkeeper:[[['It juggles my plates, love. It hasn’t dropped a single one yet.','happy'],['Well. Now it has.']],[['Everybody comes for the show now. And then they stay for the soup.','happy']]],
-    hunter:[[['I told it I’m sorry. It stuck its tongue out.'],['I think that means it’s all right.','happy']],[['We don’t talk much. That suits us both.']]],
-    digger:[[['It looks after the flowers now.'],['I’ve never had such a quiet helper.','happy']],[['It carried him home, all by itself.'],['It only stopped once, to look at some flowers.','happy']]]},
-  WAITS:{woodcutter:[[['The others all have one now.'],['Mine’s still out there, roaring. It must be lonely.']]],innkeeper:[[['Everybody has one now, love.'],['Do you think there’s one out there for me, too?']]],baker:[[['I put a cushion next to the oven.'],['In case one of the hot ones comes by one day.','happy']]],hunter:[[['I’m looking for one that lets me say sorry.'],['The snakes just hiss and leave.']]]},
-  lines(p,then){const g=TOWNED.of(p.kind);if(!g||g.pal.own)return then;const k=g.kinds[0],l=g.on&&g.who[0].d&&g.who[0].d.g.visible?TOWNED.WITH[p.kind]:!met(k)?TOWNED.WAITS[p.kind]:null;return l?[...l,...then]:then}};
+/* what they say about theirs is with everything else they say: see SMALL */lines:(p,then)=>then};
 /* where they live: which devil, how many, then right and up from the village square */
 const HOMES=[
   /* the west and the marsh */ ['imp',3,-92,21],['spider',1,-119,45],['imp',3,-130,72],['brute',1,-118,-8],['snake',2,-151,-38],['snake',1,-141,-75],['hexer',1,-113,-85],['fire',2,-70,-99],['snake',1,-184,-60],['spider',1,-180,8],['dark',1,-76,-50],['hexer',1,-98,62],['dark',1,-172,48],['hexer',2,-197,89],['snake',1,-71,101],

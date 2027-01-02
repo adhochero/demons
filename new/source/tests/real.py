@@ -62,7 +62,11 @@ async def main():
                 await pg.wait_for_timeout(1500)
                 if await ev("G.TUTOR.on"):break
         if frm[0]=='r':await ev("n=>G.TUTOR.begin(n)",int(frm[1:]));await pg.wait_for_timeout(1500)
-        elif frm!='title':await ev("n=>{G.sv.bound=[];G.TUTOR.tale.jump(n)}",int(frm));await pg.wait_for_timeout(2500)
+        elif frm!='title':
+            for _ in range(12):
+                await pg.wait_for_timeout(700)
+                if not await ev("!!G.trip"):break
+            await ev("n=>{G.sv.bound=[];G.TUTOR.tale.jump(n)}",int(frm));await pg.wait_for_timeout(3000);say('part',frm,await ev("[G.sv.ch,G.TUTOR.on,G.sv.did.slice(-2)]"))
         last=time.time();down=False;n=0;T0=time.time();w_=None
         while time.time()-T0<SEC:
             if time.time()-T0>again:

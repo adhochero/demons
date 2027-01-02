@@ -174,7 +174,7 @@
     /* ---- that evening. The hook next to her door has been empty for years ---- */
     const HOOK=LEFT.hook.at,HSPOT={x:HOOK[0]+1.05,z:HOOK[2]+.15};
     /* his lantern, where it belongs. It burns as soon as it gets dark */
-    let hooked=null;function hookStep(){const on=did('hung')&&!(sv.ch===11&&did('last'))&&!TALE_lamp()&&!room&&gap(you,PORCH)<60;if(on&&!hooked)hooked=STAGE().batch(()=>{const l=STAGE().lantern();scene.add(l);STAGE().mine.push(l);hangs(l);return l});else if(!on&&hooked&&(room||TALE_lamp()||gap(you,PORCH)>70)&&!acts){hooked.drop();hooked=null;EVE.hook=null}if(hooked){const d=!DAY.day;if(hooked.lit!==d){hooked.lit=d;hooked.v.lit(d)}hooked.v.rotation.z=.05*S(now2*1.3);EVE.hook=d?{x:hooked.v.position.x+.7,z:hooked.v.position.z,R:4.2,k:.95}:null}}
+    let hooked=null;function hookStep(){const on=did('hung')&&!(sv.ch===11&&did('last'))&&!(sv.ch===12&&!did('hung2'))&&!TALE_lamp()&&!room&&gap(you,PORCH)<60;if(on&&!hooked)hooked=STAGE().batch(()=>{const l=STAGE().lantern();scene.add(l);STAGE().mine.push(l);hangs(l);return l});else if(!on&&hooked&&(room||TALE_lamp()||gap(you,PORCH)>70)&&!acts){hooked.drop();hooked=null;EVE.hook=null}if(hooked){const d=!DAY.day;if(hooked.lit!==d){hooked.lit=d;hooked.v.lit(d)}hooked.v.rotation.z=.05*S(now2*1.3);EVE.hook=d?{x:hooked.v.position.x+.7,z:hooked.v.position.z,R:4.2,k:.95}:null}}
     const hangs=l=>{l.position.set(HOOK[0]+.14,HOOK[1]-.60,HOOK[2]);l.rotation.y=1.2};
     function*hangsIt(){if(did('hung'))return;const o={g:{position:new THREE.Vector3(HOOK[0],HOOK[1]-.3,HOOK[2]),scale:{x:1}},k:{h:0}};
       while(!did('hung')){yield 0;/* wherever she is: a light that leads there */if(did('asked12')&&DAY.night&&!trip&&!acts&&!NAVE.in&&!me.down&&!aim&&(room||gap(you,PORCH)>9))goto_(...RF(HSPOT),'the hook by the door');if(aim&&aim[2]==='the hook by the door'&&!room&&gap(you,PORCH)<7)unaim();if(!did('asked12')||DAY.day||room||trip||me.down||acts||!free_()){if(tip_&&tip_.text==='Hang up the lantern')done();continue}const d=gap(you,PORCH);if(d>7.5){if(tip_&&tip_.text==='Hang up the lantern')done();continue}
@@ -186,8 +186,8 @@
           /* he sees it: a light with a red ribbon, next to that door */C2.v=3;C2.to=-.10;yield 1.0;C2.out=true;SND.play('clink',{x:CANDLE.at.x,z:CANDLE.at.z,far:60,v:.55,r:.7});SND.play('bump',{x:CANDLE.at.x,z:CANDLE.at.z,far:60,v:.35,r:1.4,at:.12});yield 1.0;
           /* and there it is again. This time it doesn't stop when it gets dark */for(let i=0,t=0;i<26;i++){t+=i%7===6?.55:.19;SND.play('pound',{v:.20+.016*i,r:.82+.03*(i%3),at:t,gap:0})}yield 2.2;
           yield*cut(()=>{trip.hold=3.1;SCENE.free(true);const h=sets.findIndex(s=>s.name==='hooking');if(h>=0)drop('hooking');note('hung');hung_=false;yaw=YAW;C2.far=false;DAY.back()})});
-        if(did('hung'))tick('lamp_','The hook by the door','His lantern is back where it belongs.')}}
-    let hung_=false;/* until it hangs on the hook. And once more in the last night, because it's so dark */const TALE_lamp=()=>did('lantern')&&!hung_&&!lampOff&&(!did('hung')||sv.ch===11&&did('last'));
+        if(did('hung'))tick('lamp_','The lantern','It’s back where it belongs.')}}
+    let hung_=false;/* until it hangs on the hook. And once more in the last night, because it's so dark */const TALE_lamp=()=>did('lantern')&&!hung_&&!lampOff&&(!did('hung')||sv.ch===11&&did('last')||sv.ch===12&&!did('hung2'));
     DUE_[9]=()=>!did('hung');
     CH[9]=function*(){want=null;enters=null;ROAD=ROAD0;gone.clear();gone.add('priest');unaim();
       if(!did('asked12')){while(!DAY.day)yield*toBed();if(!did('ribAsk'))gone.add('girl');yield*together_(until_(slept_(),()=>did('asked12')),(function*(){for(;;){plan_(Math.max(1,T.people-1),false,true);yield .6;if(!people_()&&free_()&&!SCENE.busy&&(did('ribbon')||!did('dark')))break}yield*asks12()})(),guide9())}

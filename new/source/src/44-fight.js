@@ -189,8 +189,8 @@ const KINDS={
     wild:function*(d){yield* march(d,7,1.35,1,.8,.09,12);yield* march(d,7,1.35,1,.6,.09,12);yield* bolts(d,3,1.3,.7,.3,12)}}};
 /* a hit that lands a little later while the devil goes on with something else. A ring has a hole: w is its outer edge, l its inner edge */
 /* and what's left of it once nobody is afraid. It never fights */
-KINDS.cherub={n:'The Angel',hp:200,r:.46,h:1.38,spd:2.4,cut:3,near:2.4,rest:1,moves:[function*(d){yield .5}]};
-KINDS.fallen={n:'The Angel',hp:660,r:1.0,h:4.3,spd:1.5,cut:2.0,near:5.4,keep:1,rest:1.25,moves:[
+KINDS.cherub={n:'The small white one',hp:200,r:.40,h:1.12,spd:2.4,cut:3,near:2.4,rest:1,moves:[function*(d){yield .5}]};
+KINDS.fallen={n:'The god devil',hp:660,r:1.0,h:4.3,spd:1.5,cut:2.0,near:5.4,keep:1,rest:1.25,moves:[
     function*(d){yield* fan(d,5,.34,1.0,12);yield* fan(d,4,.34,.6,12)},
     function*(d){yield* rain(d,5,1.6,1.1,.42,14)},
     function*(d){const p=d.g.position,x=p.x,z=p.z;later(d,'o',x,z,4.7,2.2,1.3,12);later(d,'o',x,z,7.6,4.7,2.1,12);d.wind=1;yield 2.1*haste(d);d.wind=0;yield .4},

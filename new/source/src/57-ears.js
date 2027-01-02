@@ -43,7 +43,7 @@ const EARS=(()=>{
     let q=99,b=null;for(const d of demons)if(d.fear>0&&!d.dead&&!d.stun&&d.g.visible){const v=dist2(d.g.position,p);if(v<q){q=v;b=d}}scared+=((q<17?M.pow(1-q/17,.7):0)-scared)*(1-M.exp(-1.5*dt));if(b&&q<17)SND.loop('dread',scared*1.1,side(b.g.position),1,.6);
     if((birdT-=dt)<=0){birdT=rnd(2.4,7.5)*(place==='The marsh'?.6:1);if(!fighting()&&scared<.12&&!quiet){const a=rnd(0,6.283),r=rnd(6,15),n=e>.5?(M.random()<.4?'owl':null):one(SING[place]||ELSE);if(n)SND.play(n,{x:p.x+S(a)*r,z:p.z+C(a)*r,v:rnd(.55,1.1),r:rnd(.94,1.05),far:26})}}
     /* the bell of the church, now and then. You hear it a long way off */
-    if((bellT-=dt)<=0){bellT=rnd(210,340);if(!fighting()&&!quiet&&away(...Object.values(xz(-18,-60)))<120){strikes=3;loud_=.40}}
+    if((bellT-=dt)<=0){bellT=rnd(210,340);/* and after that night nobody rings it any more */if(sv.ch<12&&!fighting()&&!quiet&&away(...Object.values(xz(-18,-60)))<120){strikes=3;loud_=.40}}
     if(strikes&&(strikeT-=dt)<=0){strikeT=2.7;strikes--;bell(loud_)}}
   let board=-1,strainT=3;
   let loud_=.40;/* the church calls them together: louder, and for a while */const toll=n=>{strikes=n;strikeT=0;loud_=.78;bellT=rnd(260,340)};
