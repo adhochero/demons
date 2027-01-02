@@ -86,10 +86,10 @@ const LINES=(()=>{
       2:['!I’ve closed the shutters again. It’s only the wind, dear. I don’t like the wind.','!The Father wasn’t talking about me, was he? I did leave you alone on that road.'],
       3:['!Here, carrots. Quick, put them away. I don’t care who sees it. … Is anybody looking?'],
       5:['+Carrots for everybody! Even for the ones with the teeth.','+I said “sit” to Fangs, and it sat! All right, I said “shoo”. But it sat.']},
-    seamstress:{0:['+Careful with the pins, dear.','!I’d sew by the window, the light’s better. But then they can see me from out there.'],
-      1:['+I did twelve buttons by moonlight, dear. Who needs candles?','Is there something on my back? … Oh, a button. That’s mine.'],
+    seamstress:{0:['+Careful with the pins.','!I’d sew by the window, the light’s better. But then they can see me from out there.'],
+      1:['+I did twelve buttons by moonlight. Who needs candles?','Is there something on my back? … Oh, a button. That’s mine.'],
       2:['!I’ve dropped three stitches since church. I never drop stitches.','!Eighteen candles. I’ve counted them. It isn’t enough.'],
-      3:['!I’m closed, dear. … I’m so sorry. I’m closed.'],
+      3:['!I’m closed. … I’m so sorry. I’m closed.'],
       5:['+The Spider holds my yarn now. With eight legs you never drop a stitch.','+The Spider made me a scarf. It’s forty feet long. It’s lovely.']},
     shepherd:{0:['!Is that a cloud? That is a cloud, isn’t it.','!The good grass is out in the meadow. The sheep know it, and I know it.'],
       1:['+The sheep and I are out in the meadow every day! As long as I can still see the houses.','+I count the sheep every evening. Then they move. It’s very calming. For the sheep.'],
@@ -138,14 +138,14 @@ const LINES=(()=>{
     what:{imp:'There were teeth {at}. Just teeth, and they were running.',fire:'Something was burning {at}. Then it turned around and looked at me.',hexer:'Somebody was laughing {at}. There was nobody there. And then there was.',brute:'A boulder stood up {at}. It had claws.',dark:'It got dark {at}. In the middle of the day.',snake:'A branch hissed at me {at}. It wasn’t a branch.',
       spider:'There were threads between the trees {at}. I touched one, and something pulled back.',knife:'Somebody bowed to me {at}. Very politely. Then came the knives.',storm:'A cloud came after me {at}. On the ground!',goose:'Something hissed at me {at}. All white, with a neck like this!',crow:'A man was standing {at}. He never moved. He just looked at me.',
       cat:'Something black sat {at}. It never blinked. Not once.',wash:'There were five of them {at}, all in a row. Then they waved.'},
-    /* you've told them that it was only scared */
-    back:{farmer:'Scared? It? … Well. That makes two of us.',girl:'+I knew it!',digger:'Hm. I never thought of asking.',woodcutter:'… Of me?',innkeeper:'Poor thing. I’m still locking the door.'},
+    /* you've told them that it was only ill */
+    back:{farmer:'Ill? It? … Well. I hope it isn’t catching.',girl:'+I knew it!',digger:'Hm. I never thought of asking.',woodcutter:'… Like a cold?',innkeeper:'Poor thing. I’m still locking the door.'},
     was:{goose:['It was a goose','Let’s keep that between us.'],crow:['It was a scarecrow','That’s what it wants you to think.'],cat:['It was a cat','It still looked at me funny.'],wash:['It was the washing','… There were five of them.']}};
   function fright(p){const q=WORRY.now(),k=p.kind,at=t=>t.replace('{at}',WORRY.at()),no=FRIGHT.was[q.what],eat=GIFTS.food(k);
     if(q.st===0)return[bubble(FRIGHT.open[k]||'!…'),[at(FRIGHT.what[q.what]),'scared',[['I’ll have a look. From far away',()=>{WORRY.yes();return[['From very far away. Promise?','scared']]}],['Stay inside tonight',()=>[['I wasn’t going to go anywhere.','scared']]]],GIFTS.tag(eat)]];
     if(q.st===1){WORRY.show();return[[as('It was '+WORRY.at()+'.','It was by the mill.'),'scared']]}
     const end=l=>{WORRY.done();return GIFTS.from(k,eat,l)};
-    return[['And? Is it gone?','scared',no?[[no[0],()=>end([[no[1]]])]]:[['It won’t bother you again',()=>[['What did you do?',null,[['Pepper',()=>end([['Pepper. Of course.','happy']])]]]]],['It was only scared',()=>end([bubble(FRIGHT.back[k]||'…')])]]]]}
+    return[['And? Is it gone?','scared',no?[[no[0],()=>end([[no[1]]])]]:[['It won’t bother you again',()=>[['What did you do?',null,[['Pepper',()=>end([['Pepper. Of course.','happy']])]]]]],['It was only ill',()=>end([bubble(FRIGHT.back[k]||'…')])]]]]}
   /* a line that's put together while you play, and the one that was spoken for it */
   const same=new Map(),as=(t,k)=>{same.set(t,k);return t};
   const said={};
@@ -308,7 +308,7 @@ const SEES=(()=>{const FAR=17,HID=8;let who=null,on=0,off=0,look=0,rest=0,shown=
       const war=DUEL.on||!!stunned();let b=null,d=1e9;if(war||who)for(const p of[...TOWN.folk,...TUTOR.tale.eyes]){const q=Math.hypot(p.x-P.position.x,p.z-P.position.z);if(q<d&&(q<FAR||p.all_)&&sees(p)){d=q;b=p}}
       if(b){off=0;if((on+=.12)>.3||who)who=b}else{on=0;if(who&&(off+=.12)>.55)who=null}
       if(!war){shown=false;return}
-      if(who&&!shown){shown=true;if(rest<=0){rest=14;tip()}}else if(!who&&shown){shown=false;say('Nobody’s looking.',1.8)}},
+      if(who&&!shown){shown=true;if(rest<=0){rest=14;tip()}}else if(!who&&shown){shown=false;if(TUTOR.few('unseen'))say('Nobody’s looking.',1.8)}},
     /* she tries anyway */
     no(i){if(i>=0)me.bad[i]=.35;pop=1;SND.play('deny',{gap:.25});if(rest<11.5){rest=14;tip()}},
     /* over whoever it is */

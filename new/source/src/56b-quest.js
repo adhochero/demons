@@ -30,9 +30,9 @@ const QUEST=(()=>{
     /* not in a scene, and not while there's a window */
     ready=()=>!TUTOR.on&&sv.tut>=99&&sv.ch>1&&!HOME.on&&!WARD.on&&!trip&&!me.down&&!TALK.on()&&!SCENE.busy&&!TUTOR.holds&&!TUTOR.tale.acts&&!BAG.open&&!BAG.cooking&&chart.hidden&&book.hidden;
   const pic=(k,n)=>NOTES.pic(k).replace(/"34"/g,`"${n}"`),tx=(o,pre='')=>`<span><b>${o.t}</b>${o.s?`<small>${pre}${o.s}</small>`:''}</span>`;
-  /* what there is to do. Something small to fall back on never stays on the card once there's anything else */
+  /* what there is to do. Something small to fall back on never stays on the card once there's anything else, and neither does what has to wait until it's dark (or until the morning). Unless she has picked it herself */
   function read(){const q=NOTES.lists();now_=q.now;later=q.later;const all=[...now_,...later],h=sv.hour+':'+(sv.day||0);let o=all.find(o=>key(o)===sv.act);if(hour!==h){hour=h;was=null;hand=null;if(o&&!now_.includes(o))o=null}
-    if(o&&o.low&&hand!==key(o)&&now_.some(q=>!q.low))o=null;if(!o)o=now_.find(q=>!q.low)||now_[0]||later.find(q=>!q.low)||null;if(!cur||!o||key(cur)!==key(o)){there=null;st=Math.min(st,.1)}cur=o;const k=o?key(o):null;if(sv.act!==k){sv.act=k;keep()}
+    if(o&&(o.low||!now_.includes(o))&&hand!==key(o)&&now_.some(q=>!q.low))o=null;if(!o)o=now_.find(q=>!q.low)||now_[0]||later.find(q=>!q.low)||null;if(!cur||!o||key(cur)!==key(o)){there=null;st=Math.min(st,.1)}cur=o;const k=o?key(o):null;if(sv.act!==k){sv.act=k;keep()}
     const s=new Set(all.map(key));if(was)for(const q of now_)if(!was.has(key(q))&&!q.low&&q!==o)news.push(q);was=s}
   function paint(){const o=msg||cur;if(!o){card.hidden=true;return}card.hidden=false;const n=msg?0:now_.length+later.length-1,t=pic(o.k,30)+tx(o,!msg&&later.includes(o)?later.wait||'':'')+(msg?TICK:n>0?`<i>${open?'':'+'+n}<svg viewBox="0 0 16 10" width="11" height="7" aria-hidden="true"><path d="M2 2l6 6 6-6" fill="none" stroke="#7a5a4a" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`:'');
     if(t!==shown){const a=shown;shown=t;card.innerHTML=t;card.className='card'+(msg?' ok':'');if(a&&!open&&!lazy.matches)card.animate([{transform:'translateX(14px)',opacity:.2},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'})}}

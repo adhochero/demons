@@ -1,10 +1,21 @@
 const OUTFIT=(()=>{
   const V=(...a)=>a;
   return{
-    skin:V({s:0xfbdcc6,d:0xdc9c7e,b:0xee8a72},{s:0xf9cda6,d:0xd98a66,b:0xec7a5c},{s:0xefb98c,d:0xc07850,b:0xe8704f},{s:0xd99a70,d:0x9c5238,b:0xd8583f},{s:0xb87852,d:0x7d4532,b:0xd2503c},{s:0x8c5a40,d:0x57322b,b:0xbd4a3c}),
-    eyes:V({i:0xa6d98e,d:0x2f7a55},{i:0x9ad0ea,d:0x33658c},{i:0xe8a04e,d:0x7a3a1c},{i:0xc6abee,d:0x5e438f},{i:0xb7c6cc,d:0x4a5a6a},{i:0xf2b24c,d:0x9c4f1e}),
-    tone:V({m:0xcf4f2a,d:0x7c2a24,l:0xf2904a},{m:0x9a3f2c,d:0x561f24,l:0xc9683f},{m:0xa8703f,d:0x63382a,l:0xd6a064},{m:0x7a4630,d:0x432421,l:0xab6d45},{m:0x55332e,d:0x2f1c22,l:0x7f5140},{m:0x35262f,d:0x211823,l:0x574250},{m:0xecc26e,d:0xb07c40,l:0xffe09a},{m:0xe6dfdd,d:0xab9ea8,l:0xffffff}),
-    hair:V('long','braids','bob','curls','short'),
+    skin:V({s:0xfbdcc6,d:0xdc9c7e,b:0xee8a72},{s:0xf9cda6,d:0xd98a66,b:0xec7a5c},{s:0xefb98c,d:0xc07850,b:0xe8704f},{s:0xd99a70,d:0x9c5238,b:0xd8583f},{s:0xb87852,d:0x7d4532,b:0xd2503c},{s:0x8c5a40,d:0x57322b,b:0xbd4a3c},
+      {s:0xffdfd2,d:0xdd9c8c,b:0xf0807a},{s:0xf2b09a,d:0xc06c5c,b:0xe2564e},{s:0x63392a,d:0x381e1e,b:0xa83c38},{s:0x3f2522,d:0x221316,b:0x96343a}),
+    eyes:V({i:0xa6d98e,d:0x2f7a55},{i:0x9ad0ea,d:0x33658c},{i:0xe8a04e,d:0x7a3a1c},{i:0xc6abee,d:0x5e438f},{i:0xb7c6cc,d:0x4a5a6a},{i:0xf2b24c,d:0x9c4f1e},
+      {i:0x7fe6d4,d:0x1a6c7e},{i:0x86c4ff,d:0x24489c},{i:0xcba4fb,d:0x56309a},{i:0xffa9c8,d:0xa8386c},{i:0xf07a66,d:0x761c2a},{i:0xffdc62,d:0xa86a12},{i:0xc98a56,d:0x54281a},{i:0x7c564e,d:0x24161c},{i:0xd6dce2,d:0x566070}),
+    tone:V({m:0xcf4f2a,d:0x7c2a24,l:0xf2904a},{m:0x9a3f2c,d:0x561f24,l:0xc9683f},{m:0xa8703f,d:0x63382a,l:0xd6a064},{m:0x7a4630,d:0x432421,l:0xab6d45},{m:0x55332e,d:0x2f1c22,l:0x7f5140},{m:0x35262f,d:0x211823,l:0x574250},{m:0xecc26e,d:0xb07c40,l:0xffe09a},{m:0xe6dfdd,d:0xab9ea8,l:0xffffff},
+      /* and from here on they're the ones in his video, each a bit further away from the next. w: her brows */{m:0xf0b25c,d:0xb0693a,l:0xffd98c,w:0xa8622e},{m:0xfa8a70,d:0xb84c50,l:0xffb79e,w:0xa8453f},{m:0x8f5a3a,d:0x4f2c26,l:0xbd8258,w:0x5a3226},{m:0x563725,d:0x2e1b1c,l:0x80573c,w:0x38221e},{m:0x2b2738,d:0x1a1624,l:0x555068,w:0x1e1a28},{m:0x97607a,d:0x5a3450,l:0xc08ca4,w:0x5e3650},
+      {m:0xdccbe6,d:0x9a86b0,l:0xfbf2ff,w:0x86709c},{m:0x9fbae6,d:0x6078b2,l:0xcfe2fd,w:0x566ca4},{m:0x7fa35c,d:0x4b6a3e,l:0xb0cc86,w:0x456038},{m:0xdedb7c,d:0xa09a48,l:0xf7f4b4,w:0x8c8440},{m:0xdd96f2,d:0x9656b8,l:0xf6c8ff,w:0x8a4aac}),
+    /* what she can pick from, and in which order. A few of the first ones looked nearly the same, so they aren't in here anymore. Whoever wears one of them keeps it */
+    pick:{skin:[6,1,7,3,4,5,8,9],eyes:[0,6,7,8,9,10,11,12,13,14],tone:[0,8,9,10,11,12,13,18,14,15,16,17]},
+    /* how her eyes are cut, what's inside them, her brows and her cheeks. The first of each is how she always looked */
+    eye:V('soft','round','narrow','cat','lashes','marks'),
+    pup:V('round','slit','star','ring','moon','light'),
+    brow:V('soft','fine','full','bold','cut','split','dots','short'),
+    cheek:V('light','none','wide','freckles','round','dabs','swirl','under','nose','mark'),
+    hair:V('long','tails','braids','bun','bob','curls','locs','short'),
     hat:V('witch','rope','pages','hood','straw','none'),
     coat:V('witch','rope','long','robe','wool'),
     neck:V('scarf','silk','wool','kerchief','none'),
@@ -26,24 +37,74 @@ const DYED={shades(k){const d=OUTFIT.dye[k];if(!d)return null;const pale=k==='wh
   neck(k,c){const C=NECKS[k],q=C&&DYED.shades(c);return!q?C:[q.d,mixc(q.d,0x3a1a20,.34),mixc(q.d,0x2a1220,.50)]}};
 const WITCH={lash:0x2c1526,white:0xfffdf7};
 /* x, y: the middle. a, b: half as wide, half as tall. s: which side, 1 is to the right. inn, out: how far the lid is down at the nose and at the temple, arch: how much it bows */
-const eyeW=(p,l,x,y,a,b,s,C,{inn=.24,out=.29,arch=.13,rx=.62,ry=.90,pup=[.40,.44],look=[0,0],line=.115,wing=.34}={})=>{
+const eyeW=(p,l,x,y,a,b,s,C,{inn=.24,out=.29,arch=.13,rx=.62,ry=.90,pup=[.40,.44],look=[0,0],line=.115,wing=.34,lash}={})=>{
   const yi=y-b+2*b*inn,yo=y-b+2*b*out,xi=x-s*a*1.04,xo=x+s*a*1.08,cy=(yi+yo)/2-b*arch*2;
   const lid=(q,d=0)=>{q.beginPath();q.moveTo(xi,yi+d);q.quadraticCurveTo(x,cy+d,xo,yo+d);q.lineTo(xo,y+b*1.5);q.lineTo(xi,y+b*1.5);q.closePath()},el=(q,u,v,m,n,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(u,v,m,n,0,0,TAU);q.fill()};
   /* a soft line around the white, softer than theirs because her skin is light */
   p.save();lid(p,-1);p.clip();el(p,x,y,a*1.045,b*1.055,css(0x9c5a48));el(p,x,y,a*.985,b*.985,css(C.white));p.restore();
   p.save();lid(p);p.clip();p.beginPath();p.ellipse(x,y,a*.985,b*.985,0,0,TAU);p.clip();p.lineWidth=b*.36;p.strokeStyle=css(0x9a6a88,.42);p.beginPath();p.moveTo(xi,yi);p.quadraticCurveTo(x,cy,xo,yo);p.stroke();p.restore();
   l.save();lid(l);l.clip();l.beginPath();l.ellipse(x,y,a*.97,b*.965,0,0,TAU);l.clip();const ex=x+look[0]*a,ey=y+look[1]*b,U=a*rx,V_=b*ry;el(l,ex,ey,U*1.07,V_*1.05,css(C.lash));el(l,ex,ey,U,V_,fade(l,ex,ey-V_,ex,ey+V_,[0,C.deep,1],[.36,C.deep,1],[.86,C.iris,1],[1,C.iris,1]));
-  el(l,ex,ey-V_*.02,U*pup[0],V_*pup[1],css(C.lash));el(l,ex-U*.36,ey-V_*.30,U*.27,V_*.22,'#fff');el(l,ex+U*.34,ey+V_*.46,U*.17,V_*.12,css(0xffffff,.85));l.restore();
+  PUPIL[C.pup||'round'](l,el,ex,ey,U,V_,pup,C);el(l,ex-U*.36,ey-V_*.30,U*.27,V_*.22,'#fff');el(l,ex+U*.34,ey+V_*.46,U*.17,V_*.12,css(0xffffff,.85));l.restore();
   /* the lid: one clean line that starts where it meets the eye, gets heavier toward the outside and ends in a short flick */
   const on=[];for(let i=0;i<=40;i++){const t=i/40,u=1-t,X=u*u*xi+2*u*t*x+t*t*xo,Y=u*u*yi+2*u*t*cy+t*t*yo;if(((X-x)/a)**2+((Y-y)/b)**2<=1.03)on.push([X,Y])}
-  const n=on.length-1,e=on[n],q=[0,.2,.42,.64,.86,1].map(k=>on[Math.round(k*n)]);swash(p,[...q,[e[0]+s*a*wing*.42,e[1]+b*.02],[e[0]+s*a*wing*.86,e[1]-b*wing*.16]],t=>b*line*(t<.70?lerp(.42,1.12,smooth(0,.55,t)):lerp(1.12,.08,smooth(.72,1,t))),css(C.lash))};
+  /* wide open: then it follows the top of her eye */if(on.length<14){on.length=0;for(let i=0;i<=40;i++){const q=Math.PI*(1.07+i/40*.86);on.push([x+s*a*.995*Math.cos(q),y+b*.995*Math.sin(q)])}}
+  const n=on.length-1,e=on[n],q=[0,.2,.42,.64,.86,1].map(k=>on[Math.round(k*n)]);swash(p,[...q,[e[0]+s*a*wing*.42,e[1]+b*.02],[e[0]+s*a*wing*.86,e[1]-b*wing*.16]],t=>b*line*(t<.70?lerp(.42,1.12,smooth(0,.55,t)):lerp(1.12,.08,smooth(.72,1,t))),css(C.lash));
+  /* single lashes: how far along the lid, and how long */if(lash)for(const[t,k]of lash){const[u,v]=on[Math.round(t*n)],du=(u-x)/a+s*.35,dv=Math.min(-.12,(v-y)/b+.18),m=Math.hypot(du,dv);swash(p,[[u,v],[u+du/m*b*k*.55,v+dv/m*b*k*.45],[u+du/m*b*k+s*b*.02,v+dv/m*b*k]],q=>b*.085*(1-q*.92),css(C.lash))}};
+/* what's in the middle of her eye */
+const PUPIL={
+  round(l,el,x,y,U,V,q,C){el(l,x,y-V*.02,U*q[0],V*q[1],css(C.lash))},
+  /* like a cat's */slit(l,el,x,y,U,V,q,C){el(l,x,y-V*.02,U*.19,V*.66,css(C.lash))},
+  /* a little flower of light in the dark */star(l,el,x,y,U,V,q,C){el(l,x,y+V*.02,U*.54,V*.50,css(mixc(C.deep,C.lash,.55)));const c=css(mixc(C.iris,0xffffff,.55));for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){l.save();l.translate(x+a*U*.17,y+V*.05+b*V*.15);l.rotate(a*b*.72);el(l,0,0,U*.20,U*.105,c);l.restore()}},
+  /* a bright ring around it */ring(l,el,x,y,U,V,q,C){el(l,x,y,U*.62,V*.58,css(mixc(C.iris,0xffffff,.40)));el(l,x,y,U*.48,V*.45,css(C.deep));el(l,x,y,U*.27,V*.28,css(C.lash))},
+  /* none at all, only the light from below */moon(l,el,x,y,U,V,q,C){el(l,x,y+V*.52,U*.74,V*.42,css(mixc(C.iris,0xffffff,.48)));el(l,x,y+V*.20,U*.80,V*.42,css(mixc(C.deep,C.iris,.28)))},
+  /* a pale one */light(l,el,x,y,U,V,q,C){el(l,x,y+V*.04,U*.44,V*.50,css(mixc(C.deep,C.lash,.35)));el(l,x,y+V*.07,U*.33,V*.40,css(mixc(C.iris,0xffffff,.50)))}};
+/* how her eyes are cut, compared to the first ones. a, b: as wide and as tall, i, o: more or less of the lid at the nose and at the temple, arch, w, line: how much it bows, how long its flick is and how heavy it is, r: how tall what's inside is, lash: see eyeW, dots: little marks below */
+const CUT={soft:{},round:{a:.99,b:1.05,i:-.09,o:-.25,arch:-.04,w:-.06,line:.82},narrow:{a:1.07,b:.80,i:.17,o:-.03,arch:-.08,w:.10,line:1.05,r:1.22},cat:{a:1.03,b:.95,i:.20,o:-.25,arch:-.06,w:.44,line:1.3},
+  lashes:{b:1.02,i:-.09,o:-.20,arch:-.04,w:.02,line:1.3,lash:[[.58,.34],[.74,.44],[.90,.46]]},marks:{a:.98,o:-.08,line:1.1,lash:[[.84,.34]],dots:[[.60,1.34]]}};
+/* her brows, from her nose to her temple. tl: how much they fall off, bow: how much they bend */
+const BROWS=(p,k,x,y,s,tl,bow,c,skin)=>{const ink=css(c),q=(n,t=tl,b=bow,u=0)=>[[x-s*n*.52,y-t*.65-1.2-u],[x+s*n*.02,y-b-u],[x+s*n*.55,y+t*.65+2.2-u]],piece=(Q,a,b,w)=>{const C=curve(Q,30),i=Math.round(a*30),j=Math.round(b*30),l=C.slice(i,j+1);swash(p,l.filter((_,n)=>n%3===0||n===l.length-1),t=>w(a+(b-a)*t),ink)},thick=t=>3.9*(1.04-.80*Math.pow(t,1.6));
+  ({soft(){swash(p,q(23),t=>2.3*(.62+.55*Math.sin(.4+t*2.0)),ink)},
+    fine(){swash(p,q(27,tl,bow+2,.6),t=>.35+1.35*Math.sin(.25+t*2.6),ink)},
+    full(){swash(p,q(25,tl,bow+.6),thick,ink)},
+    bold(){swash(p,q(18,tl-4.4,bow*.35),t=>4.5*(1-.52*t),ink)},
+    /* somebody has nicked it */cut(){const Q=q(26,tl-1.4,bow+.6);swash(p,Q,t=>thick(t*.9),ink);const[u,v]=curve(Q,30)[20];swash(p,[[u+s*2.6,v-5.2],[u-s*1.6,v+5.2]],()=>1.05,css(skin))},
+    split(){const Q=q(26,tl,bow+.8);piece(Q,0,.15,()=>1.9);piece(Q,.30,1,t=>2.5*Math.sin(.9+t*2.1)+.2)},
+    dots(){p.save();p.translate(x-s*2.5,y-.6-tl*.2);p.rotate(s*(-.62+tl*.055));p.fillStyle=ink;p.beginPath();p.ellipse(0,0,6.7,5.0,0,0,TAU);p.fill();p.restore()},
+    short(){swash(p,[[x-s*5.6,y-1.4-tl*.34],[x+s*5.6,y-1.4+tl*.34]],()=>3.1,ink)}})[k]()};
+/* her cheeks. k: how red they are right now, 1 is when nothing's going on, fr: does she get a few freckles with the first ones */
+const CHEEKS=(p,kind,S,k,fr)=>{const ink=mixc(S.b,0xff8c3e,.34),spot_=mixc(S.d,0x4a1e18,.45),soft=(x,y,a,b,c,al)=>{p.save();p.translate(x,y);p.scale(1,b/a);const g=p.createRadialGradient(0,0,0,0,0,a);al=Math.min(1,al*k);g.addColorStop(0,css(c,al));g.addColorStop(.45,css(c,al*.78));g.addColorStop(1,css(c,0));p.fillStyle=g;p.fillRect(-a,-a,a*2,a*2);p.restore()},dot=(x,y,r,c,al=1,q=1)=>{p.fillStyle=css(c,al);p.beginPath();p.ellipse(x,y,r,r*q,0,0,TAU);p.fill()},both=f=>{for(const s of SD)f(s)};
+  ({none(){},
+    light(){both(s=>{p.fillStyle=css(S.b,.42*k);p.beginPath();p.ellipse(s*58,-33,12,6,s*-.10,0,TAU);p.fill();if(fr)for(const[u,v]of[[52,-36],[58,-32.5],[63.5,-36.5]])dot(s*u,v,1.05,S.d,.55)})},
+    wide(){both(s=>soft(s*55,-33,27,16,S.b,.80))},
+    freckles(){both(s=>{soft(s*52,-33,21,13,S.b,.50);for(const[u,v]of[[40.5,-34.5],[47,-30],[49.5,-36],[56,-31.5],[61.5,-36.5],[53.5,-26.5]])dot(s*u,v,1.55,spot_,.92)})},
+    round(){both(s=>dot(s*50,-30.5,9.4,ink,Math.min(.95,.78*k),.94))},
+    dabs(){both(s=>swash(p,[[s*39,-30.5],[s*50,-31.5],[s*62,-36]],t=>4.3*Math.pow(Math.sin(.35+t*2.5),.6),css(ink,Math.min(.95,.80*k))))},
+    swirl(){both(s=>{const l=[];for(let i=0;i<=26;i++){const t=i/26,a=t*TAU*1.95+.6,r=1.2+8.6*t;l.push([s*(50+Math.cos(a)*r),-30.5+Math.sin(a)*r*.95])}for(let i=0;i<24;i+=8)swash(p,l.slice(i,i+11),()=>1.45,css(ink));soft(s*50,-30.5,14,13,S.b,.28)})},
+    under(){both(s=>{soft(s*39,-36.5,25,9.5,mixc(S.b,0x7a1e36,.30),.95)})},
+    nose(){both(s=>soft(s*50,-34,29,17,S.b,.78));soft(0,-40.5,10,8,mixc(S.b,0xe02a2a,.35),1)},
+    mark(){both(s=>soft(s*46,-36.5,26,9,S.b,.66));soft(0,-38.5,26,7,S.b,.50);dot(-52,-25.5,2.1,spot_)}})[kind]()};
 /* how far her head leans back, so her face and not her hat looks into the camera. Turned away from it she holds her head straight, so her hat stands up (pose) */
 const LEAN=.17;
 function witch(){
   const w={tris:0},K=300,FACES=5,W=.64,TOP=.470,LOW=-.055,RG=Math.PI/180,E0=239.6/512,E1=255/512,EDGE_=237.5/512,IN_=205/512;
   const uv=(o,f)=>{for(let i=0;i<o.g.length;i++){const[a,b]=f(o.u[i*2],o.u[i*2+1]);o.u[i*2]=a;o.u[i*2+1]=b}return o},at_=(o,m)=>clay().add(o,m);
   /* ---- the sheet: five faces, the front of what she wears, a strip that is written on, a strip of edge and the folds of her scarf ---- */
-  const sheet=L=>{const S=OUTFIT.skin[L.skin],E=OUTFIT.eyes[L.eyes],H=OUTFIT.tone[L.tone],D=DYED.coat(L.coat,L.coatC),F={...WITCH,iris:E.i,deep:E.d},brow=mixc(H.m,H.d,L.tone===7?.35:.55);
+  /* her face. m: which of the five, see NAMES. only: just her eyes, or her brows, or her cheeks, for the pictures in the wardrobe */
+  const FX_=38.5,FY_=-59,FA_=20.5,FB_=20,inks=L=>{const E=OUTFIT.eyes[L.eyes],H=OUTFIT.tone[L.tone];return{...WITCH,iris:E.i,deep:E.d,pup:L.pup,brow:dark_(H.w!==undefined?H.w:mixc(H.m,H.d,L.tone===7?.35:.55),OUTFIT.skin[L.skin].s)}},
+    /* dark brows on dark skin: a bit darker still, so you can see what she thinks */lum=c=>((c>>16)*.3+(c>>8&255)*.59+(c&255)*.11)/255,dark_=(c,s)=>lum(s)<.45&&Math.abs(lum(c)-lum(s))<.16?mixc(c,0x0c070b,.72):c;
+  const face_=(p,l,m,L,S,F,only)=>{const Y=FY_,Q=CUT[L.eye],a=FA_*(Q.a||1),b=FB_*(Q.b||1),B=FB_;
+    if(!only||only==='cheek')CHEEKS(p,L.cheek,S,m===4?1.43:1,L.skin<4||L.skin===6||L.skin===7);
+    for(const s of SD){const x=s*FX_;
+      if(!only||only==='eye'){const k=m===0?1:.5,lid=(i,o,c)=>({inn:Math.max(-.06,i+(Q.i||0)*k),out:Math.max(-.06,o+(Q.o||0)*k),arch:c+(Q.arch||0)*k}),more=(w,ry=.90)=>({wing:Math.max(.02,w+(Q.w||0)),line:.115*(Q.line||1),ry:ry*(Q.r||1),lash:Q.lash}),y=Y+(FB_-b)*.35;
+        if(m===1||m===4){const up=m===4,v=Y+(up?3.5:2.5),h=b*(up?1.15:.86);shutP(p,x,v,a*.98,h,s,F.lash,up);
+          if(Q.lash)for(const[t,k]of Q.lash){const u=t*2-1,X=x+s*a*.98*u,V=up?v-h*.25+u*u*h*.5:v+h*.28-u*u*h*.27,n=k*B*.62;swash(p,[[X,V],[X+s*n*.5,V+(up?-.28:.42)*n],[X+s*n*(up?.95:.62),V+(up?-.60:.86)*n]],q=>1.55*(1-q*.9),css(F.lash))}}
+        else if(m===3){eyeW(p,l,x,y,a,b,s,F,{...lid(.02,.46,.08),pup:[.38,.42],look:[0,.05],...more(.12)});dropP(p,x+s*19,Y+22,3)}
+        else if(m===2)eyeW(p,l,x,y,a,b,s,F,{...lid(.40,.18,.05),rx:.58,pup:[.36,.41],...more(.22)});
+        else eyeW(p,l,x,y,a,b,s,F,{...lid(.09,.32,.205),...more(.20)});
+        if(Q.dots)for(const[u,v]of Q.dots){p.fillStyle=css(F.lash);p.beginPath();p.arc(x+s*a*u,Y+B*v*.94,1.75,0,TAU);p.fill()}}
+      /* her brows do half of the talking. From up there a straight one looks like a frown, so they fall off a little toward the outside */
+      if(!only||only==='brow')BROWS(p,L.brow,x,Y-B-6.5-(m===4?3:0),s,m===2?-8:m===3?9:3.2,m===2?1.5:m===4?5.5:4.4,F.brow,mixc(S.s,S.d,.16))}};
+  const sheet=L=>{const S=OUTFIT.skin[L.skin],D=DYED.coat(L.coat,L.coatC),F=inks(L);
     return fineSheet((p,l)=>{
       const sx=128/(W*K),sy=96/((TOP-LOW)*K);
       for(let m=0;m<FACES;m++){const ox=m%4*128,oy=(m>>2)*101;for(const q of[p,l]){q.save();q.beginPath();q.rect(ox,oy,128,101);q.clip();q.translate(ox+64,oy+.5+TOP*K*sy);q.scale(sx,sy)}
@@ -51,20 +112,10 @@ function witch(){
         /* the hat keeps the sun off her forehead */
         p.fillStyle=fade(p,0,-138,0,-88,[0,S.d,.72],[1,S.d,0]);p.fillRect(-120,-170,240,100);
         p.fillStyle=fade(p,0,-6,0,8,[0,S.d,0],[1,S.d,.55]);p.fillRect(-120,-6,240,30);
-        const X=38.5,Y=-59,a=20.5,b=20,red=m===4?.60:.42;
-        for(const s of SD){p.fillStyle=css(S.b,red);p.beginPath();p.ellipse(s*58,-33,12,6,s*-.10,0,TAU);p.fill();
-          if(L.skin<4)for(const[u,v]of[[52,-36],[58,-32.5],[63.5,-36.5]]){p.fillStyle=css(S.d,.55);p.beginPath();p.arc(s*u,v,1.05,0,TAU);p.fill()}}
-        for(const s of SD){const x=s*X;
-          if(m===1)shutP(p,x,Y+2.5,a*.98,b*.86,s,F.lash);
-          else if(m===4)shutP(p,x,Y+3.5,a*.98,b*1.15,s,F.lash,1);
-          else if(m===3){eyeW(p,l,x,Y,a,b,s,F,{inn:.02,out:.46,arch:.08,pup:[.38,.42],look:[0,.05],wing:.12});dropP(p,x+s*19,Y+22,3)}
-          else if(m===2)eyeW(p,l,x,Y,a,b,s,F,{inn:.40,out:.18,arch:.05,rx:.58,pup:[.36,.41],wing:.22});
-          else eyeW(p,l,x,Y,a,b,s,F,{inn:.09,out:.32,arch:.205,wing:.20});
-          /* her brows do half of the talking. From up there a straight one looks like a frown, so they fall off a little toward the outside */
-          const len=23,by=Y-b-6.5-(m===4?3:0),tl=m===2?-8:m===3?9:3.2,bow=m===2?1.5:m===4?5.5:4.4;swash(p,[[x-s*len*.52,by-tl*.65-1.2],[x+s*len*.02,by-bow],[x+s*len*.55,by+tl*.65+2.2]],t=>2.3*(.62+.55*Math.sin(.4+t*2.0)),css(brow))}
+        face_(p,l,m,L,S,F);
         /* a hint of a nose, and what her mouth says about it all */
         p.fillStyle=css(S.d,.75);p.beginPath();p.ellipse(0,-41,2.4,1.6,0,0,TAU);p.fill();
-        const ink=0x7c2a34;
+        const ink=L.skin>7?0x9c3d48:0x7c2a34;
         if(m===2)lineP(p,[[-7,-24.4],[0,-26.2],[7.5,-24]],2.3,ink);
         else if(m===3)lineP(p,[[-9,-21.5],[-4.4,-26],[.5,-22.8],[5.4,-26.2],[10,-22]],2.1,ink);
         else if(m===4){p.fillStyle=css(ink);p.beginPath();p.moveTo(-11,-31);p.quadraticCurveTo(0,-27,11,-31);p.quadraticCurveTo(8.8,-16,0,-15.5);p.quadraticCurveTo(-8.8,-16,-11,-31);p.fill();p.fillStyle=css(0xf07f7a);p.beginPath();p.ellipse(0,-18.8,5.4,2.8,0,0,TAU);p.fill()}
@@ -87,13 +138,19 @@ function witch(){
   const ear=(c,d)=>{const o=clay();for(const s of SD)o.loft(5,[{y:.150,r:0,x:s*.300,z:.006,c:d},{y:.185,r:.024,rz:.040,x:s*.326,z:-.002,c},{y:.222,r:.026,rz:.042,x:s*.332,z:-.008,c},{y:.246,r:0,x:s*.310,z:-.004,c}]);return blank(o)};
   /* the fringe. Uneven, but softer than it used to be */
   const FRINGE={
-    long:[[-49,.285,-3],[-37,.330,2],[-24,.302,6],[-13,.345,6],[-1,.268,7],[13,.342,7],[25,.306,6],[38,.332,3],[49,.280,3]],
+/* a part in the middle, and it falls to both sides */long:[[-49,.258,0],[-38,.256,0],[-27,.276,0],[-14,.322,0],[-1,.398,0],[12,.322,0],[26,.276,0],[38,.256,0],[49,.258,0]],
+    tails:[[-49,.262,-1],[-37,.316,3],[-24,.286,5],[-13,.344,6],[-1,.298,7],[13,.350,6],[25,.300,5],[38,.326,2],[49,.262,1]],
+    bun:[[-49,.208,1],[-39,.236,0],[-28,.288,-1],[-14,.344,-1],[-1,.400,0],[12,.344,1],[26,.288,1],[38,.236,0],[49,.208,-1]],
+    locs:[[-49,.345,0],[-37,.360,0],[-25,.366,0],[-12,.370,0],[0,.372,0],[12,.370,0],[25,.366,0],[37,.360,0],[49,.345,0]],
     braids:[[-49,.226,0],[-39,.262,-1],[-28,.306,-1],[-14,.356,-1],[-1,.404,0],[12,.356,1],[26,.306,1],[38,.262,1],[49,.226,0]],
     bob:[[-49,.292,0],[-37,.300,0],[-25,.306,0],[-12,.309,0],[0,.310,0],[12,.309,0],[25,.306,0],[37,.300,0],[49,.292,0]],
     curls:[[-49,.310,-2],[-37,.345,2],[-24,.330,4],[-13,.352,4],[-1,.330,4],[13,.352,4],[25,.332,4],[38,.345,2],[49,.310,2]],
     short:[[-49,.330,-4],[-37,.300,4],[-24,.338,6],[-13,.290,8],[-1,.334,8],[13,.282,9],[25,.330,8],[38,.296,6],[49,.325,3]]};
   const SIDE={
-    long:[[58,[R0,R2,[.356,.215],[.352,.075]]],[69,[R0,R2,[.376,.175],[.384,.045],[.362,-.085,-3],[.352,-.185,-7]]],[82,[R0,R2,[.382,.180],[.402,.050],[.388,-.060]]],[98,[[.250,.395],[.340,.305],[.386,.170],[.424,.020],[.438,-.110],[.484,-.190]]],[115,[B0,B2,[.384,.170],[.420,.010],[.424,-.105]]],[134,[B0,B2,[.380,.170],[.428,-.005],[.444,-.125],[.476,-.215]]],[156,[B0,B2,[.376,.170],[.420,-.010],[.426,-.130]]],[180,[B0,B2,[.374,.170],[.428,-.025],[.446,-.140],[.468,-.240]]]],
+    /* smooth, all the way down to her shoulders */long:[[58,[R0,R2,[.356,.215],[.357,.060],[.346,-.040]]],[69,[R0,R2,[.376,.180],[.388,.045],[.383,-.085],[.390,-.185]]],[84,[R0,R2,[.382,.180],[.402,.040],[.404,-.090],[.420,-.204]]],[102,[[.250,.395],[.340,.305],[.386,.170],[.410,.030],[.414,-.095],[.432,-.214]]],[120,[B0,B2,[.384,.170],[.410,.020],[.416,-.100],[.436,-.220]]],[139,[B0,B2,[.380,.170],[.410,.010],[.418,-.105],[.440,-.224]]],[159,[B0,B2,[.376,.170],[.408,.005],[.418,-.108],[.442,-.226]]],[180,[B0,B2,[.374,.170],[.408,.000],[.418,-.110],[.442,-.227]]]],
+    /* tied low, so the back is smooth and only the front hangs loose */tails:[[58,[R0,R2,[.358,.215],[.360,.060],[.346,-.022]]],[70,[R0,R2,[.354,.215],[.354,.075]]],[85,[R0,[.342,.330],[.352,.190],[.344,.050]]],[104,[[.250,.395],[.338,.300],[.354,.170],[.340,.030]]],[122,[B0,B2,[.350,.165],[.334,.012]]],[141,[B0,B2,[.348,.160],[.322,-.006]]],[160,[B0,B2,[.346,.160],[.312,-.014]]],[180,[B0,B2,[.346,.160],[.310,-.016]]]],
+    /* two thin strands in front of her ears, the rest is up */bun:[[58,[R0,R2,[.352,.215],[.352,.065],[.336,-.048]]],[68,[R0,[.342,.345],[.346,.268]]],[85,[R0,[.338,.330],[.338,.262]]],[104,[[.250,.395],[.334,.300],[.344,.185],[.336,.095]]],[122,[B0,B2,[.346,.165],[.330,.045]]],[141,[B0,B2,[.344,.160],[.318,.020]]],[160,[B0,B2,[.342,.160],[.310,.008]]],[180,[B0,B2,[.342,.160],[.308,.004]]]],
+    locs:[[59,[R0,R2,[.346,.270]]],[71,[R0,R2,[.346,.210]]],[85,[R0,R2,[.346,.190]]],[104,[[.250,.395],[.334,.305],[.344,.150]]],[122,[B0,B2,[.344,.140]]],[141,[B0,B2,[.342,.120]]],[160,[B0,B2,[.340,.115]]],[180,[B0,B2,[.340,.115]]]],
     braids:[[59,[R0,R2,[.348,.235]]],[71,[R0,[.342,.345],[.344,.245]]],[85,[R0,[.340,.330],[.342,.250]]],[104,[[.250,.395],[.336,.300],[.352,.180],[.344,.080]]],[122,[B0,B2,[.350,.170],[.336,.030]]],[141,[B0,B2,[.348,.170],[.326,.000]]],[160,[B0,B2,[.346,.170],[.318,-.010]]],[180,[B0,B2,[.346,.170],[.316,-.014]]]],
     bob:[[59,[R0,R2,[.362,.215],[.368,.080],[.350,-.020]]],[71,[R0,R2,[.378,.170],[.394,.050],[.372,-.045]]],[85,[R0,R2,[.382,.170],[.402,.045],[.378,-.055]]],[104,[[.250,.395],[.340,.305],[.386,.170],[.406,.040],[.380,-.062]]],[122,[B0,B2,[.386,.170],[.406,.035],[.378,-.066]]],[141,[B0,B2,[.384,.170],[.404,.035],[.374,-.068]]],[160,[B0,B2,[.382,.170],[.402,.035],[.372,-.070]]],[180,[B0,B2,[.382,.170],[.402,.035],[.372,-.070]]]],
     curls:[[59,[R0,R2,[.350,.250]]],[71,[R0,R2,[.352,.200]]],[85,[R0,R2,[.352,.180]]],[104,[[.250,.395],[.338,.305],[.350,.150]]],[122,[B0,B2,[.350,.150]]],[141,[B0,B2,[.348,.130]]],[160,[B0,B2,[.346,.130]]],[180,[B0,B2,[.346,.130]]]],
@@ -104,6 +161,13 @@ function witch(){
     const o=shadeHair(blank(quilt([...sd.slice(0,-1).reverse().map(([a,q])=>col(-a,up(q),-1)),...fr,...sd.map(([a,q])=>col(a,up(q)))],H.m)),H);
     if(k==='braids'&&!hood)for(const s of SD){/* one strand over the other */for(const[x,y,z,r,t]of[[.340,.112,.030,.070,.5],[.362,.040,.066,.076,-.5],[.368,-.040,.100,.076,.5],[.372,-.116,.130,.070,-.5],[.374,-.182,.152,.058,.5]])o.add(lump(clay(),0,0,0,r,H.m,mixc(H.d,H.m,.45),5),mat4(s*x,y,z,0,[1.0,1.08,1.0],-.42,s*t));
       o.loft(5,[{y:-.246,r:.026,x:s*.374,z:.168,c:0xd98f38},{y:-.226,r:.040,x:s*.375,z:.164,c:0xf9c463},{y:-.206,r:.030,x:s*.375,z:.160,c:0xe9a845}]);o.loft(5,[{y:-.330,r:0,x:s*.372,z:.196,c:H.l},{y:-.272,r:.050,x:s*.374,z:.180,c:H.m},{y:-.236,r:.026,x:s*.374,z:.168,c:H.m}])}
+    if(k==='tails'&&!hood)for(const s of SD){/* the band, and two pointed ends */o.add(clay().loft(6,[{y:-.030,r:.036,c:0x8f4038},{y:0,r:.050,c:0xd0705a},{y:.030,r:.036,c:0xa84e44}]),mat4(s*.338,-.016,-.060,0,[1,1,.9],.15,s*.62));
+      for(const[x,y,z,l,r,t,e]of[[.362,-.044,-.052,.245,.074,.60,.12],[.350,-.050,-.022,.205,.060,.16,-.16]])o.add(clay().loft(5,[{y:-l,r:0,c:H.l},{y:-l*.60,r:r*.86,c:mixc(H.m,H.l,.55)},{y:-l*.24,r,c:H.m},{y:.012,r:.026,c:H.d}]),mat4(s*x,y,z,s*.5,[1,1,.72],e,s*t))}
+    if(k==='bun'&&!hood){/* on top when there's no hat in the way, and low at the back under one */const[x,y,z,r]=bare?[.02,.598,-.150,.128]:[0,.070,-.352,.108];lump(o,x,y,z,r,H.m,H.d,8);o.add(clay().loft(8,[{y:-.030,r:r*.72,c:H.d},{y:0,r:r*.90,c:mixc(H.m,H.d,.4)},{y:.028,r:r*.70,c:H.d}]),bare?mat4(x,y-r*.62,z+.012,0,1,-.35):mat4(x,y,z+r*.62,0,1,1.35))}
+    if(k==='locs')/* thick ropes, one next to the other. They all come from the top of her head, or from under her hat, and there they have to stay below the brim */for(const[a,e,w]of[[-44,.292,0],[-23,.322,1],[-3,.298,0],[17,.326,1],[38,.296,0],[61,.150,1],[-64,.156,1],[83,.096,0],[-86,.102,0],[106,.056,1],[-109,.062,1],[131,.024,0],[-134,.030,0],[157,.006,1],[-160,.012,1],[182,.000,0]]){if(hood&&Math.abs(a)>50)continue;
+      const t=a*RG,f=Math.abs(a)<50,b=Math.abs(a)>100,P=(r,y,w)=>[Math.sin(t)*r,y,Math.cos(t)*r*.94-.012,w],c=w?H.m:mixc(H.m,H.d,.26),R=f?.366:bare?.382:.366,top=bare?[P(.085,.558,.048),P(.318,.432,.070)]:[b?P(.262,.300,.056):P(.290,.382,.056)];
+      o.tube(4,[...top,P(R,lerp(bare?.34:b?.22:.32,e,.50),.070),P(R-.008,e,.056)],[...(bare?[H.d]:[]),c,c,H.l],{up:[Math.sin(t),0,Math.cos(t)]});
+      /* cut straight */{const u=[Math.cos(t)*.056,Math.sin(t)*.056],v=[Math.sin(t)*.056,Math.cos(t)*.056],q=P(R-.008,e,0);o.face([[q[0]+u[0],e,q[2]-u[1]],[q[0]+v[0],e,q[2]+v[1]],[q[0]-u[0],e,q[2]+u[1]],[q[0]-v[0],e,q[2]-v[1]]].reverse(),mixc(c,H.d,.5))}}
     if(k==='curls'&&!hood){for(const s of SD)for(const[x,y,z,r]of[[.325,.205,.105,.090],[.365,.075,.055,.098],[.360,.190,-.060,.112],[.335,.030,-.110,.112]])lump(o,s*x,y,z,r,H.m,H.d);for(const[x,y,z,r]of[[-.17,.10,-.300,.130],[.17,.10,-.300,.130],[0,.18,-.330,.125],[0,-.01,-.315,.118]])lump(o,x,y,z,r,H.m,H.d);
       if(bare)for(const[x,y,z,r]of[[0,.500,.02,.180],[-.19,.450,.09,.120],[.19,.450,.09,.120],[-.22,.40,-.09,.140],[.22,.40,-.09,.140],[0,.42,-.20,.170],[0,.440,.20,.110]])lump(o,x,y,z,r,H.m,H.d)}
     return blank(o)};
@@ -243,7 +307,7 @@ function witch(){
       o.loft(4,[{y:.885,r:0,z:-.225,c:d},{y:.905,r:.040,z:-.235,c},{y:.930,r:.034,z:-.232,c},{y:.950,r:0,z:-.222,c}]);for(const s of SD)o.face([[s*.010,.915,-.245],[s*.095,.820,-.275],[s*.040,.800,-.280]],d);return blank(o)}};
   /* ---- the joints. They never change ---- */
   const HR=[{y:-.006,r:.130,rz:.128,z:.098},{y:.040,r:.232,rz:.226,z:.060},{y:.125,r:.302,rz:.276,z:.030},{y:.265,r:.313,rz:.292,z:.010},{y:.420,r:.232,rz:.222,z:-.008}];
-  const FIRST={skin:1,eyes:0,tone:0,hair:'long',hat:'witch',coat:'witch',neck:'scarf',hatC:'',coatC:'',neckC:''};let now=null;
+  const FIRST={skin:1,eyes:0,tone:0,eye:'soft',pup:'round',brow:'soft',cheek:'light',hair:'long',hat:'witch',coat:'witch',neck:'scarf',hatC:'',coatC:'',neckC:''};let now=null;
   const skin=paint({...SOFT,velvet:1,fear:1,px:2.2,map:sheet(FIRST),light:0xfff2d8,lining:[0,0,0,0],lift:1.35}),M=o=>mesh(o,skin);w.skin=skin;
   w.faces=[...Array(FACES)].map((_,m)=>{const o=shell(16,HR.map(q=>({...q,v:(TOP-q.y)/(TOP-LOW),c:0xffffff})),4,12,[0,.5/512,1,96.5/512]);for(let i=0;i<o.g.length;i++){o.u[i*2]=(m%4*128+.7+clamp(.5+o.p[i*3]/W)*126.6)/512;o.u[i*2+1]+=(m>>2)*101/512}if(!m)w.face=o.tris;const q=M(o);q.visible=!m;return q});
   w.tip=group(0,0,0);w.hat=group(0,.345,-.02,w.tip);const nod=group(0,0,0,...w.faces,w.hat);nod.rotation.x=-LEAN;w.head=group(0,.98,0,nod);
@@ -252,13 +316,18 @@ function witch(){
   w.arms=SD.map(s=>{const g=group(s*.135,.875,0);g.rotation.z=s*.56;return g});w.legs=SD.map(s=>group(s*.138,.30,0));w.up=group(0,0,0,...w.arms,w.head);w.root=group(0,0,0,w.up,...w.legs);
   /* put something in a joint, and throw away what was there */
   const put=(g,key,o)=>{const a=(w.on=w.on||{})[key];if(a){g.remove(a);a.geometry.dispose()}w.on[key]=null;if(!o)return;w.tris+=o.tris;const q=M(o);g.add(q);w.on[key]=q};
-  w.dress=L=>{L={...FIRST,...L};for(const k of['hair','hat','coat','neck'])if(!OUTFIT[k].includes(L[k]))L[k]=FIRST[k];for(const k of['skin','eyes','tone'])if(!OUTFIT[k][L[k]])L[k]=FIRST[k];for(const k of['hatC','coatC','neckC'])if(!OUTFIT.dye[L[k]])L[k]='';const k=JSON.stringify(L);if(k===now)return;now=k;w.look=L;w.tris=w.face;
+  w.dress=L=>{L={...FIRST,...L};for(const k of['hair','hat','coat','neck','eye','pup','brow','cheek'])if(!OUTFIT[k].includes(L[k]))L[k]=FIRST[k];for(const k of['skin','eyes','tone'])if(!OUTFIT[k][L[k]])L[k]=FIRST[k];for(const k of['hatC','coatC','neckC'])if(!OUTFIT.dye[L[k]])L[k]='';const k=JSON.stringify(L);if(k===now)return;now=k;w.look=L;w.tris=w.face;
     const old=skin.uniforms.tMap.value;skin.uniforms.tMap.value=sheet(L);old.dispose();
     const S=OUTFIT.skin[L.skin],H=OUTFIT.tone[L.tone],h=HAT[L.hat](DYED.hat(L.hat,L.hatC)),c=COATS[L.coat].make(DYED.coat(L.coat,L.coatC),L),N=DYED.neck(L.neck,L.neckC);
-    put(nod,'hair',join(hair(L.hair,H,L.hat),L.hair==='braids'||L.hair==='short'?ear(S.s,mixc(S.s,S.d,.5)):clay(),throat(S)));
+    put(nod,'hair',join(hair(L.hair,H,L.hat),L.hair==='braids'||L.hair==='short'||L.hair==='bun'?ear(S.s,mixc(S.s,S.d,.5)):clay(),throat(S)));
     put(w.hat,'hat',h.on);put(w.tip,'tip',h.top);w.tip.position.set(...h.at);w.hat.rotation.set(...h.sit);w.hat.position.y=.345;/* how it sits, and whether it's loose: a hood doesn't tip back in a hug, and it doesn't jump */w.sit=h.sit[0];w.loose=L.hat==='hood'?0:1;
     put(w.up,'body',c.body);put(w.up,'neck',N?NECK[L.neck](N):null);SD.forEach((s,i)=>{put(w.arms[i],'arm'+i,c.arms[i]);put(w.legs[i],'leg'+i,c.legs[i])})};
   w.dress(FIRST);
+  /* a little picture of one of her features, in her own colors. k: eye, pup, brow or cheek */
+  const PICS_={};let pics_=0;w.pic=(k,v,L)=>{L={...FIRST,...w.look,...L,[k]:v};const id=[k,v,L.skin,L.eyes,L.tone,k==='pup'?'':L.eye].join();if(PICS_[id])return PICS_[id];/* after a lot of dice they'd fill up the memory */if(++pics_>150){pics_=1;for(const q in PICS_)delete PICS_[q]}const wide=k!=='pup'&&k!=='cheek',c=document.createElement('canvas'),x=c.getContext('2d'),S=OUTFIT.skin[L.skin],F=inks(L);c.width=wide?168:120;c.height=wide?100:120;x.lineCap=x.lineJoin='round';
+    if(k==='pup'){/* one eye, as if you were right in front of it */x.translate(60,60);const e={ellipse:0};x.scale(2.5,2.5);const a=18,b=20,el=(q,u,v,m,n,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(u,v,m,n,0,0,TAU);q.fill()},U=a*.98,V=b*.98;el(x,0,0,U*1.08,V*1.07,css(F.lash));el(x,0,0,U,V,fade(x,0,-V,0,V,[0,F.deep,1],[.36,F.deep,1],[.86,F.iris,1],[1,F.iris,1]));PUPIL[v](x,el,0,0,U,V,[.40,.44],F);el(x,-U*.36,-V*.30,U*.25,V*.20,'#fff');el(x,U*.34,V*.46,U*.16,V*.11,css(0xffffff,.85))}
+    else{const t=k==='brow'?1.48:wide?1.16:.80;x.translate(c.width/2,wide?(k==='brow'?50+84*t:50+58*t):62+46*t);x.scale(t,t);if(k==='cheek'){/* her face behind them, as far as it's needed */x.fillStyle=css(S.s);x.beginPath();x.ellipse(0,-50,72,62,0,0,TAU);x.fill();x.save();x.beginPath();x.ellipse(0,-50,72,62,0,0,TAU);x.clip();face_(x,x,0,L,S,F,'cheek');x.globalAlpha=.34;face_(x,x,0,{...L,eye:'soft'},S,F,'eye');x.restore()}else face_(x,x,0,k==='brow'?{...L,brow:v}:L,S,F,k)}
+    return PICS_[id]=c.toDataURL()};
   /* the colors a piece comes in: cloth and trim */
   w.cloth=(k,v)=>{const C=k==='hat'?HATS[v]:k==='coat'?DRESS[v]:NECKS[v];return!C?[0xffffff]:k==='neck'?[C[0],C[1]]:C.band?[C.band,C.hat]:k==='hat'?[C.hat,C.trim||C.rope||C.paper||C.hatL]:[C.coat,C.trim||C.coatL]};
   /* ---- faces: calm, blink, set on something, hurt, happy ---- */

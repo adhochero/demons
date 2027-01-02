@@ -133,15 +133,15 @@ $('reset').addEventListener('click',()=>{Object.assign(T,D);syncUI();save();layo
 
 /* ---------- bind, exorcise, companion ---------- */
 /* each companion has one move it does by itself, then waits out a cooldown */
-const PERK={imp:{n:'Pounce',cd:5,soot:2,d:'Leaps at the devil you’re fighting',l:'Ate a shoe. Very proud of it.'},
-  brute:{n:'Guard',cd:12,soot:3,d:'Jumps in front and takes a hit for you',l:'Scared of twigs. Gives very tight hugs.'},
-  hexer:{n:'Hex bolt',cd:8,soot:3,d:'Hurts and slows the devil you’re fighting',l:'Nobody’s ever laughed with it before.'},
-  boss:{n:'Grave slam',cd:12,soot:10,d:'Slams everything around your target',l:'The gentlest of them all. Nobody ever stays long enough to find out.'},
-  fire:{n:'Kindle',cd:10,soot:3,d:'Sets the devil you’re fighting on fire',l:'It’s only afraid of going out.'},
-  dark:{n:'Tuck in',cd:25,soot:4,d:'Heals you a little when you’re hurt',l:'It’s afraid of the dark. I didn’t have the heart to tell it.'},
-  snake:{n:'Venom',cd:10,soot:3,d:'Its bite makes everything hurt that devil more',l:'Always cold. I owe it an apology for the pepper.'},
-  spider:{n:'Web',cd:14,soot:4,d:'Sticks the devil you’re fighting to the spot',l:'Can’t look at a hole without sewing it up.'},
-  knife:{n:'Extra cut',cd:4,soot:3,d:'Adds a cut when your spell hits',l:'Very polite. Nothing up its sleeves. I’ve checked.'},
-  storm:{n:'Jolt',cd:12,soot:3,d:'Stuns the devil you’re fighting in the middle of its attack',l:'Thinks it’s a sheep. So do the sheep.'}};
+const PERK={imp:{n:'Pounce',cd:5,soot:2,d:'Leaps at the devil you’re fighting',l:'Ate a shoe. Very proud of it.',f:'Catches the fear of what’s behind you.'},
+  brute:{n:'Guard',cd:12,soot:3,d:'Jumps in front and takes a hit for you',l:'Gives very tight hugs. Breathe in before.',f:'Catches the fear of being too strong.'},
+  hexer:{n:'Hex bolt',cd:8,soot:3,d:'Hurts and slows the devil you’re fighting',l:'Nobody’s ever laughed with it before.',f:'Catches the fear of being laughed at.'},
+  boss:{n:'Grave slam',cd:12,soot:10,d:'Slams everything around your target',l:'The gentlest of them all. Nobody ever stays long enough to find out.',f:'Catches the fear of dying.'},
+  fire:{n:'Kindle',cd:10,soot:3,d:'Sets the devil you’re fighting on fire',l:'It only wants to keep somebody warm.',f:'Catches the fear of burning everything down.'},
+  dark:{n:'Tuck in',cd:25,soot:4,d:'Heals you a little when you’re hurt',l:'It only wants to tuck somebody in.',f:'Catches the fear of the dark.'},
+  snake:{n:'Venom',cd:10,soot:3,d:'Its bite makes everything hurt that devil more',l:'Always cold. I owe it an apology for the pepper.',f:'Catches the fear of what hides in the grass.'},
+  spider:{n:'Web',cd:14,soot:4,d:'Sticks the devil you’re fighting to the spot',l:'Can’t look at a hole without sewing it up.',f:'Catches the fear of being watched.'},
+  knife:{n:'Extra cut',cd:4,soot:3,d:'Adds a cut when your spell hits',l:'Very polite. Nothing up its sleeves. I’ve checked.',f:'Catches the fear of being lied to.'},
+  storm:{n:'Jolt',cd:12,soot:3,d:'Stuns the devil you’re fighting in the middle of its attack',l:'Thinks it’s a sheep. So do the sheep.',f:'Catches the fear of thunder.'}};
 PERK.fallen={n:'',cd:9,soot:9,d:'',l:''};
-PERK.cherub={n:'Mercy',cd:90,soot:3,d:'Catches you when you’d go down',l:'It doesn’t know what it was. I won’t tell it.',more:'It also sees who still needs you. That’s on your map now.'};
+PERK.cherub={n:'Mercy',cd:90,soot:3,d:'Catches you when you’d go down',l:'It doesn’t know what it was. I won’t tell it.',f:'Made out of one man’s fear.',more:'It also sees who still needs you. That’s on your map now.'};

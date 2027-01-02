@@ -4,7 +4,7 @@
     const help_=()=>{const h=sv.help;if(h&&Array.isArray(h.kinds))return h;return sv.help={n:0,lv:Math.max(0,sv.bound.length-1),kinds:[],day:0,off:''}},need_=()=>4+help_().lv,hour_=()=>sv.hour+':'+(sv.day||0),some_=()=>help_().kinds.filter(k=>!owns(k)),full_=()=>help_().n>=need_()&&some_().length>0;
     function helped(d){if(on||d.god||d.kind==='fallen')return;const h=help_(),k=d.kind,p=d.g.position;h.n++;h.day++;if(k!=='cherub'&&!owns(k))h.kinds=[k,...h.kinds.filter(q=>q!==k)].slice(0,4);keep();float(p.x,p.z,(d.k?d.k.h:1)+.5,'♥','#ff9ab8');HELPBAR.pop()}
     /* how many more it takes. In words, for her list */
-    const more_=()=>Math.max(0,need_()-help_().n),NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],nightly_=()=>{const m=more_(),h=help_();if(full_())return'The devils know me by now. Maybe one of them comes to me.';if(!h.lv)return'The devils are scared, too. Every one I help makes the next day a bit safer.';const w=NUM[m]||m;return w[0].toUpperCase()+w.slice(1)+(m===1?' more devil to help':' more devils to help')+', and one of them may come along.'};
+    const more_=()=>Math.max(0,need_()-help_().n),NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],nightly_=()=>{const m=more_(),h=help_();if(full_())return'The devils know me by now. Maybe one of them comes to me.';if(!h.lv)return'They’ve all got somebody’s fear on them. Every one I help makes the next day a bit safer.';const w=NUM[m]||m;return w[0].toUpperCase()+w.slice(1)+(m===1?' more devil to help':' more devils to help')+', and one of them may come along.'};
     /* not in the middle of something: the story has other plans, or somebody walks behind her */
     let along_=false,thx=null,tw_=0,still_=0;const fits_=()=>full_()&&!wsk&&help_().off!==hour_()&&!room&&!acts&&!on&&!along_&&!jr&&!camp_&&free_()&&!SCENE.busy&&!SEES.who&&!hunt_&&!(sv.ch===11&&did('last'))&&!demons.some(d=>(d.mad||d.stun||d.vow)&&!d.dead&&gap(d.g.position,you)<26)&&!TOWN.folk.some(p=>p.x<9e3&&!p.inside&&p.o&&p.o.g.visible&&gap(p,you)<13&&!TUTOR.tale.over)&&Math.hypot(vel.x,vel.z)<7;
     /* they come from wherever she can't see them, and stop around her: above her and to the sides, so you can look them in the face */
@@ -27,7 +27,10 @@
       for(const o of l)if(o!==pick)bye(o);
       if(!pick){h.off=hour_();keep();return}
       for(let t=0;t<14&&!owns(pick.g.kind)&&!room;t+=D)yield 0;h.n=Math.max(0,h.n-need_());h.lv++;h.kinds=[];h.off='';keep();HELPBAR.paint()}
-    function thanksStep(dt){HELPBAR.step(dt);if(!thx){still_=fits_()?still_+dt:0;if(still_>1.6){still_=0;thx=thanks_come();tw_=0}return}
+    /* it's out there without a circle around it, so somebody else's fear has found it. She says so, but not every time */
+    let again_t=0;function againStep(dt){if((again_t-=dt)>0)return;again_t=.3;if(room||acts||trip||on||me.down||!free_()||MIND.on||sv.ch<4||!no('again3')||did('again:'+sv.day))return;const d=demons.find(d=>d.fear&&d.mad&&!d.dead&&!d.stun&&d.mind===undefined?false:d.fear&&d.mad&&!d.dead&&!d.stun&&gap(d.g.position,you)<10&&sv.met.includes(d.kind)&&!owns(d.kind)&&!(d.mind&&d.mind.h&&d.mind.h.keeps_));if(!d)return;
+      if(few('again')){note('again:'+sv.day);MIND.speak('You again. Whose fear did you catch this time?',3.4)}}
+    function thanksStep(dt){HELPBAR.step(dt);againStep(dt);if(!thx){still_=fits_()?still_+dt:0;if(still_>1.6){still_=0;thx=thanks_come();tw_=0}return}
       tw_-=dt;for(let i=0;i<4&&thx&&tw_<=0;i++){const g=thx,r=g.next();if(thx!==g)break;if(r.done){thx=null;break}if(!r.value){tw_=0;break}tw_+=r.value}}
     const thanksHalt=()=>{const g=thx;thx=null;still_=0;along_=false;if(g)try{g.return()}catch(e){}};
     /* ---- what that does to the next day ----

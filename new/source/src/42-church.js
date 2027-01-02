@@ -22,6 +22,8 @@ const NAVE=(()=>{
   /* the story leads her in and out of this one, there's no way in by herself */
   ROOMS.hut={name:'The gravedigger',C:()=>STAGE().HUTR,make:S=>S.hutRoom(),light:S=>S.hutLight(),door:door_(-37.75,-54.70,.707,.707,.95),shut:1,floor:(x,z,c)=>c.y,...mat_,
     bump(p,r,c){for(let k=0;k<2;k++){rects(p,r,[[c.wx,-1.26,-.42,1.78],[c.candle[0]-.46,c.candle[0]+.46,c.wz,c.candle[2]+.32]]);rings(p,r,[[1.30,-.38,.21],[-.50,c.wz+.34,.12]]);p.x=Math.max(c.wx+.10+r,Math.min(c.ex-.05-r,p.x));p.z=Math.max(c.wz+.14+r,Math.min(c.ez-.08-r,p.z))}}};
+  /* the inn in the evening. She's led in there, too */
+  ROOMS.feast={...ROOMS.inn,make:S=>S.tavern({eve:1}),shut:1};
   const made={};let on=null,was=null,lit=null;
   const room_=k=>{const q=ROOMS[k];if(!made[k]){const S=STAGE();made[k]={b:S.batch(()=>q.make(S)),air:q.light(S)};made[k].b.show(false)}return made[k]};
   function make(k='church'){room_(k)}

@@ -11,7 +11,7 @@
     /* through the doors: then they're gone for today */
     const inside_=l=>{for(let i=l.length;i--;){const p=l[i];if(crew[p.kind]!==p){l.splice(i,1);continue}if(gap(p,DOOR_O)<.9||!p.to&&gap(p,DOOR_O)<2.4){SND.play('door',{x:p.x,z:p.z,v:.45,r:.82,far:26,gap:.4});p.idle=null;release(p.kind);gone.add(p.kind);left_.add(p.kind);l.splice(i,1)}}return!l.length};
     /* ---- that evening ---- */
-    /* it doesn't get dark before that, unless she goes home */STAY_[4]=()=>did('good1')&&!did('eve1')&&!did('spirits')&&!(room&&!NAVE.in);
+    /* it doesn't get dark before that, unless she goes home */STAY_[4]=()=>did('good1')&&!did('eve1')&&!did('feast');
     function*onSteps(){if(did('spirits'))return;let l=null,PR=null,over=false;while(DAY.day)yield .3;if(!room)EARS.toll(3);
       /* the bell rings, and three people go in */
       function*three(){while(!over||l&&l.length){if(DAY.night||room){for(const p of l||[])if(crew[p.kind]===p)release(p.kind);l=[];if(over||DAY.night)return;yield .3;continue}
@@ -22,7 +22,7 @@
         if(PR&&crew.priest===PR){PR.idle=()=>[['Be home before dark.']];PR.off={stay:true}}over=true}
       yield*together_(talk(),three())}
     /* ---- what they say when she walks by. Once each, while things are good ---- */
-    const WAKES={baker:'Open on a Sunday! My father would faint!',woodcutter:'I went all the way to the big rock today. Nothing ate me.',shepherd:'Is that a cloud? … It’s a nice cloud.',seamstress:'I’ve blown out the candles, dear. All but one.',farmer:'I walked to the dock and back. On purpose!',digger:'It’s quiet. For once I mean the good kind.'};
+    const WAKES={baker:'Open on a Sunday! My father would faint!',woodcutter:'I went all the way to the big rock today. Nothing ate me.',shepherd:'Is that a cloud? … It’s a nice cloud.',seamstress:'I’ve blown out the candles. All but one.',farmer:'I walked to the dock and back. On purpose!',digger:'It’s quiet. For once I mean the good kind.'};
     let wake_=4;
     function wakes_5(dt){if(vil()!==1||room||!TOWN.folk||DAY.night||(wake_-=dt)>0||sh||acts||!free_()||me.down)return;wake_=.4;let b=null,bd=6.6;for(const p of TOWN.folk){const k=p.kind,q=gap(p,you);if(q>=bd||!WAKES[k]||did('w:'+k)||p.inside||!p.o||!p.o.g.visible||p.run||p.talk||p.hid||unseen(p)||signs[k]||talks[k]||JOBS.mine(p)&&!JOBS.of(p).st||called(k)||crew[k]&&crew[k].then)continue;bd=q;b=p}
       if(!b)return;const t=WAKES[b.kind];note('w:'+b.kind);b.hi=Math.max(b.hi,12);b.wave=1.4;shout(b,t,2.2+t.length*.05);wake_=9+dice()*6}
@@ -59,11 +59,11 @@
       yield*staged(function*(){gone.delete('digger');const di=here=lead('digger'),a0=at(-43.4,-51.2),a1=at(-41.55,-55.9);put(di,a0.x,a0.z,way(a0,a1));di.idle=null;const cup=put_('hiscup',()=>STAGE().cup(0,0,0)),m=cup.l[0];di.wear0=di.wear;const w0=di.wear;let held=true;di.wear=W=>{w0&&w0(W);if(held){W.lx=-1.10;W.lz=.16;W.hx=.20}};di.after=()=>{if(held)m.position.set(di.x+S(di.yaw)*.40+C(di.yaw)*.20,di.o.g.position.y+.80,di.z+C(di.yaw)*.40-S(di.yaw)*.20)};
         SCENE.about([di,you],cw<ch?.66:.56,{v:2});walks(di,[RF(a1)],1.5);yield*goes(HUT_.x,HUT_.z,2.4,4);for(let t=0;t<4&&gap(di,a1)>1.5;t+=D){turnsTo(HUTDOOR,8);yield 0}yield*knocks3(HUTDOOR);
         /* and up he goes */di.to=di.then=null;held=false;drop('hiscup');float(di.x,di.z,2.1,'!','#ffd35a');SND.play('gasp',{x:di.x,z:di.z,v:.8,r:.9});di.fear=1;const y0=di.o.g.position.y,hop=(function*(){for(let t=0;t<.52;t+=D){di.hop=S(Math.min(1,t/.52)*Math.PI)*.55;yield 0}di.hop=0;puff(di.x,di.z,.8,0);puff(di.x,di.z,-.8,0)})();di.after=()=>{if(di.hop)di.o.g.position.y+=di.hop};yield*together_(hop,drops_(di));
-        di.face=way(di,you);for(let t=0;t<.45;t+=D){turnsTo(di,9);yield 0}di.fear=.35;{const q={x:di.x+S(way(di,you))*1.55,z:di.z+C(way(di,you))*1.55};if(gap(q,you)<2.6)yield*goes(q.x,q.z,1.8,1.6)}yield*says(DIG_ASK(di));di.after=null});
+        di.face=way(di,you);for(let t=0;t<.45;t+=D){turnsTo(di,9);yield 0}di.fear=.35;{const q={x:di.x+S(way(di,you))*1.55,z:di.z+C(way(di,you))*1.55};if(gap(q,you)<2.6)yield*goes(q.x,q.z,1.8,1.6)}yield*says(DIG_ASK(di));/* he's on his way back in already. And then there's something else */di.face=way(di,HUTDOOR);yield 1.5;di.face=way(di,you);yield .6;yield*says(by(di,['When they brought the old apothecary to me, his boots were clean. … Never mind.','scared']));di.after=null});
       note('digAsk');unaim();const p=here;if(p&&crew.digger===p){p.fear=0;p.face=null;p.idle=()=>[['Just don’t knock. Call me.']];p.off={stay:true}}yield .3}
     /* ---- the second of the better days: whatever is on the list, and the tea last. Everything that's missing comes first, see brews ---- */
     function*theTea(){const j=()=>sv.jobs.find(j=>JOBS.job(j).must);if(!did('pepper'))JOBS.must('pepper');let told=!!(j()&&j().st);
-      while(DAY.day&&!(did('digAsk')&&did('pepper')&&BAG.has('tea')&&!people_())){yield .4;const q=j();if(!told&&q&&q.st&&!TALK.on()&&free_()){told=true;yield .5;yield*thinks('I should tell the hunter that it was never the pepper.',2.4);yield*thinks('But I can’t.',2)}
+      while(DAY.day&&!(did('digAsk')&&did('pepper')&&BAG.has('tea')&&!people_())){yield .4;const q=j();if(!told&&q&&q.st&&!TALK.on()&&free_()){told=true;yield .5;yield*thinks('I should tell the hunter that it was never the pepper.',2.6);yield*thinks('But then I’d have to tell him everything.',2.8)}
         if(did('digAsk')&&!BAG.has('tea')){const o=others_();if(o){if(!aim||aim[2]!==o[2]||Math.hypot(aim[0]-o[0],aim[1]-o[1])>2){unaim();if(room||!near(o[0],o[1],3.2))goto_(...o)}else keepUp()}else brews('tea')}else if(want==='pot'&&!BAG.cooking&&BAG.has('tea'))want=null;if(did('digAsk')&&BAG.has('tea')&&aim&&!/your place/.test(aim[2]))unaim()}
       if(DAY.day){unaim();yield .8;while(!free_())yield .1;DAY.fall()}}
     /* ---- the church, in the dark. Somebody is there, and he doesn't open ---- */
@@ -87,9 +87,9 @@
 
     /* the better days, one after the other. Somebody who comes back from an older game is on the first one */
     CH[4]=function*(){want=null;enters=null;note('part1');
-      if(!did('eve1')){while(DAY.day){plan_(Math.max(1,T.people-1),false,false);note('good1');yield .5;if(!people_()&&free_()&&!SCENE.busy){yield 1.2;if(free_()&&!people_())DAY.fall()}}
-        yield*together_(toBed(),onSteps());note('eve1')}
-      gone.clear();if(!did('teaLeft')){if(!did('digAsk'))gone.add('digger');if(DAY.day){if(!did('pepper'))JOBS.must('pepper');plan_(Math.max(1,T.people-1),false,false)}yield*together_(theTea(),theHut(),(function*(){while(DAY.day)yield .3;yield*toBed()})(),onSteps(),atTheDoor())}else if(!DAY.day)yield*toBed();gone.clear();enters=null;unaim()};
+      if(!did('eve1')){/* an old game can be in the evening already, before any of this has begun */if(!did('good1')&&!DAY.day)yield*toBed();if(DAY.day)yield*together_(seek_(),(function*(){while(DAY.day){asks2_('farmer');note('good1');yield .5;if(!people_()&&free_()&&!SCENE.busy){yield 1.2;if(free_()&&!people_())DAY.fall()}}})());
+        yield*together_(toBed(),onSteps(),toInn());note('eve1')}
+      gone.clear();if(!did('teaLeft')){if(!did('digAsk'))gone.add('digger');if(DAY.day){if(!did('pepper'))JOBS.must('pepper');asks2_()}yield*together_(loaf_(),theTea(),theHut(),(function*(){while(DAY.day)yield .3;yield*toBed()})(),onSteps(),atTheDoor())}else if(!DAY.day)yield*toBed();gone.clear();enters=null;unaim()};
 
     /* ================= scene 7: the sermon =================
        The next morning the cup is empty, and he says that he was asleep. Then he goes in and rings the bell until everybody is there.
@@ -149,7 +149,7 @@
       /* all of it in the picture, up to the ridge */SCENE.shot({...STEP_(.9,4.2),y:y0+4.9,k:cw<ch?1.46:1.22,v:1.5,hero:P.position,open:.01});yield*goes(...Object.values(STEP_(.2,8.6)),2.4,3);
       const N=12,at_=[...Array(N)].map((_,i)=>{const u=1.2+[-.4,1.1,-1.6,.5,2.3,-2.2,0,1.7,-1,2.7,-.1,.9][i],q=STEP_(u,3.9-i*.72);return{x:q.x,z:q.z,y:ROOF(u),t:.2+i*.27}}),W_=WSP(N,(i,t)=>{const q=at_[i],s=t-q.t;if(s<0||s>5.2)return null;/* slowly through the slates, and then off */const a=ease(s/1.5),b=Math.pow(lim((s-1.1)/4.1,0,1),1.7),w=(.35+1.6*b);return[lerp(q.x,WOODS.x,b)+S(i*2.4+t*1.7)*w*a,q.y-.5+1.9*a+2.2*S(b*3.14)-6*b*b+S(t*2.2+i)*.2,lerp(q.z,WOODS.z,b)+C(i*1.7+t*1.5)*w*a]});
       SND.play('wind',{v:.6,r:.8});for(let i=0;i<6;i++)SND.play('wisp',{x:you.x,z:you.z,v:.45,r:.52+i*.035,i,at:.2+i*.42,gap:0});let told=0,n=0;
-      try{for(let t=0;t<7.6;t+=D){W_.step(t,D);if(t<5.4)for(n-=D*lim(t*18,0,34)*(t>3.6?.5:1);n<0;n++){/* through every gap between the slates */const u=1.2+(dice()-.5)*5.6,q=STEP_(u,4.6-dice()*9.4);art.smoke(q.x,ROOF(u)+.05,q.z,-.35-dice()*.5,.55+dice()*.6,-.15+dice()*.3,.85+dice()*.95,2+dice()*1.1,.88)}turnsTo(t<2.2?DOOR_C:WOODS,2.4);if(t>3.4){const q=STEP_(-1.6,1.6);SCENE.shot({x:q.x,z:q.z,y:y0+6.2,k:cw<ch?1.56:1.30,v:.7,hero:P.position,open:.01})}if(t>1.9&&!told){told=1;MIND.think('So that’s where all the fear comes from.',2.7)}if(t>4.9&&told<2){told=2;MIND.think('It was never the place. It’s him.',3.2)}yield 0}}finally{W_.off()}yield .8;note('sermon');WILD_.turn()}
+      try{for(let t=0;t<7.6;t+=D){W_.step(t,D);if(t<5.4)for(n-=D*lim(t*18,0,34)*(t>3.6?.5:1);n<0;n++){/* through every gap between the slates */const u=1.2+(dice()-.5)*5.6,q=STEP_(u,4.6-dice()*9.4);art.smoke(q.x,ROOF(u)+.05,q.z,-.35-dice()*.5,.55+dice()*.6,-.15+dice()*.3,.85+dice()*.95,2+dice()*1.1,.88)}turnsTo(t<2.2?DOOR_C:WOODS,2.4);if(t>3.4){const q=STEP_(-1.6,1.6);SCENE.shot({x:q.x,z:q.z,y:y0+6.2,k:cw<ch?1.56:1.30,v:.7,hero:P.position,open:.01})}if(t>1.9&&!told){told=1;MIND.think('It was never the place. It’s him.',2.9)}if(t>5.1&&told<2){told=2;MIND.think('And I can’t tell anybody how I know.',3)}yield 0}}finally{W_.off()}yield .8;note('sermon');WILD_.turn()}
     /* they come out again, one after the other, and nobody says a word */
     function*goHome_(){const l=['seamstress','farmer','shepherd','digger'];for(let i=0;i<l.length;i++){const k=l[i],p0=folk_(k);if(room||crew[k]||gap(you,DOOR_O)>30)continue;const p=lead(k),q=STEP_(1.2+(i%2?.5:-.4),5.7);put(p,q.x,q.z,YAW);p.inside=0;SND.play('door',{x:q.x,z:q.z,v:.4,r:.82,far:26,gap:.5});p.wear=W=>{W.hx+=.26;W.mood='scared'};const s0=(()=>{far(p,STEP_(.4,9.4));return p.s})(),to=k==='digger'?[STEP_(.2,9),at(-34.6,-58.6),at(...TOWN.HOME.digger)]:[STEP_(.2,9),on_(s0-12),on_(s0-30),on_(s0-50)];leaves(p,to,1.5);yield 1.7}}
     CH[5]=function*(){want=null;enters=null;ROAD=ROAD0;
@@ -174,7 +174,7 @@
       if(!did(o.asked)){yield*hear(o.k,o.ask);note(o.asked);p.idle=idle;if(o.then){while(!free_())yield .1;yield*thinks(...o.then)}}
       while(!did(o.given)){yield .25;if(!DAY.day)continue;if(crew[o.k]!==p){p=sick_(o.k,o.at,o.wear);p.idle=idle;if(o.set)o.set(p)}if(!p.idle)p.idle=idle;if(BAG.has(o.brew)){p.idle=null;yield*hear(o.k,o.give,{sign:'cure'});BAG.add(o.brew,-1);note(o.given);p.idle=idle;sv.brew=sv.brew===o.brew?null:sv.brew;tick(o.brew,TALK.NAME[o.k],o.done);SND.play('cheer',{v:.3})}}
       /* they stay there until it gets dark */while(DAY.day)yield .4;if(crew[o.k]===p){p.fear=0;p.off={stay:true}}}
-    const BAKER_={k:'baker',at:[-14.75,-5.55,-11.5,-9.2,.45],wear(W,p){W.rx=lerp(W.rx,-1.02,1);W.lx=-1.20;W.lz=.50;W.hx+=.16;if(!p.talk)W.mood='scared'},asked:'burnAsk',ask:BURN_ASK,then:['And that one said it in front of everybody.',3.2],brew:'burn',given:'burnGiven',give:BURN_GIVE,done:'He has his burn salve.'},
+    const BAKER_={k:'baker',at:[-14.75,-5.55,-11.5,-9.2,.45],wear(W,p){W.rx=lerp(W.rx,-1.02,1);W.lx=-1.20;W.lz=.50;W.hx+=.16;if(!p.talk)W.mood='scared'},asked:'burnAsk',ask:BURN_ASK,brew:'burn',given:'burnGiven',give:BURN_GIVE,done:'He has his burn salve.'},
       CUTTER_={k:'woodcutter',at:[28.05,15.05,25.2,11.2,.35],set(p){if(!sets.some(s=>s.name==='log'))put_('log',()=>STAGE().log(28.10,15.25,look_(28.1,15.25,25.2,11.2,.35)));sits_(p,true)},wear(W,p){W.hx+=.22;W.ux+=.08;if(!p.talk)W.mood='scared'},asked:'woodAsk',ask:WOOD_ASK,brew:'rub',given:'woodGiven',give:WOOD_GIVE,done:'He has something for his back.'};
     /* a devil that has just become itself again, and a moment for the two of them. f(d): what happens */
     function*calms(h,f){while(alive(h)&&!free_()&&!room)yield .1;if(!alive(h)||room)return;h.keeps_=true;yield*staged(()=>f(h.d));if(!alive(h))return;yield*offers_(h)}
@@ -192,12 +192,12 @@
         if(set&&d>78&&!trip){set=false;drop('burned');RAIN.off();if(alive(blaze))drop_h(blaze);blaze=null}if(!set){yield .2;continue}
         if(!alive(blaze)){if(d<44&&!me.down){const q=tree(0);blaze=devil('fire',...RF(q),{fear:1,hp:280,wakes:0});blaze.keeps_=true;blaze.d.home={x:C0.x,z:C0.z};clings(blaze)}continue}
         if(me.down||room){drop_h(blaze);blaze=null;yield .5;continue}
-        if(blaze.sees!==60){if(d<11.5&&free_()){if(!did('fireSeen')){unaim();yield*staged(function*(){const d=blaze.d,p=d.g.position,n0=blaze.hops||0;SCENE.at(13.4,230.1,cw<ch?.74:.58,{v:1.7});for(let t=0;t<7&&(blaze.hops||0)<n0+1;t+=D){turnsTo(p,4);yield 0}MIND.speak('You’re not chasing anybody. You’re scared of going out.',4.2);for(let t=0;t<4.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(d,'!');d.mind.aim=way(p,you);yield .7});note('fireSeen')}
+        if(blaze.sees!==60){if(d<11.5&&free_()){if(!did('fireSeen')){unaim();yield*staged(function*(){const d=blaze.d,p=d.g.position,n0=blaze.hops||0;SCENE.at(13.4,230.1,cw<ch?.74:.58,{v:1.7});for(let t=0;t<7&&(blaze.hops||0)<n0+1;t+=D){turnsTo(p,4);yield 0}MIND.speak('You don’t want to burn anything. That’s the baker’s fear on you.',4.2);for(let t=0;t<4.6;t+=D){turnsTo(p,4);yield 0}WILD.mark(d,'!');d.mind.aim=way(p,you);yield .7});note('fireSeen')}
             blaze.sees=60;WILD.quit&&WILD.quit(blaze.d);wake(blaze.d);blaze.d.wait=.9}continue}
         hot(blaze);if(tamed(blaze))break}
       note('fire');RAIN.stop();yield*calms(blaze,function*(d){const p=d.g.position;WILD.start(d,(function*(){for(;;){d.mind.aim=way(p,you);yield .1}})(),5);const q=nears(d,.75);yield*goes(q.x,q.z,2,2.4);SCENE.at((RF(you)[0]+RF(p)[0])/2,(RF(you)[1]+RF(p)[1])/2+.3,cw<ch?.40:.34,{v:2.2});for(let t=0;t<.5;t+=D){turnsTo(p,7);yield 0}DOES.set({reach:1});yield .7;
         /* it holds on to her finger */WILD.pose(d,WILD.POSE.fire.hug,.3);const gl=put_('glow',()=>STAGE().halo(scene,(you.x+p.x)/2,p.y+.72,(you.z+p.z)/2,1.25,0)).v;for(let t=0;t<.8;t+=D){gl.material.opacity=.75*ease(t/.7);turnsTo(p,7);yield 0}WILD.mark(d,'heart');MIND.think('It’s only warm.',3);for(let t=0;t<2.6;t+=D){gl.material.opacity=.70+.06*S(now2*9);if(dice()<D*7)art.spark(gl.position.x+(dice()-.5)*.3,gl.position.y,gl.position.z+(dice()-.5)*.3,[0xffc24a,0xffe9a0][dice()*2|0],1,.8,.045);yield 0}DOES.set({reach:0});for(let t=0;t<.3;t+=D){gl.material.opacity*=.8;yield 0}drop('glow')});
-      tick('fire','The burned ground','Fire isn’t afraid of going out anymore.');if(alive(blaze))fades(blaze);blaze=null;const f=()=>{if(room||gap(C0,you)>70)drop('burned');else later_.push(f)};later_.push(f)}
+      tick('fire','The burned ground','Fire is only warm again.');if(alive(blaze))fades(blaze);blaze=null;const f=()=>{if(room||gap(C0,you)>70)drop('burned');else later_.push(f)};later_.push(f)}
 
     /* ---- the Bear and the sled, in the berry woods, at night ---- */
     const SLED_=[-119.2,-5.4],SLEDYAW=look_(-119.2,-5.4,-112,-7.6),EDGE_=[-48.5,-5.6];let bear=null,sled=null;
@@ -212,7 +212,7 @@
     /* every twig that snaps, and it roars at it */
     function*snaps_(){const b=bear.d,p=b.g.position,m=b.mind;let go=null;const twig=(x,z)=>{SND.play('snap',{x,z,v:1.2,r:.8,far:30,gap:0});for(let i=0;i<4;i++)art.spark(x,ground(x,z)+.15,z,[0x8a5f42,0xc39a64][i%2],1,1.6,.05)},roar=function*(x,z){WILD.mark(b,'!');m.aim=way(p,{x,z});yield .35;WILD.pose(b,WILD.POSE.brute.warn,.14);SND.play('brute.mad',{x:p.x,z:p.z,far:40,v:.9,gap:0});kick=.8;yield 1.25;WILD.pose(b,null,.2)};
       WILD.start(b,(function*(){for(;;){if(go){const g=go;go=null;yield*g}yield 0}})(),5);SCENE.at(SLED_[0]+.3,SLED_[1]+.2,cw<ch?.66:.52,{v:1.8});for(let t=0;t<1.1;t+=D){turnsTo(p,5);yield 0}
-      /* one under her own foot */twig(you.x,you.z);go=roar(you.x+RT.x*3,you.z+RT.z*3);yield 2.1;{const q=at(SLED_[0]+3.2,SLED_[1]+1.6);twig(q.x,q.z);go=roar(q.x,q.z)}yield 1.1;MIND.speak('You’re scared of your own noise.',3.6);yield 1;go=(function*(){WILD.pose(b,WILD.POSE.brute.panic,.15);yield 2;WILD.pose(b,null,.2)})();yield 2.3;WILD.mark(b,'!');m.aim=way(p,you);yield .5}
+      /* one under her own foot */twig(you.x,you.z);go=roar(you.x+RT.x*3,you.z+RT.z*3);yield 2.1;{const q=at(SLED_[0]+3.2,SLED_[1]+1.6);twig(q.x,q.z);go=roar(q.x,q.z)}yield 1.1;MIND.speak('You’d never hurt anybody. And neither would he.',3.6);yield 1;go=(function*(){WILD.pose(b,WILD.POSE.brute.panic,.15);yield 2;WILD.pose(b,null,.2)})();yield 2.3;WILD.mark(b,'!');m.aim=way(p,you);yield .5}
     /* whoever pulls it: the rope is always tight. Gives back how much it moves */
     const nose_=()=>({x:sled.position.x+S(sled.rotation.y)*1.75,z:sled.position.z+C(sled.rotation.y)*1.75}),tows=p=>{const n=nose_(),x=p.x-n.x,z=p.z-n.z,l=Math.hypot(x,z),s=sled.position;sled.rotation.y=turn(sled.rotation.y,Math.atan2(p.x-s.x,p.z-s.z),1-Math.exp(-5*D));let v=0;if(l>.75){v=l-.75;s.x+=x/l*v;s.z+=z/l*v}s.y+=(ground(s.x,s.z)-s.y)*(1-Math.exp(-12*D));return v/(D||.016)};
     /* it takes the rope, and pulls her home. She sits on top of the logs, and she doesn't have to do anything */
@@ -246,7 +246,7 @@
     /* ---- the next morning, and the innkeeper ----
        'burn', 'wood': they've thanked her. 'bigbag': two of everything at once. 'laughs': the Clown has done its trick, and she has laughed */
     const BAG_PIC=()=>`<svg viewBox="0 0 64 64" width="72" height="72" style="overflow:visible" aria-hidden="true">${$('bagb').querySelector('svg').innerHTML}</svg>`;
-    const BURN_THX=()=>[['My hand doesn’t hurt anymore. And I’ve lit the oven. Me!','happy'],['I was nine when it burned. That’s very small, isn’t it?',null,[['Very small',()=>{GIFTS.bite('bread',2);note('burn');return[['You’ll get bread from me. Every day. Even on Sundays!','happy',null,pic_('bread')]]}]]]];
+    const BURN_THX=()=>[['My hand doesn’t hurt anymore. And I’ve lit the oven. Me!','happy'],['I was nine when it burned. That’s very small, isn’t it?',null,[['Very small',()=>{GIFTS.bite('bread',2);note('burn');return[['You’ll get bread from me. Every day. Even on Sundays!','happy',null,pic_('bread')],...(GIFTS.had('r:dye:yellow')?[]:GIFTS.from('baker','r:dye:yellow',[]))]}]]]];
     const WOOD_THX=()=>[['You pulled my sled back? By yourself?',null,[['I’m stronger than I look',()=>{note('wood','bigbag');return[['… I’m strong, too. I suppose that’s all right.','happy'],['Here. I’ve made you a bigger bag. I can do small things, too.','happy',null,BAG_PIC()]]}]]]];
     /* the sled stands next to his house now */
     const SLEDHOME=[27.6,13.0],cutSled=()=>sledAt(...SLEDHOME,look_(...SLEDHOME,24.5,9.5));
@@ -290,7 +290,7 @@
         else if(DAY.night&&!did('clown')&&!alive(clown)&&!hunt_)to([...SHOW_,'the travelling show'])}}
     /* every morning there's fresh bread in front of her door */
     let crumbs=-1;function breadStep(){if(!did('burn')||sv.ch>11||!DAY.day||crumbs===sv.day)return;if(crumbs<0&&!room){crumbs=sv.day;return}if(room||trip||acts||gap(you,PORCH)>7)return;crumbs=sv.day;if(BAG.count('bread')<5){GIFTS.bite('bread');float(you.x,you.z,you.y+2.1,'+1 Fresh bread','#ffe08a');SND.play('got',{i:2})}}
-    CH[7]=function*(){want=null;enters=null;ROAD=ROAD0;for(const k of['innkeeper','girl'])gone.delete(k);if(DAY.day){/* who's taken already */plan_(Math.max(1,T.people-2),false,false)}
+    CH[7]=function*(){want=null;enters=null;ROAD=ROAD0;for(const k of['innkeeper','girl'])gone.delete(k);if(DAY.day)asks2_('digger');
       yield*together_(thanks_('baker',BAKER_.at,BURN_THX,'burn','bread','It doesn’t hurt anymore.'),thanks_('woodcutter',[26.05,13.9,23.5,10.5,.3],WOOD_THX,'wood','sled','He has his sled back.',()=>cutSled()),innkeeper_(),theClown(),guide7(),(function*(){while(!(DAY.day&&did('clown'))){while(DAY.day)yield .3;yield*toBed()}})());drop('sled');sled=null;gone.clear();unaim()};
 
     /* ================= scene 9: the way home that doesn't fit =================
@@ -311,5 +311,5 @@
       /* she looks it up herself */
       let w=0;while(!did('line')){yield 0;if(trip||room&&!NAVE.in&&false)continue;if(chart.hidden){if(!tip_&&free_()&&!SCENE.busy)hint('Open your map',press(()=>mid('mapb')));if(tip_&&(w-=D)<=0){w=1.75;flash('map')}continue}
         done();yield .35;const q=at(...INNDOOR()),l=TRAIL.way(q.x,q.z,...RF(PORCH))||[q,PORCH];WAYLINE.show([q,...l,{x:PORCH.x,z:PORCH.z}]);while(!chart.hidden&&!WAYLINE.done)yield 0;if(chart.hidden)continue;
-        WAYLINE.says('That’s the way home. I walk it every day.');yield 3.2;if(chart.hidden)continue;WAYLINE.says('So what was the old apothecary doing in the woods?');yield 3.2;note('line')}
+        WAYLINE.says('That’s the way home. I walk it every day.');yield 3.2;if(chart.hidden)continue;WAYLINE.says('So what was the old apothecary doing in the woods?');yield 3.2;if(chart.hidden)continue;WAYLINE.says('In clean boots.');yield 2.4;note('line')}
       while(!chart.hidden)yield 0;/* somebody on the stairs is wide awake */yield .7;if(kid_)asks_(kid_,true);enters=null;while(NAVE.in||trip)yield .2;gone.delete('innkeeper')}

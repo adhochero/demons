@@ -10,8 +10,12 @@
     function plan_(all,fright,home){if(sv.plan===sv.day||!DAY.day)return;sv.plan=sv.day;keep();let n=all-sv.jobs.length-(WORRY.now()?1:0),door=home&&athome();
       if(fright&&n>0&&!WORRY.now()){const d=door&&dice()<.5;if(WORRY.begin(d)||d&&WORRY.begin(false)){n--;if(WORRY.now().door)door=false}}
       if(n>0)JOBS.plan(n,may,k=>TIED.test(k),door)}
+    /* in the story it isn't up to chance: each of these days has the ones who come, and each of them brings something else. l: who. Everything that isn't a tea is one of MORE_ */
+    function asks2_(...l){if(sv.plan===sv.day||!DAY.day)return;sv.plan=sv.day;keep();for(const k of l)if(!sv.jobs.some(j=>JOBS.job(j).w===k))JOBS.plan(1,w=>w===k&&may(w),k=>TIED.test(k),false)}
+    /* a game of hide and seek, a loaf for the hunter, flowers for the graves. How many of them are still waiting today */
+    const MORE_=new Set();
     /* still to do today, as far as people go */
-    const people_=()=>{const q=WORRY.now();return sv.jobs.length+(q&&(q.st!==1||WORRY.byDay)?1:0)};
+    const people_=()=>{const q=WORRY.now();return sv.jobs.length+(q&&(q.st!==1||WORRY.byDay)?1:0)+MORE_.size};
 
     /* ---- at home ----
        Two knocks. Her devils are gone at once: each one melts into a puddle on the floor, and now and then two eyes look out of it. Then the door opens and somebody comes up the stairs */
@@ -64,7 +68,7 @@
     function*comesUp_(kind,l,hey,from_){for(;;){yield .2;if(room||!near(0,0,38)||!free_()||SCENE.busy||asks__||!DAY.day||jr)continue;asks__=true;let p=null;try{p=lead(kind);p.idle=null;
           if(from_&&(p.x>9e3||gap(p,you)>20)){/* out of sight, but close enough */const q=at(...from_);if(gap(q,you)>7&&(unseen(q)||gap(q,you)>15))put(p,q.x,q.z,way(q,you));else{yield .5;continue}}
           p.tell=l;if(yield*comesTo_(p,hey,44)){p.tell=null;return p}p.tell=null;if(crew[kind]===p){shout(p,'Later, then.',1.6);p.off={stay:true}}}finally{asks__=false;if(p)p.tell=null}yield 6}}
-    function*stops(j){const J=JOBS.job(j),p=lead(J.w);p.idle=()=>JOBS.says(p)||[['Thank you!','happy']];try{yield*comesTo_(p,HEY[J.w]||'Apothecary! Do you have a minute?');
+    function*stops(j){const J=JOBS.job(j),p=lead(J.w);p.idle=()=>JOBS.says(p)||[['Thank you!','happy']];try{yield*comesTo_(p,HEY[J.w]);
       p.idle=null;if(crew[J.w]===p){/* over to where they'll wait, or simply off */if(room||JOBS.stop(p)>=0||scared__(p))release(J.w);else leaves(p,[from(p,6,26)],1.9)}
       if(j.st&&sv.jobs.includes(j)){yield .6;look_up()}}finally{p.idle=null}}
     /* the first time she has to look up what helps */
@@ -106,7 +110,7 @@
     /* the story needs everybody, or this one */
     function taken_(k){const c=called(k);if(!c)return;if(jrc===c){const g=jr;jr=jrc=null;jw=0;if(g)try{g.return()}catch(e){}}COMING.splice(COMING.indexOf(c),1);if(c.j){c.j.out=false;if(!c.j.st&&sv.jobs.includes(c.j))JOBS.spot(c.j)}const p=crew[k];if(p)Object.assign(p,{to:null,then:null,idle:null,face:null,eye:null,act:'stand',hid:false,fear:0})}
     function callsOff(){for(const c of[...COMING]){if(c===jrc||c.st==='in')continue;if(room||!c.p||unseen(c.p)&&gap(c.p,you)>6)home_(c);else if(!c.over){c.over=true;c.asked=true;if(c.st!=='goes')turnBack(c)}}}
-    const HEY={girl:'Apothecary! Hey!',innkeeper:'Love! Over here!',digger:'Apothecary? When you’ve got a minute. No hurry.'},/* that one only makes sense where there's a door to knock on */hey_=(c,s)=>c.j&&c.j.st?'There you are!':c.w==='digger'&&Math.hypot(c.p.x-PORCH.x,c.p.z-PORCH.z)<20?'I didn’t want to knock.':HEY[c.w]||'Apothecary! Do you have a minute?';
+    const HEY={girl:'Apothecary! Hey!',innkeeper:'Love! Over here!',digger:'Apothecary? When you’ve got a minute. No hurry.',farmer:'Yoo-hoo! Over here, dear!',shepherd:'Oh, good! There you are!',seamstress:'Have you got a moment?',baker:'Wait! I’ve got dough on my hands, but wait!',woodcutter:'… Excuse me.',hunter:'Hey. Got a minute?'},/* that one only makes sense where there's a door to knock on */hey_=(c,s)=>c.j&&c.j.st?'There you are!':c.w==='digger'&&Math.hypot(c.p.x-PORCH.x,c.p.z-PORCH.z)<20?'I didn’t want to knock.':HEY[c.w];
     /* outside: they've seen her, come over and ask. tapped: she came to them */
     function*meets(c,tapped){const p=c.p,was=c.st;c.st='talks';let ok=false;const scare_=()=>unrest()||demons.some(d=>d.mad&&!d.dead&&!d.stun&&gap(d.g.position,p)<9.5),gone__=()=>room||crew[c.w]!==p;p.to=p.then=null;p.act='stand';p.since=0;
       if(!tapped){p.face=way(p,you);p.wave=1.4;shout(p,hey_(c,was),2.2);yield .5;let st=0,sx=p.x,sz=p.z;
@@ -119,7 +123,7 @@
     function callStep(dt){
       if(!room&&(eye__-=dt)<0){eye__=.3;for(const p of TOWN.folk)if(p.x<9e3&&!unseen_(p))eyed[p.kind]=now2}
       /* the ones who can't get away call her over when she comes by */
-      if(!room&&!on&&!acts)for(const j of sv.jobs)if(!j.st&&!j.door){const p=folk_(JOBS.job(j).w),q=gap(p,you);if(q>30)j.hi=0;else if(!j.hi&&q<9&&!p.led&&!p.talk&&!p.run&&!unseen(p)&&calm__()&&sayT<=0){j.hi=1;p.wave=1.5;shout(p,HEY[p.kind]||'Apothecary! Do you have a minute?',2.2)}}
+      if(!room&&!on&&!acts)for(const j of sv.jobs)if(!j.st&&!j.door){const p=folk_(JOBS.job(j).w),q=gap(p,you);if(q>30)j.hi=0;else if(!j.hi&&q<9&&!p.led&&!p.talk&&!p.run&&!unseen(p)&&calm__()&&sayT<=0){j.hi=1;p.wave=1.5;shout(p,HEY[p.kind],2.2)}}
       if(!COMING.length)return;idle_=jobs_()?0:idle_+dt;if(idle_>1.5)callsOff();for(const c of[...COMING])oneCall(c,dt)}
     function oneCall(c,dt){c.cool-=dt;if(c.st==='in')return;const moves=c.st==='comes'||c.st==='goes';
       if(room){c.loose=true;c.out_=athome();if(moves)c.s+=c.v*dt}

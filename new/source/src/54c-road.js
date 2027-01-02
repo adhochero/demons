@@ -2,8 +2,9 @@
        The boat, the farmer, and the first of them. See play: after a reload it starts at the beginning of the part you were in */
     const GREET=()=>[['You must be the new apothecary!','happy'],['I told the others I’d walk you up. It’s not far. Well. It’s a bit far.','happy'],['Follow me.','happy']];
     /* she only gets to the end of the sentence when it's too late */
-    const ONWAY=()=>{const devils=['Are there many devils here?',()=>[['More every year, dear. But not on the road!'],cuts(['Never on the …'],.25)]];
-      return[['You’ll like it here. Good soup, good people.','happy'],['And the priest looks after us.','happy',[['What happened to the last apothecary?',()=>[['A devil got him, poor man. In the woods, at night.','scared'],['The priest says that he strayed from the path.',null,[devils]]]],devils]]]};
+    const ONWAY=()=>{const road=[['More every year, dear. But not on the road!'],cuts(['Never on the …'],.25)],devils=['Are there many devils here?',()=>road];
+      return[['You’ll like it here. Good soup, good people.','happy'],['And the priest looks after us.','happy',[['What happened to the last apothecary?',()=>[['A devil got him, poor man. In the woods, at night. It’s been a month now.','scared'],['The priest says that he strayed from the path.',null,[devils]]]],
+        /* she doesn't have to ask for him, she hears about it either way */['Are there many devils here?',()=>[['One of them got the last apothecary, dear. In the woods, at night. It’s been a month now.','scared'],['The priest says that he strayed from the path.'],...road]]]]]};
     /* where the bushes shake, where it comes out on the road, and where the farmer's shoe and her own bag end up */
     const BUSH=at(38.4,-86.9),COMES=at(35.5,-91.5),SHOE=at(37.3,-93.1),PUT=at(38.5,-95.3),SEAT=at(39.5,-93.4);
     /* the bushes shake: leaves fly off them */
@@ -23,7 +24,7 @@
         for(let t=0,said=0;t<T_;t+=D){const u=t/T_,k=1-(1-u)*(1-u)*(1+.35*u),o=m.position,x=lerp(a.x,b.x,k),z=lerp(a.z,b.z,k);v=D>0?Math.hypot(x-o.x,z-o.z)/D:0;o.x=x;o.z=z;rock(m,v);bow(m,v,D);if(t>5.9&&!said){said=1;E.wave=1.5}yield 0}
         rides.a={x:you.x,y:you.y,z:you.z};rides.b=at(52.4,-138.9);rides.hop=0;SND.play('bump');SND.play('cloth',{at:.15});SND.play('step.wood',{at:.52,v:1.4,gap:0});SND.play('creak',{at:.6});while(rides)yield 0;hold=false},
       /* 1: up the dock to her. If you walk off instead she runs after you */
-      function*(){const E=lead('farmer');DOES.carries(true);if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);things_()}goal=E;E.idle=GREET;TALK.forget(E);
+      function*(){const E=lead('farmer');DOES.carries(true);if(sv.look.hat==='witch')note('pointy');if(fresh){const p=at(52.4,-138.9),q=at(51.55,-128.1);goOut(p.x,p.z,YAW+Math.PI);put(E,q.x,q.z,YAW+.1);things_()}goal=E;E.idle=GREET;TALK.forget(E);
         give('stick');yield .25;E.wave=1.5;shout(E,'Over here!',2.4);hint('Drag to walk',SHOW.drag);let l=0;while(l<1.8){l+=Math.hypot(vel.x,vel.z)*D;yield 0}done();
         let t=0,near=false,idle=0;while(!TALK.heard(E)){if(TALK.on()){done();t=0;near=false;const was=TALK.talks();yield 0;/* you left in the middle of it. She waits */if(was&&!TALK.on()&&!TALK.heard(E))shout(E,'I wasn’t finished!',2);continue}const q=gap(you,E);
           /* past her, and on */if(q>9&&you.x*F.x+you.z*F.z>-131.5||q>16){done();yield*after(E,GREET);break}
@@ -60,15 +61,15 @@
         /* well in the picture, or nobody knows what to tap on */for(let t=0,w=0;!(inView(d)&&gap(p,you)>1.5||t>5&&sees(d))||gap(p,you)>5.4||dg;t+=D){/* it has lost her, or can't get to her from there */if(gap(p,you)<5.4){w=0;/* right there, but at the edge of the picture */if(t>2.5)look={o:d,k:.5}}else{look=null;if((w+=D)>5||gap(p,you)>13){w=0;again_(d)}}yield 0}
         look={o:d,k:.5};yield .5;give('heart');slow(()=>.05,p);aims=true;const aim=()=>hint('Tap it to lock on',SHOW.tap(()=>({x:p.x,y:0,z:p.z,h:d.k.h}),()=>d.stun?[]:[[d,()=>{target=d}]]));target=null;aim();while(target!==d)yield 0;done();fast();look=null;ready=true;wake(d);
         /* n: which one comes next, w: how long since the last one. It doesn't go down before you've had all of them */
-        const ORD=['s2','s3','s0','s1'];let moved=false,n=ORD.findIndex(k=>no(k)),w=0,idle=0,help=0,told_=false,/* how long it leaves her alone. After every new spell there's time to look at what it did */rest=1.2,hits=false;if(n<0)n=4;const fits=t=>gap(p,you)<RANGE-1.5&&inView(d)&&!me.down&&!dg&&!(me.cast>0)&&!teles.some(q=>q.dur-q.t<t);
+        const ORD=['s2','s3','s0','s1'];let moved=false,n=ORD.findIndex(k=>no(k)),w=0,idle=0,help=0,told_=false,said3=false,/* how long it leaves her alone. After every new spell there's time to look at what it did */rest=1.2,hits=false;if(n<0)n=4;const fits=t=>gap(p,you)<RANGE-1.5&&inView(d)&&!me.down&&!dg&&!(me.cast>0)&&!teles.some(q=>q.dur-q.t<t);
         while(!d.stun){me.hp=Math.max(me.hp,24);d.home.x=p.x;d.home.z=p.z;w+=D;if(n<4)d.hp=Math.max(d.hp,100);if((rest-=D)>0)d.wait=Math.max(d.wait||0,.35);/* and later it takes a breath after each attack */{const a=teles.some(t=>t.d===d)||!!d.dash||!!d.run||!!d.rush;if(hits&&!a)rest=Math.max(rest,1.3);hits=a}if(n===2&&w>.9&&w<1.2&&!tip_&&!moved){moved=true;say('Keep moving while you cast.',3)}
           if(n<4&&d.mad&&!me.down&&!dg){let l=null;
             if(n===0){const t=w>.9&&teles.find(t=>t.d.mad&&t.kind!=='o'&&t.dur-t.t<.42&&t.dur-t.t>.14&&(under(t)||w>7));if(t)l=L.ward(t)}
-            else if(n===1){if(w>2.9&&me.cd[3]<=0&&fits(.5))l=L.frost(d)}
+            else if(n===1){/* before she hits it for the first time */if(!said3&&w>.7&&!tip_){said3=true;MIND.speak('This won’t hurt you. It only hits the fear.',3.3)}if(w>4.1&&me.cd[3]<=0&&fits(.5))l=L.frost(d)}
             else if(n===2){if(w>3.9&&fits(.45))l=L.bolt(d)}
             else if(w>3.2&&me.cd[1]<=0&&fits(.6))l=L.blast(d);
             if(l){done();help=0;idle=0;yield*l;if(!no(ORD[n]))n++;w=0;rest=Math.max(rest,3.3);continue}}
-          if(!told_&&n>2&&d.hp<d.max-12&&w>.5&&!tip_){told_=true;say('The bar is its fear. Every hit knocks some of it off.',4.4)}
+          if(!told_&&n>2&&d.hp<d.max-12&&w>.5&&!tip_){told_=true;say('The bar is the fear on it. Every hit knocks some of it off.',4.4)}
           /* nobody gets away from it */
           if(gap(p,you)>14&&!d.run&&!d.dash&&!d.rush&&!d.wind&&!me.down)again_(d);if(!d.mad&&!shots.length&&!me.down)wake(d);
           /* she seems to have forgotten how */idle=me.cd[0]>0||shots.length?0:idle+D;if(n>2){const k=idle>3.8&&!me.down&&!slowly?target===d?1:2:0;if(k!==help){help=k;if(!k)done();else if(k===1)hint('Swipe up to attack!',SHOW.swipe[0]);else aim()}}yield 0}done();target=null},
@@ -86,11 +87,11 @@
           goesOn=()=>{if(alive_(h)&&d.mind&&!d.vow&&!HUG.with(d)&&d.mind.busy<5&&!d.mind.leap)WILD.start(d,brings(),5)};
         /* the wisps have reached her. A new bar comes up under the others, and they go into it. This first time a single devil is enough, and then she may keep one */
         const meets_=function*(){for(let t=0;t<3.5&&(t<.5||wisps.length);t+=D){goesOn();yield 0}for(let t=0;t<.25;t+=D){goesOn();yield 0}give('meter');HELPBAR.first(0);SND.play('pop',{v:.5,r:.9});for(let t=0;t<.55;t+=D){goesOn();yield 0}HELPBAR.first(1,true);for(let t=0;t<1.45;t+=D){goesOn();yield 0}SND.play('gift',{i:3,v:.8});say('You can accept a familiar now.',3.2)};
-        goesOn();yield*meets_();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That shoe isn’t yours. … And it isn’t mine.',3.2);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
-        for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
+        goesOn();yield*meets_();for(let t=0;t<16&&!h.gave;t=HUG.with(d)?0:t+D){goesOn();yield 0}yield .35;yield*tells_('That shoe isn’t yours. … And it isn’t mine.',3.2);yield .3;yield*thinks('All that fear. I can make a circle out of it.',3.1);h.may=true;yield .15;look={o:d,k:flat()?.9:.4};
+        for(let shown=null;!d.vow&&!owns('imp');){goesOn();const ok=d.offer&&gap(p,you)<6.5&&!HUG.with(d);if(ok!==shown){shown=ok;if(ok)hint('Draw a circle around it to keep it safe',SHOW.circle(()=>d.offer&&!d.vow?d:null));else if(d.offer||gap(p,you)>6.5){goal=p;hint('Go closer to it',SHOW.drag)}else done()}if(gap(p,you)>13){const q=from(you,7,14,0,false);if(q){p.x=q.x;p.z=q.z}}yield 0}
         done();give('circle','book');look={o:d,k:.3};/* that's what it was for */HELPBAR.first(0);while(d.vow&&!me.down)yield 0;look=null;
         /* it slips into her shadow, and for a moment the shadow has little ears */
-        while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.3,'Stay in my shadow. People don’t understand.');hold=false;yield .3}];
+        while(!pet&&!SHADE.who)yield .05;hold=true;yield .9;/* back on the road, where the ground is light and nothing is in the way of it */far(me_,you);{const q=on_(me_.s);if(me_.d>.9&&me_.d<9&&gap(q,you)<9)yield*TALE_goes(q.x,q.z)}if(pet)SHADE.hide();yield .55;yield*ears_(2.2,'Nobody’s fear can get to you in there.');yield .25;yield*ears_(2.3,'Stay in my shadow. People don’t understand.');hold=false;yield .3}];
     /* still there, and not in her book yet */
     const alive_=h=>!!h&&!!h.d&&!h.kept&&mine.includes(h);
     /* she walks there by herself. goes is further down */

@@ -322,13 +322,15 @@ const TUTOR=(()=>{
   let calm_=0,war=0,hint1=0;
   /* once. k: what it's called in sv.know */
   const tell1=(k,t,s=4)=>{if(!no(k))return false;give(k);say(t,s);calm_=0;hint1=2.5;return true};
+  /* something that comes over and over: only the first few times */
+  const few=(k,n=3)=>{for(let i=1;i<=n;i++)if(no(k+i)){give(k+i);return true}return false};
   function later(dt){const w=unrest();war=w?war+dt:0;since+=dt;hint1-=dt;calm_=w||TALK.on()||emb||vowing()||me.down||trip||busy()?0:calm_+dt;if(run||trip||me.down||leaving||TALK.on()||TALE.acts||tip_||hint1>0)return;
-    if(w){/* the first fight on her own */const d=target;if(d&&d.fear&&!d.stun&&d.hp<d.max*.45&&sayT<=0)tell1('bar','The bar is its fear. When it’s empty, stop.',3.6);return}
-    if(room){if(!NAVE.in&&sv.fresh.length&&calm_>3&&!TALE.want&&sayT<=0)tell1('cloth','You can change at your wardrobe, upstairs.');return}
+    if(w){/* the first fight on her own */const d=target;if(d&&d.fear&&!d.stun&&d.hp<d.max*.45&&sayT<=0)tell1('bar','The bar is the fear on it. When it’s empty, stop.',3.6);return}
+    if(room){if(!NAVE.in&&sv.fresh.length&&calm_>3&&!TALE.want&&sayT<=0&&tell1('cloth','You can change at your wardrobe, upstairs.'))return;/* and from in there back to the village */if(!NAVE.in&&!no('fly')&&no('fly2')&&calm_>3&&!TALE.want&&sayT<=0&&TALE.canFly){const g=QUEST.goal;if(g&&Math.hypot(g[0]-2,g[1]+3)<46)tell1('fly2','From in here your map takes you to the village.')}return}
     const d=lies();if(d){if(no('crawl')&&gap(d.g.position,you)<7)tell1('crawl','Slash to dispel it, or the fear crawls back on.',3.6);return}
-    const o=stays();if(o){if(no('ring')&&gap(o.g.position,you)<7)tell1('ring',demons.filter(d=>d.offer&&!d.vow).length>1?'Draw a circle around the one you want to take along.':'Draw a circle around it to keep it.',3.6);return}
+    const o=stays();if(o){if(no('ring')&&gap(o.g.position,you)<7)tell1('ring',demons.filter(d=>d.offer&&!d.vow).length>1?'Draw a circle around the one you want to take along.':'Draw a circle around it to keep it safe.',3.6);return}
     if(sayT>0)return;
     /* it's a long way, and she's on her way home */if(no('fly')&&calm_>3&&TALE.canFly&&gap(PORCH,you)>55){const g=QUEST.goal;if(g&&Math.hypot(g[0]-PORCH.x,g[1]-PORCH.z)<9&&tell1('fly','You can travel home from your map.'))return}
-    if(DAY.night&&sv.ch>2&&sv.ch!==11&&calm_>3)if(tell1('night','There are more devils out at night.'))return;
+    if(DAY.night&&sv.ch>2&&sv.ch!==11&&calm_>3&&no('night')){give('night');calm_=0;hint1=3;MIND.think('There are more of them at night. That’s when people lie awake.',4.4);return}
     if(me.hp<50&&calm_>.8&&BAG.FOOD&&Object.keys(sv.bag).some(k=>BAG.FOOD[k]))if(tell1('eat','Eat something when you’re hurt. It’s in your bag.'))return;
     if(calm_>2.5&&no('hug')){const q=demons.find(d=>d.mind&&!d.mad&&!d.fear&&!d.dead&&!d.stun&&!d.vow&&!d.offer&&!d.chore&&!(d.mind&&d.mind.h.keeps_)&&d.g.visible&&gap(d.g.position,you)<5&&inView(d,170));if(q)tell1('hug','Tap it for a hug.',3.4)}}

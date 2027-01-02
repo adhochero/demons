@@ -866,7 +866,7 @@ function cast(i){if(TUTOR.tale.sweeps(i))return;
   if(i===1){me.cast=.7;me.hum=SND.play('charge');return}
   me.cd[i]=T['k'+i];shoot(i===0?'bolt':'frost',target)}
 /* its bar was empty, and she hits it anyway. It cries and makes itself small, and new fear grows on it */
-function again(d){const p=d.g.position;d.cry=1.5;d.flash=.12;d.rage=0;SND.play(d.kind+'.hurt',{x:p.x,z:p.z,far:28,v:1.15,r:1.16,gap:0});WILD.mark(d,'!');say('It’s calm now. Hitting it would only scare it again.',4)}
+function again(d){const p=d.g.position;d.cry=1.5;d.flash=.12;d.rage=0;SND.play(d.kind+'.hurt',{x:p.x,z:p.z,far:28,v:1.15,r:1.16,gap:0});WILD.mark(d,'!');say('It’s calm now. There’s no fear left on it.',4)}
 function cryStep(d,dt){const p=d.g.position;d.cry-=dt;d.hp=Math.min(d.max*.25,d.hp+d.max*.25*dt/1.3);if(dice()<26*dt){const s=dice()<.5?-1:1;art.spark(p.x+RT.x*s*d.r*.5-F.x*d.r*.5,p.y+d.k.h*.62,p.z+RT.z*s*d.r*.5-F.z*d.r*.5,0x9fdcff,1,1.5,.05)}
   if(d.cry<=0){d.cry=0;d.stun=false;d.b.rotation.z=0;d.mad=false;wake(d);d.wait=.7}}
 function land(s){const d=s.d,p=d.g.position;if(s.again){if(d.stun&&!d.bye&&!(d.cry>0))again(d);return}SND.play({chex:'hit.hexer',cburn:'hit.fire',cweb:'hit.web'}[s.kind]||s.kind+'.hit',{x:p.x,z:p.z,v:s.kind[0]==='c'?.6:1,far:30});art.spark(p.x,d.k.h*.55,p.z,SPELL[s.kind],s.kind==='blast'?12:6,3.2,.075);

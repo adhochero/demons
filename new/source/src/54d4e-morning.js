@@ -13,8 +13,10 @@
     /* where everybody stands in front of what's left of the church */
     const ARC12={girl:[1.95,9.35],innkeeper:[3.15,8.75],farmer:[-.75,9.9],hunter:[-1.75,8.35],baker:[-2.65,9.45],woodcutter:[-3.65,8.1],seamstress:[4.25,7.95],shepherd:[5.25,9.15],digger:[4.55,10.35]};
     const DAWN_=[g=>by(g,['It’s so little!','happy']),h=>by(h,['That’s what did all this?','scared',[['No. His fear did',()=>null]]]),
-      i=>by(i,['Is the Father …?','scared',[['I couldn’t get the door open',()=>by(i,['You tried, love. That’s more than … You tried.'])]]]),b=>by(b,['So. The bread. Do you still want it every day?']),s=>by(s,['And my sleeve, dear. Would The Spider have a minute?','happy']),w=>by(w,['Is The Bear around? I’d like to say hello.']),
+      i=>by(i,['Is the Father …?','scared',[['I couldn’t get the door open',()=>by(i,['You tried, love. That’s more than … You tried.'])]]]),b=>by(b,['So. The bread. Do you still want it every day?']),s=>by(s,['And my sleeve. Would The Spider have a minute?','happy']),w=>by(w,['Is The Bear around? I’d like to say hello.']),
       (s,f)=>by(s,['I’ve got ten sheep, haven’t I? I knew it was ten.','happy',[['You don’t want me to go?',()=>by(f,['Go? I’ve only just stopped being scared of your dog!','happy'])]]])];
+
+    const MINE_=[g=>by(g,['And all the others? Was that the Father’s, too?','scared',[['No. Those were yours',()=>null]]]),s=>by(s,['The Spider … That one was mine.','scared']),w=>by(w,['… And The Bear was mine.','scared'])];
 
     /* ---- the sun comes in through the front now, all the way to the altar ---- */
     function beams(){const on=sv.ch>11&&!room&&gap(you,DOOR_C)<72;if(!on){if(beam12)beam12.m.visible=false;return}
@@ -44,7 +46,7 @@
         yield*cut(()=>{if(h)drop_h(h);for(const k of ALL_){const p=here12(k,STEP_(...ARC12[k]),0);p.yaw=eyes12(p,WEE_,1.4)}rides=null;DOES.end();const q=STEP_(.30,8.20);you.set(q.x,ground(q.x,q.z),q.z);yaw=way(q,STEP_(.5,12));c.g.position.set(WEE_.x,ground(WEE_.x,WEE_.z),WEE_.z);c.yaw=off;WILD.start(c,(function*(){const m=c.mind;WILD.pose(c,WILD.POSE.cherub.sit,.1);for(;;){m.aim=way(WEE_,M.girl||you);yield 1.6;m.aim=off+(dice()-.5)*1.2;yield 1.1}})(),9);SCENE.shot({...STEP_(.9,8.9),y:y()+.6,k:cw<ch?1.06:.82,cut:1})});
         yield 1.5;const to=(p,k=.44,v=2.1)=>on4(p,k,v);
         M.girl.h.bow=.55;SCENE.shot({...STEP_(1.6,8.5),y:y()+.35,k:cw<ch?.42:.35,v:1.9});yield 1.3;yield*says(DAWN_[0](M.girl),true);M.girl.h.bow=.2;
-        eyes12(M.hunter,you,.95);to(M.hunter);yield .8;yield*says(DAWN_[1](M.hunter),true);M.hunter.h.low=.5;eyes12(M.innkeeper,you,.95);to(M.innkeeper);yield .9;yield*says(DAWN_[2](M.innkeeper),true);yield .3;
+        eyes12(M.hunter,you,.95);to(M.hunter);yield .8;yield*says(DAWN_[1](M.hunter),true);/* and now they all get it */eyes12(M.girl,you,.95);to(M.girl,.42);yield .7;yield*says(MINE_[0](M.girl),true);SCENE.shot({...STEP_(.9,8.9),y:y()+.6,k:cw<ch?1.0:.78,v:1.7});for(const k of['seamstress','woodcutter','baker','shepherd','innkeeper','farmer','digger'])M[k].h.low=.5;yield 1.7;eyes12(M.seamstress,you,.95);to(M.seamstress,.42);yield .8;yield*says(MINE_[1](M.seamstress),true);eyes12(M.woodcutter,you,.95);to(M.woodcutter,.44);yield .8;yield*says(MINE_[2](M.woodcutter),true);yield .4;for(const k of['seamstress','woodcutter','baker','shepherd','innkeeper','farmer','digger'])M[k].h.low=0;M.hunter.h.low=.5;eyes12(M.innkeeper,you,.95);to(M.innkeeper);yield .9;yield*says(DAWN_[2](M.innkeeper),true);yield .3;
         /* now they all look at her */SCENE.shot({...STEP_(.9,8.9),y:y()+.6,k:cw<ch?1.0:.78,v:1.5});M.hunter.h.low=0;M.girl.h.bow=0;for(const k of ['baker','hunter','farmer','woodcutter','seamstress','shepherd','digger','girl','innkeeper']){eyes12(M[k],you,1.4);yield .12}for(let t=0;t<.9;t+=D){turnsTo(M.farmer,4);yield 0}yield*thinks('Now they’ll send me away. I should get my bag.',3);
         for(const[k,i,z]of[['baker',3,.44],['seamstress',4,.42],['woodcutter',5,.44]]){eyes12(M[k],you,.95);to(M[k],z);yield .75;yield*says(DAWN_[i](M[k]),true)}
         eyes12(M.shepherd,you,.95);to(M.shepherd,.44);yield .75;{let far_=false;const g=says(DAWN_[6](M.shepherd,M.farmer),true);for(;;){const r=g.next();if(r.done)break;/* and the farmer, when it's her turn */if(!far_&&TALK.on()&&TALK.partner&&TALK.partner.who===M.farmer){far_=true;eyes12(M.farmer,you,.95);to(M.farmer,.46,2.6)}yield r.value}}
@@ -122,7 +124,7 @@
     const LEADS_={shepherd:{hey:'Apothecary! Over here!',ask:['There’s a devil out there, and it isn’t well. I can show you.','scared'],there:'There. Poor thing.',done:'Look at it now!'},
         woodcutter:{hey:'Apothecary!',ask:['… There’s a devil in the woods. It doesn’t sound good. I’ll walk in front.'],there:'That one.',done:'… Good. Good.'},
         hunter:{hey:'Apothecary! Wait!',ask:['I’ve found a sick devil. I left my spear at home. Will you come with me?'],there:'There it is. … You do it. I’ll stay right here.',done:'So that’s how it’s done.'},
-        farmer:{hey:'Apothecary! Come quick!',ask:['There’s a devil out there, and it’s shaking all over. I told it to wait for you.','scared'],there:'There it is! I’ve kept a carrot for it. For afterwards.',done:'There you go. Carrot?'}},
+        farmer:{hey:'Apothecary! Come quick!',ask:['There’s a devil out there, and it isn’t itself at all. I told it to wait for you.','scared'],there:'There it is! I’ve kept a carrot for it. For afterwards.',done:'There you go. Carrot?'}},
       sick12=()=>{let b=null,bd=1e9;for(const k in berserk){const e=berserk[k],l=Math.hypot(e.x,e.z);if(l<34||l>118||e.g&&!e.g.on&&0)continue;const s=Math.abs(l-58)+gap(e,you)*.25;if(s<bd){bd=s;b=e}}return b};
     let led12=-1,/* who is walking ahead of her right now, and where to */way12=null;
     function*leads12(){for(;;){yield 1.2;if(!did('after')||led12===sv.day||!DAY.day||room||trip||acts||!free_()||jr||asks__||SCENE.busy||sv.help&&wsk||!near(0,0,34))continue;const e=sick12();if(!e)continue;

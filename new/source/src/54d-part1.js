@@ -83,6 +83,23 @@
         if(n===1){yield*thinks('I won’t unpack yet. I never do.',3.1);DOES.set({turn:-.1});yield .2;face_='hurt';yield .3;yield*thinks('They always find out in the end.',3);note('pack1')}
         else{DOES.set({bow:.8});SND.play('clink',{v:.14,r:1.5});yield .5;const m=hers.v.mug||(hers.v.mug=thing_('mug')),b=m.position.clone();if(!hers.l.includes(m))hers.l.push(m);yield*arcs_(m,new THREE.Vector3(HERS.bag[0],Y+.30,HERS.bag[2]),hand_(),.45);m.visible=false;m.position.copy(b);DOES.hold('mug');DOES.set({bow:0,turn:-.15,eat:1});yield 2.4;DOES.set({eat:0});yield .3;yield*thinks('One cup. Just the cup.',2.7);yield*down('mug');SND.play('clink',{v:.42,r:1.15});DOES.set({bow:0});yield .6;note('pack2')}yield .3}
       finally{packing=false;face_=null;DOES.end();rides=null}}
+    /* she sits down on the edge of her bed. c: what the camera looks at */
+    function*onBed_(c){const Y=coven.TOP,W={x:3.52,z:-4.10},y=Y+.37,a=.34;SCENE.shot({x:3.17,y:Y+.70,z:-3.98,k:cw<ch?.30:.26,v:1.5,...c});yield*goes(3.46,-3.60,2,2.4);yield*hops_(W,y,a,.42);sitsOn(W,y,a);DOES.set({sit:1});SND.play('cloth',{v:.35,r:.9});yield .6}
+    /* ---- after what the gravedigger told her. Fangs sits where it always sits ----
+       'asked8': she has asked it */
+    function*asksIt_(){const Y=coven.TOP,was=pet&&pet.kind==='imp';if(was){summon(null);settle()}const I=guests.find(o=>o.kind==='imp');note('asked8');if(!I)return;
+      try{yield*onBed_({x:2.86,y:Y+.86,z:-3.96,k:cw<ch?.34:.29});DOES.set({turn:-.85});yield 1.1;yield*tells_('Were you there?',2.3);for(let t=0;t<.9;t+=D){I.sad=ease(t/.8);yield 0}I.sad=1;yield 1.5;
+        yield*tells_('I’m not angry. It wasn’t your fear.',3);for(let t=0;t<.8;t+=D){I.sad=1-.75*ease(t/.7);yield 0}yield .5;DOES.set({turn:-.1});face_='hurt';yield .5;yield*thinks('One open door. That’s all it would have taken.',3.6);yield .3}
+      finally{I.sad=0;face_=null;DOES.end();rides=null;if(was)summon('imp')}}
+    /* ---- nobody talks to her any more ----
+       She sits there, it gets light and dark and light again, and nobody knocks. 'days3' */
+    function*days3_(){const Y=coven.TOP;note('days3');try{yield*onBed_({x:3.45,y:Y+1.10,z:-4.30,k:cw<ch?.36:.31});DOES.set({turn:-.25});
+        for(let i=0;i<2;i++){for(const[t,s]of[[1,.75],[2,.75]]){DAY.show(t,s);yield s}for(let k=0;k<3;k++){SND.play('tap',{v:.16,r:.7,at:k*.34,gap:0})}yield .8;DAY.show(0,1.1);DOES.set({turn:i?.15:.3});SND.play('hen',{v:.14,r:1.1,at:.5});yield 1.7}
+        DAY.back();face_='hurt';yield .3;yield*thinks('Three days. And nobody has knocked.',3.2)}finally{face_=null;DAY.back();DOES.end();rides=null}}
+    /* ---- the last page of his recipe book. She reads it at his desk, where his glasses are. 'lastPage' ---- */
+    function*lastPage_(){/* she's gone out again, or is on her way out */if(!room||NAVE.in||trip)return;const[x,y,z]=LEFT.glasses.at;note('lastPage');SCENE.shot({x:x+.05,y:y-.10,z:z+.10,k:cw<ch?.34:.29,v:1.8});if(up||you.y<coven.MID-.2){yield*cut(()=>{goHome(DESK_.x,DESK_.z,0,Math.PI);SCENE.shot({x:x+.05,y:y-.10,z:z+.10,k:cw<ch?.34:.29,cut:1})})}else yield*goes(DESK_.x,DESK_.z,2.2,4);
+      for(let t=0;t<.5;t+=D){turnsTo({x,z},7);yield 0}SND.play('page',{v:.7});yield .6;SND.play('page',{v:.6,r:.92});yield .5;SCENE.shot({x:x+.02,y:y-.30,z:z+.04,k:cw<ch?.24:.20,v:1.3});say('The last page: “If somebody sends for you at night, go.”',4.6);yield 4.4;yield*thinks('And he did.',2.2);yield .5}
+    const DESK_={x:1.02,z:-3.05};
     /* ---- the farmer brings her home, and asks her for something before she goes in. She doesn't come in herself ---- */
     const STEP=at(-88.75,-88.35),REST_=at(-88.35,-86.35);
     const KNEES_ASK=fa=>by(fa,['Here it is!','happy'],['Ow.','scared',[['What’s wrong with your knees?',()=>by(fa,['I haven’t run like that in forty years.'],['And I ran the wrong way.'],['Can you make something for my knees? The last one must have a recipe in there somewhere.',null,[['Sit down. I’ll make you something',()=>null],['I’ll have a look',()=>null]]])]]]);
@@ -131,8 +148,8 @@
        'shepAsk': the shepherd has asked. 'cloud': Lightning is itself again. 'herd': the sheep are back at the signpost. 'drops': he has his drops. 'sheep': he has counted them.
        'window': she has seen the lights go out */
     const SPOTS_BED=BAG.SPOTS.bed,MILL_=[-46,81],MEADOW=[130.4,48.8],SIGN_=[120,68.4],DOOR_=()=>{const d=NAVE.ROOMS.sew.door;return[d.r,d.f]};
-    const SEW_ASK=()=>{const tea=['I’ll make you a tea',()=>null];return[['Don’t mind the candles, dear. I like it bright.'],['I haven’t slept since the mill stopped. I was up there to bring them new flour sacks.'],['There was something in the dark. It had so many eyes. And all of them were looking at me.','scared',[['What did you do?',()=>[['I ran, dear. And I can still feel it looking at me. Every night.','scared',[tea]]]],tea]]]};
-    const SEW_THX=()=>{note('scarf');const end=()=>GIFTS.story('seamstress',[['And the mill’s turning! What a morning. Here, I’ve made you a scarf.','happy']],null);return[['Eleven hours, dear! I slept for eleven hours! What was in that tea?','happy',[['Mostly chamomile',end],['It’s an old recipe',end]]]]};
+    const SEW_ASK=()=>{const tea=['I’ll make you a tea',()=>null];return[['Don’t mind the candles. I like it bright.'],['I haven’t slept since the mill stopped. I was up there to bring the new flour sacks.'],['There was something in the dark. It had so many eyes. And all of them were looking at me.','scared',[['What did you do?',()=>[['I ran. And I can still feel it looking at me. Every night.','scared',[tea]]]],tea]]]};
+    const SEW_THX=()=>{note('scarf');const end=()=>GIFTS.story('seamstress',[['And the mill’s turning! What a morning. Here, I’ve made you a scarf.','happy']],null);return[['Eleven hours! I slept for eleven hours! What was in that tea?','happy',[['Mostly chamomile',end],['It’s an old recipe',end]]]]};
     const SHEP_ASK=()=>{const help=['I’ll make you something for your hands',()=>null];return[['Don’t mind the milk. It’s my hands. They just shake like that.','scared'],['They’ve done it since the storm. It was on the ground, you know. It ran after us!','scared'],['I’ve lost all nine of my sheep. I ran. They ran. We ran in different directions.','scared',[help,['Where did you see the storm last?',()=>[['In the meadow. Don’t go there!','scared',[['Of course not',()=>null]]]]]]]]};
     const HANDS_=()=>[['Look! My hands! They’ve stopped!','happy'],...GIFTS.story('shepherd',[['Those are good drops. Here, a coat for you. Every sheep gave a little.','happy']])];
     /* ten of them, if Lightning is still there. Nine, and he's a little disappointed, if it's hers now */
@@ -154,7 +171,7 @@
     /* over to their own door and in, and there they stay. As soon as nobody can see them anymore they've arrived, too */
     function*goesIn_(p,[r,f],v=2.3){const k=p.kind,d=at(r,f);p.idle=p.tell=p.face=p.eye=null;p.then=[...(TRAIL.around(p.x,p.z,d.x,d.z)||[]).map(([x,z])=>({x,z,v})),{x:d.x,z:d.z,v}];p.to=p.then.shift();
       for(let t=0;t<22&&crew[k]===p&&!room&&gap(p,d)>.75&&!(unseen(p)&&gap(p,you)>15);t+=D)yield 0;if(crew[k]===p){p.to=p.then=null;if(!room&&gap(p,you)<26)SND.play('door',{x:p.x,z:p.z,v:.5,r:1.1});gone.add(k);release(k)}}
-    const SEW_CALL=()=>[['You’re the new apothecary?',null,[['I am',()=>[['Could you come inside for a minute? I can’t talk about it out here.','scared']]]]]];
+    const SEW_CALL=()=>[['You’re the new apothecary?',null,[['I am',()=>[['Could you come inside for a minute? I can’t talk about it out here.','scared'],['They’d say I’ve strayed.','scared']]]]]];
     /* ---- her fear ----
        It comes off her while she's talking about it, and goes out through the window. She doesn't notice. And outside you can see where it's going: over the roofs and up the hill, to the mill */
     function*fearOut_(p){const C_=NAVE.C,y=C_.y,T=3.9,a=[p.x-.10,y+1.10,p.z-.06],b=[p.x-.15,y+2.25,p.z-.45],c=[-.34,y+1.72,C_.wz+.20],
@@ -171,10 +188,10 @@
     function*seamstress(){if(did('sewThx'))return;if(!did('mill'))gone.add('seamstress');
       enters=k=>{if(k==='sew'){sewIn();unaim()}};
       /* she comes out to her in the village. Nobody else should hear what it's about */
-      if(!did('sewAsk')&&!did('sewCall')){while(!DAY.day)yield .3;gone.delete('seamstress');const p=yield*comesUp_('seamstress',SEW_CALL(),'Excuse me!',[-14.2,14.6]);note('sewCall');yield*goesIn_(p,DOOR_())}
+      if(!did('sewAsk')&&!did('sewCall')){while(!DAY.day)yield .3;/* one after the other */while(!did('hat')&&(did('pointy')||sv.look.hat==='witch')&&!room&&near(0,0,46))yield .3;gone.delete('seamstress');const p=yield*comesUp_('seamstress',SEW_CALL(),'Excuse me!',[-14.2,14.6]);note('sewCall');yield*goesIn_(p,DOOR_())}
       while(!did('sewAsk')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&!did('sewAsk')){if(yield*inHere(SEW_ASK())){note('sewAsk');const p=tailor;yield .2;if(p&&NAVE.in)yield*staged(()=>fearOut_(p));yield*until_((function*(){yield*thinks('A tea will help her for one night.',2.7);yield*thinks('But whatever she saw is still up at the mill.',4)})(),()=>!NAVE.in&&!trip&&!room)}}yield .1}
       if(!did('sewUp')&&!did('sewTea')&&DAY.day)yield*fearSeen_();
-      while(!did('sewTea')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&BAG.has('tea')&&DAY.day){const ok=yield*inHere([['Oh, that smells wonderful. Thank you!','happy',null,BAG.svg('tea',66)],['Go straight home, dear. Promise me.',null,[['I promise',()=>null]]]]);if(ok){BAG.add('tea',-1);note('sewTea');tailor.act='stand';tick('tea','The seamstress','She has her tea.');yield .3;yield*thinks('I won’t go straight home. I’ll go up to the mill.',3.4);yield*thinks('And I promised. I’m a terrible person.',2.3)}}yield .1}
+      while(!did('sewTea')){if(NAVE.in&&NAVE.kind==='sew'&&tailor&&BAG.has('tea')&&DAY.day){const ok=yield*inHere([['Oh, that smells wonderful. Thank you!','happy',null,BAG.svg('tea',66)],['Go straight home. Promise me.',null,[['I promise',()=>null]]]]);if(ok){BAG.add('tea',-1);note('sewTea');tailor.act='stand';tick('tea','The seamstress','She has her tea.');yield .3;yield*thinks('I won’t go straight home. I’ll go up to the mill.',3.4);yield*thinks('And I promised. I’m a terrible person.',2.3)}}yield .1}
       yield*theMill();
       while(!DAY.day||room||trip)yield .2;gone.delete('seamstress');/* she's out of the house again */yield .4;
       yield*hear('seamstress',SEW_THX,{at:[0,2]});note('sewThx');tick('silk','The seamstress','She slept for eleven hours.');yield 1}
@@ -196,12 +213,12 @@
     /* she stays where she is and watches it clean up. And then it has a look at her sleeve */
     function*cleans_(){const d=spider.d,p=d.g.position,q=at(-46.5,80.0);sewn_=0;if(gap(you,q)<9&&TOWN.tools.sight(you.x,you.z,q.x,q.z,.2)&&gap(you,MILL.LAIR)>5)yield*goes(q.x,q.z,2.6,3);SCENE.shot({x:MILL.hub.x+RT.x*1.1,z:MILL.hub.z+RT.z*1.1,y:1.9,k:.95,v:1.5});
       for(let t=0;t<16&&sewn_<.5&&MILL.mine(d);t+=D){turnsTo(MILL.hub,4);yield 0}yield 1.6;SCENE.about(you,.56,{v:2});/* she has only just noticed it herself */yield*thinks('My sleeve’s torn. That must have been the wheel.',3);for(let t=0;t<14&&sewn_<2&&MILL.mine(d);t+=D){turnsTo(p,5);if(sewn_===1)SCENE.about([you,d],.52,{v:2});yield 0}
-      yield .2;yield*thinks('It’s sewn it up again.',2.2);yield*tells_('Oh. Thank you.',2.4)}
+      yield .5;yield*tells_('Oh. Thank you.',2.4)}
     function*eyes_(){const{x,z}=MILL.hub,y=3.75;/* right at the wheel */SCENE.shot({x:x+RT.x*.7,z:z+RT.z*.7,y:2.5,k:.90,v:1.5});SND.play('creak',{x,z,far:40,v:.9,r:.62});yield 1.5;
       const E=put_('eyes',()=>EYES_.map(([a,b,s])=>{const X=x+RT.x*(a*1.5+.5)-F.x*1.15,Z=z+RT.z*(a*1.5+.5)-F.z*1.15;return[STAGE().eye(X,y+b*1.5,Z,s*1.9),s*1.9]})).v,set=(i,v)=>{const[m,k]=E[i];m.material.opacity=v;m.scale.set(k,k*Math.max(.08,v),1)};
       SND.play('creak',{x,z,far:40,v:.7,r:.5,at:.4});SND.play('spider.hurt',{x,z,far:40,v:.30,r:.80,at:1.3,gap:0});SND.play('spider.hurt',{x,z,far:40,v:.22,r:.72,at:2.6,gap:0});
       const on=[0,3,1,2,5,6,4,7],T_=3.1;for(let t=0;t<T_;t+=D){turnsTo({x,z},5);on.forEach((i,n)=>{const u=(t-n*.23)/.14,b=(t-1.9-n*.12)/.09;set(i,lim(u,0,1)*(b>0&&b<2?A(b-1):1))});yield 0}
-      MIND.speak('You’ve wrapped yourself up. You’re hiding.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
+      MIND.speak('That’s her fear. It’s all over you.',3.4);yield 2.9;for(let t=0;t<.35;t+=D){on.forEach(i=>set(i,1-lim(t/.3,0,1)));yield 0}drop('eyes');
       /* and down it comes */
       const h=spider=devil('spider',...RF(MILL.hub),{fear:1,wakes:0,hp:270}),d=h.d,p=d.g.position;SCENE.about(d,.88,{dr:.7,v:2.8});h.mill=1;d.yaw=way(p,you);h.x=MILL.LAIR.x;h.z=MILL.LAIR.z;d.home={x:MILL.LAIR.x,z:MILL.LAIR.z};SND.play('creak',{x,z,far:40,v:1.1,r:.8});SND.play('spider.mad',{x,z,far:40,v:.8,at:.35});
       let down=false;WILD.start(d,(function*(){const J=WILD.do.jump(d,MILL.LAIR.x,MILL.LAIR.z,3.4,.78,{face:way(MILL.LAIR,you)});if(J&&J.next)yield*J;while(d.mind.leap)yield 0;down=true;for(let i=0;i<9;i++)puff(p.x,p.z,S(i*.7)*2.2,C(i*.7)*2.2);kick=1;WILD.pose(d,WILD.POSE.spider.show,.15);for(;;)yield .2})(),5);
@@ -337,18 +354,18 @@
         /* the end is folded back */for(let j=0;j<N;j++){const a=A0+(A1-A0)*j/N,b=A0+(A1-A0)*(j+1)/N,f=(a,d,k)=>{const[x,y,z]=q(a,0);return[x+d,.60+(y-.60)*k,z*k]};o.face([f(b,-.03,1.02),f(b,.15,1.07),f(a,.15,1.07),f(a,-.03,1.02)],0xfff3dc)}
         /* and its foot is closed */o.face(Array.from({length:N+1},(_,j)=>q(A1+(A0-A1)*j/N,1)),0x6a4a96);return o};
     function*sleeps_(){if(sv.ch===3&&did('mill')&&herd_()&&!did('window'))yield*atWindow();
-      {const n=sv.ch===2&&!did('pack1')?1:sv.ch===4&&did('good1')&&!did('eve1')&&!did('pack2')?2:sv.ch===12&&did('open22')&&!did('after')&&!did('pack3')?3:0;if(n&&room&&!NAVE.in||n===3)yield*packs_(n)}
+      {const n=sv.ch===2&&!did('pack1')?1:sv.ch===4&&did('good1')&&!did('eve1')&&!did('pack2')?2:sv.ch===12&&did('open22')&&!did('after')&&!did('pack3')?3:0;if(n&&room&&!NAVE.in||n===3)yield*packs_(n);else if(sv.ch===8&&did('told')&&!did('asked8')&&room&&!NAVE.in)yield*asksIt_()}
       const[bx,bz,up_]=BED,y=coven.TOP+up_,z_={x:bx-.50,y:y+.95,z:bz};let T_=.4;
       yield*cut(()=>{rides=null;DOES.end();goHome(bx,bz,1,0);lies_=1;roll.rotation.z=1.45;yaw=0;rides={on(){you.set(bx,y,bz);yaw=0}};you.set(bx,y,bz);if(sv.look.hat!=='none')hero.dress({...sv.look,hat:'none'});const q=put_('quilt',()=>{const m=STAGE().X.mesh(QUILT(),STAGE().X.mat());scene.add(m);m.position.set(bx,y,bz);STAGE().mine.push(m);return m});q.show(true);/* her bed is what's in the middle, and the moon is above it */SCENE.shot({x:bx-.25,y:coven.TOP+.50,z:bz+.10,k:cw<ch?.33:.29,cut:1})});
       const naps=function*(T){for(let t=0;t<T;t+=D){if((T_-=D)<0){T_=1.25;WILD.mark(z_,'z')}yield 0}};
       yield*naps(2.6);/* it gets light */DAY.rise(3.6);early_=false;SND.play('hen',{v:.28,r:1.15,at:1.1});yield*naps(1.9);yield 2.1;
       /* and up she gets */
       const a={x:you.x,y:you.y,z:you.z},b={x:SPOTS_BED.x,z:SPOTS_BED.z},y1=coven.floor(b.x,b.z,1);rides={on(){}};drop('quilt');SND.play('cloth');for(let t=0;t<.55;t+=D){const u=Math.min(1,t/.55),e=ease(u);lies_=1-e;you.set(lerp(a.x,b.x,e),lerp(a.y,y1,e)+S(u*Math.PI)*.34,lerp(a.z,b.z,e));yaw=lerp(0,YAW,e);yield 0}lies_=0;you.set(b.x,y1,b.z);rides=null;latch=null;yield .25;
-      if(sv.look.hat!=='none'){wear();SND.play('cloth',{r:1.1});for(let i=0;i<6;i++)art.spark(you.x,you.y+1.5,you.z,[0xffe7b0,0xd9c8ff][i%2],1,1.5,.04)}DOES.set({sigh:1});yield .9;DOES.end();yield .2}
+      if(sv.look.hat!=='none'){wear();SND.play('cloth',{r:1.1});for(let i=0;i<6;i++)art.spark(you.x,you.y+1.5,you.z,[0xffe7b0,0xd9c8ff][i%2],1,1.5,.04)}DOES.set({sigh:1});yield .9;DOES.end();yield .2;if(sv.ch===10&&did('turned')&&!did('alone1')&&!did('days3'))yield*days3_()}
     /* she sits at the window, and in two houses the lights go out */
     function*atWindow(){/* to the side, so the village is in the picture */const W={x:2.74,z:-4.50},y=coven.TOP+.38;yield*goes(2.95,-4.0,1.6,1.6);sitsOn(W,y,Math.PI*.80);DOES.set({sit:1});SCENE.shot({x:3.45,y:coven.TOP+1.45,z:-4.85,k:.33,v:1.5});yield 2.6;const l=his.v.n.lit;early_=true;
       for(const[i,w]of[[0,1.5],[1,1.7]]){SND.play('pop',{v:.25,r:.6});for(let t=0;t<.7;t+=D){l[i].material.opacity=1-ease(t/.6);yield 0}l[i].material.opacity=0;yield w}
-      yield*thinks('The seamstress is asleep. And the shepherd, too. Good.',2.6);yield*thinks('I’ve seen this before, now and then. Somebody’s scared, and something out there gets sick from it.',5.6);yield*thinks('But never so many. What is it with this place?',3.9);note('window');yield .3}
+      yield*thinks('The seamstress is asleep. And the shepherd, too. Good.',2.6);yield*thinks('I’ve seen this before, now and then. Somebody’s scared, and their fear finds a devil and clings to it.',5.6);yield*thinks('But never so many. What is it with this place?',3.9);note('window');yield .3}
     /* the lights help her: to whoever it's about right now, to what's missing, or home to the pot */
     function*guide(){const to=(r,f,n)=>{if(!aim||aim[2]!==n||Math.hypot(aim[0]-r,aim[1]-f)>2){unaim();if(!near(r,f,3.2))goto_(r,f,n)}else keepUp()};
       for(;;){yield .4;if(sv.ch!==3)return;if(NAVE.in||trip)continue;
@@ -363,7 +380,10 @@
           /* and now whoever else needs something, see QUEST */
           else if(aim)unaim()}
         else if(DAY.night){if(did('cloud')&&!herd_());else if(did('sewTea')&&!did('mill'))to(...MILL_,'the mill');else if(did('herd')&&!hasDrops())brews('drops');else if(want==='pot'&&!BAG.cooking)want=null}}}
+    /* ---- the first one who says something about her hat ---- */
+    const HAT_=()=>sv.look.hat==='witch'?[['Is that a witch’s hat?',null,[['It keeps the rain off',()=>[['It isn’t raining.',null,[['That’s how well it works',()=>[['Oh!','happy']]]]]]]]]]:[['Where’s your pointy hat? You looked like a witch!','happy',[['It’s only for the rain',()=>[['I hope it rains soon.','happy']]]]]];
+    function*hatTalk(){if(did('hat'))return;/* she only asks if there's something to ask about */if(!did('pointy')&&sv.look.hat!=='witch')return;while(!DAY.day||did('sewCall')&&!did('sewAsk'))yield .3;const p=yield*comesUp_('girl',HAT_(),'Apothecary! Hey!',[3.6,5.2]);note('hat');yield .3;if(crew.girl===p)leaves(p,[from(p,6,26)],3)}
     CH[3]=function*(){want=null;/* and if it was closed while the Spider was cleaning up, then that's done by now */if(MILL.state()>1&&did('sewTea')&&!did('mill'))note('mill');if(did('mill')&&MILL.state()<4)MILL.set(4);
-      yield*together_(seamstress(),shepherd(),secondDay(),/* every night ends in her bed */(function*(){while(!(did('mill')&&herd_()&&did('window'))||!DAY.day)yield*toBed()})(),until_(guide(),()=>did('sheep')&&did('sewThx')&&did('window')));gone.clear();enters=null;unaim();yield 1};
+      yield*together_(hatTalk(),seamstress(),shepherd(),secondDay(),/* every night ends in her bed */(function*(){while(!(did('mill')&&herd_()&&did('window'))||!DAY.day)yield*toBed()})(),until_(guide(),()=>did('sheep')&&did('sewThx')&&did('window')));gone.clear();enters=null;unaim();yield 1};
     /* g, for as long as that isn't true yet */
     function*until_(g,ok){while(!ok()){const r=g.next();if(r.done)return;yield r.value||0}g.return()}

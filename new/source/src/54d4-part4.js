@@ -62,7 +62,7 @@
         for(let i=0;i<8;i++)SND.play('wisp',{v:.55,r:.5+i*.035,i:i%5,at:i*.21,gap:0});SND.play('wind',{v:.8,r:.8,at:.1});SND.play('dread',{v:.7,at:.2});let out=false;
         try{for(let t=0,w=0;t<5.9;t+=D){W_.step(t,D);w+=D*(t<2.6?30:13);while(w>1){w--;if(t<2.6&&dice()<.6){const p=from_[dice()*from_.length|0];art.smoke(p.x-.2+(dice()-.5)*.4,FL+.7+dice()*.5,p.z-.2+(dice()-.5)*.4,(MID.x-p.x)*.25,1.2+dice()*.8,(MID.z-p.z)*.25,.50+dice()*.35,1.5+dice()*.7,.85)}
             /* and up there it gets thicker and thicker */else{const a=dice()*6.283,r=.5+dice()*1.9,q=Math.min(1,t/2.4);art.smoke(MID.x+S(a)*r,FL+3.1+dice()*1.3,MID.z+C(a)*r,C(a)*1.5,.15,-S(a)*1.5,(.7+dice()*.7)*q,1.7+dice()*.8,.72)}}
-          if(t>1.5&&!out){out=true;gloom(.80);for(let i=0;i<6;i++)SND.play('pop',{v:.35,r:.55+.05*i,at:i*.09,gap:0})}if(t>2.2&&t-D<=2.2)MIND.think('He isn’t talking to them. He’s talking to himself.',3.6);yield 0}}finally{W_.off()}})}
+          if(t>1.5&&!out){out=true;gloom(.80);for(let i=0;i<6;i++)SND.play('pop',{v:.35,r:.55+.05*i,at:i*.09,gap:0})}if(t>2.2&&t-D<=2.2)MIND.think('He’s scared all of them at once. Now they’ll all come.',3.8);yield 0}}finally{W_.off()}})}
 
     /* ================= scene 16: the church =================
        The first ones walk down the main street. She runs through the village, and everybody runs past her */

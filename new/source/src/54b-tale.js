@@ -28,7 +28,9 @@
 
     /* ---- scenes ---- */
     /* nobody can walk around in the middle of it, and nothing else begins */
-    function*staged(f){yield*calmly(.15);HUG.stop();BAG.shut();target=null;if(!tip_){sayT=0;tipEl.classList.add('gone')}acts=deep=hold=true;$c.add('scene');try{yield*f()}finally{ends()}}
+    let step_=false;/* a scene is taking a step right now. So whoever starts another one during that is a part of it */
+    function*staged(f){const part=step_;/* two of them at the same moment: the second one waits until the first one is over */for(;;){yield*calmly(.15);if(part||!acts)break;while(acts)yield .1;yield .4}
+      HUG.stop();BAG.shut();target=null;if(!tip_){sayT=0;tipEl.classList.add('gone')}acts=deep=hold=true;$c.add('scene');const it=f();try{for(;;){const was=step_;let r;step_=true;try{r=it.next()}finally{step_=was}if(r.done)return r.value;yield r.value}}finally{if(it.return)it.return();ends()}}
     const ends=()=>{DOES.end();EARS.tune=null;EARS.set(null);art.U.shut=false;$c.remove('scene');box.classList.remove('keep');acts=deep=hold=false;look=null;close=0;SCENE.free();done()};
     /* the screen goes dark, and when it gets light again everything is somewhere else */
     function*cut(f){while(trip)yield 0;let ok=false;travel(()=>{f();ok=true});while(!ok)yield 0;yield .12}
@@ -89,11 +91,11 @@
     /* ================= what they call out =================
        Only in the village, and at most once a minute: when she leaves, when she comes back, and after the sermon in between. Once nobody talks to her any more nobody calls out, either */
     const HEARD={baker:'Is something burning? … Oh. It’s my bread.',seamstress:'Did you hear that? … It was my scissors.',woodcutter:'Did something growl? … It was my belly.',priest:'Who’s knocking? … Who’s knocking?'},
-      GOES_={seamstress:'Be careful out there, dear!',shepherd:'If you see a cloud, run!',farmer:'Stay on the road, dear!',innkeeper:'Come back before it gets dark, love!',digger:'Take care. I’m in no hurry.',girl:'Can I come?'},
-      RETURNS={baker:'She’s back! In one piece!',farmer:'There she is! Not a scratch!',woodcutter:'You’re back. That’s good.',girl:'You’re back! What did you see? What did you see?',hunter:'Still in one piece. Again.'},heard_=new Set();let mut=40,out_t=0;
+      GOES_={seamstress:'Be careful out there!',shepherd:'If you see a cloud, run!',farmer:'Stay on the road, dear!',innkeeper:'Come back before it gets dark, love!',digger:'Take care. I’m in no hurry.',girl:'Can I come?'},
+      /* each of these only once */RETURNS={baker:['She’s back! In one piece!','Is that mud? That’s a lot of mud.'],farmer:['There she is! Not a scratch!','You’ve been running again! I can tell, dear.'],woodcutter:['You’re back. That’s good.'],girl:['You’re back! What did you see? What did you see?','Did you bring me something? A stick is fine.'],hunter:['Still in one piece. Again.'],seamstress:['You’ve got leaves in your hair.'],shepherd:['Did you see any clouds out there?'],innkeeper:['You look hungry, love!'],digger:['You came back. Good. I’ve got no hole ready.']},comes_n={},heard_=new Set();let mut=40,out_t=0;
     function muttering(dt){if(sv.ch<3||shut_()||room||!TOWN.folk||!DAY.day)return;const d=Math.hypot(you.x,you.z);if(d>46){out_t+=dt;mut-=dt;return}if((mut-=dt)>0||sh||acts||!free_()||me.down)return;mut=.35;
       const v=Math.hypot(vel.x,vel.z),go=(vel.x*you.x+vel.z*you.z)/((v||1)*(d||1));for(const p of TOWN.folk){if(p.led||p.inside||!p.o||!p.o.g.visible||p.run||p.talk||p.hid||gap(p,you)>6.2||unseen(p)||signs[p.kind]||talks[p.kind])continue;const k=p.kind;
-        const t=out_t>40&&RETURNS[k]?RETURNS[k]:d>13&&v>2&&go>.55&&GOES_[k]&&!heard_.has('g'+k)?(heard_.add('g'+k),GOES_[k]):vil()===2&&!heard_.has(k)&&HEARD[k]?(heard_.add(k),HEARD[k]):null;if(!t)continue;
+        const t=out_t>40&&RETURNS[k]&&RETURNS[k][comes_n[k]||0]?RETURNS[k][(comes_n[k]=(comes_n[k]||0)+1)-1]:d>13&&v>2&&go>.55&&GOES_[k]&&!heard_.has('g'+k)?(heard_.add('g'+k),GOES_[k]):vil()===2&&!heard_.has(k)&&HEARD[k]?(heard_.add(k),HEARD[k]):null;if(!t)continue;
         out_t=0;mut=60+dice()*30;if(heard_.size>9)heard_.clear();shout(p,t,2+t.length*.045);p.hi=Math.max(p.hi,12);return}}
 
     /* ---- it's getting dark, and everybody goes home. Whoever is close to her says good night, each of them once ---- */

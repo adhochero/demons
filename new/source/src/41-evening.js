@@ -49,7 +49,9 @@ const DAY=(()=>{
   /* the way it is right now: after a reload, when a scene has changed the light, or when she comes home */
   function back(){glass(sv.hour);if(sv.hour)EVE.now(1,sv.hour>1?.86:0);else EVE.now(0)}
   function soft(){if(sv.hour)look(1,sv.hour>1?.86:0,.12);else look(0,0,.06)}
+  /* only the light in there, for a scene. back() brings the real one */
+  function show(t,s){glass(t,s)}
   function step(dt){if(g===to_)return;g=g<to_?Math.min(to_,g+v*dt):Math.max(to_,g-v*dt);coven.light(g)}
-  return{fall,late,sets,falls,rise,dawn,back,soft,step,inside(){glass(sv.hour)},get glass(){return g},get night(){return sv.hour===2},get dusk(){return sv.hour===1},get day(){return!sv.hour},/* for tests */to(n){if(n===2){sv.hour=1;sets();EVE.now(1,.86)}else if(!n)rise();else fall()}}})();
+  return{fall,late,sets,falls,rise,dawn,back,soft,show,step,inside(){glass(sv.hour)},get glass(){return g},get night(){return sv.hour===2},get dusk(){return sv.hour===1},get day(){return!sv.hour},/* for tests */to(n){if(n===2){sv.hour=1;sets();EVE.now(1,.86)}else if(!n)rise();else fall()}}})();
 /* some get sick again, others are well for a while. See SICK */
 function turn_(){if(typeof haunts==='undefined')return;WILD_.turn()}
